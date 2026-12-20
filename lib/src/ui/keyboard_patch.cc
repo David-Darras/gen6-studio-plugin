@@ -26,6 +26,7 @@
 #include <cstring>
 #include "ui/log.h"
 #include "core/hook.h"
+#include "core/text/text_tags.h"
 #include "core/utils.h"
 #include "system/native/controller.h"
 #include "system/native/font_manager.h"
@@ -70,6 +71,28 @@ bool HasKeyboardClassName(uptr vtable) {
   return memcmp(reinterpret_cast<const char*>(name), kKeyboardClassName,
                 sizeof(kKeyboardClassName)) == 0;
 }
+
+// Returns true when the keyboard offers the character: a letter of the font
+// or an effect of the plugin (a color, a size, a repeat).
+bool IsKeyCharacter(u16 c) {
+  return sys::FontManager::IsPrintable(c) || core::text_tags::IsOffered(c);
+}
+
+// Gives the number of pages for a number of keys on a page.
+u32 CountPages(u32 key_count) {
+  static u32 cached_key_count = 0;
+  static u32 cached_pages = 0;
+  if (key_count == 0) return 1;
+  if (key_count != cached_key_count) {
+    u32 characters = 0;
+    for (u32 c = 0; c <= 0xFFFF; c++) {
+      if (IsKeyCharacter(static_cast<u16>(c))) characters++;
+    }
+    cached_pages = (characters + key_count - 1) / key_count;
+    cached_key_count = key_count;
+  }
+  return cached_pages;
+}
 } // namespace
 
 u32 KeyboardPatch::module_shift_ = 0;
@@ -97,6 +120,10 @@ bool KeyboardPatch::Locate(uptr vtable) {
                    sys::address::kMemoryRegionKeyboard);
   }
   module_shift_ = shift;
+  // The keyboard opens on its first page, as the game draws it.
+  auto& self = GetInstance();
+  self.page = 0;
+  self.first_character = 0;
   update_keys_hook.Relocate(core::address::kKeyboardUpdateKeys + shift);
   update_keys_hook.Enable(true);
   return true;
@@ -131,6 +158,7 @@ void KeyboardPatch::PatchLoad() {
   auto& self = GetInstance();
   self.is_opened = true;
   self.page = 0;
+  self.first_character = 0;
 }
 
 void KeyboardPatch::DrawTop() {
@@ -141,13 +169,13 @@ void KeyboardPatch::DrawTop() {
   sys::Graphics::SetTextScale(0.6, 0.6);
   sys::Graphics::DrawText(10, 10,
                      core::Utils::FormatString(u"Page: %03d/%d", self.page + 1,
-                                         kMaxPages)->GetBuffer(),
+                                         self.max_pages)->GetBuffer(),
                      color);
 }
 
 u16 KeyboardPatch::AdvancePrintable(u16 current, u32 count) {
   for (u32 i = 0; i < count; i++) {
-    do { current++; } while (!sys::FontManager::IsPrintable(current));
+    do { current++; } while (!IsKeyCharacter(current));
   }
   return current;
 }
@@ -155,7 +183,7 @@ u16 KeyboardPatch::AdvancePrintable(u16 current, u32 count) {
 u16 KeyboardPatch::RewindPrintable(u16 current, u32 count) {
   for (u32 i = 0; i < count; i++) {
     if (current == 0) break;
-    do { current--; } while (current > 0 && !sys::FontManager::IsPrintable(current));
+    do { current--; } while (current > 0 && !IsKeyCharacter(current));
   }
   return current;
 }
@@ -168,11 +196,12 @@ void KeyboardPatch::UpdateKeys(uptr self, u32 layout_id, bool is_qwerty,
     update_keys_hook(self, layout_id, is_qwerty, key_count);
     return;
   }
-  static u16 offset = 0;
+  kb.max_pages = static_cast<u8>(CountPages(key_count));
+  u16& offset = kb.first_character;
 
   if (controller.IsKeyPressed(Key::kR)) {
     kb.page++;
-    if (kb.page >= kMaxPages) {
+    if (kb.page >= kb.max_pages) {
       kb.page = 0;
       offset = 0;
     } else {
@@ -180,7 +209,7 @@ void KeyboardPatch::UpdateKeys(uptr self, u32 layout_id, bool is_qwerty,
     }
   } else if (controller.IsKeyPressed(Key::kL)) {
     if (kb.page == 0) {
-      kb.page = kMaxPages - 1;
+      kb.page = kb.max_pages - 1;
       offset = AdvancePrintable(0, kb.page * key_count);
     } else {
       kb.page--;
@@ -202,7 +231,7 @@ void KeyboardPatch::UpdateKeys(uptr self, u32 layout_id, bool is_qwerty,
 
   u32 current_char = offset;
   for (u32 i = 0; i < key_count; i++) {
-    while (!sys::FontManager::IsPrintable(current_char)) {
+    while (!IsKeyCharacter(current_char)) {
       current_char++;
     }
 

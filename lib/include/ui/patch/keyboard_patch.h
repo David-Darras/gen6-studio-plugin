@@ -36,8 +36,14 @@ public:
   bool is_enabled = true;
   bool is_opened = false;
   u8 page = 0;
+  /// The first character of the current page. It goes back to 0 each time
+  /// that the keyboard opens, like the page.
+  u16 first_character = 0;
 
-  static constexpr u8 kMaxPages = 154;
+  /// The number of pages: all the letters of the font, then the effects of
+  /// the texts (colors, sizes, repeats). The keyboard calculates it when it
+  /// knows the number of keys on a page.
+  u8 max_pages = 154;
 
   static void Initialize();
 

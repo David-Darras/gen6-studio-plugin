@@ -17,7 +17,7 @@
 
 /**
  * @file text_tags.cc
- * @brief Adds colors and sizes to the texts of the game.
+ * @brief Adds colors, sizes and repeats to the texts of the game.
  *
  * A tag of a text is `0x0010`, the number of the next values, the code of
  * the tag, then its parameters. The code of the game skips a tag of the
@@ -33,28 +33,42 @@
  *
  * The tag of the game 0xBD01 (`[/color]`) also ends 0xBD10.
  *
- * A color of the palette takes only one character, to save room in a text:
- * 0x0011 gives the color of the text box again, and 0x0012 to 0x001F are the
- * 14 colors of `kPalette` (`[red]`, `[green]`... then `[normal]` in Sango
- * Studio). The game draws no letter for a character under 0x0020, and no
- * text of the game uses these.
+ * A tag is long: a color takes 6 characters. A name of a trainer or of a
+ * Pokémon has only 16 characters. So the plugin also knows the effects of
+ * one character (see core/text/text_tags.h), in the block 0xDD00 that the
+ * font does not use:
+ * - the colors: the color of the text box again, 14 named colors and 4096
+ *   colors (4 bits of red, of green and of blue);
+ * - the sizes: the normal size and 15 other sizes;
+ * - the repeats: the letter before the character, 1 to 31 more times.
  *
- * The plugin hooks the function of the text boxes that does the tags and
- * the characters under 0x0020 while a text is drawn. It changes the colors with the same fields as the
- * color tags of the game, so that the game puts the color back at
- * 0xBD01.
+ * How it works. The game reads a text with one function that gives the next
+ * character, and that moves the position. The text is drawn and measured
+ * with it. The plugin hooks this function:
+ * - A color or a size becomes a control character (a number under 0x20). The
+ *   game then calls the function of the tags, which the plugin hooks too. It
+ *   looks at the real character in the text and changes the color or the
+ *   size of the text writer.
+ * - A repeat gives the letter before it several times: the position does not
+ *   move until the last one. So the letters take their room in the width of
+ *   the line and in the line breaks.
+ *
+ * The plugin changes the colors with the same fields as the color tags of the
+ * game, so that the game puts the color back at 0xBD01.
  *
  * The plugin also hooks the function of the game that measures a text, so
- * that a color of the palette takes no room.
+ * that a color or a size takes no room.
  *
  * Not tested in the game yet. The width that the game calculates for a line
- * (to put it in the middle or on the right) does not count the size. A word
- * that the game squeezes counts a color of the palette as one letter.
+ * (to put it in the middle or on the right) does not count the size. A line
+ * break in the middle of a repeat gives fewer letters.
  */
 
+#include "core/text/text_tags.h"
 #include "common.h"
 #include "core/hook.h"
 #include "system/address.h"
+#include "system/native/font_manager.h"
 
 namespace core {
 namespace {
@@ -67,17 +81,17 @@ constexpr u16 kRgb = 0x10;
 constexpr u16 kSize = 0x12;
 constexpr u16 kSizeEnd = 0x13;
 
-/// The character that gives the color of the text box again. The colors of
-/// the palette follow it.
-constexpr u16 kNormalColor = 0x0011;
+/// The control character that the plugin gives to the game for a color or a
+/// size. The game calls the function of the tags for it.
+constexpr u16 kControl = 0x0011;
 
 /// A color of a writer: red, green, blue, alpha.
 constexpr u32 Rgb(u32 red, u32 green, u32 blue) {
   return red | green << 8 | blue << 16 | 0xFF000000u;
 }
 
-/// The colors of the palette, from the character 0x0012. The first nine are
-/// the colors of the tag of the game. Sango Studio has the same list.
+/// The 14 named colors, from the character kNamedColorFirst. The first nine
+/// are the colors of the tag of the game. Sango Studio has the same list.
 constexpr u32 kPalette[] = {
     Rgb(255, 0, 0),     Rgb(0, 192, 0),     Rgb(0, 140, 255),
     Rgb(255, 128, 0),   Rgb(255, 128, 255), Rgb(140, 0, 255),
@@ -85,7 +99,17 @@ constexpr u32 kPalette[] = {
     Rgb(255, 255, 255), Rgb(0, 0, 0),       Rgb(128, 128, 128),
     Rgb(150, 90, 40),   Rgb(0, 150, 136),
 };
-constexpr u16 kLastColor = kNormalColor + sizeof(kPalette) / sizeof(u32);
+
+/// The sizes, in percent, from the character kNormalSize.
+constexpr u16 kSizes[text_tags::kSizeCount] = {
+    100, 50, 60, 70, 80, 90, 110, 120, 130, 140, 150, 175, 200, 250, 300, 400};
+
+/// The color of a character of the 4096 colors: 4 bits for each of red,
+/// green, blue. A value of 4 bits n gives n × 17 (0 to 255).
+constexpr u32 RgbColor(u32 index) {
+  return Rgb(((index >> 8) & 15) * 17, ((index >> 4) & 15) * 17,
+             (index & 15) * 17);
+}
 
 /// The longest text that is measured without its colors.
 constexpr u32 kMeasuredText = 512;
@@ -96,9 +120,15 @@ constexpr u32 kNoSpace = 1;
 /// to the space between the letters.
 constexpr u32 kDefault = 0;
 
-bool IsColorCharacter(u16 character) {
-  return character >= kNormalColor && character <= kLastColor;
-}
+// The characters that the keyboard shows in place of an effect.
+constexpr u16 kMarkSquare = 0xE080; ///< A black square, in the color.
+constexpr u16 kMarkLetter = 'A';    ///< A letter, in the size.
+constexpr u16 kMarkCross = 0x00D7;  ///< A cross, before the number.
+/// A white square: the color of the text box again.
+constexpr u16 kMarkReset = 0x25A1;
+/// The numbers 1 to 20 in a circle, then 21 to 31 in a circle: the repeats.
+constexpr u16 kMarkRepeatFirst = 0x2460;
+constexpr u16 kMarkRepeatSecond = 0x3251;
 
 // The fields of a text writer.
 constexpr u32 kWriterTopColor = 0x18;    ///< u32: red, green, blue, alpha.
@@ -190,17 +220,147 @@ void EndSize(u8* writer) {
   change.has_scale = false;
 }
 
+/// Does the effect of a color or a size character.
+void ApplyLook(u8* box, u8* writer, u16 character) {
+  if (character == text_tags::kNormalColor) {
+    ResetColor(box, writer);
+  } else if (character < text_tags::kNamedColorFirst + text_tags::kNamedColorCount) {
+    SetColor(box, writer, kPalette[character - text_tags::kNamedColorFirst]);
+  } else if (character >= text_tags::kRgbFirst) {
+    SetColor(box, writer, RgbColor(character - text_tags::kRgbFirst));
+  } else if (character == text_tags::kNormalSize) {
+    EndSize(writer);
+  } else {
+    SetSize(writer, kSizes[character - text_tags::kNormalSize]);
+  }
+}
+
+// ---- The next character of a text ----
+
+bool show_marks = false;
+
+/// The repeat that is running: where its character is, how many letters
+/// remain.
+const u16* repeat_at = nullptr;
+u32 repeat_left = 0;
+
+/// Characters that the next calls give, before the game goes on with the
+/// text. They are for the marks of the keyboard.
+u16 queue[3];
+u32 queue_size = 0;
+u32 queue_next = 0;
+const u16* queue_at = nullptr; ///< The position of the text for the queue.
+
+/// Puts the characters that the next calls give. `at` is the position of the
+/// text after the character that started them.
+void Enqueue(const u16* at, u16 first, u16 second = 0, u16 third = 0) {
+  queue[0] = first;
+  queue[1] = second;
+  queue[2] = third;
+  queue_size = third != 0 ? 3 : (second != 0 ? 2 : 1);
+  queue_next = 0;
+  queue_at = at;
+}
+
+/// The marks of a repeat of `count` letters: a cross, then the number.
+void EnqueueRepeat(const u16* at, u32 count) {
+  if (count >= 10) {
+    Enqueue(at, static_cast<u16>('0' + count / 10),
+            static_cast<u16>('0' + count % 10));
+  } else {
+    Enqueue(at, static_cast<u16>('0' + count));
+  }
+}
+
+/// Returns true when a letter can be repeated.
+bool CanRepeat(u16 letter) {
+  return letter >= 0x20 && !text_tags::IsDefined(letter) &&
+         (letter & 0xFF00) != text_tags::kBlock;
+}
+
 } // namespace
+
+namespace text_tags {
+
+void ShowMarks(bool show) {
+  show_marks = show;
+  queue_size = 0;
+  repeat_at = nullptr;
+}
+
+} // namespace text_tags
+
+namespace {
+
+/// The position of the text is the first field of the reader.
+const u16*& Position(u32* reader) {
+  return *reinterpret_cast<const u16**>(reader);
+}
+
+} // namespace
+
+/// Gives the next character of a text and moves the position. The game uses
+/// it to draw and to measure all its texts.
+HOOK(u16, ReadNextCharacter, (u32* reader), sys::address::kReadNextCharacter) {
+  const u16* before = Position(reader);
+  if (queue_size != 0) {
+    // The marks of the keyboard, after an effect. A text that the game read
+    // again from another place cancels them.
+    if (before == queue_at && queue_next < queue_size) {
+      return queue[queue_next++];
+    }
+    queue_size = 0;
+  }
+
+  const u16 character = original(reader);
+  if (!text_tags::IsDefined(character)) return character;
+  const u16* after = Position(reader);
+
+  if (text_tags::IsLook(character)) {
+    if (show_marks) {
+      u16 mark = text_tags::IsColor(character) ? kMarkSquare : kMarkLetter;
+      if (character == text_tags::kNormalColor &&
+          sys::FontManager::IsPrintable(kMarkReset)) {
+        mark = kMarkReset; // Not the same square as a white color.
+      }
+      Enqueue(after, mark);
+    }
+    return kControl;
+  }
+
+  if (text_tags::IsRepeat(character)) {
+    const u32 count = character - text_tags::kRepeatFirst + 1;
+    if (show_marks) {
+      // One letter: the number in a circle. If the font has not got it, a
+      // cross and the digits.
+      const u16 circled = count <= 20 ? kMarkRepeatFirst + count - 1
+                                      : kMarkRepeatSecond + count - 21;
+      if (sys::FontManager::IsPrintable(circled)) return circled;
+      EnqueueRepeat(after, count);
+      return kMarkCross;
+    }
+    const u16 letter = before[-1];
+    if (!CanRepeat(letter)) return kControl;
+    if (repeat_at != before) {
+      repeat_at = before;
+      repeat_left = count;
+    }
+    repeat_left--;
+    if (repeat_left > 0) {
+      Position(reader) = before; // The same character comes again.
+    } else {
+      repeat_at = nullptr;
+    }
+    return letter;
+  }
+  return character;
+}
 
 HOOK(u32, DoTextTag, (u8* box, u16 code, DrawState* state),
      sys::address::kDoTextTag) {
   const u16* tag = state->text - 1;
-  if (IsColorCharacter(*tag)) {
-    if (*tag == kNormalColor) {
-      ResetColor(box, state->writer);
-    } else {
-      SetColor(box, state->writer, kPalette[*tag - kNormalColor - 1]);
-    }
+  if (text_tags::IsLook(*tag)) {
+    ApplyLook(box, state->writer, *tag);
     return kDefault;
   }
   if (*tag != kTagStart) return original(box, code, state);
@@ -233,19 +393,30 @@ HOOK(u32, DoTextTag, (u8* box, u16 code, DrawState* state),
 }
 
 /// The width of a text, which the game measures to place it or to squeeze it:
-/// the colors of the palette are taken out first.
+/// the colors and the sizes are taken out first, and the repeats are done.
 HOOK(int, GetTextWidth,
      (const u16* text, void* font, int* lines, float font_width),
      sys::address::kGetTextWidth) {
   static u16 plain[kMeasuredText];
   u32 length = 0;
-  bool has_color = false;
+  bool has_effect = false;
   const u16* at = text;
   while (*at != 0) {
     // A tag is copied whole: its values can be any number.
     u32 size = *at == kTagStart ? at[1] + 2u : 1u;
-    if (IsColorCharacter(*at)) {
-      has_color = true;
+    if (text_tags::IsLook(*at)) {
+      has_effect = true;
+    } else if (text_tags::IsRepeat(*at)) {
+      has_effect = true;
+      const u32 count = *at - text_tags::kRepeatFirst + 1;
+      if (length == 0 || !CanRepeat(plain[length - 1])) {
+        // Nothing to repeat.
+      } else if (length + count < kMeasuredText) {
+        const u16 letter = plain[length - 1];
+        for (u32 i = 0; i < count; i++) plain[length++] = letter;
+      } else {
+        return original(text, font, lines, font_width);
+      }
     } else if (length + size < kMeasuredText) {
       for (u32 i = 0; i < size; i++) plain[length++] = at[i];
     } else {
@@ -253,7 +424,7 @@ HOOK(int, GetTextWidth,
     }
     at += size;
   }
-  if (!has_color) return original(text, font, lines, font_width);
+  if (!has_effect) return original(text, font, lines, font_width);
   plain[length] = 0;
   return original(plain, font, lines, font_width);
 }

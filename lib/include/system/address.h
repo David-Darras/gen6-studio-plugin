@@ -143,6 +143,13 @@ constexpr uptr kTextWriterUpdateColors = GAME_ADDRESS(0x00323CB4, 0x00338360);
 /// Gives the width of the longest line of a text (the characters, the font,
 /// the number of lines to give, then the width of a letter).
 constexpr uptr kGetTextWidth = GAME_ADDRESS(0x003F68F8, 0x00419290);
+/// Gives the next character of a text (the reader of the text) and moves the
+/// position of the reader, the first field. The game draws and measures all
+/// its texts with it. core/text_tags.cc hooks it. Short function of five
+/// instructions: it was found by its code (a read of the position, a read
+/// of a 16-bit value with the position going forward, a write of the
+/// position).
+constexpr uptr kReadNextCharacter = GAME_ADDRESS(0x0032542C, 0x00339AD8);
 /// Gives the character after a tag (the start of the tag).
 constexpr uptr kTextSkipTag = GAME_ADDRESS(0x0014EB64, 0x0014E040);
 constexpr uptr kEntrypoint =

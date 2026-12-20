@@ -25,6 +25,7 @@
 #include "core/patch/process_patch.h"
 #include "battle/patch/battle.h"
 #include "core/hook.h"
+#include "core/text/text_tags.h"
 #include "overworld/patch/overworld.h"
 #include "ui/patch/app_status.h"
 #include "ui/patch/keyboard_patch.h"
@@ -78,6 +79,9 @@ void ProcessPatch::OnLoad(uptr vtable) {
   // The keyboard module is not always at the same address: the game loads it
   // where there is room. The keyboard is found by the name of its class.
   const bool is_keyboard = ui::KeyboardPatch::Locate(vtable);
+  // The effects of the texts (colors, sizes, repeats) show a mark in the
+  // keyboard, so that the player sees what a key does.
+  core::text_tags::ShowMarks(is_keyboard);
   if (!is_keyboard) {
     ui::KeyboardPatch::GetInstance().is_opened = false;
   }
