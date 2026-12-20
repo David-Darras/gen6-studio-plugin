@@ -28,6 +28,8 @@ namespace pokemon {
 
 /// How an entry of a table (gift, static encounter...) selects the gender.
 enum class GenderRoll : u8 {
+  /// The game draws from the species gender ratio (a genderless species stays
+  /// genderless).
   kRandom = 0,
   kMale = 1,
   kFemale = 2,

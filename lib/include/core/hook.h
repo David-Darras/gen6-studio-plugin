@@ -47,6 +47,17 @@ public:
   /// again.
   void Disable();
 
+  /// Moves the hook to a new address. Use it when the game loaded the module
+  /// at an address that is not the usual one. The hook is not enabled: call
+  /// Enable() when the module is in memory. The old address is not touched,
+  /// because the module is no longer there.
+  void Relocate(u32 address) {
+    if (address == address_) return;
+    address_ = address;
+    is_enabled_ = false;
+    is_initialized_ = false; // Read the two instructions again.
+  }
+
   /// Returns true when the jump is in the game code.
   bool IsEnabled() const { return is_enabled_; }
   /// Returns true when the gateway exists: the original function can run.

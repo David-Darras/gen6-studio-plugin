@@ -75,14 +75,19 @@ void ProcessPatch::OnLoad(uptr vtable) {
   feat.on_process_load.Emit(vtable);
   ui::NewGame::OnProcessLoad(vtable);
 
-  if (vtable != ui::address::kKeyboardVtable) {
+  // The keyboard module is not always at the same address: the game loads it
+  // where there is room. The keyboard is found by the name of its class.
+  const bool is_keyboard = ui::KeyboardPatch::Locate(vtable);
+  if (!is_keyboard) {
     ui::KeyboardPatch::GetInstance().is_opened = false;
   }
 
   if (vtable == 0) return;
   // The game loaded the code of the process again: write the hooks again.
   HookBase::OnProcessLoad(vtable);
-  if (vtable == address::kTitleScreenVtable) {
+  if (is_keyboard) {
+    ui::KeyboardPatch::PatchLoad();
+  } else if (vtable == address::kTitleScreenVtable) {
     ui::TitleScreen::PatchLoad();
   } else if (vtable == battle::address::kVtable) {
     battle::Battle::PatchLoad();
@@ -90,8 +95,6 @@ void ProcessPatch::OnLoad(uptr vtable) {
     overworld::Overworld::PatchLoad();
   } else if (vtable == ui::address::kAppStatusVtable) {
     ui::AppStatus::PatchLoad();
-  } else if (vtable == ui::address::kKeyboardVtable) {
-    ui::KeyboardPatch::PatchLoad();
   } else if (vtable == address::kSelectStarterVtable) {
     ui::StarterChoice::PatchLoad();
   }

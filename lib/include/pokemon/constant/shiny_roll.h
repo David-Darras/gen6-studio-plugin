@@ -28,9 +28,9 @@ namespace pokemon {
 
 /// How an entry of a table (gift, static encounter...) selects the shiny state.
 enum class ShinyRoll : u8 {
-  kRandom = 0,
-  kShiny = 1,
-  kNotShiny = 2,
+  kRandom = 0,   ///< Normal shiny roll.
+  kShiny = 1,    ///< Always shiny.
+  kNotShiny = 2, ///< Never shiny.
 };
 
 } // namespace pokemon

@@ -28,7 +28,7 @@ namespace overworld {
 
 /// The ability that a static encounter gives to its Pokémon.
 enum class AbilitySlot : u16 {
-  kRandom = 0,
+  kRandom = 0, ///< Ability 1 or 2 at random (never the hidden ability).
   kFirst = 1,
   kSecond = 2,
   kHidden = 3,

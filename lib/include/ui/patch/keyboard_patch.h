@@ -40,6 +40,24 @@ public:
   static constexpr u8 kMaxPages = 154;
 
   static void Initialize();
+
+  /**
+   * @brief Finds the keyboard module and where the game loaded it.
+   *
+   * The game loads the keyboard module at an address that depends on the
+   * modules already in memory. The name of the character, of a Pokémon or a
+   * message does not give the same address. The process is the keyboard when
+   * the name of its class is the one of the keyboard. The module address is
+   * the vtable address minus the usual offset.
+   *
+   * When the process is the keyboard, the function moves the hook and the
+   * addresses of PatchLoad() to the real address of the module.
+   *
+   * @param vtable The vtable of the process that starts.
+   * @return true when the process is the keyboard.
+   */
+  static bool Locate(uptr vtable);
+
   static void PatchLoad();
   static void DrawTop();
 
@@ -47,6 +65,12 @@ public:
                          u32 key_count);
 
 private:
+  /// The real address of a keyboard module address: the usual address plus the
+  /// distance between the usual and the real place of the module.
+  static uptr Real(uptr usual) { return usual + module_shift_; }
+
+  static u32 module_shift_; ///< Real place of the module minus the usual place.
+
   static u16 AdvancePrintable(u16 current, u32 count);
   static u16 RewindPrintable(u16 current, u32 count);
 };

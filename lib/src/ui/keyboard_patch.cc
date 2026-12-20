@@ -23,6 +23,8 @@
  */
 
 #include "ui/patch/keyboard_patch.h"
+#include <cstring>
+#include "ui/log.h"
 #include "core/hook.h"
 #include "core/utils.h"
 #include "system/native/controller.h"
@@ -36,11 +38,68 @@ namespace ui {
 
 namespace {
 core::Hook<void(uptr, u32, bool, u32)> update_keys_hook;
+
+/// The name of the class of the keyboard process, in the type information of
+/// the module.
+constexpr char kKeyboardClassName[] = "N3app8strinput4ProcE";
+
+/// The modules of the game are in this part of the memory.
+constexpr uptr kModuleMemoryStart = 0x00600000;
+constexpr uptr kModuleMemoryEnd = 0x00900000;
+
+// Returns true when the process can read `size` bytes at `address`.
+bool CanRead(uptr address, u32 size) {
+  if (address < kModuleMemoryStart || address + size > kModuleMemoryEnd) {
+    return false;
+  }
+  MemInfo info;
+  PageInfo page;
+  if (R_FAILED(svcQueryMemory(&info, &page, address))) return false;
+  if ((info.perm & MEMPERM_READ) == 0) return false;
+  return address + size <= info.base_addr + info.size;
+}
+
+// Returns true when the vtable belongs to the class of the keyboard. The type
+// information is just before the first function of the vtable.
+bool HasKeyboardClassName(uptr vtable) {
+  if ((vtable & 3) != 0 || !CanRead(vtable - 4, 4)) return false;
+  const uptr type_info = *reinterpret_cast<const u32*>(vtable - 4);
+  if ((type_info & 3) != 0 || !CanRead(type_info, 8)) return false;
+  const uptr name = *reinterpret_cast<const u32*>(type_info + 4);
+  if (!CanRead(name, sizeof(kKeyboardClassName))) return false;
+  return memcmp(reinterpret_cast<const char*>(name), kKeyboardClassName,
+                sizeof(kKeyboardClassName)) == 0;
+}
 } // namespace
 
+u32 KeyboardPatch::module_shift_ = 0;
+
 void KeyboardPatch::Initialize() {
-  update_keys_hook.Install(core::address::kKeyboardUpdateKeys, UpdateKeys,
-                           address::kKeyboardVtable);
+  // The process is 0: no vtable of the usual place enables this hook. Locate()
+  // does it, with the real address of the module.
+  update_keys_hook.Install(core::address::kKeyboardUpdateKeys, UpdateKeys, 0);
+}
+
+bool KeyboardPatch::Locate(uptr vtable) {
+  if (vtable == 0) return false;
+
+  bool is_keyboard = HasKeyboardClassName(vtable);
+  if (!is_keyboard && vtable == address::kKeyboardVtable) {
+    // The type information is not readable: trust the usual place.
+    is_keyboard = !CanRead(vtable - 4, 4);
+  }
+  if (!is_keyboard) return false;
+
+  const u32 shift = vtable - address::kKeyboardVtable;
+  if (shift != module_shift_) {
+    ui::Log::Print(u"keyboard: module at %08X (usual %08X)",
+                   sys::address::kMemoryRegionKeyboard + shift,
+                   sys::address::kMemoryRegionKeyboard);
+  }
+  module_shift_ = shift;
+  update_keys_hook.Relocate(core::address::kKeyboardUpdateKeys + shift);
+  update_keys_hook.Enable(true);
+  return true;
 }
 
 void KeyboardPatch::PatchLoad() {
@@ -55,19 +114,19 @@ void KeyboardPatch::PatchLoad() {
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE,
                            address::kKeyboardWordFilterReturn, 4);
 
-  MEMORY_SCOPE(sys::address::kMemoryRegionKeyboard, 0x7000);
+  MEMORY_SCOPE(Real(sys::address::kMemoryRegionKeyboard), 0x7000);
   // L refreshes the keyboard.
-  ARM_NOP(address::kKeyboardRefreshOnL);
+  ARM_NOP(Real(address::kKeyboardRefreshOnL));
   // R does the same thing as L.
-  WRITE32(address::kKeyboardKeyHandlerTable + 6 * 4,
-          READ32(address::kKeyboardKeyHandlerTable + 4 * 4));
+  WRITE32(Real(address::kKeyboardKeyHandlerTable) + 6 * 4,
+          READ32(Real(address::kKeyboardKeyHandlerTable) + 4 * 4));
   // The keyboard stays in the same mode.
-  ARM_NOP(address::kKeyboardModeSwitch);
+  ARM_NOP(Real(address::kKeyboardModeSwitch));
 
-  ARM_NOP(address::kKeyboardAnimation1);
-  ARM_NOP(address::kKeyboardAnimation2);
-  ARM_NOP(address::kKeyboardAnimation3);
-  ARM_NOP(address::kKeyboardAnimation4);
+  ARM_NOP(Real(address::kKeyboardAnimation1));
+  ARM_NOP(Real(address::kKeyboardAnimation2));
+  ARM_NOP(Real(address::kKeyboardAnimation3));
+  ARM_NOP(Real(address::kKeyboardAnimation4));
 
   auto& self = GetInstance();
   self.is_opened = true;
