@@ -60,16 +60,16 @@ constexpr uptr kArchiveInitialize =
 constexpr uptr kArchiveGetFileSize =
     GAME_ADDRESS(0x0011C708, 0x0011C708, 0x0011CA10, 0x0011CA10);
 constexpr uptr kArchiveGetFileSize2 =
-    GAME_ADDRESS(0, 0, 0x00110E10, 0x00110E10);
-constexpr uptr kArchiveGetInfo = GAME_ADDRESS(0, 0, 0x0012894C, 0x0012894C);
-constexpr uptr kArchiveRead = GAME_ADDRESS(0, 0, 0x001288DC, 0x001288DC);
+    GAME_ADDRESS(0x00110E90, 0x00110E90, 0x00110E10, 0x00110E10);
+constexpr uptr kArchiveGetInfo = GAME_ADDRESS(0x00127F18, 0x00127F18, 0x0012894C, 0x0012894C);
+constexpr uptr kArchiveRead = GAME_ADDRESS(0x00127EA8, 0x00127EA8, 0x001288DC, 0x001288DC);
 /// Moves the reading position of an archive to a place in one of its files.
-constexpr uptr kArchiveSeek = GAME_ADDRESS(0, 0, 0x001379E0, 0x001379E0);
+constexpr uptr kArchiveSeek = GAME_ADDRESS(0x001384C0, 0x001384C0, 0x001379E0, 0x001379E0);
 /// Reads the next bytes at the reading position of an archive. Its arguments
 /// are the archive, the size, then the buffer (as kArchiveRead after the offset).
-constexpr uptr kArchiveReadNext = GAME_ADDRESS(0, 0, 0x001287EC, 0x001287EC);
+constexpr uptr kArchiveReadNext = GAME_ADDRESS(0x00127DB8, 0x00127DB8, 0x001287EC, 0x001287EC);
 /// The place where the read of kArchiveRead comes back from kArchiveReadNext.
-constexpr uptr kArchiveReadReturn = GAME_ADDRESS(0, 0, 0x00128938, 0x00128938);
+constexpr uptr kArchiveReadReturn = GAME_ADDRESS(0x00127F04, 0x00127F04, 0x00128938, 0x00128938);
 /// Starts the read of a part of a file in a thread.
 constexpr uptr kFileStartAsyncRead =
     GAME_ADDRESS(0x00356D6C, 0x00356D6C, 0x0036E920, 0x0036E920);
@@ -102,9 +102,9 @@ constexpr uptr kControllerGetRepeatedKey =
 /// The masks of the buttons that went down or up at this frame (the first
 /// parameter is the device, the second one is the channel). ORAS only.
 constexpr uptr kControllerGetNewButtons =
-    GAME_ADDRESS(0, 0, 0x004C82DC, 0x004C82D4);
+    GAME_ADDRESS(0x004987A4, 0x004987A4, 0x004C82DC, 0x004C82D4);
 constexpr uptr kControllerGetReleasedButtons =
-    GAME_ADDRESS(0, 0, 0x004C82AC, 0x004C82A4);
+    GAME_ADDRESS(0x00498774, 0x00498774, 0x004C82AC, 0x004C82A4);
 constexpr uptr kDeviceGetDpad =
     GAME_ADDRESS(0x00498590, 0x00498590, 0x004C80E8, 0x004C80E0);
 constexpr uptr kDpadIsPressed =
@@ -154,7 +154,7 @@ constexpr uptr kSoundEndBattleMusic =
 constexpr uptr kSoundFadeInMusic = GAME_ADDRESS(0, 0, 0x0044D364, 0x0044D35C);
 /// The sound manager of the game: the pointer at +4 leads to the music
 /// player, which keeps the id of the playing music at +0x20 (ORAS only).
-constexpr uptr kSoundManager = GAME_ADDRESS(0, 0, 0x005F4F88, 0x005F4F88);
+constexpr uptr kSoundManager = GAME_ADDRESS(0x005B20E8, 0x005B20E8, 0x005F4F88, 0x005F4F88);
 /// Writes the volume of a group of sounds (a player of the sound system).
 /// Parameters: the sound system, the id of the group, the volume.
 constexpr uptr kSoundSetPlayerVolume =
@@ -165,14 +165,14 @@ constexpr uptr kSoundGetPlayerVolume =
     GAME_ADDRESS(0, 0, 0x004CF120, 0x004CF118);
 /// Gives the id that the sound system uses for a sound id of the game (a
 /// group of sounds has one). Parameter: the sound id.
-constexpr uptr kSoundGetItemId = GAME_ADDRESS(0, 0, 0x00115904, 0x00115904);
+constexpr uptr kSoundGetItemId = GAME_ADDRESS(0x00115618, 0x00115618, 0x00115904, 0x00115904);
 /// Reads the save file of the game in the save in memory. Parameters: the
 /// save manager, the file, the object of the save, the heap. Returns 0 when it
 /// succeeds.
-constexpr uptr kSaveFileLoad = GAME_ADDRESS(0, 0, 0x0045DCD0, 0x0045DCC8);
+constexpr uptr kSaveFileLoad = GAME_ADDRESS(0x00432074, 0x00432074, 0x0045DCD0, 0x0045DCC8);
 /// Writes the save in memory in the save file of the game. The parameters and
 /// the result are the same as the ones of the read function.
-constexpr uptr kSaveFileSave = GAME_ADDRESS(0, 0, 0x0045DE3C, 0x0045DE34);
+constexpr uptr kSaveFileSave = GAME_ADDRESS(0x004321E0, 0x004321E0, 0x0045DE3C, 0x0045DE34);
 /// Opens a file of the sound archive by its path (a music file).
 constexpr uptr kSoundOpenStreamFile =
     GAME_ADDRESS(0x0031B3B4, 0x0031B3B4, 0x0032FCE8, 0x0032FCE8);
@@ -184,7 +184,7 @@ constexpr uptr kMessageGetString =
 /// context, the number of the text, the number of the text file, the
 /// result). The Message object that this function uses keeps 0 as its
 /// file number. ORAS only.
-constexpr uptr kGetTextOfFile = GAME_ADDRESS(0, 0, 0x00451448, 0x00451440);
+constexpr uptr kGetTextOfFile = GAME_ADDRESS(0x00428B68, 0x00428B68, 0x00451448, 0x00451440);
 constexpr uptr kStringVtable =
     GAME_ADDRESS(0x0059B9F8, 0x0059B9F8, 0x005DE3BC, 0x005DE3BC);
 /// The function of the text boxes that does a tag of a text while the

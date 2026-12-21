@@ -50,10 +50,10 @@ constexpr uptr kGraphicsDrawRect =
 /// The drawing state of the 2D functions above. Its command list (at
 /// +0x9C) is valid only in the parts of the game that draw with it (the
 /// overworld, the battles...): not in the menus of the Pokemon and the Bag.
-constexpr uptr kGraphicsState = GAME_ADDRESS(0, 0, 0x0066E008, 0x0066E008);
+constexpr uptr kGraphicsState = GAME_ADDRESS(0x00625DA8, 0x00625DA8, 0x0066E008, 0x0066E008);
 /// The address of the next command of the current command list.
 constexpr uptr kGraphicsCommandCursor =
-    GAME_ADDRESS(0, 0, 0x0061E0BC, 0x0061E0BC);
+    GAME_ADDRESS(0x005DB3C8, 0x005DB3C8, 0x0061E0BC, 0x0061E0BC);
 /// Returns the width of a text (sys::Graphics::GetTextWidth).
 constexpr uptr kGraphicsGetTextWidth =
     GAME_ADDRESS(0x0038CD68, 0x0038CD68, 0x003A36D8, 0x003A36D8);
@@ -61,20 +61,20 @@ constexpr uptr kGraphicsGetTextWidth =
 /// scene end here, also the draw of the top screen in 3D (one call for each
 /// eye). Arguments: scene, graphics, camera, render target, an int, a bool.
 /// ORAS only (overworld::WorldOverlay).
-constexpr uptr kSceneDraw = GAME_ADDRESS(0, 0, 0x00392098, 0x00392098);
+constexpr uptr kSceneDraw = GAME_ADDRESS(0x0037B54C, 0x0037B54C, 0x00392098, 0x00392098);
 /// Draws a 3D scene for the two eyes at once, with a stereo camera (the top
 /// screen in 3D). It does not call kSceneDraw. Arguments: scene, graphics,
 /// stereo camera, a bool. ORAS only (overworld::WorldOverlay).
 constexpr uptr kSceneStereoDraw = GAME_ADDRESS(0, 0, 0x003896D4, 0x003896D4);
 /// Gives the view matrix and the projection matrix of a camera.
-constexpr uptr kCameraGetMatrices = GAME_ADDRESS(0, 0, 0x004CBDDC, 0x004CBDD4);
+constexpr uptr kCameraGetMatrices = GAME_ADDRESS(0x0049BEF4, 0x0049BEF4, 0x004CBDDC, 0x004CBDD4);
 constexpr uptr kStereoCameraUpdateMatrices =
     GAME_ADDRESS(0x003609A8, 0x003609A8, 0x00377C10, 0x00377C10);
 constexpr uptr kStereoCameraUpdateLookAt =
     GAME_ADDRESS(0x00148FD8, 0x00148FD8, 0x001483DC, 0x001483DC);
 /// Set the position and the target of a camera. The camera of the overworld calls them each frame. XY: not found yet.
-constexpr uptr kCameraSetPosition = GAME_ADDRESS(0, 0, 0x003934DC, 0x003934DC);
-constexpr uptr kCameraSetTarget = GAME_ADDRESS(0, 0, 0x00393530, 0x00393530);
+constexpr uptr kCameraSetPosition = GAME_ADDRESS(0x0037C96C, 0x0037C96C, 0x003934DC, 0x003934DC);
+constexpr uptr kCameraSetTarget = GAME_ADDRESS(0x0037C9C0, 0x0037C9C0, 0x00393530, 0x00393530);
 constexpr uptr kStereoCameraSetProjectionMatrix =
     GAME_ADDRESS(0x0037CE5C, 0x0037CE5C, 0x003939CC, 0x003939CC);
 constexpr uptr kModelPlayAnimation =
@@ -93,7 +93,7 @@ constexpr uptr kChangeDiffuseLightColor =
 /// The function that calculates the matrix of a pane of a 2D layout (a menu
 /// of the game). The game calls it for each pane, one time for each frame,
 /// after the animations and before the drawing. ORAS only.
-constexpr uptr kPaneUpdateMatrix = GAME_ADDRESS(0, 0, 0x0032224C, 0x0032224C);
+constexpr uptr kPaneUpdateMatrix = GAME_ADDRESS(0x0030DE0C, 0x0030DE0C, 0x0032224C, 0x0032224C);
 /// The vtables of the kinds of panes of the 2D layouts. ORAS only.
 constexpr uptr kPaneVtable = GAME_ADDRESS(0, 0, 0x005DBE18, 0x005DBE18);
 constexpr uptr kPictureVtable = GAME_ADDRESS(0, 0, 0x005DBFB4, 0x005DBFB4);
@@ -181,8 +181,8 @@ constexpr uptr kH3dModelSetScale =
 constexpr uptr kH3dModelSetShaderSymbol =
     GAME_ADDRESS(0x003812D0, 0x003812D0, 0x00397BCC, 0x00397BCC);
 /// The vertical field of view of a camera, in radians. ORAS only.
-constexpr uptr kCameraGetFovY = GAME_ADDRESS(0, 0, 0x004CC3B8, 0x004CC3B0);
-constexpr uptr kCameraSetFovY = GAME_ADDRESS(0, 0, 0x00394770, 0x00394770);
+constexpr uptr kCameraGetFovY = GAME_ADDRESS(0x0049C4D0, 0x0049C4D0, 0x004CC3B8, 0x004CC3B0);
+constexpr uptr kCameraSetFovY = GAME_ADDRESS(0x0037DC00, 0x0037DC00, 0x00394770, 0x00394770);
 /// More functions of the 3D models. ORAS only.
 constexpr uptr kH3dModelSetVisible = GAME_ADDRESS(0, 0, 0x00396558, 0x00396558);
 constexpr uptr kH3dModelSetMeshNodeVisible =
@@ -200,21 +200,21 @@ constexpr uptr kH3dModelGetMeshNodeName =
 constexpr uptr kH3dModelIsMeshNodeVisible =
     GAME_ADDRESS(0, 0, 0x004CD260, 0x004CD258);
 constexpr uptr kH3dModelGetMaterialName =
-    GAME_ADDRESS(0, 0, 0x004CD09C, 0x004CD094);
+    GAME_ADDRESS(0x0049D1C0, 0x0049D1C0, 0x004CD09C, 0x004CD094);
 /// The light set of a material (the set of lights that lights the material). ORAS only.
 constexpr uptr kH3dModelSetMaterialLightSet =
-    GAME_ADDRESS(0, 0, 0x003989B0, 0x003989B0);
+    GAME_ADDRESS(0x00381FE4, 0x00381FE4, 0x003989B0, 0x003989B0);
 constexpr uptr kH3dModelGetMaterialLightSet =
     GAME_ADDRESS(0, 0, 0x004CD6D0, 0x004CD6C8);
 /// Makes a directional light and a light set, and adds them to a scene.
 /// Arguments: heap allocator, device allocator, an array of two pointers for
 /// the light and the set, the scene, the calculation group, the light set
 /// number. ORAS only.
-constexpr uptr kCreateSceneLight = GAME_ADDRESS(0, 0, 0x00454364, 0x0045435C);
+constexpr uptr kCreateSceneLight = GAME_ADDRESS(0x0042A8E4, 0x0042A8E4, 0x00454364, 0x0045435C);
 /// Removes the set of lights of a number from a scene (give null as the set),
 /// and removes a node (a light) from the calculation list of a scene. A scene
 /// that keeps a light after the game freed its memory freezes the game. ORAS only.
-constexpr uptr kSceneSetLightSet = GAME_ADDRESS(0, 0, 0x00389FEC, 0x00389FEC);
+constexpr uptr kSceneSetLightSet = GAME_ADDRESS(0x00373590, 0x00373590, 0x00389FEC, 0x00389FEC);
 /// The colors of a light: ambient, diffuse and the two speculars. Each takes a
 /// light and three numbers (red, green, blue). ORAS only.
 constexpr uptr kLightSetAmbient = GAME_ADDRESS(0, 0, 0x00386D78, 0x00386D78);
@@ -238,28 +238,28 @@ constexpr uptr kH3dModelGetBonesName =
     GAME_ADDRESS(0, 0, 0x004CCD6C, 0x004CCD64);
 /// The function that writes the draw commands of one mesh of a model with a
 /// skeleton. Its third argument is the state of the skeleton. ORAS only.
-constexpr uptr kMeshDrawCommand = GAME_ADDRESS(0, 0, 0x004BC8CC, 0x004BC8C4);
+constexpr uptr kMeshDrawCommand = GAME_ADDRESS(0x0048D31C, 0x0048D31C, 0x004BC8CC, 0x004BC8C4);
 /// The vtable of the textures that the game makes while it runs (the textures
 /// of the Pokemon). ORAS only.
 constexpr uptr kH3dDynamicTextureVtable =
-    GAME_ADDRESS(0, 0, 0x005DDC08, 0x005DDC08);
+    GAME_ADDRESS(0x0059B1D0, 0x0059B1D0, 0x005DDC08, 0x005DDC08);
 /// The function that sets the frame of an animation of a layout (this, the
 /// animation, the frame). ORAS only.
 constexpr uptr kLayoutSeekAnimation =
-    GAME_ADDRESS(0, 0, 0x00111AF4, 0x00111AF4);
+    GAME_ADDRESS(0x00111BD4, 0x00111BD4, 0x00111AF4, 0x00111AF4);
 /// The function that applies an animation of a layout to a material (the
 /// animation, the number of the part, the material), and the function that
 /// updates a texture of a material after the change. ORAS only.
 constexpr uptr kLayoutPlayMaterialAnimation =
-    GAME_ADDRESS(0, 0, 0x003217A4, 0x003217A4);
-constexpr uptr kLayoutRefreshImage = GAME_ADDRESS(0, 0, 0x00325A64, 0x00325A64);
+    GAME_ADDRESS(0x0030D364, 0x0030D364, 0x003217A4, 0x003217A4);
+constexpr uptr kLayoutRefreshImage = GAME_ADDRESS(0x003115D0, 0x003115D0, 0x00325A64, 0x00325A64);
 /// The function that gives an image of a layout resource (a texture), and the
 /// function that makes a texture of a BCLIM image in memory. ORAS only.
-constexpr uptr kLayoutGetImage = GAME_ADDRESS(0, 0, 0x004C8FF8, 0x004C8FF0);
-constexpr uptr kLayoutMakeImage = GAME_ADDRESS(0, 0, 0x00134AD8, 0x00134AD8);
+constexpr uptr kLayoutGetImage = GAME_ADDRESS(0x0049959C, 0x0049959C, 0x004C8FF8, 0x004C8FF0);
+constexpr uptr kLayoutMakeImage = GAME_ADDRESS(0x00135594, 0x00135594, 0x00134AD8, 0x00134AD8);
 /// The function that removes a model from a scene (the game calls it before it
 /// destroys the model). ORAS only.
-constexpr uptr kSceneRemoveModel = GAME_ADDRESS(0, 0, 0x003917D0, 0x003917D0);
+constexpr uptr kSceneRemoveModel = GAME_ADDRESS(0x0037AC84, 0x0037AC84, 0x003917D0, 0x003917D0);
 constexpr uptr kH3dModelDestroy =
     GAME_ADDRESS(0x003843B0, 0x003843B0, 0x0039AED4, 0x0039AED4);
 

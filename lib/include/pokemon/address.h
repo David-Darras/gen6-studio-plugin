@@ -82,12 +82,12 @@ constexpr uptr kGetIconFile = GAME_ADDRESS(0, 0, 0x0041ECA0, 0x0041EC98);
 constexpr uptr kGetPictureFile = GAME_ADDRESS(0, 0, 0x004583E8, 0x004583E0);
 /// The function that changes an icon with a palette into pixels, with a work
 /// buffer: the image, the buffer and its size. XY: not known.
-constexpr uptr kExpandIcon = GAME_ADDRESS(0, 0, 0x0034FC18, 0x0034FC18);
+constexpr uptr kExpandIcon = GAME_ADDRESS(0x00339BBC, 0x00339BBC, 0x0034FC18, 0x0034FC18);
 /// The same, with darker colors: the Pokédex. XY: not known.
 constexpr uptr kExpandDarkIcon = GAME_ADDRESS(0, 0, 0x0034FDA8, 0x0034FDA8);
 /// The same, with a work buffer of a heap, for the screens that draw an icon
 /// on a 3D model: the image and the heap. XY: not known.
-constexpr uptr kExpandModelIcon = GAME_ADDRESS(0, 0, 0x00139D60, 0x00139D60);
+constexpr uptr kExpandModelIcon = GAME_ADDRESS(0x0013A7C4, 0x0013A7C4, 0x00139D60, 0x00139D60);
 constexpr uptr kGetDefaultNickname =
     GAME_ADDRESS(0x0014F500, 0x0014F500, 0x00139E40, 0x00139E40);
 constexpr uptr kSetAbilityName =
@@ -109,7 +109,7 @@ constexpr uptr kMoveDataTable =
     GAME_ADDRESS(0x005E8EB0, 0x005E8EB0, 0x0062B3A0, 0x0062B3A0);
 /// The move data that the game keeps: a pointer to the buffer of the last move
 /// (offset 4) and a pointer to the cache (offset 8). XY: not known.
-constexpr uptr kMoveDataCache = GAME_ADDRESS(0, 0, 0x00617A6C, 0x00617A6C);
+constexpr uptr kMoveDataCache = GAME_ADDRESS(0x005D4C88, 0x005D4C88, 0x00617A6C, 0x00617A6C);
 /// XY: not verified (2 calls).
 constexpr uptr kCreatePokemon =
     GAME_ADDRESS(0x004424C4, 0x004424C4, 0x0046FE4C, 0x0046FE44);
@@ -135,7 +135,7 @@ constexpr uptr kDayCareUpdate = GAME_ADDRESS(0, 0, 0x007111F8, 0x007111F8);
 constexpr uptr kGetTrainingFriendship =
     GAME_ADDRESS(0, 0, 0x004D2254, 0x004D224C);
 /// True for an egg (the second parameter 0: only a legal egg). XY: not found yet.
-constexpr uptr kIsEgg = GAME_ADDRESS(0, 0, 0x004D302C, 0x004D3024);
+constexpr uptr kIsEgg = GAME_ADDRESS(0x004A30DC, 0x004A30DC, 0x004D302C, 0x004D3024);
 constexpr uptr kEggGeneration = GAME_ADDRESS(0, 0, 0x00711364, 0x00711364);
 constexpr uptr kDayCareMaxExp =
     GAME_ADDRESS(0x00438DBC, 0x00438DBC, 0x00465A3C, 0x00465A34);
@@ -156,8 +156,8 @@ constexpr uptr kItemDataInitialize =
 /// check (a Pokémon, an item, a move, the heap) and the effect (a Pokémon, an
 /// item, a move, the place, the helper of the Poké Assist power, the heap).
 /// ORAS only.
-constexpr uptr kItemRecoverCheck = GAME_ADDRESS(0, 0, 0x0046DCA0, 0x0046DC98);
-constexpr uptr kItemRecover = GAME_ADDRESS(0, 0, 0x0046CE74, 0x0046CE6C);
+constexpr uptr kItemRecoverCheck = GAME_ADDRESS(0x004404DC, 0x004404DC, 0x0046DCA0, 0x0046DC98);
+constexpr uptr kItemRecover = GAME_ADDRESS(0x0043F778, 0x0043F778, 0x0046CE74, 0x0046CE6C);
 /// The function of the Bag (a CRO) that makes the HP bar count up after a
 /// medicine: the Bag object, the counter, the new HP, the maximum HP and the
 /// place of the Pokémon. ORAS only.
@@ -167,9 +167,9 @@ constexpr uptr kBagHpBarStep = GAME_ADDRESS(0, 0, 0x00704AD8, 0x00704AD8);
 constexpr uptr kItemIconTable = GAME_ADDRESS(0, 0, 0x0057C648, 0x0057C648);
 /// The three places in the game code that hold the address of the table of the
 /// item icons. ORAS only.
-constexpr uptr kItemIconTableUser1 = GAME_ADDRESS(0, 0, 0x0041E520, 0x0041E518);
-constexpr uptr kItemIconTableUser2 = GAME_ADDRESS(0, 0, 0x0041E5A8, 0x0041E5A0);
-constexpr uptr kItemIconTableUser3 = GAME_ADDRESS(0, 0, 0x0041E744, 0x0041E73C);
+constexpr uptr kItemIconTableUser1 = GAME_ADDRESS(0x003FB54C, 0x003FB54C, 0x0041E520, 0x0041E518);
+constexpr uptr kItemIconTableUser2 = GAME_ADDRESS(0x003FB5D4, 0x003FB5D4, 0x0041E5A8, 0x0041E5A0);
+constexpr uptr kItemIconTableUser3 = GAME_ADDRESS(0x003FB770, 0x003FB770, 0x0041E744, 0x0041E73C);
 constexpr uptr kItemDataGetParam =
     GAME_ADDRESS(0x004A3D3C, 0x004A3D3C, 0x004D3C8C, 0x004D3C84);
 constexpr uptr kLoadEvolutionTable =
@@ -194,18 +194,18 @@ constexpr uptr kGetMegaEvolvedFormNo =
     GAME_ADDRESS(0, 0, 0x004D09F0, 0x004D09E8);
 /// Returns the first block of the data of a Pokémon (the data, 0). The
 /// byte at +21 has the gender in the bits 1 and 2 and the form in the 5 high bits.
-constexpr uptr kAccessorGetBlock = GAME_ADDRESS(0, 0, 0x0016BC00, 0x0016BC00);
+constexpr uptr kAccessorGetBlock = GAME_ADDRESS(0x0016B57C, 0x0016B57C, 0x0016BC00, 0x0016BC00);
 constexpr uptr kCoreDataGetSpecies = GAME_ADDRESS(0, 0, 0x00153310, 0x00153310);
-constexpr uptr kCoreDataGetItem = GAME_ADDRESS(0, 0, 0x004D309C, 0x004D3094);
+constexpr uptr kCoreDataGetItem = GAME_ADDRESS(0x004A314C, 0x004A314C, 0x004D309C, 0x004D3094);
 /// Returns true when the Pokémon knows a move (the Pokémon, the move).
-constexpr uptr kCoreDataHasMove = GAME_ADDRESS(0, 0, 0x004D3484, 0x004D347C);
+constexpr uptr kCoreDataHasMove = GAME_ADDRESS(0x004A3534, 0x004A3534, 0x004D3484, 0x004D347C);
 /// Returns the ability of the data of a Pokémon (the data is at +12 of the
 /// Pokémon).
 constexpr uptr kPokemonDataGetAbility =
-    GAME_ADDRESS(0, 0, 0x004D193C, 0x004D1934);
+    GAME_ADDRESS(0x004A1978, 0x004A1978, 0x004D193C, 0x004D1934);
 constexpr uptr kSpeciesBound[] = {
     GAME_ADDRESS(0, 0, 0x00168868, 0x00168868), GAME_ADDRESS(0, 0, 0x003B0ACC, 0x003B0ACC),
-    GAME_ADDRESS(0, 0, 0x003B0C14, 0x003B0C14), GAME_ADDRESS(0, 0, 0x00139FB4, 0x00139FB4)};
+    GAME_ADDRESS(0x00399D48, 0x00399D48, 0x003B0C14, 0x003B0C14), GAME_ADDRESS(0, 0, 0x00139FB4, 0x00139FB4)};
 constexpr uptr kResetMegaEvolution =
     GAME_ADDRESS(0x00441778, 0x00441778, 0x0046F204, 0x0046F1FC);
 constexpr uptr kScriptCreatePokemon =
@@ -229,7 +229,7 @@ constexpr uptr kUpdateRuntimeData =
 constexpr uptr kInitializePokemon =
     GAME_ADDRESS(0x0039ECEC, 0x0039ECEC, 0x0011F754, 0x0011F754);
 constexpr uptr kCreateCoreDataFromDescriptor =
-    GAME_ADDRESS(0, 0, 0x0014EF94, 0x0014EF94);
+    GAME_ADDRESS(0x0014F994, 0x0014F994, 0x0014EF94, 0x0014EF94);
 constexpr uptr kBattleCheckPokemonCaptured =
     GAME_ADDRESS(0x006DA3E4, 0x006DA3E4, 0x007247C8, 0x007247C8);
 constexpr uptr kTechnicalMachineMoveTable =
@@ -284,21 +284,21 @@ constexpr uptr kUtilsFromBallIdToItemId =
 /// data, the model and the heap; move the motion forward one frame; copy the
 /// bones of the motion to a model; make a block of memory in a game heap.
 constexpr uptr kMotionVtable = GAME_ADDRESS(0, 0, 0x005DED60, 0x005DED60);
-constexpr uptr kMotionInitialize = GAME_ADDRESS(0, 0, 0x003C0CB4, 0x003C0CB4);
+constexpr uptr kMotionInitialize = GAME_ADDRESS(0x003A9E84, 0x003A9E84, 0x003C0CB4, 0x003C0CB4);
 constexpr uptr kMotionUpdate = GAME_ADDRESS(0, 0, 0x003BFCBC, 0x003BFCBC);
 constexpr uptr kMotionApplyToModel = GAME_ADDRESS(0, 0, 0x003BED24, 0x003BED24);
 constexpr uptr kMotionIsAvailable = GAME_ADDRESS(0, 0, 0x003ADDB0, 0x003ADDB0);
 constexpr uptr kHeapNew = GAME_ADDRESS(0, 0, 0x001235A8, 0x001235A8);
 /// Plays the cry of a Pokémon. Arguments: the voice (0), the species, the form,
 /// the kind of cry (0), and true for a cry in 3D. ORAS only.
-constexpr uptr kPlayCry = GAME_ADDRESS(0, 0, 0x004500C8, 0x004500C0);
+constexpr uptr kPlayCry = GAME_ADDRESS(0x00427988, 0x00427988, 0x004500C8, 0x004500C0);
 /// Reads the two files of a cry for a voice player: the player, the file of
 /// the sequence, the file of the wave archive and a heap. kPlayCry calls it.
 /// ORAS only.
-constexpr uptr kLoadCryFiles = GAME_ADDRESS(0, 0, 0x0044CC80, 0x0044CC78);
+constexpr uptr kLoadCryFiles = GAME_ADDRESS(0x00424794, 0x00424794, 0x0044CC80, 0x0044CC78);
 /// The voice players of the game: the number of players is at +12 of the first
 /// address, and the second address is the array of players. ORAS only.
-constexpr uptr kVoiceManager = GAME_ADDRESS(0, 0, 0x005F4F88, 0x005F4F88);
+constexpr uptr kVoiceManager = GAME_ADDRESS(0x005B20E8, 0x005B20E8, 0x005F4F88, 0x005F4F88);
 constexpr uptr kVoicePlayers = GAME_ADDRESS(0, 0, 0x00630F2C, 0x00630F2C);
 
 } // namespace address

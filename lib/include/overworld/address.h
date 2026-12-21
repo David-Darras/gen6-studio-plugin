@@ -73,13 +73,13 @@ constexpr uptr kZoneNumberCheck1 = GAME_ADDRESS(0, 0, 0x003D9A34, 0x003D9A30);
 constexpr uptr kZoneNumberCheck2 = GAME_ADDRESS(0, 0, 0x003D9CB8, 0x003D9CB4);
 /// The table of the script that each map loads when the player comes in: one
 /// number for each map of the game, 536 of them (ORAS only).
-constexpr uptr kZoneScriptTable = GAME_ADDRESS(0, 0, 0x00587D74, 0x00587D74);
+constexpr uptr kZoneScriptTable = GAME_ADDRESS(0x00548CE8, 0x00548CE8, 0x00587D74, 0x00587D74);
 /// The two words of the code that hold the address of kZoneScriptTable (ORAS
 /// only).
 constexpr uptr kZoneScriptTableRef1 =
-    GAME_ADDRESS(0, 0, 0x003FB6EC, 0x003FB6E4);
+    GAME_ADDRESS(0x003DB580, 0x003DB580, 0x003FB6EC, 0x003FB6E4);
 constexpr uptr kZoneScriptTableRef2 =
-    GAME_ADDRESS(0, 0, 0x003FFA58, 0x003FFA50);
+    GAME_ADDRESS(0x003DF9CC, 0x003DF9CC, 0x003FFA58, 0x003FFA50);
 /// In the code of the field module: the call that stops the game when a map
 /// block has less than 7 files at the time the game starts to build it.
 constexpr uptr kMapBlockFileCountCheck =
@@ -124,7 +124,7 @@ constexpr uptr kCallStaticEncounter =
 constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0, 0, 0x003DA0A0, 0x003DA09C);
 /// Starts a script of the game as an event (game manager, script id, the
 /// character that talks or null, then four parameters). ORAS only.
-constexpr uptr kStartScript = GAME_ADDRESS(0, 0, 0x003DC118, 0x003DC114);
+constexpr uptr kStartScript = GAME_ADDRESS(0x003BEBBC, 0x003BEBBC, 0x003DC118, 0x003DC114);
 constexpr uptr kTradePokemon =
     GAME_ADDRESS(0x0073D180, 0x0073D180, 0x0074AC64, 0x0074AC64);
 constexpr uptr kFlyCheck = GAME_ADDRESS(0, 0, 0x003EF8CC, 0x003EF8C4);
@@ -141,7 +141,7 @@ constexpr uptr kPartyGetMember = GAME_ADDRESS(0, 0, 0x006F3B30, 0x006F3B30);
 
 constexpr uptr kBerryTreeLocationTable =
     GAME_ADDRESS(0, 0, 0x007E4458, 0x007E4458);
-constexpr uptr kBerryIdTable = GAME_ADDRESS(0, 0, 0x005A695C, 0x005A695C);
+constexpr uptr kBerryIdTable = GAME_ADDRESS(0x0056797C, 0x0056797C, 0x005A695C, 0x005A695C);
 constexpr uptr kBerryDefaultTable = GAME_ADDRESS(0, 0, 0x0058C84C, 0x0058C84C);
 /// The training bags of Super Training: 27 records of 12 bytes (the first one is empty).
 constexpr uptr kTrainingBagTable = GAME_ADDRESS(0, 0, 0x007ED088, 0x007ED088);
