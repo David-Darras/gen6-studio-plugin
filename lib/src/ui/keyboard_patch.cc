@@ -26,6 +26,7 @@
 #include <cstring>
 #include "ui/log.h"
 #include "core/hook.h"
+#include "core/module.h"
 #include "core/text/text_tags.h"
 #include "core/utils.h"
 #include "system/native/controller.h"
@@ -44,32 +45,10 @@ core::Hook<void(uptr, u32, bool, u32)> update_keys_hook;
 /// the module.
 constexpr char kKeyboardClassName[] = "N3app8strinput4ProcE";
 
-/// The modules of the game are in this part of the memory.
-constexpr uptr kModuleMemoryStart = 0x00600000;
-constexpr uptr kModuleMemoryEnd = 0x00900000;
-
-// Returns true when the process can read `size` bytes at `address`.
-bool CanRead(uptr address, u32 size) {
-  if (address < kModuleMemoryStart || address + size > kModuleMemoryEnd) {
-    return false;
-  }
-  MemInfo info;
-  PageInfo page;
-  if (R_FAILED(svcQueryMemory(&info, &page, address))) return false;
-  if ((info.perm & MEMPERM_READ) == 0) return false;
-  return address + size <= info.base_addr + info.size;
-}
-
-// Returns true when the vtable belongs to the class of the keyboard. The type
-// information is just before the first function of the vtable.
+// Returns true when the vtable belongs to the class of the keyboard.
 bool HasKeyboardClassName(uptr vtable) {
-  if ((vtable & 3) != 0 || !CanRead(vtable - 4, 4)) return false;
-  const uptr type_info = *reinterpret_cast<const u32*>(vtable - 4);
-  if ((type_info & 3) != 0 || !CanRead(type_info, 8)) return false;
-  const uptr name = *reinterpret_cast<const u32*>(type_info + 4);
-  if (!CanRead(name, sizeof(kKeyboardClassName))) return false;
-  return memcmp(reinterpret_cast<const char*>(name), kKeyboardClassName,
-                sizeof(kKeyboardClassName)) == 0;
+  return core::Module::HasClassName(vtable, kKeyboardClassName,
+                                    sizeof(kKeyboardClassName));
 }
 
 // Returns true when the keyboard offers the character: a letter of the font
@@ -109,7 +88,7 @@ bool KeyboardPatch::Locate(uptr vtable) {
   bool is_keyboard = HasKeyboardClassName(vtable);
   if (!is_keyboard && vtable == address::kKeyboardVtable) {
     // The type information is not readable: trust the usual place.
-    is_keyboard = !CanRead(vtable - 4, 4);
+    is_keyboard = !core::Module::CanRead(vtable - 4, 4);
   }
   if (!is_keyboard) return false;
 

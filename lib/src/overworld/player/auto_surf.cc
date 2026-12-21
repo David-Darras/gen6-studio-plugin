@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/player/auto_surf.h"
+#include "core/module.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"
 #include "overworld/address.h"
@@ -52,7 +53,7 @@ u32 AutoSurf::CheckPushEventHook(uptr player, uptr event_manager,
   if (handled || !GetInstance().is_enabled) return handled;
 
   const u32 facing = core::GameFunction<u32(uptr)>::Call(
-      address::kMoveModelGetFacing, READ32(player + kPlayerModel));
+      core::Module::Field().Real(address::kMoveModelGetFacing), READ32(player + kPlayerModel));
   if (*(const u16*)(request + kRequestKeyDirection) != facing) return 0;
   if (core::GameFunction<u32(uptr, u32)>::Call(
       address::kPlayerIsSwimOn, player, facing) == 0) {
@@ -63,10 +64,10 @@ u32 AutoSurf::CheckPushEventHook(uptr player, uptr event_manager,
   const uptr party =
       READ32(READ32(game_manager + kGameManagerGameData) + kGameDataParty);
   const uptr mount = core::GameFunction<uptr(uptr, u32)>::Call(
-      address::kPartyGetMember, party, 0);
+      core::Module::Field().Real(address::kPartyGetMember), party, 0);
 
   core::GameFunction<void(uptr, uptr, uptr, bool)>::Call(
-      address::kPlayerCallSwimOnEvent, player,
+      core::Module::Field().Real(address::kPlayerCallSwimOnEvent), player,
       READ32(game_manager + kGameManagerEventManager), mount, false);
   return 1;
 }

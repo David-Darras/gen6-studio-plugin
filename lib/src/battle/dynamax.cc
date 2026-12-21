@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/dynamax.h"
+#include "core/module.h"
 
 #include "battle/address.h"
 #include "battle/constant/listener_source.h"
@@ -425,7 +426,7 @@ void SelectUpdateHook(uptr self) {
   const u32 panes[3] = {kPaneReady, kPaneBright, kPaneOff};
   for (u32 pane : panes) {
     core::GameFunction<void(uptr, uptr, u32, bool)>::Call(
-        address::kSetPaneVisibility, self + 4, READ32(self + 0xF4), pane,
+        core::Module::Battle().Real(address::kSetPaneVisibility), self + 4, READ32(self + 0xF4), pane,
         pane == shown);
   }
   // A new turn starts when the move choice waits for the player.

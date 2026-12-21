@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/overworld.h"
+#include "core/module.h"
 #include "battle/patch/battle.h"
 #include "core/hook.h"
 #include "core/patch/audio/music_files.h"
@@ -49,7 +50,7 @@ void Overworld::Initialize() {
 }
 
 void Overworld::PatchLoad() {
-  MEMORY_SCOPE(sys::address::kMemoryRegionCro, 0xF1000);
+  MEMORY_SCOPE(core::Module::Field().Real(sys::address::kMemoryRegionCro), 0xF1000);
   auto& feat = GetInstance();
   feat.on_overworld_load.Emit();
   battle::Battle::ApplyPermadeath();
@@ -59,8 +60,8 @@ void Overworld::PatchLoad() {
   FixedPokemon::Update();
   FieldMove::PatchFlyCheck();
 
-  if (address::kSimulateButtonPress) {
-    ARM_NOP(address::kSimulateButtonPress);
+  if (core::Module::Field().Real(address::kSimulateButtonPress)) {
+    ARM_NOP(core::Module::Field().Real(address::kSimulateButtonPress));
   }
 }
 

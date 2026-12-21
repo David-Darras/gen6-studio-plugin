@@ -24,6 +24,7 @@
  */
 
 #include "overworld/patch/wild/fixed_pokemon.h"
+#include "core/module.h"
 
 #include "core/text/line_reader.h"
 #include "core/memory.h"
@@ -143,8 +144,8 @@ void FixedPokemon::Update() {
 #ifdef GAME_ORAS
   // The tables are in the data of the overworld: they exist, and they start
   // again with the values of the game, each time that the overworld loads.
-  MEMORY_SCOPE(pokemon::address::kStaticEncounterTable, 0x2000);
-  MEMORY_SCOPE(pokemon::address::kGiftPokemonTable, 0x2000);
+  MEMORY_SCOPE(core::Module::Field().Real(pokemon::address::kStaticEncounterTable), 0x2000);
+  MEMORY_SCOPE(core::Module::Field().Real(pokemon::address::kGiftPokemonTable), 0x2000);
   ReadEncounters();
   ReadGifts();
 #endif

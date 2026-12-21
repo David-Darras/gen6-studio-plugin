@@ -25,6 +25,7 @@
 #include "core/patch/process_patch.h"
 #include "battle/patch/battle.h"
 #include "core/hook.h"
+#include "core/module.h"
 #include "core/text/text_tags.h"
 #include "overworld/patch/overworld.h"
 #include "ui/patch/app_status.h"
@@ -75,6 +76,9 @@ void ProcessPatch::OnLoad(uptr vtable) {
   auto& feat = GetInstance();
   feat.on_process_load.Emit(vtable);
   ui::NewGame::OnProcessLoad(vtable);
+
+  // Find the battle and overworld modules before the hooks of their processes.
+  core::Module::OnProcessLoad(vtable);
 
   // The keyboard module is not always at the same address: the game loads it
   // where there is room. The keyboard is found by the name of its class.

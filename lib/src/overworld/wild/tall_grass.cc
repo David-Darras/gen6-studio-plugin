@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/wild/tall_grass.h"
+#include "core/module.h"
 
 #include <cmath>
 #include <cstring>
@@ -125,7 +126,7 @@ bool TallGrass::LoadResources() {
   for (u32 i = 0; i < kKindCount; i++) {
     ctx.resources_[i] = core::GameFunction<renderer::H3dResource *(void*,
                                                                    u32)>::Call(
-        address::kGetResidentModel, models, kGrassModelIndex[i]);
+        core::Module::Field().Real(address::kGetResidentModel), models, kGrassModelIndex[i]);
     if (ctx.resources_[i] == nullptr) {
       ui::Log::Print(u"tall grass: model %u is not in the game", i);
       are_models_missing = true;
@@ -728,7 +729,7 @@ void TallGrass::UpdateBattles() {
 
 void TallGrass::StartBattle() {
 #ifdef GAME_ORAS
-  if (!address::kCallStaticEncounter) return;
+  if (!core::Module::Field().Real(address::kCallStaticEncounter)) return;
   // The Pokémon of the grass of this zone.
   PokeInfoOnAction places[12];
   const u32 count = WildEncounter::GetGrassTable(
@@ -747,7 +748,7 @@ bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
                                 ShinyRoll shiny, s32 background, s32 ground) {
 #ifdef GAME_ORAS
   auto& ctx = GetInstance();
-  if (!address::kCallStaticEncounter) return false;
+  if (!core::Module::Field().Real(address::kCallStaticEncounter)) return false;
 
   constexpr StaticEncounterId kLent = StaticEncounterId::kWurmple;
   StaticEncounter& row = StaticEncounter::GetInstance(kLent);
@@ -777,7 +778,7 @@ bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
   const bool was_randomizing = randomizer.randomize_species;
   randomizer.randomize_species = false;
   core::GameFunction<s32(core::GameManager*, StaticEncounterId, u32, s32)>::Call(
-      address::kCallStaticEncounter, &core::GameManager::GetInstance(), kLent,
+      core::Module::Field().Real(address::kCallStaticEncounter), &core::GameManager::GetInstance(), kLent,
       0, -1);
   randomizer.randomize_species = was_randomizing;
   RemoveModelsBeforeBattle();

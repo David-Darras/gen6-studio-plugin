@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/wild/gift_pokemon.h"
+#include "core/module.h"
 #include "core/hook.h"
 #include "pokemon/native/gift_pokemon_data.h"
 #include "pokemon/native/species_data.h"
@@ -48,7 +49,7 @@ s32 GiftPokemon::AddPokemonWithoutRandomizer(u32* a1, u32* a2) {
     return script_add_pokemon_to_team_hook(a1, a2);
   }
   return core::GameFunction<s32(u32*, u32*)>::Call(
-      pokemon::address::kScriptAddPokemonToTeam, a1, a2);
+      core::Module::Field().Real(pokemon::address::kScriptAddPokemonToTeam), a1, a2);
 }
 
 void GiftPokemon::RandomizeSpecies(u32 idx) {

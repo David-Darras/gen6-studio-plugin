@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/choreography/move_choreography.h"
+#include "core/module.h"
 #include "battle/patch/battle.h"
 #include "battle/patch/dynamax.h"
 #include "battle/patch/choreography/ground.h"
@@ -276,18 +277,18 @@ void Battle::PatchLoad() {
     // The Run command. Each word has the instruction of the game when the setting is off.
     const auto& run = GetInstance();
     // Trainer: the branch goes to the test of the trapping abilities, not to the message.
-    ARM_BEQ(address::kRunTrainerBranch, run.escape_from_trainers ? 19 : 2);
+    ARM_BEQ(core::Module::Battle().Real(address::kRunTrainerBranch), run.escape_from_trainers ? 19 : 2);
     // "cmp r0, r0": no trapping ability or move stops the player.
     if (run.always_escape_wild) {
-      ARM_CMP_REG(address::kRunTrapCompare, 0, 0);
+      ARM_CMP_REG(core::Module::Battle().Real(address::kRunTrapCompare), 0, 0);
     } else {
-      ARM_CMP(address::kRunTrapCompare, 0, 5);
+      ARM_CMP(core::Module::Battle().Real(address::kRunTrapCompare), 0, 5);
     }
     // "cmn r0, #1": the chance of running away is never tested.
     if (run.always_escape_wild) {
-      ARM_CMN(address::kRunChanceCompare, 0, 1);
+      ARM_CMN(core::Module::Battle().Real(address::kRunChanceCompare), 0, 1);
     } else {
-      ARM_CMP(address::kRunChanceCompare, 0, 0);
+      ARM_CMP(core::Module::Battle().Real(address::kRunChanceCompare), 0, 0);
     }
   }
 #endif
@@ -296,9 +297,9 @@ void Battle::PatchLoad() {
   feat.modes = feat.next_modes;
   feat.next_modes = 0;
   if (feat.no_items || feat.HasMode(TrainerMode::kNoBagItems)) {
-    WRITE8(address::kMenuEntryHpPp, 2);
-    WRITE8(address::kMenuEntryStatus, 2);
-    WRITE8(address::kMenuEntryBattle, 2);
+    WRITE8(core::Module::Battle().Real(address::kMenuEntryHpPp), 2);
+    WRITE8(core::Module::Battle().Real(address::kMenuEntryStatus), 2);
+    WRITE8(core::Module::Battle().Real(address::kMenuEntryBattle), 2);
   }
 
   if (feat.same_ratio_for_all_pokeball) {
@@ -314,13 +315,13 @@ void Battle::PatchLoad() {
 
   // Only the limits go away: a Pokemon still needs its Mega Stone.
   if (feat.no_mega_restriction) {
-    ARM_NOP(address::kMegaUsedByOpponent);
+    ARM_NOP(core::Module::Battle().Real(address::kMegaUsedByOpponent));
     // r0 = 0: no Mega Evolution was used.
-    ARM_MOV(address::kMegaButtonUsedCall, 0, 0);
+    ARM_MOV(core::Module::Battle().Real(address::kMegaButtonUsedCall), 0, 0);
 
     if (feat.several_megas_per_turn) {
-      ARM_NOP(address::kMegaChosenThisTurn);
-      ARM_NOP(address::kMegaButtonTurnBranch);
+      ARM_NOP(core::Module::Battle().Real(address::kMegaChosenThisTurn));
+      ARM_NOP(core::Module::Battle().Real(address::kMegaButtonTurnBranch));
     }
   }
 }

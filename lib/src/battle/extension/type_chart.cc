@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/extension/type_chart.h"
+#include "core/module.h"
 #include <cstring>
 #include "battle/address.h"
 #include "battle/patch/extension/game_extension.h"
@@ -142,7 +143,7 @@ void TypeChart::PatchLoad() {
 }
 
 TypeChart::Row* TypeChart::GetTable() {
-  return reinterpret_cast<Row*>(address::kTypeChart);
+  return reinterpret_cast<Row*>(core::Module::Battle().Real(address::kTypeChart));
 }
 
 void TypeChart::Set(TypeId attacking_type, TypeId defending_type,

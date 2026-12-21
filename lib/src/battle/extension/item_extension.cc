@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/extension/item_extension.h"
+#include "core/module.h"
 #include "core/data_folder.h"
 
 #include "battle/address.h"
@@ -243,8 +244,8 @@ u32 ItemExtension::ResolveTextFile(u32 file_id) {
 // number to 1024 (CMP R0, #0x400).
 void ItemExtension::PatchBattleLoad() {
 #ifdef GAME_ORAS
-  ARM_CMP(address::kItemLimitCheck1, 0, 1024);
-  ARM_CMP(address::kItemLimitCheck2, 0, 1024);
+  ARM_CMP(core::Module::Battle().Real(address::kItemLimitCheck1), 0, 1024);
+  ARM_CMP(core::Module::Battle().Real(address::kItemLimitCheck2), 0, 1024);
 #endif
 }
 

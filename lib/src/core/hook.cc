@@ -23,6 +23,7 @@
 #include "core/hook.h"
 
 #include "core/memory.h"
+#include "core/module.h"
 
 namespace core {
 namespace {
@@ -41,6 +42,7 @@ HookBase* HookBase::first_ = nullptr;
 
 HookBase::HookBase(u32 address, u32 function, bool has_process, uptr process)
     : address_(address),
+      usual_address_(address),
       function_(function),
       process_(process),
       has_process_(has_process),
@@ -60,6 +62,7 @@ void HookBase::Install(u32 address, u32 function, bool has_process,
   if (address == 0) return; // The address is not known for this game yet.
   if (is_enabled_) return;
   address_ = address;
+  usual_address_ = address;
   function_ = function;
   has_process_ = has_process;
   process_ = process;
@@ -128,7 +131,17 @@ void HookBase::OnProcessLoad(uptr vtable) {
   // An unknown vtable reads 0. It never matches.
   if (vtable == 0) return;
   for (HookBase* hook = first_; hook != nullptr; hook = hook->next_) {
-    if (hook->has_process_ && hook->process_ == vtable) hook->Enable(true);
+    if (!hook->has_process_) continue;
+    // The process of a module of the plugin is known by its class, wherever the
+    // game put the module: the hook follows the module.
+    Module* module = Module::FindByUsualVtable(hook->process_);
+    if (module != nullptr) {
+      if (module->real_vtable() != vtable) continue;
+      hook->Relocate(module->Real(hook->usual_address_));
+      hook->Enable(true);
+    } else if (hook->process_ == vtable) {
+      hook->Enable(true);
+    }
   }
 }
 

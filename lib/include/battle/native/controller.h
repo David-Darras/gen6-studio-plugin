@@ -25,6 +25,7 @@
 #pragma once
 
 #include "common.h"
+#include "core/module.h"
 #include "battle/constant/mutation_kind.h"
 #include "battle/constant/mutation_message.h"
 #include "battle/constant/weather.h"
@@ -43,27 +44,27 @@ public:
   /// Makes a mutation. Cast it to its structure, fill it, then call Apply().
   INLINE Mutation* Create(MutationKind kind, UID owner) {
     return core::GameFunction<Mutation*(Controller*, MutationKind, UID)>::Call(
-        address::kControllerCreateMutation, this, kind, owner);
+        core::Module::Battle().Real(address::kControllerCreateMutation), this, kind, owner);
   }
 
   /// Applies a mutation: the battle changes, with its animations and messages.
   INLINE void Apply(Mutation* mutation) {
     core::GameFunction<void(Controller*, Mutation*)>::Call(
-        address::kControllerApplyMutation, this, mutation);
+        core::Module::Battle().Real(address::kControllerApplyMutation), this, mutation);
   }
 
   /// Sets the text of a message.
   STATIC_INLINE void SetMessage(Message* message, u8 p0,
                                 MutationMessageId id) {
     core::GameFunction<void(Message*, u8, MutationMessageId)>::Call(
-        address::kControllerSetMessage, message, p0, id);
+        core::Module::Battle().Real(address::kControllerSetMessage), message, p0, id);
   }
 
   /// Fills a value of a message.
   STATIC_INLINE void FillMessageSlot(Message* message, u8 p0,
                                      MutationMessageId id) {
     core::GameFunction<void(Message*, u8, MutationMessageId)>::Call(
-        address::kControllerFillMessageSlot, message, p0, id);
+        core::Module::Battle().Real(address::kControllerFillMessageSlot), message, p0, id);
   }
 
   /// The number of positions on the field (the value of "no position" too).
@@ -74,7 +75,7 @@ public:
   INLINE u8 GetFrontPosition(UID uid) {
     if (address::kControllerGetFrontPosition == 0) return kPositionCount;
     return core::GameFunction<u8(Controller*, u8)>::Call(
-        address::kControllerGetFrontPosition, this, uid.value);
+        core::Module::Battle().Real(address::kControllerGetFrontPosition), this, uid.value);
   }
 
   /// Writes the ids of the foes next to a position (at most kPositionCount
@@ -86,7 +87,7 @@ public:
     // The area of the foes is 1, in the high byte of the value.
     constexpr u32 kFoeArea = 1 << 8;
     return core::GameFunction<u8(Controller*, u32, u8*)>::Call(
-        address::kControllerListArea, this, kFoeArea | position, ids);
+        core::Module::Battle().Real(address::kControllerListArea), this, kFoeArea | position, ids);
   }
 
   /// Writes the ids of all the Pokémon on the field (at most kPositionCount
@@ -99,7 +100,7 @@ public:
     // The area "all the field" is 8, in the high byte of the value.
     constexpr u32 kFullFieldArea = 8 << 8;
     return core::GameFunction<u8(Controller*, u32, u8*)>::Call(
-        address::kControllerListArea, this, kFullFieldArea | position, ids);
+        core::Module::Battle().Real(address::kControllerListArea), this, kFullFieldArea | position, ids);
   }
 
   /// True when this plugin knows the address of GetFieldWeather().
@@ -110,13 +111,13 @@ public:
   /// Returns the weather of the field. Call HasFieldWeather() first.
   INLINE Weather GetFieldWeather() {
     return core::GameFunction<Weather(Controller*)>::Call(
-        address::kControllerGetFieldWeather, this);
+        core::Module::Battle().Real(address::kControllerGetFieldWeather), this);
   }
 
   /// Returns the battle data of a Pokémon.
   INLINE Pokemon* GetPokemon(UID uid) {
     return core::GameFunction<Pokemon*(Controller*, UID)>::Call(
-        address::kControllerGetPokemon, this, uid);
+        core::Module::Battle().Real(address::kControllerGetPokemon), this, uid);
   }
 
   /**
@@ -131,7 +132,7 @@ public:
   INLINE void SetWeather(UID owner, Weather weather, ItemId item,
                          bool infinite) {
     core::GameFunction<void(Controller*, UID, Weather, ItemId, bool)>::Call(
-        address::kControllerSetWeather, this, owner, weather, item, infinite);
+        core::Module::Battle().Real(address::kControllerSetWeather), this, owner, weather, item, infinite);
   }
 
   /// Makes a Pokémon use a move.
@@ -155,7 +156,7 @@ public:
     action.fight.move_id = static_cast<u16>(move);
 
     core::GameFunction<void(Controller*, Pokemon*, void*, u32, s32)>::Call(
-        address::kControllerExecuteMove, this, attacker, &action, 0, 0);
+        core::Module::Battle().Real(address::kControllerExecuteMove), this, attacker, &action, 0, 0);
   }
 };
 } // namespace battle

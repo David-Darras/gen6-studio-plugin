@@ -86,6 +86,7 @@ private:
   void Link();
 
   u32 address_ = 0; ///< The address of the game function.
+  u32 usual_address_ = 0; ///< The address when the module is at its usual place.
   u32 function_ = 0; ///< The address of the plugin function.
   uptr process_ = 0; ///< The vtable of the process of the code.
   u32 original_code_[2] = {};

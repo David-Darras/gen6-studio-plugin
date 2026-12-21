@@ -24,6 +24,7 @@
 #include <3ds/types.h>
 
 #include "core/types.h"
+#include "core/module.h"
 #include "overworld/address.h"
 #include "overworld/constant/map.h"
 
@@ -31,7 +32,7 @@ namespace overworld {
 /// The position of one Berry tree.
 struct BerryTreeLocation {
   STATIC_INLINE BerryTreeLocation& GetInstance(u32 index) {
-    auto* table = (BerryTreeLocation*)address::kBerryTreeLocationTable;
+    auto* table = (BerryTreeLocation*)core::Module::Field().Real(address::kBerryTreeLocationTable);
     return table[index];
   }
 

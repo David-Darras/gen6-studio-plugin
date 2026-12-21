@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/map/placed_decorations.h"
+#include "core/module.h"
 
 #include <cmath>
 
@@ -407,7 +408,7 @@ void PlacedDecorations::RemoveModelsBeforeBattle() {
 
 void PlacedDecorations::StartTallGrassBattle() {
   auto& ctx = GetInstance();
-  if (!address::kCallStaticEncounter) return;
+  if (!core::Module::Field().Real(address::kCallStaticEncounter)) return;
   RemoveModelsBeforeBattle();
 
   StaticEncounter& encounter = StaticEncounter::GetInstance(kBorrowedEncounter);
@@ -429,7 +430,7 @@ void PlacedDecorations::StartTallGrassBattle() {
   randomizer.randomize_species = false;
   core::GameFunction<s32(core::GameManager*, StaticEncounterId, u32,
                          s32)>::Call(
-      address::kCallStaticEncounter, &core::GameManager::GetInstance(),
+      core::Module::Field().Real(address::kCallStaticEncounter), &core::GameManager::GetInstance(),
       kBorrowedEncounter, 0, -1);
   randomizer.randomize_species = was_randomizing;
 

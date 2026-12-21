@@ -25,6 +25,7 @@
 #include <cstddef>
 
 #include "common.h"
+#include "core/module.h"
 #include "battle/constant/background.h"
 #include "battle/constant/encounter_animation.h"
 #include "battle/constant/ground.h"
@@ -59,7 +60,7 @@ struct StaticEncounter {
   u8 _0;
 
   STATIC_INLINE StaticEncounter& GetInstance(StaticEncounterId id) {
-    auto* table = (StaticEncounter*)pokemon::address::kStaticEncounterTable;
+    auto* table = (StaticEncounter*)core::Module::Field().Real(pokemon::address::kStaticEncounterTable);
     return table[static_cast<u32>(id)];
   }
 };

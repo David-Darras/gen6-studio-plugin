@@ -16,6 +16,7 @@
  */
 
 #include "overworld/patch/files/training_bag_files.h"
+#include "core/module.h"
 
 #include "core/text/line_reader.h"
 #include "core/memory.h"
@@ -109,8 +110,8 @@ void TrainingBagFiles::PatchLoad() {
 #ifdef GAME_ORAS
   // The table is in the data of the overworld, which exists only when the
   // overworld is loaded.
-  MEMORY_SCOPE(address::kTrainingBagTable, (kCount + 1) * sizeof(Bag));
-  auto* table = reinterpret_cast<Bag*>(address::kTrainingBagTable);
+  MEMORY_SCOPE(core::Module::Field().Real(address::kTrainingBagTable), (kCount + 1) * sizeof(Bag));
+  auto* table = reinterpret_cast<Bag*>(core::Module::Field().Real(address::kTrainingBagTable));
   for (u32 i = 1; i <= kCount; i++) {
     if (has_bag[i]) table[i] = bags[i];
   }

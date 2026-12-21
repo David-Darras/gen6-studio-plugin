@@ -24,6 +24,7 @@
  */
 
 #include "battle/patch/trainer/trainer_model_extension.h"
+#include "core/module.h"
 
 #include "battle/address.h"
 #include "battle/patch/setup.h"
@@ -395,7 +396,7 @@ bool TrainerModelExtension::StartSideEntryHook(uptr scene, bool is_player,
   auto& self = GetInstance();
   if (is_player && self.player_introduction_ == PlayerIntroduction::kPlaying) {
     const bool is_finished = core::GameFunction<bool(uptr, bool)>::Call(
-        address::kIsSequenceFinished, scene, false);
+        core::Module::Battle().Real(address::kIsSequenceFinished), scene, false);
     if (!is_finished) return false;
     self.player_introduction_ = PlayerIntroduction::kDone;
     // The sequence of the trainer is the one of the enemy again.
@@ -496,12 +497,12 @@ void TrainerModelExtension::StartPlayerIntroduction(uptr scene) {
   if (trainer == 0) return;
   // The commands of the sequence act on the models of the targets: the player
   // takes the place of the trainer of the enemy.
-  core::GameFunction<void(uptr)>::Call(address::kAddTrainerModelToScene, trainer);
+  core::GameFunction<void(uptr)>::Call(core::Module::Battle().Real(address::kAddTrainerModelToScene), trainer);
   WRITE32(scene + target_offset_, kPlayerPlace);
   WRITE32(scene + target_offset_ + 4, kPlayerFriendPlace);
   core::Archive::ReplaceFile(core::ArchiveId::kBattleMoveChoreography,
                              kCarrierSequenceFile, sequence);
-  core::GameFunction<void(uptr, u32)>::Call(address::kStartSequence, scene,
+  core::GameFunction<void(uptr, u32)>::Call(core::Module::Battle().Real(address::kStartSequence), scene,
                                             kCarrierSequenceFile);
   player_introduction_ = PlayerIntroduction::kPlaying;
 #else

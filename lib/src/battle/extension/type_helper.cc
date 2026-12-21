@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/extension/type_helper.h"
+#include "core/module.h"
 #include "battle/patch/battle.h"
 #include "battle/native/manager.h"
 #include "core/native/process_manager.h"
@@ -90,7 +91,7 @@ void TypeHelper::DrawTop() {
   y += y_offset * 2;
 
   const u16 def_types = core::GameFunction<u16(const Pokemon*)>::Call(
-      address::kGetPokemonTypes, defender);
+      core::Module::Battle().Real(address::kGetPokemonTypes), defender);
 
   for (const auto & move : attacker->moves) {
     MoveId move_id = move.core.id;
@@ -100,7 +101,7 @@ void TypeHelper::DrawTop() {
     auto& move_data = pokemon::MoveData::GetInstance(move_id);
 
     u8 result = core::GameFunction<u8(TypeId, u16)>::Call(
-        address::kGetEffectiveness, move_data.type, def_types);
+        core::Module::Battle().Real(address::kGetEffectiveness), move_data.type, def_types);
 
     auto info = GetEffectivenessInfo(result);
 

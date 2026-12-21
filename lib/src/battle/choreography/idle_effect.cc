@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/choreography/idle_effect.h"
+#include "core/module.h"
 
 #include "battle/address.h"
 #include "core/data_folder.h"
@@ -233,7 +234,7 @@ uptr Make(uptr view, uptr model, const Entry& entry) {
   const uptr list = READ32(view + kEffectListOffset);
   if (list == 0) return 0;
   const uptr effect = core::GameFunction<uptr(uptr, const void*, bool)>::Call(
-      address::kCreateEffect, list, &description, false);
+      core::Module::Battle().Real(address::kCreateEffect), list, &description, false);
   if (effect == 0) return 0;
   const SizeFunction get_size = reinterpret_cast<SizeFunction>(
       READ32(READ32(model) + kModelSizeFunction));

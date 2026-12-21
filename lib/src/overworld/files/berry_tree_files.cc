@@ -16,6 +16,7 @@
  */
 
 #include "overworld/patch/files/berry_tree_files.h"
+#include "core/module.h"
 
 #include "core/text/line_reader.h"
 #include "core/memory.h"
@@ -92,7 +93,7 @@ void BerryTreeFiles::Update() {
 void BerryTreeFiles::PatchLoad() {
 #ifdef GAME_ORAS
   // The places are in the data of the overworld, which exists only when the overworld is loaded.
-  MEMORY_SCOPE(address::kBerryTreeLocationTable,
+  MEMORY_SCOPE(core::Module::Field().Real(address::kBerryTreeLocationTable),
                kCount * sizeof(BerryTreeLocation));
   for (u32 i = 0; i < kCount; i++) {
     if (has_place[i]) BerryTreeLocation::GetInstance(i) = places[i];

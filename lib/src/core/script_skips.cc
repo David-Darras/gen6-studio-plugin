@@ -23,6 +23,7 @@
  */
 
 #include "core/patch/script_skips.h"
+#include "core/module.h"
 #include "core/address.h"
 #include "core/hook.h"
 
@@ -31,13 +32,13 @@ namespace core {
 void ScriptSkips::PatchLoad() {
   auto& ctx = GetInstance();
   if (ctx.no_key_press) {
-    ARM_RETURN_TRUE(address::kScriptWaitKeyPress0);
-    ARM_RETURN_TRUE(address::kScriptWaitKeyPress1);
+    ARM_RETURN_TRUE(core::Module::Field().Real(address::kScriptWaitKeyPress0));
+    ARM_RETURN_TRUE(core::Module::Field().Real(address::kScriptWaitKeyPress1));
     ARM_RETURN_TRUE(address::kScriptWaitKeyPress2);
     ARM_RETURN_TRUE(address::kScriptWaitKeyPress3);
   }
   if (ctx.no_cutscene) {
-    ARM_RETURN_TRUE(address::kScriptPlayCutscene);
+    ARM_RETURN_TRUE(core::Module::Field().Real(address::kScriptPlayCutscene));
   }
 }
 

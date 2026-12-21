@@ -25,6 +25,7 @@
 #include <cstring>
 
 #include "common.h"
+#include "core/module.h"
 #include "script/native/amx.h"
 #include "core/address.h"
 
@@ -38,14 +39,14 @@ public:
   /// Returns the native with this name, or null.
   static NativeFunction Find(const c8* name) {
     static const uptr kTables[] = {
-        core::address::kScriptNativesCommon,
-        core::address::kScriptNativesState,
-        core::address::kScriptNativesInteractive,
-        core::address::kScriptNativesPokemonCenter,
-        core::address::kScriptNativesMapEffects,
-        core::address::kScriptNativesBattleFacility,
-        core::address::kScriptNativesOverworldServices,
-        core::address::kScriptNativesNpcAi,
+        core::Module::Field().Real(core::address::kScriptNativesCommon),
+        core::Module::Field().Real(core::address::kScriptNativesState),
+        core::Module::Field().Real(core::address::kScriptNativesInteractive),
+        core::Module::Field().Real(core::address::kScriptNativesPokemonCenter),
+        core::Module::Field().Real(core::address::kScriptNativesMapEffects),
+        core::Module::Field().Real(core::address::kScriptNativesBattleFacility),
+        core::Module::Field().Real(core::address::kScriptNativesOverworldServices),
+        core::Module::Field().Real(core::address::kScriptNativesNpcAi),
         core::address::kScriptNativesProgram,
         core::address::kScriptNativesBase,
     };
