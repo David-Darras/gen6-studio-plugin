@@ -51,7 +51,7 @@ void CopyWaterSlots(const EncounterData* data, PokeInfoOnAction* out) {
   for (u32 i = 0; i < 14; i++) out[i] = PokeInfoOnAction{};
   auto copy = [&](EncounterMethod method, const PokeInfoOnAction* from,
                   u32 count, u32 first) {
-    if (data->rate[static_cast<u8>(method)] == 0) return;
+    if (data->GetRate(method) == 0) return;
     for (u32 i = 0; i < count; i++) out[first + i] = from[i];
   };
   copy(EncounterMethod::kSurf, data->on_surf, 5, 0);
@@ -121,8 +121,13 @@ PokeInfoOnAction* WildEncounter::GetPlaces(EncounterData* data,
       *count = SIZE(data->on_xxx);
       return data->on_xxx;
     case EncounterMethod::kYYY:
+#ifdef GAME_XY
+      // X and Y have no table of this kind.
+      return nullptr;
+#else
       *count = SIZE(data->on_yyy);
       return data->on_yyy;
+#endif
     case EncounterMethod::kSurf:
       *count = SIZE(data->on_surf);
       return data->on_surf;
@@ -229,7 +234,7 @@ u32 WildEncounter::GetGrassTable(MapId map_id, PokeInfoOnAction* out, u32 capaci
     if (resource.dex_nav_pack == nullptr) return 0;
     const EncounterData* data = reinterpret_cast<const EncounterData*>(
         resource.dex_nav_pack->GetResource(static_cast<u32>(map_id)));
-    if (data == nullptr || data->rate[static_cast<u8>(EncounterMethod::kWalk)] == 0) {
+    if (data == nullptr || data->GetRate(EncounterMethod::kWalk) == 0) {
       return 0;
     }
     slots = data->on_walk;
