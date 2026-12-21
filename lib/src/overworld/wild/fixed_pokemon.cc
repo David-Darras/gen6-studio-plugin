@@ -122,11 +122,15 @@ void ReadGifts() {
     entry.nature = static_cast<s8>(v[6]);
     entry.item = v[7];
     entry.gender = static_cast<GenderRoll>(v[8]);
+#ifndef GAME_XY
     entry.egg_place = static_cast<u16>(v[9]);
     entry.move = static_cast<MoveId>(v[10]);
+#endif
     for (u32 k = 0; k < 6; k++) {
       entry.iv[k] = static_cast<s8>(v[11 + k]);
+#ifndef GAME_XY
       entry.contest[k] = static_cast<u8>(v[17 + k]);
+#endif
     }
     // The first three gifts are the starters: the screen of the choice shows
     // them.

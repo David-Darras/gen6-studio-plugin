@@ -155,11 +155,15 @@ bool CustomShop::GivePokemon(const ShopPokemon& entry) {
   param.nature = Gift::kRandomNature;
   param.item = Gift::kRandomItem;
   param.gender = GenderRoll::kRandom;
+#ifndef GAME_XY
   param.egg_place = Gift::kNotAnEgg;
   param.move = MoveId::kNone;
+#endif
   for (u32 i = 0; i < SIZE(param.iv); i++) {
     param.iv[i] = Gift::kRandomIv;
+#ifndef GAME_XY
     param.contest[i] = 0;
+#endif
   }
 
   bool given = AddPokemonToTeam(kParamSlot);
@@ -182,11 +186,15 @@ bool CustomShop::GiveMega(SpeciesId species, ItemId item) {
   param.nature = Gift::kRandomNature;
   param.item = static_cast<s32>(item);
   param.gender = GenderRoll::kRandom;
+#ifndef GAME_XY
   param.egg_place = Gift::kNotAnEgg;
   param.move = MoveId::kNone;
+#endif
   for (u32 i = 0; i < SIZE(param.iv); i++) {
     param.iv[i] = Gift::kRandomIv;
+#ifndef GAME_XY
     param.contest[i] = 0;
+#endif
   }
 
   bool given = AddPokemonToTeam(kParamSlot);

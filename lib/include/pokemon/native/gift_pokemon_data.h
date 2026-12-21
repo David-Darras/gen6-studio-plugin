@@ -56,9 +56,16 @@ struct GiftPokemonData {
   s8 nature; ///< The nature, or kRandomNature.
   s32 item; ///< The held item, or kRandomItem.
   GenderRoll gender;
+#ifdef GAME_XY
+  // X and Y end here: the entry has 24 bytes, with no Egg, no move and no
+  // contest stats.
+  s8 iv[6]; ///< The six IVs, or kRandomIv.
+  u8 _1;
+#else
   u16 egg_place; ///< The place of the Egg, or kNotAnEgg.
   MoveId move;
   s8 iv[6]; ///< The six IVs, or kRandomIv.
   u8 contest[6];
+#endif
 };
 } // namespace pokemon

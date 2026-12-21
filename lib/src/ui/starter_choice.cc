@@ -56,7 +56,11 @@ void StarterChoice::Apply(PokeInfo* info, const pokemon::GiftPokemonData& gift) 
                        : Gender::kMale;
   }
   info->is_shiny = gift.shiny == ShinyRoll::kShiny;
+#ifdef GAME_XY
+  info->is_egg = false;
+#else
   info->is_egg = gift.egg_place != pokemon::GiftPokemonData::kNotAnEgg;
+#endif
 }
 
 } // namespace ui
