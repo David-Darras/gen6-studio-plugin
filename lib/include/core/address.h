@@ -151,7 +151,9 @@ constexpr uptr kScriptWaitKeyPress3 =
 constexpr uptr kScriptPlayCutscene =
     GAME_ADDRESS(0x0073E3C8, 0x0073E3C8, 0x0074BE5C, 0x0074BE5C);
 
-constexpr uptr kLoadShopItems = GAME_ADDRESS(0, 0, 0x00346554, 0x00346554);
+/// XY: the function has four parameters, the fifth of the hook is not read.
+constexpr uptr kLoadShopItems =
+    GAME_ADDRESS(0x003310CC, 0x003310CC, 0x00346554, 0x00346554);
 constexpr uptr kUnloadShopItems =
     GAME_ADDRESS(0x003313A4, 0x003313A4, 0x00346AE0, 0x00346AE0);
 constexpr uptr kShopGetItemName =
