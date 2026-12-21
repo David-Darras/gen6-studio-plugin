@@ -33,8 +33,14 @@
 namespace battle {
 
 namespace {
-// The place of the class (a 16-bit number) in the data of a trainer.
+// The place of the class in the data of a trainer. Omega Ruby and Alpha
+// Sapphire keep it in 16 bits at byte 2. X and Y keep it in 8 bits at byte 1,
+// and the data of a trainer has 20 bytes there instead of 24.
+#ifdef GAME_XY
+constexpr u32 kClassOffset = 1;
+#else
 constexpr u32 kClassOffset = 2;
+#endif
 // The size of the data of a trainer, at least.
 constexpr u32 kMinimumSize = 16;
 // The places of the values in the data of a class: the model sequence, the sex
@@ -182,8 +188,14 @@ void TrainerClasses::Patch(u32 file_id, void* data, u32 size) {
   if (entry == nullptr) return;
   u8* bytes = static_cast<u8*>(data);
   const u16 value = static_cast<u16>(entry->trainer_class);
+#ifdef GAME_XY
+  // A class number above 255 does not fit in the data of X and Y.
+  if (value > 0xFF) return;
+  bytes[kClassOffset] = static_cast<u8>(value);
+#else
   bytes[kClassOffset] = static_cast<u8>(value & 0xFF);
   bytes[kClassOffset + 1] = static_cast<u8>(value >> 8);
+#endif
   ui::Log::Print(u"trainer %u: class %u", file_id, static_cast<u32>(value));
 }
 
