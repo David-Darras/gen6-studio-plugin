@@ -22,6 +22,7 @@
  */
 
 #include "overworld/patch/player/camera.h"
+#include "core/module.h"
 #include "ui/free_camera_application.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
@@ -81,7 +82,7 @@ void AddCameraStateSection(MainApplication& app, overworld::CameraState state) {
 }
 
 void LoadOverworldCameraPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   auto& ctx = overworld::Camera::GetInstance();
   AddCameraState(app, ctx.overworld_state);

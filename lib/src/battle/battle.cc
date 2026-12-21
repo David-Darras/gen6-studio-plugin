@@ -262,7 +262,7 @@ void Battle::PatchUpdate() {
 }
 
 void Battle::PatchLoad() {
-  MEMORY_SCOPE(sys::address::kMemoryRegionCro, 0xD8000);
+  MEMORY_SCOPE(core::Module::Battle().Real(sys::address::kMemoryRegionCro), 0xD8000);
   TypeChart::PatchLoad();
   ItemExtension::PatchBattleLoad();
   IdleEffects::OnBattleStart();
@@ -304,8 +304,8 @@ void Battle::PatchLoad() {
 
   if (feat.same_ratio_for_all_pokeball) {
     // BallCatchRateHook() gives the same rate to all the balls.
-    ARM_NOP(address::kMasterBallCheck);
-    ARM_NO_COND(address::kMasterBallBranch);
+    ARM_NOP(core::Module::Battle().Real(address::kMasterBallCheck));
+    ARM_NO_COND(core::Module::Battle().Real(address::kMasterBallBranch));
   }
 
   if (feat.no_shader) {

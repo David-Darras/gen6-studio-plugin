@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/player/field_move.h"
+#include "core/module.h"
 #include "overworld/native/map_manager.h"
 #include "ui/menu_state.h"
 #include "core/address.h"
@@ -51,7 +52,7 @@ void FieldMove::PatchFlyCheck() {
 }
 
 void FieldMove::Execute(FieldMoveId move) {
-  if (ui::MenuState::CheckProcess(address::kVtable)) return;
+  if (ui::MenuState::CheckProcess(core::Module::Field().process_vtable())) return;
 
   auto& map_manager = MapManager::GetInstance();
 

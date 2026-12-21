@@ -23,6 +23,7 @@
 #include <cmath>
 
 #include "core/native/data_manager.h"
+#include "core/module.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/encounter_state.h"
 #include "overworld/native/map_manager.h"
@@ -138,7 +139,7 @@ void LoadTimeOfDayPage(MainApplication& app, void* args) {
 }
 
 void LoadOverworldEncounterPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   auto& state = overworld::EncounterState::GetInstance();
 
@@ -151,7 +152,7 @@ void LoadOverworldEncounterPage(MainApplication& app, void* args) {
 }
 
 void LoadPropModelPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
   auto& manager = overworld::PropModelManager::GetInstance();
   if (manager.count == 0) {
     app.Add("There is no prop on this map.");
@@ -210,7 +211,7 @@ void LoadPropModelPage(MainApplication& app, void* args) {
 void LoadWorldLayoutPage(MainApplication& app, void* args) {
   app.Folded();
   using overworld::WorldLayout;
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   static const c8* GRAFT_NAMES[overworld::MapGraft::kMaxRequests] = {
       "Graft 0", "Graft 1", "Graft 2", "Graft 3",
@@ -301,7 +302,7 @@ static void LoadDecorationPage(MainApplication& app, void* args) {
 }
 
 void LoadHiddenItemPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   static u32 hidden_item_index = 0;
 
@@ -328,7 +329,7 @@ void LoadHiddenItemPage(MainApplication& app, void* args) {
 
 void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
   app.Folded();
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   static u32 random_hidden_item_index = 0;
 
@@ -458,7 +459,7 @@ void UseCurrentPlace(void*) {
 // changes only the coordinates.
 void GoTo(u32 map, f32 x, f32 y, f32 z) {
   auto& main_app = MainApplication::GetInstance();
-  if (main_app.CheckProcess(overworld::address::kVtable)) return;
+  if (main_app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   overworld::Position position =
       overworld::ModelManager::GetInstance().GetPlayer().world_pos;
@@ -529,7 +530,7 @@ void GoToRoute(void*) {
 } // namespace
 
 void LoadLocationPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   // The first time, the destination is the place of the player.
   if (!is_target_set) {
@@ -596,7 +597,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
 // clockwise. The editors of the characters, the props, the hidden items and
 // the layout of the maps are in Sango Studio: the menu does not show them.
 void LoadOverworldPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   app.AsPie()
      .Add("Location", LoadLocationPage)
@@ -611,7 +612,7 @@ void LoadOverworldPage(MainApplication& app, void* args) {
 
 // The objects of the current map and its layout.
 void LoadMapObjectsPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   app.AsPie()
      .Add("Decorations", LoadDecorationPage)

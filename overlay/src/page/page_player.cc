@@ -21,6 +21,7 @@
  */
 
 #include "overworld/address.h"
+#include "core/module.h"
 #include "overworld/constant/action_command.h"
 #include "overworld/native/model_manager.h"
 #include "core/cheat_code_manager.h"
@@ -102,7 +103,7 @@ void PlaySelectedEffect(void*) {
 #endif
 
 void LoadPlayerPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   app.AddSection("Skin");
   AddModelEntries(app, overworld::ModelManager::GetInstance().GetPlayer());

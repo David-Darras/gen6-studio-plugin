@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/map/map_character.h"
+#include "core/module.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
 #include "overworld/native/character_placement.h"
@@ -184,7 +185,7 @@ void MapCharacter::Update() {
   if (!ctx.is_reload_armed_) return;
 
   if (!core::ProcessManager::GetInstance().IsCurrentProcess(
-      address::kVtable)) {
+      core::Module::Field().process_vtable())) {
     ctx.has_resting_spot_ = false;
     return;
   }

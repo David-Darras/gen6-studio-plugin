@@ -24,6 +24,7 @@
  */
 
 #include "ui/main_application.h"
+#include "core/module.h"
 #include "ui/rom_info.h"
 #include "core/data_folder.h"
 
@@ -2483,9 +2484,9 @@ bool MainApplication::CheckProcess(uptr vtable) {
     }
     theme_.Play(theme_.error_sound);
     // The player must know why the page did not open.
-    if (vtable == battle::address::kVtable) {
+    if (vtable == core::Module::Battle().process_vtable()) {
       ShowToast("This page works only during a battle.");
-    } else if (vtable == overworld::address::kVtable) {
+    } else if (vtable == core::Module::Field().process_vtable()) {
       ShowToast("This page works only in the overworld.");
     } else {
       ShowToast("This page needs a different part of the game.");

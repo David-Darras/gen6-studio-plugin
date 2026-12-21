@@ -548,7 +548,7 @@ void Dynamax::OnLightChange() {
   // The game changes a light outside a battle: Dynamax is over (the player left
   // the battle). The light of the game comes back.
   if (has_light &&
-      !core::ProcessManager::GetInstance().IsCurrentProcess(address::kVtable)) {
+      !core::ProcessManager::GetInstance().IsCurrentProcess(core::Module::Battle().process_vtable())) {
     is_active = false;
     scaled_model = 0;
     tinted_model = nullptr;

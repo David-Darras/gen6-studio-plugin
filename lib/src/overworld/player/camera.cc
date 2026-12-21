@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/player/camera.h"
+#include "core/module.h"
 #include "battle/native/graphics.h"
 
 #include <cmath>
@@ -62,7 +63,7 @@ void Camera::Initialize() {
 
 bool Camera::IsOverworldCamera(StereoCamera* camera) {
   if (camera == nullptr ||
-      !core::ProcessManager::GetInstance().IsCurrentProcess(address::kVtable)) {
+      !core::ProcessManager::GetInstance().IsCurrentProcess(core::Module::Field().process_vtable())) {
     return false;
   }
   auto* renderer = Renderer::GetInstance();
@@ -179,13 +180,13 @@ u32 Camera::UpdateMatricesHook(StereoCamera* stereo_camera,
   auto& ctx = GetInstance();
   auto& process_manager = core::ProcessManager::GetInstance();
 
-  if (process_manager.IsCurrentProcess(address::kVtable)) {
+  if (process_manager.IsCurrentProcess(core::Module::Field().process_vtable())) {
     auto* renderer = Renderer::GetInstance();
     if (renderer != nullptr && renderer->GetStereoCamera() == stereo_camera) {
       ctx.is_updating_camera = true;
       ctx.active_context = CameraContext::kOverworld;
     }
-  } else if (process_manager.IsCurrentProcess(battle::address::kVtable)) {
+  } else if (process_manager.IsCurrentProcess(core::Module::Battle().process_vtable())) {
     ctx.is_updating_camera = true;
     ctx.active_context = CameraContext::kBattle;
   }

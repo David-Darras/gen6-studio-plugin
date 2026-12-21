@@ -70,7 +70,7 @@ void TypeHelper::DrawTop() {
   if (ui::MenuState::IsOpened()) return;
 
   const bool is_battle = core::ProcessManager::GetInstance().IsCurrentProcess(
-      address::kVtable);
+      core::Module::Battle().process_vtable());
   if (!is_battle) return;
 
   auto* attacker = Manager::GetPokemon(true, 0, 0);

@@ -23,6 +23,7 @@
  */
 
 #include "renderer/patch/model_filter.h"
+#include "core/module.h"
 #include <3ds.h>
 #include <string.h>
 #include <new>
@@ -676,12 +677,12 @@ void ModelFilter::UpdateOverworld() {
 
 bool ModelFilter::IsInOverworld() {
   return core::ProcessManager::GetInstance().IsCurrentProcess(
-      overworld::address::kVtable);
+      core::Module::Field().process_vtable());
 }
 
 bool ModelFilter::IsInBattle() {
   return core::ProcessManager::GetInstance().IsCurrentProcess(
-      battle::address::kVtable);
+      core::Module::Battle().process_vtable());
 }
 
 bool ModelFilter::IsBattlePokemonModel(const H3dModel* h3d_model) {

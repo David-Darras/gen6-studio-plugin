@@ -75,6 +75,9 @@ public:
   uptr usual_vtable() const { return usual_vtable_; }
   /// Returns the table of the process at the real place (0 until it loads).
   uptr real_vtable() const { return real_vtable_; }
+  /// Returns the table of the process where the module is now. Compare the
+  /// table of the current process with this one, not with the usual place.
+  uptr process_vtable() const { return Real(usual_vtable_); }
 
 private:
   Module(const char* class_name, u32 class_name_size, uptr usual_vtable)

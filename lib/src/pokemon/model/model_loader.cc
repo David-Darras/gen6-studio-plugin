@@ -23,6 +23,7 @@
  */
 
 #include "core/data_folder.h"
+#include "core/module.h"
 #include "pokemon/patch/model/model_loader.h"
 
 #include <cstdio>
@@ -424,7 +425,7 @@ void* ModelLoader::DeviceAllocator() {
 
 void* ModelLoader::Scene() {
   if (core::ProcessManager::GetInstance().IsCurrentProcess(
-      overworld::address::kVtable)) {
+      core::Module::Field().process_vtable())) {
     auto* maps = overworld::MapManager::GetInstanceOrNull();
     if (maps == nullptr) return nullptr;
     auto* renderer = maps->GetRenderer();

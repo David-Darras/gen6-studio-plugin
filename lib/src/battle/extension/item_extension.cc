@@ -566,7 +566,8 @@ void ItemExtension::RegisterItemCheckedHook(Pokemon* pkm) {
   // The check of the game: it can refuse the registration.
   const bool is_refused =
       core::GameFunction<u32(u32, u32)>::Call(
-          address::kItemListenerCheck, pkm->uid, kCheckNumber) !=
+          core::Module::Battle().Real(address::kItemListenerCheck), pkm->uid,
+          kCheckNumber) !=
       0;
   if (is_refused) return;
   if (HasReactions(spec)) {

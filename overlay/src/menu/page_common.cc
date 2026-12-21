@@ -21,6 +21,7 @@
  */
 
 #include "ui/page/page_common.h"
+#include "core/module.h"
 
 #include <cstdio>
 
@@ -182,7 +183,7 @@ void LoadColor8Page(MainApplication& app, void* args) {
 
 void RefreshMap(void*) {
   auto& main_app = MainApplication::GetInstance();
-  if (main_app.CheckProcess(overworld::address::kVtable)) return;
+  if (main_app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   overworld::ModelManager& models = overworld::ModelManager::GetInstance();
   const overworld::Position& pos = models.GetPlayer().world_pos;

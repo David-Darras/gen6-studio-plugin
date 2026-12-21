@@ -67,7 +67,7 @@ void ProcessPatch::OnUpdate(uptr vtable) {
   if (vtable == 0) return;
   if (vtable == ui::address::kAppStatusVtable) {
     ui::AppStatus::PatchUpdate();
-  } else if (vtable == battle::address::kVtable) {
+  } else if (vtable == core::Module::Battle().process_vtable()) {
     battle::Battle::PatchUpdate();
   }
 }
@@ -97,9 +97,9 @@ void ProcessPatch::OnLoad(uptr vtable) {
     ui::KeyboardPatch::PatchLoad();
   } else if (vtable == address::kTitleScreenVtable) {
     ui::TitleScreen::PatchLoad();
-  } else if (vtable == battle::address::kVtable) {
+  } else if (vtable == core::Module::Battle().process_vtable()) {
     battle::Battle::PatchLoad();
-  } else if (vtable == overworld::address::kVtable) {
+  } else if (vtable == core::Module::Field().process_vtable()) {
     overworld::Overworld::PatchLoad();
   } else if (vtable == ui::address::kAppStatusVtable) {
     ui::AppStatus::PatchLoad();

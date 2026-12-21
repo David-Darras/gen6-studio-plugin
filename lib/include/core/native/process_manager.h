@@ -25,6 +25,7 @@
 #include <cstring>
 
 #include "common.h"
+#include "core/module.h"
 #include "core/native/base_process.h"
 #include "core/native/game_manager.h"
 #include "core/native/process_handle.h"
@@ -102,12 +103,12 @@ public:
 
   /// Returns true when the player is in the overworld.
   STATIC_INLINE bool IsOverworldActive() {
-    return GetInstance().IsCurrentProcess(overworld::address::kVtable);
+    return GetInstance().IsCurrentProcess(core::Module::Field().process_vtable());
   }
 
   /// Returns true during a battle.
   STATIC_INLINE bool IsBattleActive() {
-    return GetInstance().IsCurrentProcess(battle::address::kVtable);
+    return GetInstance().IsCurrentProcess(core::Module::Battle().process_vtable());
   }
 
 private:

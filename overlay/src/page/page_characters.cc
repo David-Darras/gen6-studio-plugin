@@ -27,6 +27,7 @@
 #include <cstring>
 
 #include "core/native/process_manager.h"
+#include "core/module.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/patch/map/map_character.h"
 #include "renderer/address.h"
@@ -123,7 +124,7 @@ Model& GetSelectedModel() {
 
 void PlayCharacterAnimation(void*) {
   if (!core::ProcessManager::GetInstance().IsCurrentProcess(
-          overworld::address::kVtable) ||
+          core::Module::Field().process_vtable()) ||
       character_count == 0) {
     return;
   }
@@ -232,7 +233,7 @@ void AddModelEntries(MainApplication& app, overworld::Model& model) {
 
 void LoadCharactersPage(MainApplication& app, void* args) {
   app.Folded();
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   auto& manager = ModelManager::GetInstance();
   if (!is_character_chosen) {

@@ -25,6 +25,7 @@
 #include <cstring>
 
 #include "battle/native/graphics.h"
+#include "core/module.h"
 #include "battle/native/manager.h"
 #include "battle/native/team.h"
 #include "battle/patch/battle.h"
@@ -416,7 +417,7 @@ static u32 SuggestMoves(u16* ids, u32 capacity) {
 
 void LoadBattlePokemonDataPage(MainApplication& app, void* args) {
   app.Folded();
-  if (app.CheckProcess(battle::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Battle().process_vtable())) return;
   if (pkm_server == nullptr) {
     app.Add("There is no Pokémon in this slot.");
     return;
@@ -501,7 +502,7 @@ static void UpdateBattleModel(void*) {
 }
 
 void LoadBattlePokemonModelPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(battle::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Battle().process_vtable())) return;
 
   auto& model =
       battle::Manager::GetInstance().GetGraphics().GetPokemonModel(
@@ -541,7 +542,7 @@ void LoadBattlePokemonModelPage(MainApplication& app, void* args) {
 }
 
 void LoadBattleCameraPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(battle::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Battle().process_vtable())) return;
 
   auto& ctx = overworld::Camera::GetInstance();
   AddCameraState(app, ctx.battle_state);
@@ -552,7 +553,7 @@ void LoadBattleCameraPage(MainApplication& app, void* args) {
 }
 
 void LoadBattleLivePage(MainApplication& app, void* args) {
-  if (app.CheckProcess(battle::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Battle().process_vtable())) return;
 
   // The teams of the battle: the player, the opponent, then the partner and
   // the second opponent of a Multi Battle.
@@ -618,7 +619,7 @@ void StartTrainerBattle(void*) {
 } // namespace
 
 void LoadTrainerBattlePage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   app.AddSection("Trainer")
      .Add("Trainer", trainer_battle_id)

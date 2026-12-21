@@ -24,6 +24,7 @@
 #include <utility>
 
 #include "pokemon/edit_pokemon.h"
+#include "core/module.h"
 #include "savedata/native/pokemon_team.h"
 
 #include "core/patch/app_launcher.h"
@@ -36,7 +37,7 @@
 
 namespace ui {
 void LoadOverworldFieldMovePage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   static const std::pair<const c8*, FieldMoveId> kMoves[] = {
       {"Cut", FieldMoveId::kCut},
@@ -119,7 +120,7 @@ void OpenGameApp(void*) {
 } // namespace
 
 void LoadAppPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   auto& launcher = core::AppLauncher::GetInstance();
 

@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/wild/wild_encounter.h"
+#include "core/module.h"
 #include "overworld/native/common_resource.h"
 #include "overworld/native/encounter_data.h"
 #include "randomizer/randomizer.h"
@@ -280,7 +281,7 @@ static u8 GetScaledLevel() {
 bool WildEncounter::GetEncounterPokemonHook(u32 p0, u32 p1) {
   bool result = get_encounter_pokemon_hook(p0, p1);
 
-  if (!core::ProcessManager::GetInstance().IsCurrentProcess(address::kVtable))
+  if (!core::ProcessManager::GetInstance().IsCurrentProcess(core::Module::Field().process_vtable()))
     return result;
   PlacedDecorations::OnWildPokemonRolled((WildPokemon*)p0, READ32(p0 + 108));
 

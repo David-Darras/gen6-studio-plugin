@@ -21,6 +21,7 @@
  */
 
 #include "core/native/event_manager.h"
+#include "core/module.h"
 #include "core/native/process_manager.h"
 #include "overworld/constant/model.h"
 #include "overworld/native/map_manager.h"
@@ -96,7 +97,7 @@ void ClearModels(void*) {
 namespace ui {
 void LoadModelLoaderPage(MainApplication& app, void* args) {
   // The models go in the scene of the overworld.
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
   Settings& settings = GetSettings();
 
   app.AddSection("Following Pokémon")

@@ -23,6 +23,7 @@
  */
 
 #include "ui/patch/new_game.h"
+#include "core/module.h"
 #include "core/hook.h"
 #include "core/native/data_manager.h"
 #include "savedata/native/trainer_status.h"
@@ -43,7 +44,7 @@ void NewGame::Initialize() {
 
 void NewGame::OnProcessUpdate(uptr vtable) {
   auto& feat = GetInstance();
-  if (!feat.fade_in_pending_ || vtable != overworld::address::kVtable) return;
+  if (!feat.fade_in_pending_ || vtable != core::Module::Field().process_vtable()) return;
   feat.fade_in_pending_ = false;
   core::GameFunction<void(u32, u32)>::Call(
       renderer::address::kFadeRequestIn, kBothScreens, kFadeFrames);
@@ -51,7 +52,7 @@ void NewGame::OnProcessUpdate(uptr vtable) {
 
 void NewGame::OnProcessLoad(uptr vtable) {
   auto& feat = GetInstance();
-  if (feat.fade_in_pending_ && vtable == overworld::address::kVtable &&
+  if (feat.fade_in_pending_ && vtable == core::Module::Field().process_vtable() &&
       feat.start_facing != overworld::Facing::kInvalid) {
     core::DataManager::GetInstance().GetPlayerDirection() = feat.start_facing;
   }

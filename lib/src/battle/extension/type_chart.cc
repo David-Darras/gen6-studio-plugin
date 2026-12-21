@@ -76,7 +76,7 @@ void MakeGameCopy() {
 
 bool IsBattleLoaded() {
   return core::ProcessManager::GetInstance().IsCurrentProcess(
-      address::kVtable);
+      core::Module::Battle().process_vtable());
 }
 
 core::Hook<u32(u32, u32)> type_matchup_hook;

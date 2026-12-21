@@ -24,6 +24,7 @@
 #include <cstring>
 
 #include "overworld/native/berry_tree_location.h"
+#include "core/module.h"
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/native/core_data.h"
 #include "pokemon/native/data_accessor.h"
@@ -1252,7 +1253,7 @@ static void UpdateBerryId(void*) {
 
 void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
   app.Folded();
-  if (app.CheckProcess(overworld::address::kVtable)) return;
+  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
   static const c8* BERRY_TREE_STATES[] = {
       "None", "Seeded", "Sprout", "Tall",

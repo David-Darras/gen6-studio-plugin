@@ -23,6 +23,7 @@
 #pragma once
 
 #include "common.h"
+#include "core/module.h"
 #include "core/native/process_manager.h"
 #include "battle/address.h"
 
@@ -41,7 +42,7 @@ public:
 
   STATIC_INLINE Process& GetInstance() {
     auto* current = core::ProcessManager::GetInstance().GetCurrentProcess();
-    if (current != nullptr && (uptr)current->vtable == address::kVtable) {
+    if (current != nullptr && (uptr)current->vtable == core::Module::Battle().process_vtable()) {
       return *(Process*)current;
     }
     return *(Process*)(address::kMainProcess);

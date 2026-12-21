@@ -23,6 +23,7 @@
  */
 
 #include "overworld/patch/player/player_cheats.h"
+#include "core/module.h"
 #include <cmath>
 #include "core/cheat_code_manager.h"
 #include "core/patch/device_patch.h"
@@ -154,7 +155,7 @@ void PlayerCheats::Initialize() {
 
 void PlayerCheats::SwarmMod() {
   if (!core::ProcessManager::GetInstance().IsCurrentProcess(
-      address::kVtable))
+      core::Module::Field().process_vtable()))
     return;
   auto& ctx = GetInstance();
 
@@ -193,7 +194,7 @@ void PlayerCheats::SwarmMod() {
 
 void PlayerCheats::Noclip() {
   if (!core::ProcessManager::GetInstance().IsCurrentProcess(
-      address::kVtable))
+      core::Module::Field().process_vtable()))
     return;
 
   // The menu is open: the buttons belong to the menu, the player stays.
