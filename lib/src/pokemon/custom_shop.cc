@@ -259,9 +259,23 @@ void CustomShop::LoadShopItemsHook(ShopData* data, ShopType type, u32 id,
 }
 
 namespace {
-/// The folders of the shop files on the SD card, for each ShopType.
-const c16* const kShopFolders[] = {u"money", u"points", u"tutor", u"miles",
-                                   u"decoration"};
+/// The folder of the shop files on the SD card for a type of shop, or nullptr
+/// when the game has no such shop.
+const c16* ShopFolder(ShopType type) {
+  switch (type) {
+    case ShopType::kNormal:
+      return u"money";
+    case ShopType::kBattlePoint:
+      return u"points";
+    case ShopType::kBattlePointMove:
+      return u"tutor";
+    case ShopType::kPokeMiles:
+      return u"miles";
+    case ShopType::kSecretBaseGoods:
+      return u"decoration";
+  }
+  return nullptr;
+}
 
 /// Writes `sdmc:/sango-studio/shop/<folder>/<id>.csv`.
 void MakeShopPath(c16* path, const c16* folder, u32 id) {
@@ -307,7 +321,8 @@ u32 ReadLine(const c8*& text, const c8* end, u32* numbers, u32 capacity) {
 } // namespace
 
 bool CustomShop::LoadShopFile(ShopData* data, ShopType type, u32 id) {
-  if ((u32)type >= SIZE(kShopFolders)) return false;
+  const c16* const folder = ShopFolder(type);
+  if (folder == nullptr) return false;
   static c8 text[2048];
   c16 path[96];
   auto& shop = GetInstance();
@@ -339,7 +354,7 @@ bool CustomShop::LoadShopFile(ShopData* data, ShopType type, u32 id) {
     }
   }
 
-  MakeShopPath(path, kShopFolders[(u32)type], id);
+  MakeShopPath(path, folder, id);
   const u32 size = sys::File::ReadAll(path, text, sizeof(text) - 1);
   if (size == 0) return false;
   text[size] = '\0';

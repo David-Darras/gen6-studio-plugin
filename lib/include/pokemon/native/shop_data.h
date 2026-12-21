@@ -40,9 +40,13 @@ struct ShopData {
   String* name_buffer; ///< The text that the name function returns.
   String* info_buffer; ///< The text that the description function returns.
   Message* move_name_message;
+#ifndef GAME_XY
+  // X and Y end here: the structure has 508 bytes there, 520 in Omega Ruby and
+  // Alpha Sapphire.
   Message* move_info_message;
   Message* goods_name_message;
   Message* goods_info_message;
+#endif
 };
 
 } // namespace pokemon

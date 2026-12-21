@@ -23,16 +23,19 @@
 #pragma once
 
 #include <types.h>
+#include "core/game.h"
 
 namespace pokemon {
 
-/// The type of a shop: what it sells and what the player pays with.
+/// The type of a shop: what it sells and what the player pays with. The numbers
+/// are the numbers of the game. X and Y have no move tutor and no Secret Base
+/// goods: their values never occur (0xFFFF and 0xFFFE).
 enum class ShopType : u32 {
-  kNormal, ///< A normal Poké Mart. The player pays with money.
-  kBattlePoint, ///< Pays with Battle Points (BP).
-  kBattlePointMove, ///< A move tutor that takes Battle Points.
-  kPokeMiles, ///< Pays with Poké Miles.
-  kSecretBaseGoods, ///< Sells Secret Base decorations.
+  kNormal = 0, ///< A normal Poké Mart. The player pays with money.
+  kBattlePoint = 1, ///< Pays with Battle Points (BP).
+  kBattlePointMove = GAME_CONSTANT(0xFFFF, 2), ///< A move tutor that takes Battle Points.
+  kPokeMiles = GAME_CONSTANT(2, 3), ///< Pays with Poké Miles.
+  kSecretBaseGoods = GAME_CONSTANT(0xFFFE, 4), ///< Sells Secret Base decorations.
 };
 
 } // namespace pokemon
