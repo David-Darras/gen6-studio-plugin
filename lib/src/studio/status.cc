@@ -24,6 +24,7 @@
  */
 
 #include "studio/status.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -40,7 +41,7 @@
 namespace battle {
 namespace {
 
-constexpr const c16* kPath = u"sdmc:/sango-studio/status/custom_rules.bin";
+constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/status/custom_rules.bin";
 constexpr const c8* kReloadPath = "status/custom_rules.bin";
 constexpr u32 kHeaderSize = 8;
 constexpr u8 kVersion = 1;

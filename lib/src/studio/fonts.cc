@@ -1,4 +1,5 @@
 #include "studio/fonts.h"
+#include "core/game.h"
 #include <cstring>
 #include "studio/rules.h"
 #include "core/debug/problems.h"
@@ -91,7 +92,7 @@ bool CopyPart(Source* source, u32 at, u32 size, u32 live) {
 /// Writes the file of the font `id` in the font in memory. Returns the number
 /// of fonts in memory that changed.
 u32 Patch(u32 id) {
-  static const c16 kFolder[] = u"sdmc:/sango-studio/font/";
+  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/font/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   battle::studio::MakePath(kFolder, id, kSuffix, path);

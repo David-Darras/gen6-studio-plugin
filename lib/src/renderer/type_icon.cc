@@ -24,6 +24,7 @@
  */
 
 #include "renderer/patch/type_icon.h"
+#include "core/game.h"
 
 #include <3ds.h>
 #include <cstring>
@@ -117,9 +118,9 @@ bool IsTypeIcon(const LayoutTexture& texture) {
 LayoutTexture status_textures[kStoredStatusIcons];
 State status_states[kStoredStatusIcons];
 
-// Writes "sdmc:/sango-studio/status/icon/[<folder>/]<number>.bclim".
+// Writes SANGO_STUDIO_TEXT "/status/icon/[<folder>/]<number>.bclim".
 void MakeStatusPath(u32 number, const c16* folder, c16* out) {
-  static const c16 kRoot[] = u"sdmc:/sango-studio/status/icon/";
+  static const c16 kRoot[] = SANGO_STUDIO_FOLDER u"/status/icon/";
   static const c16 kSuffix[] = u".bclim";
   u32 at = 0;
   for (const c16* c = kRoot; *c != 0; c++) out[at++] = *c;

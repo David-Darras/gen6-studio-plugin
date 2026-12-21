@@ -24,6 +24,7 @@
  */
 
 #include "studio/moves.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -186,7 +187,7 @@ void Publish(u32 slot) {
 
 /// Reads the file of a new move. A missing file removes its reactions.
 void LoadCustom(u32 id) {
-  static const c16 kFolder[] = u"sdmc:/sango-studio/move/custom/";
+  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/move/custom/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -254,7 +255,7 @@ void LoadCustom(u32 id) {
 
 /// Reads the data of a move of the game ("move/data/<id>.bin").
 void LoadChange(u32 id) {
-  static const c16 kFolder[] = u"sdmc:/sango-studio/move/data/";
+  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/move/data/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -296,7 +297,7 @@ void LoadChange(u32 id) {
 /// is the text "SMRL", the version 1, the 16-bit id, the number of rules, then
 /// the rules. A missing file gives the code of the game back.
 void LoadGameRules(u32 id) {
-  static const c16 kFolder[] = u"sdmc:/sango-studio/move/rules/";
+  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/move/rules/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -353,7 +354,7 @@ void LoadGameRules(u32 id) {
 /// layout: the text "SMLS", the version 1, 3 bytes 0, then one bit for each
 /// move (bit `id % 8` of the byte `id / 8`), for the ids 0 to 1023.
 void LoadGameRulesList() {
-  static const c16 kListPath[] = u"sdmc:/sango-studio/move/rules/list.bin";
+  static const c16 kListPath[] = SANGO_STUDIO_FOLDER u"/move/rules/list.bin";
   constexpr u32 kListHeader = 8;
   constexpr u32 kListSize = kListHeader + 128;
   u8 list[kListSize] = {};

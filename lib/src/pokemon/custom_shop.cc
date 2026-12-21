@@ -23,6 +23,7 @@
  */
 
 #include "pokemon/patch/custom_shop.h"
+#include "core/game.h"
 #include "core/cheat_code_manager.h"
 #include "core/hook.h"
 #include "core/debug/problems.h"
@@ -287,7 +288,7 @@ const c16* ShopFolder(ShopType type) {
 
 /// Writes `sdmc:/sango-studio/shop/<folder>/<id>.csv`.
 void MakeShopPath(c16* path, const c16* folder, u32 id) {
-  static const c16 kRoot[] = u"sdmc:/sango-studio/shop/";
+  static const c16 kRoot[] = SANGO_STUDIO_FOLDER u"/shop/";
   u32 at = 0;
   for (const c16* c = kRoot; *c != 0; c++) path[at++] = *c;
   for (const c16* c = folder; *c != 0; c++) path[at++] = *c;

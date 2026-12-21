@@ -24,6 +24,7 @@
  */
 
 #include "battle/patch/trainer/xy_background.h"
+#include "core/game.h"
 
 #include "core/constant/archive_id.h"
 #include "core/native/process_manager.h"
@@ -36,10 +37,10 @@ namespace battle {
 namespace {
 constexpr u32 kMaxValues = 512;
 const c16* const kChoicePaths[XyBackground::kKindCount] = {
-    u"sdmc:/sango-studio/battle/xy_background/choices_G.bin",
-    u"sdmc:/sango-studio/battle/xy_background/choices_F.bin",
-    u"sdmc:/sango-studio/battle/xy_background/choices_B.bin",
-    u"sdmc:/sango-studio/battle/xy_background/choices_O.bin",
+    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_G.bin",
+    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_F.bin",
+    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_B.bin",
+    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_O.bin",
 };
 const c8* const kKindNames[XyBackground::kKindCount] = {
     "bgground", "bgfar", "bgback", "bgplate"};

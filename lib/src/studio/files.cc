@@ -23,6 +23,7 @@
  */
 
 #include "studio/files.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -55,10 +56,10 @@ namespace core {
 namespace {
 
 /// The folder of Sango Studio on the SD card.
-constexpr const c16* kReloadPath = u"sdmc:/sango-studio/reload.bin";
+constexpr const c16* kReloadPath = SANGO_STUDIO_FOLDER u"/reload.bin";
 constexpr const c16* kPokedexPath =
-    u"sdmc:/sango-studio/species/pokedex_data.bin";
-const c16 kFolderPrefix[] = u"sdmc:/sango-studio/";
+    SANGO_STUDIO_FOLDER u"/species/pokedex_data.bin";
+const c16 kFolderPrefix[] = SANGO_STUDIO_FOLDER u"/";
 const c8 kSpeciesFolder[] = "species/data/";
 const c8 kPokedexFile[] = "species/pokedex_data.bin";
 const c8 kAbilityFolder[] = "ability/";

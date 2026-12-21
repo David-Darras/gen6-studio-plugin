@@ -24,6 +24,7 @@
  */
 
 #include "studio/events.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -62,7 +63,7 @@ u32 ReadU32(const u8* p) {
 
 /// Writes the path of the file of an event.
 void MakePath(u32 number, c16* path) {
-  static const c16 kPrefix[] = u"sdmc:/sango-studio/event/";
+  static const c16 kPrefix[] = SANGO_STUDIO_FOLDER u"/event/";
   u32 n = 0;
   for (; kPrefix[n] != 0; n++) path[n] = kPrefix[n];
   c16 digits[4];

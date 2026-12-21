@@ -23,6 +23,7 @@
  */
 
 #include "pokemon/patch/egg_design.h"
+#include "core/game.h"
 
 #include "core/text/line_reader.h"
 #include "pokemon/native/poke_info.h"
@@ -60,7 +61,7 @@ void ReadFile() {
   is_read = true;
   entry_count = 0;
   core::LineReader reader;
-  if (!reader.Open(u"sdmc:/sango-studio/species/egg_designs.csv")) return;
+  if (!reader.Open(SANGO_STUDIO_FOLDER u"/species/egg_designs.csv")) return;
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     const c8* p = line;
@@ -152,7 +153,7 @@ u32 EggDesign::FindHatchFile(const c16*& path) {
     if (Find(static_cast<SpeciesId>(last_species), static_cast<FormId>(last_form),
              design_species, design_form)) {
       core::Utils::Format(hatch_path,
-                          u"sdmc:/sango-studio/species/hatch/%d_%d.bin",
+                          SANGO_STUDIO_FOLDER u"/species/hatch/%d_%d.bin",
                           static_cast<u32>(design_species),
                           static_cast<u32>(static_cast<u8>(design_form)));
       hatch_size = MeasureFile(hatch_path);

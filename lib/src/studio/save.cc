@@ -24,6 +24,7 @@
  */
 
 #include "studio/save.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -42,7 +43,7 @@
 namespace core {
 namespace {
 
-constexpr const c16* kPath = u"sdmc:/sango-studio/save/blocks.bin";
+constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/save/blocks.bin";
 /// "SSAV".
 constexpr u32 kSignature = 0x56415353;
 constexpr u32 kVersion = 1;

@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/extension/status_reaction.h"
+#include "core/game.h"
 #include "core/module.h"
 
 #include "battle/address.h"
@@ -42,8 +43,8 @@ namespace battle {
 
 namespace {
 #ifdef GAME_ORAS
-constexpr const c16* kPath = u"sdmc:/sango-studio/status/reaction.csv";
-constexpr const c16* kCustomPath = u"sdmc:/sango-studio/status/custom.csv";
+constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/status/reaction.csv";
+constexpr const c16* kCustomPath = SANGO_STUDIO_FOLDER u"/status/custom.csv";
 
 // The settings. Each one has the number of the game as default.
 enum Setting : u32 {

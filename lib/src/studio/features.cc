@@ -26,6 +26,7 @@
  */
 
 #include "pokemon/patch/model/following_model.h"
+#include "core/game.h"
 #include "studio/features.h"
 
 #include <type_traits>
@@ -95,7 +96,7 @@
 
 namespace core {
 namespace {
-const c16* const kPath = u"sdmc:/sango-studio/features.ini";
+const c16* const kPath = SANGO_STUDIO_FOLDER u"/features.ini";
 const c8* const kSection = "features";
 
 // The value of a line, in the type of the variable.
@@ -657,6 +658,7 @@ void StudioFeatures::Update() {
     if (code != nullptr && code->IsEnabled()) output.Set(cheat.key, "1");
   }
   sys::File::CreateDirectory(u"sdmc:/sango-studio");
+  sys::File::CreateDirectory(SANGO_STUDIO_FOLDER);
   output.Save(kPath);
 }
 
@@ -670,7 +672,7 @@ s32 StudioFeatures::ResetAll() {
     fsExit();
     return -1;
   }
-  static const char16_t kRoot[] = u"/sango-studio";
+  static const char16_t kRoot[] = u"/sango-studio/" GAME_TITLE_ID;
   Handle folder;
   s32 removed = 0;
   if (R_SUCCEEDED(FSUSER_OpenDirectory(

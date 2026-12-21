@@ -22,6 +22,7 @@
  */
 
 #include "pokemon/patch/species_packs.h"
+#include "core/game.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -205,7 +206,7 @@ void LoadIconMap() {
   // Without a right file, the table has no entry.
   icon_count = 0;
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/species/icon_map.bin", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/species/icon_map.bin", sys::File::kRead);
   if (!file.IsOpen()) return;
   u8 header[8];
   if (file.Read(header, 8) != 8) return;
@@ -230,7 +231,7 @@ void SpeciesPacks::Load() {
   is_tried = true;
   LoadIconMap();
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/species/table.bin", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
   if (!file.IsOpen()) return;
   u8 header[kHeaderSize];
   if (file.Read(header, kHeaderSize) != static_cast<s32>(kHeaderSize)) return;
@@ -271,7 +272,7 @@ void SpeciesPacks::Load() {
 bool SpeciesPacks::Reload() {
   if (!is_tried) return false;
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/species/table.bin", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
   if (!file.IsOpen()) return false;
   u8 header[kHeaderSize];
   if (file.Read(header, kHeaderSize) != static_cast<s32>(kHeaderSize)) {

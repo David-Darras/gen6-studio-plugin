@@ -24,6 +24,7 @@
  */
 
 #include "pokemon/patch/machine_moves.h"
+#include "core/game.h"
 
 #include "core/text/line_reader.h"
 #include "core/memory.h"
@@ -67,7 +68,7 @@ void MachineMoves::Update() {
   is_done = true;
   is_loaded = true;
   core::LineReader reader;
-  if (!reader.Open(u"sdmc:/sango-studio/machine/moves.csv")) return;
+  if (!reader.Open(SANGO_STUDIO_FOLDER u"/machine/moves.csv")) return;
   MoveId* table = TechnicalMachineTable::GetTable();
   c8 line[48];
   while (reader.Next(line, sizeof(line))) {

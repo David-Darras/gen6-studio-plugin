@@ -24,6 +24,7 @@
  */
 
 #include "overworld/patch/wild/fixed_pokemon.h"
+#include "core/game.h"
 #include "core/module.h"
 
 #include "core/text/line_reader.h"
@@ -65,7 +66,7 @@ bool InRange(s32 value, s32 first, s32 last) {
 
 void ReadEncounters() {
   core::LineReader reader;
-  if (!reader.Open(u"sdmc:/sango-studio/static/encounters.csv")) return;
+  if (!reader.Open(SANGO_STUDIO_FOLDER u"/static/encounters.csv")) return;
   c8 line[160];
   while (reader.Next(line, sizeof(line))) {
     s32 v[kEncounterValues];
@@ -97,7 +98,7 @@ void ReadEncounters() {
 
 void ReadGifts() {
   core::LineReader reader;
-  if (!reader.Open(u"sdmc:/sango-studio/static/gifts.csv")) return;
+  if (!reader.Open(SANGO_STUDIO_FOLDER u"/static/gifts.csv")) return;
   c8 line[200];
   while (reader.Next(line, sizeof(line))) {
     s32 v[kGiftValues];

@@ -23,6 +23,7 @@
  */
 
 #include "core/patch/files/save_slots.h"
+#include "core/game.h"
 
 #include <3ds/os.h>
 
@@ -52,27 +53,27 @@ core::Hook<u32(uptr, uptr, uptr, uptr)> save_hook;
 constexpr u32 kResultOk = 0;
 constexpr u32 kResultError = 5;
 
-const c16* const kFolder = u"sdmc:/sango-studio/saves";
+const c16* const kFolder = SANGO_STUDIO_FOLDER u"/saves";
 const c16* const kSlotFolders[SaveSlots::kSlotCount] = {
-    u"sdmc:/sango-studio/saves/0", u"sdmc:/sango-studio/saves/1",
-    u"sdmc:/sango-studio/saves/2", u"sdmc:/sango-studio/saves/3",
-    u"sdmc:/sango-studio/saves/4", u"sdmc:/sango-studio/saves/5",
-    u"sdmc:/sango-studio/saves/6", u"sdmc:/sango-studio/saves/7",
-    u"sdmc:/sango-studio/saves/8",
+    SANGO_STUDIO_FOLDER u"/saves/0", SANGO_STUDIO_FOLDER u"/saves/1",
+    SANGO_STUDIO_FOLDER u"/saves/2", SANGO_STUDIO_FOLDER u"/saves/3",
+    SANGO_STUDIO_FOLDER u"/saves/4", SANGO_STUDIO_FOLDER u"/saves/5",
+    SANGO_STUDIO_FOLDER u"/saves/6", SANGO_STUDIO_FOLDER u"/saves/7",
+    SANGO_STUDIO_FOLDER u"/saves/8",
 };
 const c16* const kSlotFiles[SaveSlots::kSlotCount] = {
-    u"sdmc:/sango-studio/saves/0/main", u"sdmc:/sango-studio/saves/1/main",
-    u"sdmc:/sango-studio/saves/2/main", u"sdmc:/sango-studio/saves/3/main",
-    u"sdmc:/sango-studio/saves/4/main", u"sdmc:/sango-studio/saves/5/main",
-    u"sdmc:/sango-studio/saves/6/main", u"sdmc:/sango-studio/saves/7/main",
-    u"sdmc:/sango-studio/saves/8/main",
+    SANGO_STUDIO_FOLDER u"/saves/0/main", SANGO_STUDIO_FOLDER u"/saves/1/main",
+    SANGO_STUDIO_FOLDER u"/saves/2/main", SANGO_STUDIO_FOLDER u"/saves/3/main",
+    SANGO_STUDIO_FOLDER u"/saves/4/main", SANGO_STUDIO_FOLDER u"/saves/5/main",
+    SANGO_STUDIO_FOLDER u"/saves/6/main", SANGO_STUDIO_FOLDER u"/saves/7/main",
+    SANGO_STUDIO_FOLDER u"/saves/8/main",
 };
 const c16* const kDateFiles[SaveSlots::kSlotCount] = {
-    u"sdmc:/sango-studio/saves/0/date", u"sdmc:/sango-studio/saves/1/date",
-    u"sdmc:/sango-studio/saves/2/date", u"sdmc:/sango-studio/saves/3/date",
-    u"sdmc:/sango-studio/saves/4/date", u"sdmc:/sango-studio/saves/5/date",
-    u"sdmc:/sango-studio/saves/6/date", u"sdmc:/sango-studio/saves/7/date",
-    u"sdmc:/sango-studio/saves/8/date",
+    SANGO_STUDIO_FOLDER u"/saves/0/date", SANGO_STUDIO_FOLDER u"/saves/1/date",
+    SANGO_STUDIO_FOLDER u"/saves/2/date", SANGO_STUDIO_FOLDER u"/saves/3/date",
+    SANGO_STUDIO_FOLDER u"/saves/4/date", SANGO_STUDIO_FOLDER u"/saves/5/date",
+    SANGO_STUDIO_FOLDER u"/saves/6/date", SANGO_STUDIO_FOLDER u"/saves/7/date",
+    SANGO_STUDIO_FOLDER u"/saves/8/date",
 };
 
 /// The block of the place of the player, and where the game keeps the player

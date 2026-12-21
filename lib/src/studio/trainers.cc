@@ -23,6 +23,7 @@
  */
 
 #include "studio/trainers.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -119,7 +120,7 @@ void StudioTrainers::StartListenerMade() {
 u16 StudioTrainers::Apply(Config& config, TrainerId trainer) {
   start_effects = {false, false, 0, 0};
   c16 path[96];
-  studio::MakePath(u"sdmc:/sango-studio/trainer/extra/",
+  studio::MakePath(SANGO_STUDIO_FOLDER u"/trainer/extra/",
                    static_cast<u32>(trainer), u".bin", path);
   static u8 file[kMaxFile];
   const u32 size = sys::File::ReadAll(path, file, sizeof(file));

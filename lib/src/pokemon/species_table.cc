@@ -23,6 +23,7 @@
  */
 
 #include "pokemon/patch/species_table.h"
+#include "core/game.h"
 #include "pokemon/patch/pack_forms.h"
 #include "pokemon/patch/species_editor.h"
 #include <cstdlib>
@@ -110,7 +111,7 @@ void FindNameFile() {
   std::memset(name_cache, 0, sizeof(name_cache));
   const c16* folder = TextFolder(language);
   if (folder == nullptr) return;
-  const c16 prefix[] = u"sdmc:/sango-studio/game_text/";
+  const c16 prefix[] = SANGO_STUDIO_FOLDER u"/game_text/";
   u32 at = 0;
   for (u32 i = 0; prefix[i] != 0; i++) text_file_path[at++] = prefix[i];
   for (u32 i = 0; folder[i] != 0; i++) text_file_path[at++] = folder[i];

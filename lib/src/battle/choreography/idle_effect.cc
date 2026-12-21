@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/choreography/idle_effect.h"
+#include "core/game.h"
 #include "core/module.h"
 
 #include "battle/address.h"
@@ -111,7 +112,7 @@ typedef void (*SetSizeFunction)(uptr effect, const f32* size, bool adjust);
 constexpr u32 kMaxPause = 1500;
 
 /// The list of the effects: Sango Studio writes it.
-constexpr const c16* kListPath = u"sdmc:/sango-studio/species/idle_effects.csv";
+constexpr const c16* kListPath = SANGO_STUDIO_FOLDER u"/species/idle_effects.csv";
 
 Entry entries[IdleEffects::kMaxEntries];
 u32 entry_count = 0;

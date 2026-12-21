@@ -40,6 +40,7 @@
 #pragma once
 
 #include "common.h"
+#include "core/game.h"
 #include "battle/native/uid.h"
 #include "system/constant/language.h"
 
@@ -125,7 +126,7 @@ void Execute(const Rule* rules, u32 rule_index, Controller* controller,
              UID owner, s32* local_state);
 
 /// Writes the full path of a file of the studio: `folder`, the number `id`,
-/// then `suffix` (for example "sdmc:/sango-studio/move/custom/", 880, ".bin").
+/// then `suffix` (for example SANGO_STUDIO_TEXT "/move/custom/", 880, ".bin").
 void MakePath(const c16* folder, u32 id, const c16* suffix, c16* out);
 
 } // namespace studio

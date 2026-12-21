@@ -665,11 +665,15 @@ public:
     gift.nature = Gift::kRandomNature;
     gift.item = Gift::kRandomItem;
     gift.gender = GenderRoll::kRandom;
+#ifndef GAME_XY
     gift.egg_place = Gift::kNotAnEgg;
     gift.move = MoveId::kNone;
+#endif
     for (u32 i = 0; i < SIZE(gift.iv); i++) {
       gift.iv[i] = Gift::kRandomIv;
+#ifndef GAME_XY
       gift.contest[i] = 0;
+#endif
     }
     const bool given = GivePokemon(kLentGift);
     gift = backup;

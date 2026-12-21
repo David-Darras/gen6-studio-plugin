@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/choreography/rest_camera.h"
+#include "core/game.h"
 
 #include "core/text/line_reader.h"
 #include "core/memory.h"
@@ -41,7 +42,7 @@ constexpr uptr kPlaceTable = 0x8165344;
 constexpr uptr kTargetTable = 0x81653B0;
 constexpr u32 kClasses = 3;
 
-constexpr const c16* kPath = u"sdmc:/sango-studio/battle/rest_camera.csv";
+constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/battle/rest_camera.csv";
 
 f32 table[2][kClasses * kClasses][3];
 bool is_known[kClasses * kClasses];

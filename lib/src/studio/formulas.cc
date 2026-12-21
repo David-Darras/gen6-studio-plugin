@@ -23,6 +23,7 @@
  */
 
 #include "studio/formulas.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -41,8 +42,8 @@ namespace pokemon {
 
 namespace {
 
-constexpr const c16* kFormulasPath = u"sdmc:/sango-studio/formula/formulas.bin";
-constexpr const c16* kNaturesPath = u"sdmc:/sango-studio/nature/natures.csv";
+constexpr const c16* kFormulasPath = SANGO_STUDIO_FOLDER u"/formula/formulas.bin";
+constexpr const c16* kNaturesPath = SANGO_STUDIO_FOLDER u"/nature/natures.csv";
 const c8 kFormulasFile[] = "formula/formulas.bin";
 const c8 kNaturesFile[] = "nature/natures.csv";
 

@@ -24,6 +24,7 @@
  */
 
 #include "studio/types.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -53,7 +54,7 @@ constexpr u32 kChartSide = 32;
 constexpr u32 kChartHeader = 12;
 constexpr u32 kChartSize = kChartHeader + kChartSide * kChartSide;
 
-const c16 kFolder[] = u"sdmc:/sango-studio/type/";
+const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/type/";
 
 /// A new type of the studio: the name in the language of the game, and the
 /// path of its icon.
@@ -86,7 +87,7 @@ u32 LanguageColumn(sys::Language language) {
   }
 }
 
-/// Writes "sdmc:/sango-studio/type/icon/<folder>/<id>.bclim", or without the
+/// Writes SANGO_STUDIO_TEXT "/type/icon/<folder>/<id>.bclim", or without the
 /// language folder when `folder` is null.
 void MakeIconPath(u32 id, c16* out, const c16* folder = nullptr) {
   static const c16 kIcon[] = u"icon/";

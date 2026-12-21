@@ -23,6 +23,7 @@
  */
 
 #include "battle/patch/choreography/move_choreography.h"
+#include "core/game.h"
 #include <cstdlib>
 #include <cstring>
 #include "battle/patch/choreography/effect_style.h"
@@ -654,7 +655,7 @@ struct SpeciesVariant {
 };
 
 constexpr const c16* kSpeciesVariantPath =
-    u"sdmc:/sango-studio/choreography/species.csv";
+    SANGO_STUDIO_FOLDER u"/choreography/species.csv";
 constexpr u32 kMaxSpeciesVariants = 128;
 
 // The battle view (ORAS): the six models of the Pokemon, then the places of the

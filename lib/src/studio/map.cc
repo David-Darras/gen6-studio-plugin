@@ -23,6 +23,7 @@
  */
 
 #include "studio/map.h"
+#include "core/game.h"
 
 #include "core/native/process_manager.h"
 #include "core/utils.h"
@@ -39,7 +40,7 @@ namespace overworld {
 
 u32 StudioMap::Hash(u32 map) {
   c16 path[64];
-  core::Utils::Format(path, u"sdmc:/sango-studio/overworld/zone/%lu.bin", map);
+  core::Utils::Format(path, SANGO_STUDIO_FOLDER u"/overworld/zone/%lu.bin", map);
   sys::File file;
   file.Open(path, sys::File::kRead);
   if (!file.IsOpen()) return 0;
@@ -69,7 +70,7 @@ constexpr u32 kLargeTableSize = StudioMap::kMaxMaps * kEntrySize;
 
 u32 StudioMap::TableSize() {
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/overworld/zone/index.bin", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/overworld/zone/index.bin", sys::File::kRead);
   if (!file.IsOpen()) return 0;
   u32 count = 0;
   u32 size = 0;
@@ -123,7 +124,7 @@ bool StudioMap::LoadMapTable() {
   const u32 size = TableSize();
   if (size == 0) return true;
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/overworld/zone/536.bin", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/overworld/zone/536.bin", sys::File::kRead);
   if (!file.IsOpen()) return true;
   u8* buffer = static_cast<u8*>(std::malloc(size));
   if (buffer == nullptr) return true;
@@ -157,7 +158,7 @@ u32 StudioMap::ApplyNames(const c8** names, u32 capacity, u32 game_count) {
   u32 shown = game_count;
 
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/overworld/zone/names.csv", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/overworld/zone/names.csv", sys::File::kRead);
   if (file.IsOpen()) {
     const s32 read = file.Read(text, kFileSize - 1);
     file.Close();
@@ -191,7 +192,7 @@ u32 StudioMap::ApplyNames(const c8** names, u32 capacity, u32 game_count) {
 
 bool StudioMap::HasStudioBlocks() {
   sys::File file;
-  file.Open(u"sdmc:/sango-studio/overworld/land/index.bin", sys::File::kRead);
+  file.Open(SANGO_STUDIO_FOLDER u"/overworld/land/index.bin", sys::File::kRead);
   const bool found = file.IsOpen();
   file.Close();
   return found;

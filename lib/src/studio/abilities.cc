@@ -24,6 +24,7 @@
  */
 
 #include "studio/abilities.h"
+#include "core/game.h"
 
 #include <cstring>
 
@@ -120,7 +121,7 @@ bool IsFileId(u32 id) {
 /// Reads the file of an ability. A missing file removes its reactions: an
 /// ability of the game runs its code again.
 void Load(u32 id) {
-  static const c16 kFolder[] = u"sdmc:/sango-studio/ability/";
+  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/ability/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -190,7 +191,7 @@ void Load(u32 id) {
 /// layout: the text "SAGL", the version 1, 3 bytes 0, then one bit for each
 /// ability (bit `id % 8` of the byte `id / 8`).
 void LoadGameAbilities() {
-  static const c16 kListPath[] = u"sdmc:/sango-studio/ability/game.bin";
+  static const c16 kListPath[] = SANGO_STUDIO_FOLDER u"/ability/game.bin";
   constexpr u32 kListHeader = 8;
   constexpr u32 kListSize = kListHeader + 32;
   u8 list[kListSize] = {};

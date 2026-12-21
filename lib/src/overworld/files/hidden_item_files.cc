@@ -17,6 +17,7 @@
 
 
 #include "overworld/patch/files/hidden_item_files.h"
+#include "core/game.h"
 
 #include "core/text/line_reader.h"
 #include "overworld/native/hidden_item.h"
@@ -39,7 +40,7 @@ u32 ReadNumbers(const c8* p, s32* out, u32 max) {
 
 void ReadItems() {
   core::LineReader reader;
-  if (!reader.Open(u"sdmc:/sango-studio/hidden_item/items.csv")) return;
+  if (!reader.Open(SANGO_STUDIO_FOLDER u"/hidden_item/items.csv")) return;
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     s32 n[8];
@@ -63,7 +64,7 @@ void ReadItems() {
 
 void ReadRandom() {
   core::LineReader reader;
-  if (!reader.Open(u"sdmc:/sango-studio/hidden_item/random.csv")) return;
+  if (!reader.Open(SANGO_STUDIO_FOLDER u"/hidden_item/random.csv")) return;
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     s32 n[12];

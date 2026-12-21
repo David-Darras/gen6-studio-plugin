@@ -23,6 +23,7 @@
  */
 
 #include "core/text/name_file.h"
+#include "core/game.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -41,7 +42,7 @@ constexpr u32 kHeaderSize = 8;
 
 // The folders of the lists: the folder of Sango Studio (the packs write lists
 // there), then the folder of the plugin.
-const c16* const kPrefixes[] = {u"sdmc:/sango-studio/names/",
+const c16* const kPrefixes[] = {SANGO_STUDIO_FOLDER u"/names/",
                                 u"sdmc:/sango-studio/plugin/names/"};
 
 // Makes the path "<prefix><kind>.bin".

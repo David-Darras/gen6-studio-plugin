@@ -74,10 +74,21 @@
 /// on the SD card (sdmc:/luma/plugins/<title id>).
 #if defined(GAME_X)
 #define GAME_TITLE_ID u"0004000000055D00"
+#define GAME_TITLE_ID_TEXT "0004000000055D00"
 #elif defined(GAME_Y)
 #define GAME_TITLE_ID u"0004000000055E00"
+#define GAME_TITLE_ID_TEXT "0004000000055E00"
 #elif defined(GAME_OMEGA_RUBY)
 #define GAME_TITLE_ID u"000400000011C400"
+#define GAME_TITLE_ID_TEXT "000400000011C400"
 #else
 #define GAME_TITLE_ID u"000400000011C500"
+#define GAME_TITLE_ID_TEXT "000400000011C500"
 #endif
+
+/// The folder of Sango Studio for the target game on the SD card: each game has
+/// its own files. Add the rest of the path as a literal:
+/// SANGO_STUDIO_FOLDER u"/species/0.bin".
+#define SANGO_STUDIO_FOLDER u"sdmc:/sango-studio/" GAME_TITLE_ID
+/// The same, as a text of the menu: SANGO_STUDIO_TEXT "/rom.ini".
+#define SANGO_STUDIO_TEXT "sdmc:/sango-studio/" GAME_TITLE_ID_TEXT

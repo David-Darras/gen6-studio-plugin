@@ -23,6 +23,7 @@
  */
 
 #include "pokemon/patch/model/smooth_icons.h"
+#include "core/game.h"
 
 #include "core/hook.h"
 #include "core/utils.h"
@@ -35,7 +36,7 @@ namespace pokemon {
 namespace {
 
 /// The list of the icon files of Sango Studio.
-constexpr const c16* kIconList = u"sdmc:/sango-studio/species/icon/index.bin";
+constexpr const c16* kIconList = SANGO_STUDIO_FOLDER u"/species/icon/index.bin";
 
 /// The footer of an image: its signature "CLIM", the offset of the number of
 /// its format and the offset of the size of its pixels.
