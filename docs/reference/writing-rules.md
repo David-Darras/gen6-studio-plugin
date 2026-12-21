@@ -67,7 +67,7 @@ The plugin runs inside the memory of the game. It must stay small.
 - **Enum classes** are in `<domain>/constant/`, one enum in each file.
 - **Features** are in `<domain>/patch/`. A feature is a singleton.
   Its settings are in a `...Settings` structure. Its callbacks start with `on_`.
-- **Addresses** are in `<domain>/address.h`, with `GAME_ADDRESS(xy, oras)`.
+- **Addresses** are in `<domain>/address.h`, with `GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire)`.
 - **Hooks** are in the `.cc` file of their feature: a `core::Hook` object in
   an anonymous namespace, or `HOOK()`. See [Hooks and addresses](../concepts/hooks-and-addresses.md).
 - **Pages** are in `overlay/src/page/`, declared in `ui/page/pages.h`.

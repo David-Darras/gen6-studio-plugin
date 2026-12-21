@@ -139,8 +139,13 @@ def ruby_address(a):
 
 
 def read_addresses(root):
-    """Every GAME_ADDRESS(xy, oras) of the sources: (file, line, xy, oras)."""
-    pat = re.compile(r"GAME_ADDRESS\(\s*(0x[0-9A-Fa-f]+|0)\s*,\s*(0x[0-9A-Fa-f]+)\s*\)")
+    """Every GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire) of the sources.
+
+    Gives (file, line, x, y, omega_ruby, alpha_sapphire) for the calls whose four values are
+    numbers.
+    """
+    number = r"(0x[0-9A-Fa-f]+|0)"
+    pat = re.compile(r"GAME_ADDRESS\(\s*%s\s*,\s*%s\s*,\s*%s\s*,\s*%s\s*\)" % ((number,) * 4))
     found = []
     for base in ("lib", "overlay", "tests"):
         for d, _dirs, files in os.walk(os.path.join(root, base)):
@@ -148,11 +153,10 @@ def read_addresses(root):
                 if not f.endswith((".h", ".cc", ".inc")):
                     continue
                 p = os.path.join(d, f)
-                for n, line in enumerate(open(p, encoding="utf-8", errors="replace"), 1):
-                    if line.lstrip().startswith("#define"):
-                        continue
-                    for m in pat.finditer(line):
-                        found.append((os.path.relpath(p, root), n, int(m.group(1), 16), int(m.group(2), 16)))
+                text = open(p, encoding="utf-8", errors="replace").read()
+                for m in pat.finditer(re.sub(r"\s*\n\s*", " ", text)):
+                    values = [int(m.group(i), 16) for i in range(1, 5)]
+                    found.append((os.path.relpath(p, root), 0) + tuple(values))
     return found
 
 
@@ -351,9 +355,9 @@ def find_clusters(table, addrs):
 def module_pass(args, entries):
     table = module_table(args.reference)
     items = {}
-    for f, n, xy, a in entries:
+    for f, n, x, y, omega, a in entries:
         if a and MODULE_RANGE[0] <= a < MODULE_RANGE[1]:
-            items.setdefault(a, (f, n, xy))
+            items.setdefault(a, (f, n, {"x": x, "y": y, "or": omega}))
     clusters = find_clusters(table, list(items))
     print("module clusters: " + ", ".join("%s at 0x%X (%d function starts)" % (n, b, h) for h, n, b in clusters))
     per_file = collections.defaultdict(collections.Counter)
@@ -366,7 +370,8 @@ def module_pass(args, entries):
     rows = []
     implied = collections.defaultdict(collections.Counter)
     for a in sorted(items):
-        f, n, xy = items[a]
+        f, n, known = items[a]
+        xy = known[args.game]
         # The header of a domain says which module its addresses belong to; the function
         # starts only decide when the header has no favourite.
         fav = [k for k, _c in per_file[f].most_common() if 0 <= a - k[1] < table[k[0]][1]]
@@ -412,9 +417,7 @@ def module_pass(args, entries):
             continue
         toff = t - tgt.base
         rows.append((a, f, n, name, off, toff, how, "found"))
-        if args.game == "or":
-            implied[name][a - toff] += 1
-        elif xy:
+        if xy:
             implied[name][xy - toff] += 1
     stat = collections.Counter(r[7] for r in rows)
     print("module addresses: %d  %s" % (len(rows), dict(stat)))
@@ -446,9 +449,9 @@ def main():
         return 0
     ref, tgt = Image(args.reference), Image(args.target)
     unique = {}
-    for f, n, xy, oras in entries:
-        if oras:
-            unique.setdefault(oras, (f, n, xy))
+    for f, n, x, y, omega, alpha in entries:
+        if alpha:
+            unique.setdefault(alpha, (f, n, {"x": x, "y": y, "or": omega}))
     print("reference functions %d, target text %d bytes, %d distinct addresses"
           % (len(ref.starts), 4 * len(tgt.words), len(unique)))
 
@@ -467,7 +470,8 @@ def main():
     rows = []
     stat = collections.Counter()
     for a in sorted(unique):
-        f, n, xy = unique[a]
+        f, n, known = unique[a]
+        xy = known[args.game]
         if TEXT_LO <= a < ref.text_end:
             t, how = m.code_address(a)
             kind = "code"
@@ -476,7 +480,7 @@ def main():
             kind = "data"
         else:
             t, how, kind = None, "module address", "module"
-        expected = ruby_address(a) if args.game == "or" else (xy or None)
+        expected = xy or None
         if t is None:
             status = "missing"
         elif expected is None:

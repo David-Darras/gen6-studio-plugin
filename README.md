@@ -252,7 +252,7 @@ tools/        helper scripts
 | Game | Version | Status |
 |---|---|---|
 | Pokémon Alpha Sapphire | 1.4 | Supported |
-| Pokémon X | 1.5 | Experimental (overlay only, `make GAME=XY`) |
+| Pokémon X | 1.5 | Experimental (overlay only, `make GAME=X`) |
 
 ---
 

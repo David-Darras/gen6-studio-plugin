@@ -8,7 +8,7 @@ You can use the Azahar emulator or a real 3DS console with Luma3DS.
 | Game | Version | Title id | Status |
 |---|---|---|---|
 | Pokémon Alpha Sapphire | 1.4 | `000400000011C500` | Supported. All the products work. |
-| Pokémon X | 1.5 | `0004000000055D00` | Experimental. Only the overlay. Build with `make GAME=XY`. |
+| Pokémon X | 1.5 | `0004000000055D00` | Experimental. Only the overlay. Build with `make GAME=X`. |
 
 The version is important. The plugin uses fixed memory addresses.
 With a different version, the addresses are wrong and the game stops.

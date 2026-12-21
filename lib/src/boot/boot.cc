@@ -110,12 +110,17 @@ struct GameInstruction {
 
 // Two calls far from each other: their words change with the version of the
 // game. The addresses of the plugin are right only for this version.
-#ifdef GAME_XY
+#if defined(GAME_X)
 constexpr GameInstruction kGameInstructions[] = {
     {0x0037364C, 0xEBFFBD60}, {0x004A2A34, 0xEBF2C212}};
 constexpr const char* kWrongGame =
     "The plugin needs Pokémon X v1.5.\nInstall the update of the game.";
-#elif defined(GAME_RUBY)
+#elif defined(GAME_Y)
+constexpr GameInstruction kGameInstructions[] = {
+    {0x0037364C, 0xEBFFBD60}, {0x004A2A34, 0xEBF2C212}};
+constexpr const char* kWrongGame =
+    "The plugin needs Pokémon Y v1.5.\nInstall the update of the game.";
+#elif defined(GAME_OMEGA_RUBY)
 constexpr GameInstruction kGameInstructions[] = {
     {0x0038AA94, 0xEBFFBCE8}, {0x004D2984, 0xEBF20255}};
 constexpr const char* kWrongGame =

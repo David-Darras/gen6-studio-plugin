@@ -5,7 +5,7 @@
 
 ROOT     := $(abspath ..)
 CXX      ?= g++
-CXXFLAGS := -std=gnu++11 -Wall -Wextra -Wno-unused-parameter -O1 -DGAME_ORAS \
+CXXFLAGS := -std=gnu++11 -Wall -Wextra -Wno-unused-parameter -O1 -DGAME_ORAS -DGAME_ALPHA_SAPPHIRE \
             -DSANGO_ROOT='"$(ROOT)"' \
             -I$(ROOT)/lib/include -I$(ROOT)/lib/src -I$(ROOT)/tests/host
 

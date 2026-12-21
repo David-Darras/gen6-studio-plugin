@@ -31,6 +31,7 @@ in the devkitPro shell.
       "defines": [
         "__3DS__",
         "GAME_ORAS",
+        "GAME_ALPHA_SAPPHIRE",
         "USE_SANGO_PLUGIN",
         "PLUGIN_NAME=\"Sango\"",
         "PLUGIN_VERSION=\"dev\"",
@@ -45,7 +46,7 @@ in the devkitPro shell.
 On Linux, replace `C:/devkitPro` with `/opt/devkitpro`.
 Use `.../devkitARM/bin/arm-none-eabi-g++` without `.exe`.
 
-To work on Pokémon X, replace `GAME_ORAS` with `GAME_XY`.
+To work on Pokémon X, replace `GAME_ORAS` with `GAME_XY` and `GAME_ALPHA_SAPPHIRE` with `GAME_X`.
 
 Git ignores the folder `.vscode`.
 
@@ -66,7 +67,7 @@ include_directories(lib/include lib/src
                     overlay/include
                     "C:/devkitPro/libctru/include")
 
-add_definitions(-D__3DS__ -DGAME_ORAS -DUSE_SANGO_PLUGIN
+add_definitions(-D__3DS__ -DGAME_ORAS -DGAME_ALPHA_SAPPHIRE -DUSE_SANGO_PLUGIN
                 -DPLUGIN_NAME="Sango" -DPLUGIN_VERSION="dev"
                 -DPLUGIN_CREATOR="you")
 

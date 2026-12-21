@@ -5,8 +5,10 @@
 #   make                  builds all the products of the selected game
 #   make overlay          builds one product (the name of its folder: overlay,
 #                         myhack...)
-#   make GAME=XY          builds for Pokemon X instead of Alpha Sapphire
-#   make GAME=OR          builds for Pokemon Omega Ruby instead of Alpha Sapphire
+#   make GAME=X           builds for Pokemon X instead of Alpha Sapphire
+#   make GAME=Y           builds for Pokemon Y
+#   make GAME=OR          builds for Pokemon Omega Ruby
+#   make GAME=AS          builds for Pokemon Alpha Sapphire (the default)
 #   make run-overlay      builds one product, copies it to the SD card of the
 #                         emulator and starts the game (needs config.mk)
 #   make send-overlay     builds one product and sends it by FTP to the console
@@ -32,10 +34,19 @@ include $(DEVKITARM)/3ds_rules
 # Local settings. The file is optional: only `make run-<product>` needs it.
 -include $(TOPDIR)/config.mk
 
+# The target game: X, Y, OR or AS. XY and ORAS are the old names of X and AS.
+GAME      ?= AS
+ifeq ($(GAME),XY)
+override GAME := X
+endif
+ifeq ($(GAME),ORAS)
+override GAME := AS
+endif
+
 PLUGIN_VERSION  := 8.0.0
 PLUGIN_CREATOR  := ZettaD
 PLUGIN_NAME     := Sango
-ifeq ($(GAME),XY)
+ifneq ($(filter X Y,$(GAME)),)
 PLUGIN_NAME     := Kujira
 endif
 
@@ -64,10 +75,11 @@ LTO_FLAGS  := $(if $(filter 1,$(LTO)),-flto=auto)
 
 #---------------------------------------------------------------------------------
 # The target game.
-#   ORAS: Pokemon Alpha Sapphire v1.4 (title id 000400000011C500), the main game.
-#   OR:   Pokemon Omega Ruby v1.4 (title id 000400000011C400): the same code as
-#         ORAS, with the addresses moved (see lib/include/core/game.h).
-#   XY:   Pokemon X v1.5 (title id 0004000000055D00), experimental, overlay only.
+#   AS: Pokemon Alpha Sapphire v1.4 (title id 000400000011C500), the main game.
+#   OR: Pokemon Omega Ruby v1.4 (title id 000400000011C400).
+#   X:  Pokemon X v1.5 (title id 0004000000055D00), experimental, overlay only.
+#   Y:  Pokemon Y v1.5 (title id 0004000000055E00), experimental, overlay only.
+# Each game has its own address for each function (see lib/include/core/game.h).
 #---------------------------------------------------------------------------------
 #---------------------------------------------------------------------------------
 # The products. Each folder of the project with a .plgInfo file and a src/
@@ -81,22 +93,28 @@ FOUND_PRODUCTS := $(foreach info,$(wildcard */*.plgInfo),\
 FOUND_PRODUCTS := $(filter overlay,$(FOUND_PRODUCTS)) \
 	$(sort $(filter-out overlay,$(FOUND_PRODUCTS)))
 
-GAME      ?= ORAS
-ifeq ($(GAME),XY)
-GAME_DEFINE   := -DGAME_XY
+ifeq ($(GAME),X)
+GAME_DEFINE   := -DGAME_XY -DGAME_X
 GAME_PRODUCTS := overlay
 TITLE_ID      := 0004000000055D00
 GAME_PATH     ?= $(XY_GAME_PATH)
+else ifeq ($(GAME),Y)
+GAME_DEFINE   := -DGAME_XY -DGAME_Y
+GAME_PRODUCTS := overlay
+TITLE_ID      := 0004000000055E00
+GAME_PATH     ?= $(Y_GAME_PATH)
 else ifeq ($(GAME),OR)
-GAME_DEFINE   := -DGAME_ORAS -DGAME_RUBY
+GAME_DEFINE   := -DGAME_ORAS -DGAME_OMEGA_RUBY
 GAME_PRODUCTS := $(FOUND_PRODUCTS)
 TITLE_ID      := 000400000011C400
 GAME_PATH     ?= $(OR_GAME_PATH)
-else
-GAME_DEFINE   := -DGAME_ORAS
+else ifeq ($(GAME),AS)
+GAME_DEFINE   := -DGAME_ORAS -DGAME_ALPHA_SAPPHIRE
 GAME_PRODUCTS := $(FOUND_PRODUCTS)
 TITLE_ID      := 000400000011C500
 GAME_PATH     ?= $(ORAS_GAME_PATH)
+else
+$(error GAME must be X, Y, OR or AS)
 endif
 
 # The plugin folder of the game on the SD card.
@@ -184,7 +202,7 @@ clean:
 .PHONY: release-pack release
 
 release-pack:
-	@$(MAKE) --no-print-directory GAME=ORAS overlay
+	@$(MAKE) --no-print-directory GAME=AS overlay
 	@$(PYTHON) tools/release.py pack --version $(PLUGIN_VERSION) \
 		--plugin $(overlay_TARGET)-release.3gx \
 		--pokemon-models-url "$(POKEMON_MODELS_URL)" \
@@ -294,7 +312,8 @@ DEPENDS	:=	$(OFILES:.o=.d)
 # depend on the Makefile, so a change of a value did not rebuild anything. Each
 # group of macros has a small file with its values: the make rule writes the file
 # only when a value changed, and the object files depend on it.
-#   game.flag    the target game (GAME_ORAS or GAME_XY): all the files
+#   game.flag    the target game (GAME_X, GAME_Y, GAME_OMEGA_RUBY or
+#                GAME_ALPHA_SAPPHIRE): all the files
 #   plugin.flag  the name, the version, the creator and the data folder: the
 #                files that use them
 #---------------------------------------------------------------------------------

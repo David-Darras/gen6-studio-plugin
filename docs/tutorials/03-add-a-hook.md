@@ -14,7 +14,8 @@ join the party of the player.
 The address is in `lib/include/pokemon/address.h`:
 
 ```cpp
-constexpr uptr kAddPokemonToTeam = GAME_ADDRESS(0x0039FA78, 0x003B6754);
+constexpr uptr kAddPokemonToTeam =
+    GAME_ADDRESS(0x0039FA78, 0x0039FA78, 0x003B6758, 0x003B6754);
 ```
 
 The signature of the game function is:

@@ -207,7 +207,7 @@ void ApplyMutationHook(Controller* controller, Mutation* mutation) {
 constexpr u32 kFirstStatValue = 8;
 constexpr u32 kLastStatValue = 12;
 // The function that gives the value of a stat without the stages.
-constexpr uptr kGetBaseValue = GAME_ADDRESS(0, 0x0076D8BC);
+constexpr uptr kGetBaseValue = GAME_ADDRESS(0, 0, 0x0076D8BC, 0x0076D8BC);
 core::Hook<u32(uptr, u32)> get_value_hook;
 
 u32 GetValueHook(uptr pokemon, u32 value_id) {

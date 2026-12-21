@@ -24,6 +24,7 @@ EMULATOR := "C:/Program Files/Azahar/azahar.exe"
 ORAS_GAME_PATH := "C:/Games/3DS/alpha_sapphire.3ds"
 OR_GAME_PATH   := "C:/Games/3DS/omega_ruby.3ds"
 XY_GAME_PATH   := "C:/Games/3DS/pokemon_x.3ds"
+Y_GAME_PATH    := "C:/Games/3DS/pokemon_y.3ds"
 
 # The FTP server of your console (an FTP application on the 3DS shows its address and port).
 # `make send-overlay` builds the plugin and sends it to the folder of the plugins of the console.

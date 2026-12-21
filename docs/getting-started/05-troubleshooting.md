@@ -67,7 +67,7 @@ or touch the screen, to close the list. The log of the plugin (**Settings > Log*
 ### The game stops (black screen or freeze) at the start
 
 1. Make sure that the game is Alpha Sapphire **version 1.4**.
-2. Make sure that you built for the correct game. `make` builds for Alpha Sapphire. `make GAME=XY` builds for Pokémon X.
+2. Make sure that you built for the correct game. `make` builds for Alpha Sapphire. `make GAME=X` builds for Pokémon X.
 3. Remove your last change and build again. A hook with a wrong address or a wrong signature stops the game.
 
 ### The game stops when I open a page

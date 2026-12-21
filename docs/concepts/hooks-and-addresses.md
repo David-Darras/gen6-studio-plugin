@@ -11,7 +11,8 @@ Each domain has a file `address.h` with its addresses:
 
 ```cpp
 // lib/include/pokemon/address.h
-constexpr uptr kAddPokemonToTeam = GAME_ADDRESS(0x0039FA78, 0x003B6754);
+constexpr uptr kAddPokemonToTeam =
+    GAME_ADDRESS(0x0039FA78, 0x0039FA78, 0x003B6758, 0x003B6754);
 ```
 
 A file includes the `address.h` of each domain that it uses, for example
@@ -19,10 +20,12 @@ A file includes the `address.h` of each domain that it uses, for example
 keeps the build fast: a new address in one domain compiles only the files that
 include this domain.
 
-`GAME_ADDRESS(xy, oras)` contains two addresses:
+`GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire)` contains four addresses:
 
 - The first value is for Pokémon X v1.5.
-- The second value is for Alpha Sapphire v1.4.
+- The second value is for Pokémon Y v1.5.
+- The third value is for Omega Ruby v1.4.
+- The fourth value is for Alpha Sapphire v1.4.
 
 The build selects one value (see `lib/include/core/game.h`).
 The value `0` means that nobody found the address for this game yet.

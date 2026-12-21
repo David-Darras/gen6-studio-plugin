@@ -231,7 +231,7 @@ private:
 
   // The table of the battle code of ORAS. The game of X and Y has another
   // address that this plugin does not know: the functions do nothing there.
-  static constexpr uptr kTable = GAME_ADDRESS(0, 0x0815A628);
+  static constexpr uptr kTable = GAME_ADDRESS(0, 0, 0x0815A628, 0x0815A628);
 
   static Table* GetTable() {
     static Table empty = {};

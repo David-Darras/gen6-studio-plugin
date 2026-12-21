@@ -53,7 +53,9 @@ The `.elf` files are the same programs before `3gxtool`. You do not need them.
 | Command | What it does |
 |---|---|
 | `make overlay` | Builds only the overlay. |
-| `make GAME=XY` | Builds for Pokémon X v1.5 (experimental, overlay only). |
+| `make GAME=X` | Builds for Pokémon X v1.5 (experimental, overlay only). |
+| `make GAME=Y` | Builds for Pokémon Y v1.5 (experimental, overlay only). |
+| `make GAME=OR` | Builds for Pokémon Omega Ruby v1.4. |
 | `make clean` | Removes all the build output. Use it when a build has a strange error. |
 | `make run-overlay` | Builds the overlay, copies it to the SD card of the emulator and starts the game. See below. |
 
@@ -88,8 +90,9 @@ You do not need to know this to use the project. Read it when you add a product.
 - The `Makefile` builds one plugin for each product.
 - Each product uses the sources of `lib/` and the sources of its own folder.
 - Each product has its own build folder: `release-overlay/`, `release-myhack/`...
-- The game of the build is a define: `-DGAME_ORAS` or `-DGAME_XY`.
-  The macro `GAME_ADDRESS(xy, oras)` uses it to select the addresses.
+- The game of the build is a define: `-DGAME_X`, `-DGAME_Y`, `-DGAME_OMEGA_RUBY` or
+  `-DGAME_ALPHA_SAPPHIRE`. The family is a define too: `-DGAME_XY` or `-DGAME_ORAS`.
+  The macro `GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire)` uses them to select the addresses.
 - The language is C++11 (`-std=gnu++11`) without exceptions and without RTTI.
   The plugin runs inside the memory of the game, so it must stay small.
 

@@ -78,8 +78,8 @@ constexpr u32 kTypeNameFile = 18;
 // The text file of the names of the natures, and the one of the trainer memo of the summary screen. Sango
 // Studio gives new names to the natures, and names to the new natures (25 to 31). The story texts use the
 // same file numbers: the number of lines tells the files apart.
-constexpr u32 kNatureNameFile = GAME_ADDRESS(47, 51);
-constexpr u32 kTrainerMemoFile = GAME_ADDRESS(27, 28);
+constexpr u32 kNatureNameFile = GAME_ADDRESS(47, 47, 51, 51);
+constexpr u32 kTrainerMemoFile = GAME_ADDRESS(27, 27, 28, 28);
 constexpr u32 kNatureNameLines = 26;
 constexpr u32 kTrainerMemoLines = 90;
 constexpr u32 kGameTypeCount = 18;
