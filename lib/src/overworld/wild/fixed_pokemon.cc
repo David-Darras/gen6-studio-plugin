@@ -36,9 +36,9 @@
 namespace overworld {
 
 namespace {
-#ifdef GAME_ORAS
-constexpr u32 kEncounterCount = 59;
-constexpr u32 kGiftCount = 37;
+/// X and Y have 13 static encounters and 19 gift Pokémon.
+constexpr u32 kEncounterCount = GAME_CONSTANT(13, 59);
+constexpr u32 kGiftCount = GAME_CONSTANT(19, 37);
 constexpr u32 kEncounterValues = 12;
 constexpr u32 kGiftValues = 23;
 
@@ -137,22 +137,23 @@ void ReadGifts() {
     if (v[0] < static_cast<s32>(ui::StarterChoice::kCount)) {
       auto& choice = ui::StarterChoice::GetInstance();
       choice.candidates[v[0]] = static_cast<SpeciesId>(v[1]);
+#ifdef GAME_XY
+      choice.is_egg[v[0]] = false;
+#else
       choice.is_egg[v[0]] = v[9] != 0xFFFF;
+#endif
     }
   }
 }
-#endif
 } // namespace
 
 void FixedPokemon::Update() {
-#ifdef GAME_ORAS
   // The tables are in the data of the overworld: they exist, and they start
   // again with the values of the game, each time that the overworld loads.
   MEMORY_SCOPE(core::Module::Field().Real(pokemon::address::kStaticEncounterTable), 0x2000);
   MEMORY_SCOPE(core::Module::Field().Real(pokemon::address::kGiftPokemonTable), 0x2000);
   ReadEncounters();
   ReadGifts();
-#endif
 }
 
 } // namespace overworld

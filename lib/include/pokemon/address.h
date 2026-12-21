@@ -217,7 +217,7 @@ constexpr uptr kGiftPokemonTable =
 constexpr uptr kTradePokemonTable =
     GAME_ADDRESS(0x0054807C, 0x0054807C, 0x00586AE8, 0x00586AE8);
 constexpr uptr kStaticEncounterTable =
-    GAME_ADDRESS(0, 0, 0x007E4B20, 0x007E4B20);
+    GAME_ADDRESS(0x0079746C, 0x0079746C, 0x007E4B20, 0x007E4B20);
 constexpr uptr kHealTeam =
     GAME_ADDRESS(0x0039F2E4, 0x0039F2E4, 0x003B5FC0, 0x003B5FC0);
 constexpr uptr kRemovePokemonFromTeam =
