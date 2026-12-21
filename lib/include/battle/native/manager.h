@@ -37,7 +37,6 @@ class GameManager;
 
 namespace savedata {
 struct PokemonTeam;
-struct PokemonParam;
 } // namespace savedata
 
 namespace battle {
@@ -91,7 +90,7 @@ private:
     Manager* manager;
     Team teams[4];
     savedata::PokemonTeam* savedata_teams[4];
-    savedata::PokemonParam* pokemon_params[4 * 6];
+    Pokemon* pokemon_slots[4 * 6];
     u8 _0[0x2BC];
   } client_, server_;
 };

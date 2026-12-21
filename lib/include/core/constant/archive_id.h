@@ -26,11 +26,355 @@
 #pragma once
 
 #include <types.h>
+#include "core/game.h"
 
 
 namespace core {
 
-/// The id of an archive of the game. See core::Archive.
+/// The number of archives of the game, and the place of the archives that
+/// the game does not have: X and Y have no archive for these (the number is
+/// kAbsent + the number of Omega Ruby and Alpha Sapphire). It is never a
+/// number of a real archive.
+#ifdef GAME_XY
+constexpr u32 kArchiveCount = 271;
+#else
+constexpr u32 kArchiveCount = 299;
+#endif
+constexpr u32 kAbsent = 0x10000;
+
+/// The id of an archive of the game: its number in the game. X and Y number the
+/// archives in a different way from Omega Ruby and Alpha Sapphire. See
+/// core::Archive.
+#ifdef GAME_XY
+enum class ArchiveId : u32 {
+  kSummary = 0, ///< The layouts of the summary screen.
+  kSummaryModel = 1, ///< The cameras of the summary screen.
+  kPartyMenu = 2, ///< The layouts of the party screen.
+  kBattle3d = 3, ///< The camera animations of the battles.
+  kBattleLayout = 4,
+  kBattleApp = 5, ///< The bottom screen of the battles.
+  kMoveMotionTable = 6,
+  kBattleAi = kAbsent + 7, ///< The AI scripts of the trainers (Pawn).
+  kPokemonModel = 7,
+  kFade = 8, ///< The fade between two maps.
+  kSkybox = 9, ///< The sky and the weather.
+  kMenuAppWindow = 10,
+  kMenuPokemonAmieWindow = 11,
+  kZoneData = 12,
+  kOverworldArea = 13,
+  kConfig = 14, ///< The layout of the Options menu.
+  kPokemonAmieBerryPicker = 15,
+  kPokemonAmieHeadIt = 16,
+  kPokemonAmieTilePuzzle = 17,
+  kNameInput = 19, ///< The layouts of the name input screen.
+  kNameInputData = 20, ///< The labels of the keyboard buttons.
+  kOverworldModel = 21,
+  kOverworldModelParam = 22, ///< The descriptions of the character models.
+  kPropModel = 24,
+  /// The title panels of the bottom screen in the overworld.
+  kOverworldMenu = 26,
+  kOverworldMenuPss = 27,
+  kOverworldMenuPokemonAmie = 28,
+  /// The Super Training panel of the bottom screen.
+  kOverworldMenuSuperTraining = 29,
+  kTrainingCommon = 30, ///< The training selection of Super Training.
+  kOverworldScript = 31, ///< The shared scripts (AMX files).
+  kMoveLearn = 32,
+  kMoveEffectParticle = 33,
+  kMoveEffectModel = 34,
+  kMoveEffectLayout = 35, ///< The layouts of the battle intros.
+  kBattleMoveChoreography = 36,
+  kPokemonAmieEffect = 37, ///< The emotions of the Pokémon in Pokémon-Amie.
+  kTrainerData = 38,
+  kTrainerTypeData = 39, ///< The trainer classes.
+  kTrainerPokemonData = 40,
+  kMapLandData = 41, ///< The graphics of the overworld blocks.
+  kMapMatrix = 42,
+  kPokemonAmieMenu = 43,
+  kPokemonAmieIcon = 44,
+  kPssBattleReceive = 45, ///< The connection layouts of the PSS.
+  kPssProfile = 46,
+  kPssInviteWindow = 47,
+  kPssInterfereWindow = 48, ///< The PSS layout over the overworld.
+  kPssUserNotify = 49,
+  kPssMessageWindow = 50,
+  kPssIconSelect = 51,
+  kPssPlaySelect = 52, ///< The selection of the battle or trade connection.
+  kPssFavorite = 53,
+  kPssPlayerSelect = 54,
+  kPssYesNoDialog = 55,
+  kPssMainMenu = 56,
+  kPssConfig = 57,
+  /// The layout to view a player and to interact with the player.
+  kPssCharacterMenu = 58,
+  kPssMatching = 59, ///< The layout of the battle settings.
+  kPssInterfereInfo = 60,
+  /// The sky and the textures of the overworld areas.
+  kOverworldAreaEnvironment = 61,
+  kWeather = 62, ///< The weather effects of the overworld.
+  kBag = 63,
+  kOverworldCameraAnimation = 64,
+  kBattleShaders = 65, ///< The culling shaders.
+  kOverworldEffect = 66, ///< The effect pack of the overworld.
+  kBattleSpot = 67, ///< The Battle Spot layouts of the PSS.
+  kTownMapInfo = 68, ///< The places of the Town Map.
+  kTownMapLayout = 69,
+  kTownMapNavLayout = kAbsent + 68,
+  /// The menus of the title screen (Mystery Gift, Live Competition...).
+  kTitleMenuLayout = 70,
+  kSaveDataLayout = 71,
+  kGameTextJapanese = 72,
+  kGameTextKanji = 73,
+  kGameTextEnglish = 74,
+  kGameTextFrench = 75,
+  kGameTextItalian = 76,
+  kGameTextGerman = 77,
+  kGameTextSpanish = 78,
+  kGameTextKorean = 79,
+  /// The texts of the story and of the characters.
+  kScriptMessageJapanese = 80,
+  kScriptMessageJapaneseKanji = 81,
+  kScriptMessageEnglish = 82,
+  kScriptMessageFrench = 83,
+  kScriptMessageItalian = 84,
+  kScriptMessageGerman = 85,
+  kScriptMessageSpanish = 86,
+  kScriptMessageKorean = 87,
+  /// The overworld outfit models. Alpha Sapphire does not use them.
+  kOverworldCustomizationData = 88,
+  kBattleCustomizationData = 89, ///< The battle outfit models.
+  kPokemonAmieScript = 90,
+  kBoutique = 91, ///< The layouts of the Boutique (the clothing shop).
+  kPokemonIcon = 93,
+  kItemIcon = 94,
+  /// The icons of the move categories (physical, special, status).
+  kMoveCategoryIcon = 95,
+  kMessageWindow = 96, ///< The layouts of the message windows.
+  kPartyMenuCommon = 97, ///< The Exp. bar, the HP bar and the held item icon.
+  kSummaryCommon = 98, ///< The small icons of the summary screen (markings...).
+  kTimeIcon = 99, ///< The layout of the loading wheel.
+  kMenuCursor = 100, ///< The layout of the red cursor frame.
+  kPoffinIcon = kAbsent + 99,
+  kPokemonVoice = 101, ///< The cries and the sound of the promotion videos.
+  kPokemonAmieModel = 102, ///< The Poké Puff models.
+  kBoutiqueData = 103, ///< The lights and the environment of the Boutique.
+  kBox = 104,
+  kPokeballModel = 105, ///< The Poké Ball models of the overworld (low detail).
+  /// The Poké Ball models of the battles (high detail).
+  kPokeballModelBattle = 106,
+  kStarterSelect = 109,
+  kShop = 111, ///< The layouts of the Poké Mart.
+  kPlayerIcon = 112,
+  kTrainerCard = 113, ///< The Trainer Card and its 3D camera.
+  kTouchBarCommon = 114, ///< The touch bar of the Pokédex and of the PC boxes.
+  kPcMenu = 117, ///< The layouts of the first PC screen.
+  kTradeList = 118, ///< The layouts of the trade screen.
+  kLinkBattleMenu = 119,
+  kSuperTraining = 120,
+  kSuperTrainingActorData = 121,
+  kSuperTrainingAnimationData = 122,
+  kSuperTrainingStageData = 123,
+  kSuperTrainingBossData = 124,
+  kSuperTrainingMookData = 125,
+  kSuperTrainingBossAction = 126,
+  kSuperTrainingMookAction = 127,
+  kSuperTrainingBossAi = 128,
+  kSuperTrainingMookAi = 129,
+  kSuperTrainingMissileData = 130,
+  kSuperTrainingFireData = 131,
+  kSuperTrainingBulletData = 132,
+  kSuperTrainingGoodsData = 133,
+  kSuperTrainingItemData = 134,
+  kSuperTrainingParticle = 135,
+  kSuperTrainingParam = 136,
+  kEvolutionDemo = 137,
+  kPokedexData = 139,
+  kTrainerModel = 140, ///< The trainer models of the battles (high detail).
+  /// The menu with two choices (for example, to learn a move).
+  kCommonDisplay = 141,
+  kTrainerMessageData = 142,
+  kBattleBackground = 146,
+  kAreaObjectList = 149, ///< The lists of the characters of the areas.
+  kGts = 150,
+  kHoloCasterMailData = 151,
+  kHoloCasterMail = 152, ///< The layouts and the models of the Holo Caster.
+  kOPower = 153, ///< The layouts of the O-Powers.
+  kBoxSearch = 154,
+  kGymGimmickSequence = 155,
+  kPokemonAmieApp = 158, ///< The scripts of the Pokémon-Amie room.
+  kPokemonAmieBackground = 159,
+  kPokemonAmiePokePuff = 160,
+  kItemShortcutButton = 161,
+  kMoveRelearner = 162, ///< The layouts of the Move Reminder.
+  kPoffinCase = kAbsent + 149,
+  kCaptureDemo = 163, ///< The cursor graphics of the capture tutorial.
+  kPokemonRide = 164, ///< The animations of the Pokémon that the player rides.
+  kCutsceneData = 165,
+  kDialogueListMenu = 166, ///< The layout of the list of answers.
+  kFormChangeEffect = 169,
+  kMysteryGiftLayout = 170,
+  kMysteryGiftEffect = 171, ///< The particle effect when a gift opens.
+  kGameSyncLayout = 172,
+  kHoloCasterShader = 173, ///< The static noise of the Holo Caster.
+  kDialogCommon = 176, ///< The layout of the message box.
+  kTrainerTexture = 178, ///< The pictures of the trainers.
+  kBattleMatch = 179, ///< The layout of the online battle search.
+  kCutsceneSequence = 180,
+  kHmCutEffect = 181,
+  kHmRockSmashEffect = 182,
+  /// The Rock Smash effect on the walls of Victory Road.
+  kHmRockSmashWallEffect = 183,
+  kHmDigEffect = 184,
+  kFont = 185,
+  kFriendEntry = 186, ///< One friend of the Friend Safari list.
+  kOverworldSpecialMotion = 188, ///< The motions that characters play in some scenes.
+  kRegulation = 189,
+  kBattleVideoSave = 190, ///< The graphics of the Battle Video recorder.
+  kGrammar = 192, ///< The tables of the articles of each language.
+  kTrialDownloadLayout = 193,
+  kSortString = 194, ///< The sort tables of the clothes, the items...
+  kH3dCommonShader = 196,
+  kOverworldResident = 197,
+  kCommunicationWait = 198,
+  kScrollBar = 199,
+  kFriendSafariSelect = 200,
+  kGameResidentGraphics = 201,
+  kPokedexDistribution = 202,
+  /// The Pokémon of the Battle Maison (normal level).
+  kBattleMaisonMovesets = 203,
+  /// The trainers of the Battle Maison (normal level).
+  kBattleMaisonTrainerData = 204,
+  /// The Pokémon of the Battle Maison (super level).
+  kSuperMaisonMovesets = 205,
+  /// The trainers of the Battle Maison (super level).
+  kSuperMaisonTrainerData = 206,
+  kInverseBattleMovesets = 207,
+  kHallOfFamePc = 208, ///< The Hall of Fame on the PC.
+  kHomeButtonLock = 209,
+  kMoveTable = 212, ///< The data of the moves.
+  kEggMove = 213,
+  kLevelUpMove = 214,
+  kEvolutionTable = 215,
+  kMegaEvolutionTable = 216,
+  kGrowthTable = 217, ///< The experience tables of the levels.
+  kSpeciesData = 218,
+  kEggSpeciesTable = 219, ///< The species of the Eggs.
+  kItemData = 220,
+  kItemBattlePocket = 221,
+  kBattleVideoPlayer = 222,
+  kCommendation = 223, ///< The certificate of the full Pokédex.
+  kLanguageSelect = 225,
+  kNumberInput = 226,
+  kPhotoViewer = 227,
+  kEshop = 228, ///< The layouts of the gift downloads.
+  kTrialHouseResult = 229,
+  kWonderTrade = 231, ///< The layouts of Wonder Trade.
+  kVsDemo = 232, ///< The layout before and after a link battle.
+  /// The selection of a partner at the Battle Maison.
+  kBattleMaisonSelect = 234,
+  kPokemonCenter = 236, ///< The model of the inside of the Pokémon Center.
+  kOverworldSubMotion = 237,
+  kHmWaterfallSplash = 238,
+  /// The icons of the types and of the status conditions.
+  kGraphicFontCommon = 239,
+  kGraphicFontBattle = 240, ///< The buttons and the Exp. bar of the battles.
+  /// The "VS <name>" texts of the battle intros.
+  kGraphicFontBattleEffect = 241,
+  kGraphicFontMisc = 242,
+  kGraphicFontPokemonAmie = 243,
+  kGraphicFontSuperTraining = 244,
+  kOverworldCommonSequence = 245,
+  kLiveCup = 246,
+  kBoutiqueEffect = 247, ///< The effect when the player tries an outfit.
+  kFishingEffect = 248, ///< The water splash of the fishing rods.
+  kPokemonAmieGoodsData = 250,
+  kPokemonAmieCakeData = 251,
+  kLowerScreenTutorial = 252, ///< Not used.
+  /// The tutorials of Pokémon-Amie and of Super Training.
+  kGraphicFontTutorial = 253,
+  kBattlePartySelect = 254,
+  kSystemIcon = 256, ///< The StreetPass and extra save data icons.
+  kBattleVideoPlay = 257, ///< The bottom screen of the Battle Video player.
+  kStaffRoll = 258, ///< The layout of the credits.
+  kStaffRollData = 259,
+  kStereoFrame = 260, ///< The black frame of the 3D effect.
+  kGameOver = 261,
+  kEncounterEffect = 262,
+  kGraphicFontGameSync = 263,
+  kGraphicFontPokedex = 264,
+  kGraphicFontTheEnd = 265, ///< The "The End" text of the credits.
+  /// The layout and the models of the Hall of Fame scene.
+  kHallOfFameDemo = 266,
+  kFatalError = 267,
+  kGraphicFontNameInput = 268,
+  kGraphicFontHallOfFameDemo = 269,
+  kGameClearFade = 270, ///< The white fade at the end of the game.
+  kContestData = kAbsent + 242,
+  kPokeNavPlus = kAbsent + 243, ///< The PokéNav Plus app on the bottom screen.
+  kGraphicFontPokeNavPlus = kAbsent + 244,
+  kPokeNavPlusCommon = kAbsent + 245,
+  kBuzzNav = kAbsent + 246,
+  kAreaNav = kAbsent + 247,
+  kDexNav = kAbsent + 248,
+  kPlayNav = kAbsent + 249,
+  /// The appeal screen of the second round of a contest.
+  kContestAppealUi = kAbsent + 250,
+  kSoaringOverworld = kAbsent + 251, ///< Soaring with Latias or Latios.
+  kSoaringOther = kAbsent + 252,
+  kSoaringEffect = kAbsent + 253,
+  kSoaringCharacter = kAbsent + 254, ///< The models of the player on Latias or Latios.
+  kSoaringLayout = kAbsent + 255,
+  kPokedexUi = kAbsent + 256,
+  kSecretBase = kAbsent + 257, ///< The models of the inside of the Secret Bases.
+  kSecretBaseLayout = kAbsent + 258, ///< The bottom screen of the Secret Bases.
+  kSecretBasePhoto = kAbsent + 259,
+  kGymElectric = kAbsent + 260,
+  kGymPsychic = kAbsent + 261, ///< The model of the Mossdeep Gym.
+  kDexNavData = kAbsent + 262,
+  kPokemonPicture = kAbsent + 263, ///< The pictures of the Pokémon (120 x 120): the Pokédex shows them.
+  kContestEffect = kAbsent + 264,
+  kContestPhoto = kAbsent + 265,
+  kGymFlying = kAbsent + 266,
+  /// The overworld models of the Pokémon that the player touches.
+  kContactEncounter = kAbsent + 267,
+  kContactEncounterData = kAbsent + 268,
+  kIntroMovie = kAbsent + 269,
+  kAreaRoute102 = kAbsent + 270,
+  kGymFighting = kAbsent + 271,
+  kGymFire = kAbsent + 272,
+  kGymWater = kAbsent + 273,
+  kEliteFour = kAbsent + 274, ///< The models of the Elite Four rooms.
+  kHallOfFameRoom = kAbsent + 275,
+  kGraphicFontTouchBar = kAbsent + 276,
+  /// The Pokédex sprites of Ruby and Sapphire (Game Boy Advance).
+  kPokemonSpriteRs = kAbsent + 277,
+  kGraphicFontContestDebut = kAbsent + 278,
+  kGraphicFontContestAppeal = kAbsent + 279,
+  kGraphicFontContestResult = kAbsent + 280,
+  kAreaRoute120 = kAbsent + 281, ///< The water reflections of Route 120.
+  kOverworldScreenEffect = kAbsent + 282, ///< The Flash effect.
+  kContestCamera = kAbsent + 283,
+  /// The resources of the Pokémon that the player touches on Routes 104 and
+  /// 105.
+  kAreaWorld03 = kAbsent + 284,
+  /// The resources of the Pokémon that the player touches on Routes 104 and
+  /// 105.
+  kAreaWorld05 = kAbsent + 285,
+  kAreaRoute114 = kAbsent + 286,
+  kAreaRoute124 = kAbsent + 287,
+  kAreaUnderwater01 = kAbsent + 288,
+  kAreaUnderwater02 = kAbsent + 289,
+  kAreaUnderwater03 = kAbsent + 290,
+  kHmFlyModel = kAbsent + 291, ///< The bird model of Fly and its animations.
+  kAreaFortreeCity = kAbsent + 292,
+  kChampionPassage = kAbsent + 293,
+  kSecretBaseQr = kAbsent + 294,
+  kAreaPacifidlogTown = kAbsent + 295,
+  kAreaSootopolisCity = kAbsent + 296, ///< The water reflections of Sootopolis City.
+  kAreaCaveOfOrigin = kAbsent + 297,
+  kMotionBlur = kAbsent + 298,
+};
+#else
 enum class ArchiveId : u32 {
   kSummary = 0, ///< The layouts of the summary screen.
   kSummaryModel = 1, ///< The cameras of the summary screen.
@@ -359,6 +703,7 @@ enum class ArchiveId : u32 {
   kAreaCaveOfOrigin = 297,
   kMotionBlur = 298,
 };
+#endif
 
 } // namespace core
 

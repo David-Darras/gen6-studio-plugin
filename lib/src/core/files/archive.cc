@@ -1551,8 +1551,11 @@ bool Archive::HasSdFile(ArchiveId archive_id, u32 file_id) {
 
 bool Archive::IsArchive(const u32* archive_data,
                              const ArchiveId archive_id) {
+  const u32 index = static_cast<u32>(archive_id);
+  // The archives that the game does not have are never open.
+  if (index >= kArchiveCount) return false;
   u32* archive_table = (u32*)sys::address::kArchiveFilenameTable;
-  return archive_data[12] == archive_table[static_cast<u32>(archive_id)];
+  return archive_data[12] == archive_table[index];
 }
 
 bool Archive::IsArchive(const ArchiveInput* input, const ArchiveId archive_id) {
