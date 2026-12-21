@@ -27,7 +27,7 @@
 
 namespace pokemon {
 
-/// Reads sdmc:/sango-studio/machine/moves.csv and writes its moves in the table
+/// Reads sdmc:/gen6-studio/machine/moves.csv and writes its moves in the table
 /// of the TMs and HMs. A line is "number,move": the number is 1 to 100 for TM01
 /// to TM100, then 101 to 107 for HM01 to HM07. A machine without a line keeps
 /// the move of the game. The numbers 108 to 170 are the moves of the four Battle

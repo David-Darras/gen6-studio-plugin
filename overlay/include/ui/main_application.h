@@ -61,13 +61,13 @@ struct Theme;
 const c8** GetTypeNames(u32* count);
 /**
  * Gives the highest ability number that a list of the menu shows: 191 (the
- * last ability of the game), or more when a product or Sango Studio added
+ * last ability of the game), or more when a product or Gen6 Studio added
  * abilities (see battle::GameExtension::AddAbility()).
  */
 u32 GetLastAbilityId();
 /**
  * Gives the highest move number that a list of the menu shows: 622 (the last
- * move of the game), or more when a product or Sango Studio added moves (see
+ * move of the game), or more when a product or Gen6 Studio added moves (see
  * battle::GameExtension::AddMove()).
  */
 u32 GetLastMoveId();
@@ -750,9 +750,9 @@ private:
 
   // The settings file (menu_settings.cc).
 
-  /// Reads sdmc:/sango-studio/plugin/menu.ini: the theme, the options and the shortcuts.
+  /// Reads sdmc:/gen6-studio/plugin/menu.ini: the theme, the options and the shortcuts.
   void LoadSettings();
-  /// Writes sdmc:/sango-studio/plugin/menu.ini when a setting changed.
+  /// Writes sdmc:/gen6-studio/plugin/menu.ini when a setting changed.
   void SaveSettings();
 
 public:

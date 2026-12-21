@@ -17,11 +17,11 @@
 
 /**
  * @file moves.h
- * @brief The new moves and the changed moves of Sango Studio.
+ * @brief The new moves and the changed moves of Gen6 Studio.
  *
- * In the page "Move" of Sango Studio, the user changes the data of the moves of
- * the game and makes new moves. Sango Studio writes these files in
- * `sdmc:/sango-studio`:
+ * In the page "Move" of Gen6 Studio, the user changes the data of the moves of
+ * the game and makes new moves. Gen6 Studio writes these files in
+ * `sdmc:/gen6-studio`:
  *
  * - `move/data/[id].bin`: the data of a move of the game (36 bytes, the layout
  *   of pokemon::MoveData). The plugin gives this data to the game each time it
@@ -54,7 +54,7 @@
 
 namespace battle {
 
-/// Reads the move files of Sango Studio and runs their rules in battle.
+/// Reads the move files of Gen6 Studio and runs their rules in battle.
 class StudioMoves {
 public:
   /// The first id and the last id of a move of the studio.

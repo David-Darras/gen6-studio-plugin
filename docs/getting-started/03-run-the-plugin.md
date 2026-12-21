@@ -27,7 +27,7 @@ luma/plugins/<title id>/
 For Alpha Sapphire: `luma/plugins/000400000011C500/`.
 
 Put **one** `.3gx` file in this folder. You can give it any name.
-The project uses the name `sango_plugin.3gx`.
+The project uses the name `gen6_studio_plugin.3gx`.
 
 ---
 
@@ -91,10 +91,10 @@ Start Alpha Sapphire from the HOME Menu.
 
 ---
 
-## Use Sango Studio with the plugin
+## Use Gen6 Studio with the plugin
 
-You can make your ROM hack without code. [Sango Studio](https://github.com/David-Darras/sango-studio) writes your changes in the folder
-`sdmc:/sango-studio` of the SD card (on Azahar: the folder `sdmc` of the emulator). The plugin reads
+You can make your ROM hack without code. [Gen6 Studio](https://github.com/David-Darras/gen6-studio) writes your changes in the folder
+`sdmc:/gen6-studio` of the SD card (on Azahar: the folder `sdmc` of the emulator). The plugin reads
 them while the game runs. The **Run** button of the page **Home** in Studio builds the overlay and starts the game in the emulator.
 
 ## Use the menu

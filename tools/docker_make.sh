@@ -1,17 +1,17 @@
 #!/bin/sh
-# Builds Sango Plugin with Docker. You do not need devkitPro on your computer.
+# Builds Gen6 Plugin with Docker. You do not need devkitPro on your computer.
 #
 #   tools/docker_make.sh myhack        builds your ROM hack (make myhack)
 #   tools/docker_make.sh -j8           builds all the products
 #   tools/docker_make.sh --update      makes the image again (new tools)
 #
-# The first time, the script makes the Docker image `sango-build`
+# The first time, the script makes the Docker image `gen6-build`
 # (tools/docker/Dockerfile). This takes some minutes.
 # On Windows, use tools\docker_make.bat.
 set -e
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-IMAGE=sango-build
+IMAGE=gen6-build
 
 build_image() {
   docker build --pull -t "$IMAGE" "$ROOT/tools/docker"

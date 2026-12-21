@@ -33,7 +33,7 @@ namespace battle {
  * puts the camera at a place that depends on the size of the two Pokémon
  * (small, medium or large) in a table of nine places. This class replaces the
  * numbers of the table with the ones of the file `battle/rest_camera.csv` of
- * Sango Studio on the SD card. Each line is
+ * Gen6 Studio on the SD card. Each line is
  * `near,far,x,y,z,target_x,target_y,target_z`:
  * - `near` is the size class of the Pokémon near the camera (0, 1 or 2).
  * - `far` is the size class of the Pokémon far from the camera.

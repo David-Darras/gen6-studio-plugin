@@ -17,7 +17,7 @@
 
 /**
  * @file rules.cc
- * @brief The rules of the new abilities, moves and items of Sango Studio.
+ * @brief The rules of the new abilities, moves and items of Gen6 Studio.
  *
  * The declarations are in studio/rules.h.
  */

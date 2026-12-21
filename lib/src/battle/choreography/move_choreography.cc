@@ -655,7 +655,7 @@ struct SpeciesVariant {
 };
 
 constexpr const c16* kSpeciesVariantPath =
-    SANGO_STUDIO_FOLDER u"/choreography/species.csv";
+    GEN6_STUDIO_FOLDER u"/choreography/species.csv";
 constexpr u32 kMaxSpeciesVariants = 128;
 
 // The battle view (ORAS): the six models of the Pokemon, then the places of the

@@ -17,11 +17,11 @@
 
 /**
  * @file trainers.h
- * @brief What Sango Studio adds to the teams of the trainers.
+ * @brief What Gen6 Studio adds to the teams of the trainers.
  *
  * The data, the teams and the classes of the trainers are the files of the
  * game archives that the archive layer replaces (see core::Archive). The
- * file `sdmc:/sango-studio/trainer/extra/<number>.bin` has what the files of
+ * file `sdmc:/gen6-studio/trainer/extra/<number>.bin` has what the files of
  * the game cannot give: the weather, the terrain and the effects on the
  * field at the start of the battle, and for each Pokémon the nature, the
  * shiny state, the exact ability, the EVs, the IVs of each stat and a
@@ -30,7 +30,7 @@
  * The file has the text `STRX`, the version 1, the number of Pokémon, the
  * weather (255: the one of the place), the terrain, the effects on the field
  * (one bit each: Trick Room, Gravity, Magic Room, Wonder Room) and 56 bytes
- * for each Pokémon. The writer is `module/core/src/trainer.rs` in Sango
+ * for each Pokémon. The writer is `module/core/src/trainer.rs` in Gen6
  * Studio.
  */
 
@@ -43,7 +43,7 @@
 namespace battle {
 struct Config;
 
-/// Applies the extras of Sango Studio to the team of a trainer.
+/// Applies the extras of Gen6 Studio to the team of a trainer.
 class StudioTrainers {
 public:
   /// Reads the extras of the trainer and applies them to the team of the

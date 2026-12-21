@@ -6,8 +6,8 @@ cmake-build-*
 .clang-format
 CMakeLists.txt
 compile_commands.json
-sango_plugin.elf
-sango_plugin.txt
+gen6_studio_plugin.elf
+gen6_studio_plugin.txt
 
 # The caches of Python
 __pycache__/

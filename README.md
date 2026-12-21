@@ -1,6 +1,6 @@
 <div align="center">
 
-# Sango Plugin
+# Gen6 Plugin
 
 ### Make your own Pokémon Alpha Sapphire ROM hack, in C++, without changing a single game file.
 
@@ -11,7 +11,7 @@
 ![Game](https://img.shields.io/badge/game-Alpha%20Sapphire%20v1.4-9cf.svg)
 
 <img src="assets/readme/live-painting.png" width="235" alt="Painting the texture of a Pokémon live in battle">
-<img src="assets/readme/menu.png" width="235" alt="The Sango Plugin menu over the overworld of Alpha Sapphire">
+<img src="assets/readme/menu.png" width="235" alt="The Gen6 Plugin menu over the overworld of Alpha Sapphire">
 <img src="assets/readme/world-overlay.png" width="235" alt="The tiles of the overworld drawn in 3D on the ground">
 
 **[Documentation](docs/README.md)** ·
@@ -37,9 +37,9 @@ I read and review the changes, and I test them in the game. I can debug and reve
 
 ---
 
-## What is Sango Plugin?
+## What is Gen6 Plugin?
 
-Sango Plugin is a C++ library for **Pokémon Alpha Sapphire v1.4**.
+Gen6 Plugin is a C++ library for **Pokémon Alpha Sapphire v1.4**.
 It runs inside the game as a `.3gx` plugin (with Luma3DS on a 3DS, or with the Azahar emulator).
 
 It changes the game **in memory**, while the game runs:
@@ -64,21 +64,21 @@ script::NativeScript::Register(kCandyGiver, CandyGiver);
 
 ---
 
-## Make a ROM hack without code: Sango Studio
+## Make a ROM hack without code: Gen6 Studio
 
 Most of a ROM hack is data: the species, the moves, the items, the trainers, the maps, the texts, the music. You do not need C++
-for this. **[Sango Studio](https://github.com/David-Darras/sango-studio)** is a desktop editor.
+for this. **[Gen6 Studio](https://github.com/David-Darras/gen6-studio)** is a desktop editor.
 You change the data in Studio, and the plugin reads your changes from the SD card, while the game runs.
 
 | You want to... | Use |
 |---|---|
-| Change or add a species, a move, an ability, an item, a type or a trainer | **Sango Studio** |
-| Edit the maps, the wild Pokémon, the shops, the scripts, the texts, the music, the title screen | **Sango Studio** |
-| Turn the features of the plugin on or off, write the credits of your ROM, hide menu entries | **Sango Studio** (pages Features and Menu) |
+| Change or add a species, a move, an ability, an item, a type or a trainer | **Gen6 Studio** |
+| Edit the maps, the wild Pokémon, the shops, the scripts, the texts, the music, the title screen | **Gen6 Studio** |
+| Turn the features of the plugin on or off, write the credits of your ROM, hide menu entries | **Gen6 Studio** (pages Features and Menu) |
 | Add a new mechanic that no page can set (a new hook, a new battle rule, a new menu page) | **C++**, with this library |
 
 The plugin is vanilla by default: every feature is off until you turn it on in Studio. See the
-[Studio README](https://github.com/David-Darras/sango-studio#readme) for the list of the pages.
+[Studio README](https://github.com/David-Darras/gen6-studio#readme) for the list of the pages.
 
 ---
 
@@ -90,7 +90,7 @@ The plugin is vanilla by default: every feature is off until you turn it on in S
 
 ### ⚔️ Battle
 - **New moves and new abilities** with their own effects
-- **Move choreographies**: change, recolor or build the animation of a move (editor in Sango Studio)
+- **Move choreographies**: change, recolor or build the animation of a move (editor in Gen6 Studio)
 - Trainer teams with EVs, natures, items and AI
 - Double, triple, rotation and horde battles anywhere
 - Type chart editor, inverse battles, Metronome-only battles
@@ -116,7 +116,7 @@ The plugin is vanilla by default: every feature is off until you turn it on in S
 - **Generation VII, VIII and IX Pokémon** in the game
 - Alolan forms, **Legends: Z-A Mega Evolutions**, Gigantamax forms
 - Shiny rate, evolutions, Mega Evolution table
-- Species and move data (editors in Sango Studio)
+- Species and move data (editors in Gen6 Studio)
 - Poké Marts that sell Pokémon
 - **Texture painting** on the Pokémon models, live in battle
 
@@ -165,7 +165,7 @@ The plugin is vanilla by default: every feature is off until you turn it on in S
 - **Add a type**, or change the name and the icon of a type of the game
 - Its own **type chart**, with a **table editor** on the bottom screen
 - Icons with the style of the game (a tool draws them)
-- Add types without code in **Sango Studio** (Type page)
+- Add types without code in **Gen6 Studio** (Type page)
 
 </td>
 <td width="50%" valign="top">
@@ -195,7 +195,7 @@ The plugin is vanilla by default: every feature is off until you turn it on in S
 
 ---
 
-## ROM hacks made with Sango Plugin
+## ROM hacks made with Gen6 Plugin
 
 |                                                        | Product | Description |
 |--------------------------------------------------------|---|---|
@@ -214,12 +214,12 @@ You can also build without these tools, on GitHub or with Docker:
 see [Build without devkitPro](docs/getting-started/06-build-without-devkitpro.md).
 
 ```bash
-git clone https://github.com/David-Darras/sango-plugin.git
-cd sango-plugin
+git clone https://github.com/David-Darras/gen6-studio-plugin.git
+cd gen6-studio-plugin
 make
 ```
 
-Copy `sango_plugin-release.3gx` to `luma/plugins/000400000011C500/` on the SD card,
+Copy `gen6_studio_plugin-release.3gx` to `luma/plugins/000400000011C500/` on the SD card,
 enable the plugin loader and start Alpha Sapphire v1.4. Press **Start** to open the menu.
 See [Run the plugin](docs/getting-started/03-run-the-plugin.md).
 
@@ -232,7 +232,7 @@ See [Run the plugin](docs/getting-started/03-run-the-plugin.md).
 | **[Getting started](docs/README.md#getting-started)** | Install the tools, build, run, set up your editor. |
 | **[Concepts](docs/README.md#concepts)** | Architecture, hooks, game structures, battle engine, scripts, menu. |
 | **[Tutorials](docs/tutorials/README.md)** | Your ROM hack, menu pages, hooks, moves, abilities, animations, wild Pokémon, trainers, scripts, models, items. |
-| **[Sango Studio](https://github.com/David-Darras/sango-studio)** | The editor for all the data, without code. |
+| **[Gen6 Studio](https://github.com/David-Darras/gen6-studio)** | The editor for all the data, without code. |
 | **[Glossary](docs/reference/glossary.md)** | The meaning of each term. |
 | **API reference** | Type `doxygen` in the project folder. |
 
@@ -266,7 +266,7 @@ tools/        helper scripts
 
 ## License
 
-Sango Plugin is free software under the [GNU General Public License v3.0](LICENSE).
+Gen6 Plugin is free software under the [GNU General Public License v3.0](LICENSE).
 
 Pokémon and all the related names are trademarks of Nintendo, Game Freak and
 The Pokémon Company. This project is not affiliated with them.

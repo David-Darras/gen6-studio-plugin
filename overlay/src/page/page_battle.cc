@@ -86,14 +86,14 @@ static void LoadPlayerPicturePage(MainApplication& app, void*) {
      .WithDescription("On: the player shows the 2D picture of a class, like "
                       "a trainer with a 2D picture, and no 3D model. The "
                       "introduction needs the files of "
-                      "sango-studio/trainer/xy_sequence. Applies at the next "
+                      "gen6-studio/trainer/xy_sequence. Applies at the next "
                       "battle.");
   if (!picture_classes.IsLoaded()) picture_classes.Load("trainerclass");
   if (picture_classes.IsLoaded()) {
     app.Add("Class", extension.player_picture_class)
        .WithArray(picture_classes.GetNames(), picture_classes.GetCount());
   } else {
-    app.Add("The names are missing: copy the folder sango-studio/plugin/names.");
+    app.Add("The names are missing: copy the folder gen6-studio/plugin/names.");
   }
 }
 
@@ -186,7 +186,7 @@ static void LoadBattleTrainerModelsPage(MainApplication& app, void* args) {
      .WithArray(kPlayerModelNames, SIZE(kPlayerModelNames))
      .WithDescription("The model of your trainer in a battle: it throws the "
                       "Poke Ball. The models of X and Y need the files of "
-                      "sango-studio/trainer/xy_model. Applies at the next "
+                      "gen6-studio/trainer/xy_model. Applies at the next "
                       "battle.")
      .Add("Player Picture", LoadPlayerPicturePage);
 }
@@ -284,7 +284,7 @@ void LoadTypeChartPage(MainApplication& app, void* args) {
   ui::GetTypeNames(&type_count);
   const u32 last_type = type_count - 1;
   app.AddSection("Table");
-#ifdef SANGO_INGAME_EDITORS
+#ifdef GEN6_INGAME_EDITORS
   app.Add("Open The Table", [](void*) { TypeChartApplication::Open(); })
      .WithDescription("The whole type chart on the bottom screen: a row for "
                       "each attacking type and a column for each defending "

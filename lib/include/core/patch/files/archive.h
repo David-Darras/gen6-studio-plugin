@@ -72,12 +72,12 @@ public:
   /// core::StudioFiles calls it.
   static void ReloadSdLists();
 
-  /// Returns true when the SD card of Sango Studio has this file of an
+  /// Returns true when the SD card of Gen6 Studio has this file of an
   /// archive, in the list of the files that replace the ones of the game.
   static bool HasStudioFile(ArchiveId archive_id, u32 file_id);
 
   /// Returns true when a file of the SD card replaces or adds the file
-  /// `file_id` of the archive (for example the files of sdmc:/sango-studio/species/model).
+  /// `file_id` of the archive (for example the files of sdmc:/gen6-studio/species/model).
   /// The game reads a file that is not in the archive and not on the SD card
   /// without an answer: check it before you use a new file number.
   static bool HasSdFile(ArchiveId archive_id, u32 file_id);
@@ -115,8 +115,8 @@ public:
   /// of the archive.
   static bool RegisterItemData(u32 item_id, const u8* data);
 
-  /// Makes the game read the Pokédex data file that Sango Studio wrote
-  /// (sdmc:/sango-studio/species/pokedex_data.bin) in place of the file of
+  /// Makes the game read the Pokédex data file that Gen6 Studio wrote
+  /// (sdmc:/gen6-studio/species/pokedex_data.bin) in place of the file of
   /// the archive. @a size is the size of the file of the studio: 0 gives the
   /// file of the archive back. core::StudioFiles calls it.
   static void SetPokedexDataFile(u32 size);

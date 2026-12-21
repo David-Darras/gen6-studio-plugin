@@ -513,7 +513,7 @@ void IconPool::LoadFileIcon(Slot& slot) {
       // Species 0 has an icon with an other format.
       archive = ArchiveId::kPokemonIcon;
       if (item >= SIZE(kPokemonIconFiles)) {
-        // A species of a pack: Sango Studio gives its file.
+        // A species of a pack: Gen6 Studio gives its file.
         file_id = pokemon::SpeciesPacks::IconFile(static_cast<u16>(item), 0);
         if (file_id == 0xFFFFFFFF) {
           slot.SetEmpty();

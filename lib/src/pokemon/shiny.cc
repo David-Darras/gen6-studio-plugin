@@ -33,7 +33,7 @@ namespace pokemon {
 
 namespace {
 core::Hook<void(void*, const void*)> start_settings_hook;
-/// The chance that Sango Studio sets, in 65536ths: Shiny::kGameThreshold for the chance of the game.
+/// The chance that Gen6 Studio sets, in 65536ths: Shiny::kGameThreshold for the chance of the game.
 u32 threshold = Shiny::kGameThreshold;
 
 /// The place of the shiny request in the starting settings: two u32 values.

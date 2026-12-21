@@ -22,7 +22,7 @@
  * The declarations are in ui/paint_application.h.
  */
 
-#ifdef SANGO_INGAME_EDITORS
+#ifdef GEN6_INGAME_EDITORS
 
 #include "ui/paint_application.h"
 #include "core/data_folder.h"
@@ -185,7 +185,7 @@ u32 HashBytes(const u8* data, u32 size) {
 }
 
 void MakeTgaPath(u32 key, c16* out) {
-  core::Utils::Format(out, SANGO_DATA_PATH(u"textures/export/%08X.tga"),
+  core::Utils::Format(out, GEN6_DATA_PATH(u"textures/export/%08X.tga"),
                       static_cast<unsigned>(key));
 }
 
@@ -531,8 +531,8 @@ bool PaintApplication::ExportFile() {
     }
   }
   core::MakeDataFolder();
-  sys::File::CreateDirectory(SANGO_DATA_PATH(u"textures"));
-  sys::File::CreateDirectory(SANGO_DATA_PATH(u"textures/export"));
+  sys::File::CreateDirectory(GEN6_DATA_PATH(u"textures"));
+  sys::File::CreateDirectory(GEN6_DATA_PATH(u"textures/export"));
   c16 path[72];
   MakeTgaPath(TextureEditor::GetFileKey(target_, original_hash_), path);
   {
@@ -848,4 +848,4 @@ void PaintApplication::DrawBottom(sys::Graphics& graphics) {
 
 } // namespace ui
 
-#endif // SANGO_INGAME_EDITORS
+#endif // GEN6_INGAME_EDITORS

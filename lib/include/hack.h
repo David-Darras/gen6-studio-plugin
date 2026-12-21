@@ -29,7 +29,7 @@
  * - without UpdateHack(), nothing more happens at each frame.
  *
  * @code
- * #include "sango.h"
+ * #include "gen6.h"
  *
  * void SetUpHack() {
  *   pokemon::Shiny::GetInstance().is_enabled = true;

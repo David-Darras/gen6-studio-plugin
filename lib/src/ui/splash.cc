@@ -91,7 +91,7 @@ void Splash::DrawTop() {
       y += 15;
     }
   } else {
-    // The name in Japanese, small, above the name of the plugin: Sango (ORAS)
+    // The name in Japanese, small, above the name of the plugin: Gen6 (ORAS)
     // or Kujira (XY).
 #ifdef GAME_XY
     static const c16 kJapaneseName[] = {0x300E, 0x304F, 0x3058, 0x3089, 0x300F, 0};
@@ -123,8 +123,8 @@ void Splash::DrawTop() {
     DrawCentered(RomInfo::HasName() ? 214 : 208, 0.6f, line, text);
   }
   if (RomInfo::HasName()) {
-    // The ROM is made with Sango Studio and runs with the plugin.
-    core::Utils::Format(line, u"Made with Sango Studio");
+    // The ROM is made with Gen6 Studio and runs with the plugin.
+    core::Utils::Format(line, u"Made with Gen6 Studio");
     DrawCentered(226, 0.45f, line, text);
     core::Utils::Format(line, u"Runs on %s Plugin %s by %s", PLUGIN_NAME,
                         PLUGIN_VERSION, PLUGIN_CREATOR);

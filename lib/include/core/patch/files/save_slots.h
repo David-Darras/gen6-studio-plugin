@@ -32,9 +32,9 @@ namespace core {
  * game.
  *
  * Slot 0 is the save file of the game. Slots 1 to 8 are files of the SD card:
- * `sdmc:/sango-studio/saves/<slot>/main`, with the date of the last save in
- * `sdmc:/sango-studio/saves/<slot>/date`. A slot file has the layout of the
- * save file of the game, so the page Save of Sango Studio opens it.
+ * `sdmc:/gen6-studio/saves/<slot>/main`, with the date of the last save in
+ * `sdmc:/gen6-studio/saves/<slot>/date`. A slot file has the layout of the
+ * save file of the game, so the page Save of Gen6 Studio opens it.
  *
  * - Save(): writes the save in memory in a slot.
  * - Load(): reads a slot in the save in memory as soon as the player walks

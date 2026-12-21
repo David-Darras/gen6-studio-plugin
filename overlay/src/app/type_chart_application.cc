@@ -22,7 +22,7 @@
  * The declarations are in ui/type_chart_application.h.
  */
 
-#ifdef SANGO_INGAME_EDITORS
+#ifdef GEN6_INGAME_EDITORS
 
 #include "ui/type_chart_application.h"
 
@@ -362,4 +362,4 @@ void TypeChartApplication::DrawTop(sys::Graphics& graphics) {
 }
 } // namespace ui
 
-#endif // SANGO_INGAME_EDITORS
+#endif // GEN6_INGAME_EDITORS

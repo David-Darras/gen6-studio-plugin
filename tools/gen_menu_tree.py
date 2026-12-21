@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the list of the entries of the plugin menu from the source code.
 
-Sango Studio (the page Menu) shows this list: the maker of a ROM chooses the entries that the player does not see. The list is made from
+Gen6 Studio (the page Menu) shows this list: the maker of a ROM chooses the entries that the player does not see. The list is made from
 the page functions of the plugin (`void LoadXxxPage(MainApplication& app, void* args)`, and the helpers that take `MainApplication& app`), starting at `LoadTopPage`: an entry is a call
 `.Add("Name", ...)` or `.AddType("Name", ...)` with a fixed text, and a page is an entry whose second argument is another page function.
 The names that the code builds at run time (with `snprintf`) are not in the list: they are inside a page that is.
@@ -9,7 +9,7 @@ The names that the code builds at run time (with `snprintf`) are not in the list
 Each line of the file: way, a tab, `page` or `entry`, a tab, the description. The ways use " > " between the names.
 
 Usage: python tools/gen_menu_tree.py [output file]
-The default output is ../../Documents/sango-studio/module/menu/data/menu_tree.txt when that folder exists, else menu_tree.txt here.
+The default output is ../../Documents/gen6-studio/module/menu/data/menu_tree.txt when that folder exists, else menu_tree.txt here.
 """
 
 import os
@@ -143,7 +143,7 @@ def main():
     out = []
     walk(pages, TOP, "", [TOP], out)
     seen = set()
-    lines = ["# Sango menu tree: way, kind (page or entry), description. Written by tools/gen_menu_tree.py from the source code."]
+    lines = ["# Gen6 menu tree: way, kind (page or entry), description. Written by tools/gen_menu_tree.py from the source code."]
     for path, is_page, description in out:
         if path in seen:
             continue
@@ -160,8 +160,8 @@ def main():
     if len(sys.argv) > 1:
         target = sys.argv[1]
     else:
-        studio = os.path.join(os.path.dirname(ROOT), "..", "Documents", "sango-studio", "module", "menu", "data")
-        studio = os.path.normpath(os.path.join(ROOT, "..", "..", "..", "Documents", "sango-studio", "module", "menu", "data"))
+        studio = os.path.join(os.path.dirname(ROOT), "..", "Documents", "gen6-studio", "module", "menu", "data")
+        studio = os.path.normpath(os.path.join(ROOT, "..", "..", "..", "Documents", "gen6-studio", "module", "menu", "data"))
         target = os.path.join(studio, "menu_tree.txt") if os.path.isdir(studio) else "menu_tree.txt"
     with open(target, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines) + "\n")

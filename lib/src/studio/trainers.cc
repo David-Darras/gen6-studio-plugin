@@ -17,7 +17,7 @@
 
 /**
  * @file trainers.cc
- * @brief What Sango Studio adds to the teams of the trainers.
+ * @brief What Gen6 Studio adds to the teams of the trainers.
  *
  * The declarations are in studio/trainers.h.
  */
@@ -120,7 +120,7 @@ void StudioTrainers::StartListenerMade() {
 u16 StudioTrainers::Apply(Config& config, TrainerId trainer) {
   start_effects = {false, false, 0, 0};
   c16 path[96];
-  studio::MakePath(SANGO_STUDIO_FOLDER u"/trainer/extra/",
+  studio::MakePath(GEN6_STUDIO_FOLDER u"/trainer/extra/",
                    static_cast<u32>(trainer), u".bin", path);
   static u8 file[kMaxFile];
   const u32 size = sys::File::ReadAll(path, file, sizeof(file));

@@ -48,7 +48,7 @@ namespace battle {
 namespace {
 #ifdef GAME_ORAS
 /// The numbers of the panes of the three skins of the Dynamax button in the
-/// layout (see the Layout module of Sango Studio, `FIRST_NEW_PANE` and
+/// layout (see the Layout module of Gen6 Studio, `FIRST_NEW_PANE` and
 /// `NAMES_PER_BUTTON`): ready, bright and off.
 constexpr u32 kPaneReady = 138;
 constexpr u32 kPaneBright = 142;

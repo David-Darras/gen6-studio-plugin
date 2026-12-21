@@ -70,8 +70,8 @@ u32 GetPixelIndex(const TextureTarget& target, u32 x, u32 y) {
 
 // The saved textures: a list of keys (in the file index.bin) tells which
 // textures have a file, so that the plugin reads the SD card only for them.
-const c16* const kFolder = SANGO_DATA_PATH(u"textures");
-const c16* const kIndexPath = SANGO_DATA_PATH(u"textures/index.bin");
+const c16* const kFolder = GEN6_DATA_PATH(u"textures");
+const c16* const kIndexPath = GEN6_DATA_PATH(u"textures/index.bin");
 constexpr u32 kMaxSaved = 256;
 u32 saved_keys[kMaxSaved];
 u32 saved_count = 0;
@@ -121,7 +121,7 @@ u32 MakeKey(const TextureTarget& target, u32 hash) {
 }
 
 void MakePath(u32 key, c16* out) {
-  core::Utils::Format(out, SANGO_DATA_PATH(u"textures/%08X.tex"),
+  core::Utils::Format(out, GEN6_DATA_PATH(u"textures/%08X.tex"),
                       static_cast<unsigned>(key));
 }
 

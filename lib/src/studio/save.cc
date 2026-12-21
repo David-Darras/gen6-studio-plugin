@@ -17,7 +17,7 @@
 
 /**
  * @file save.cc
- * @brief Takes the changes of the save that Sango Studio makes while the
+ * @brief Takes the changes of the save that Gen6 Studio makes while the
  * game runs.
  *
  * The declarations are in studio/save.h.
@@ -43,7 +43,7 @@
 namespace core {
 namespace {
 
-constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/save/blocks.bin";
+constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/save/blocks.bin";
 /// "SSAV".
 constexpr u32 kSignature = 0x56415353;
 constexpr u32 kVersion = 1;

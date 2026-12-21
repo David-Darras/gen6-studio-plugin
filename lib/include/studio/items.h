@@ -17,11 +17,11 @@
 
 /**
  * @file items.h
- * @brief The new items and the changed items of Sango Studio.
+ * @brief The new items and the changed items of Gen6 Studio.
  *
- * In the page "Item" of Sango Studio, the user changes the data of the items of
- * the game and makes new items. Sango Studio writes these files in
- * `sdmc:/sango-studio`:
+ * In the page "Item" of Gen6 Studio, the user changes the data of the items of
+ * the game and makes new items. Gen6 Studio writes these files in
+ * `sdmc:/gen6-studio`:
  *
  * - `item/data/[id].bin`: the data of an item of the game (36 bytes, the layout
  *   of pokemon::ItemData). The plugin gives this data to the game in place of
@@ -68,7 +68,7 @@
 
 namespace battle {
 
-/// Reads the item files of Sango Studio and runs their rules.
+/// Reads the item files of Gen6 Studio and runs their rules.
 class StudioItems {
 public:
   /// The first id and the last id of an item of the studio.

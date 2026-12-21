@@ -286,9 +286,9 @@ const c16* ShopFolder(ShopType type) {
   return nullptr;
 }
 
-/// Writes `sdmc:/sango-studio/shop/<folder>/<id>.csv`.
+/// Writes `sdmc:/gen6-studio/shop/<folder>/<id>.csv`.
 void MakeShopPath(c16* path, const c16* folder, u32 id) {
-  static const c16 kRoot[] = SANGO_STUDIO_FOLDER u"/shop/";
+  static const c16 kRoot[] = GEN6_STUDIO_FOLDER u"/shop/";
   u32 at = 0;
   for (const c16* c = kRoot; *c != 0; c++) path[at++] = *c;
   for (const c16* c = folder; *c != 0; c++) path[at++] = *c;

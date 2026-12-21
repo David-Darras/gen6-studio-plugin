@@ -32,8 +32,8 @@ in the devkitPro shell.
         "__3DS__",
         "GAME_ORAS",
         "GAME_ALPHA_SAPPHIRE",
-        "USE_SANGO_PLUGIN",
-        "PLUGIN_NAME=\"Sango\"",
+        "USE_GEN6_PLUGIN",
+        "PLUGIN_NAME=\"Gen6\"",
         "PLUGIN_VERSION=\"dev\"",
         "PLUGIN_CREATOR=\"you\""
       ]
@@ -59,7 +59,7 @@ Make the file `CMakeLists.txt` in the project folder with this text:
 
 ```cmake
 cmake_minimum_required(VERSION 3.16)
-project(sango-plugin)
+project(gen6-studio-plugin)
 
 set(CMAKE_CXX_STANDARD 11)
 
@@ -67,8 +67,8 @@ include_directories(lib/include lib/src
                     overlay/include
                     "C:/devkitPro/libctru/include")
 
-add_definitions(-D__3DS__ -DGAME_ORAS -DGAME_ALPHA_SAPPHIRE -DUSE_SANGO_PLUGIN
-                -DPLUGIN_NAME="Sango" -DPLUGIN_VERSION="dev"
+add_definitions(-D__3DS__ -DGAME_ORAS -DGAME_ALPHA_SAPPHIRE -DUSE_GEN6_PLUGIN
+                -DPLUGIN_NAME="Gen6" -DPLUGIN_VERSION="dev"
                 -DPLUGIN_CREATOR="you")
 
 file(GLOB_RECURSE SOURCES lib/*.cc lib/*.h overlay/*.cc overlay/*.h)

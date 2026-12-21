@@ -29,7 +29,7 @@ namespace pokemon {
 /**
  * @brief Changes how the Egg of a species looks.
  *
- * The file `species/egg_designs.csv` of Sango Studio on the SD card has one line
+ * The file `species/egg_designs.csv` of Gen6 Studio on the SD card has one line
  * `species,form,design_species,design_form`:
  * - `species` and `form` are the Egg: the form is -1 for all the forms.
  * - `design_species` and `design_form` are the model that the Egg shows (the
@@ -57,7 +57,7 @@ public:
   static void PatchModelRequest(PokeInfo* info);
 
   /// The file of the Egg of the hatching sequence for the Pokémon that hatches:
-  /// `species/hatch/<design species>_<design form>.bin` of Sango Studio. Gives
+  /// `species/hatch/<design species>_<design form>.bin` of Gen6 Studio. Gives
   /// its path and returns its size in bytes, or returns 0 when the sequence
   /// keeps the Egg of the game. The game asks it when it reads the file of the
   /// Egg of the sequence.

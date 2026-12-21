@@ -37,7 +37,7 @@
 namespace core {
 namespace {
 
-constexpr const char* kFolder = SANGO_STUDIO_TEXT "/music/";
+constexpr const char* kFolder = GEN6_STUDIO_TEXT "/music/";
 constexpr u32 kFolderLength = 25;
 constexpr const char* kExtension = ".dspadpcm.bcstm";
 constexpr u32 kPathCapacity = 128;
@@ -47,7 +47,7 @@ constexpr u32 kListCapacity = 32 * 1024;
 // restart the music that it already plays.
 constexpr BackgroundMusicId kCarriers[2] = {BackgroundMusicId::kDefault,
                                             BackgroundMusicId::kBicycle};
-// The musics that carry the musics of Sango Studio: two stage musics of X and Y
+// The musics that carry the musics of Gen6 Studio: two stage musics of X and Y
 // that this game has and never plays. Their files are not read.
 constexpr u32 kMapCarrierIds[MusicFiles::kMapCarrierCount] = {
     sys::Sound::kBankBackgroundMusic + 166,
@@ -87,12 +87,12 @@ bool Exists(const char* path) {
   return true;
 }
 
-// The copy of the sound archive that Sango Studio writes when the user replaces
+// The copy of the sound archive that Gen6 Studio writes when the user replaces
 // a sound effect. It has the size and the layout of the archive of the game, so
 // the places that the game reads in it (the sequences, the banks and the waves)
 // are the same.
-constexpr const char* kArchiveName = "sango_sound.bcsar";
-constexpr const char* kArchiveCopy = SANGO_STUDIO_TEXT "/music/sango_sound.bcsar";
+constexpr const char* kArchiveName = "gen6_sound.bcsar";
+constexpr const char* kArchiveCopy = GEN6_STUDIO_TEXT "/music/gen6_sound.bcsar";
 
 // Returns true when the SD card has the copy of the sound archive. The SD card
 // is asked one time: the game reads the archive many times, and a change of the
@@ -115,7 +115,7 @@ u32 MusicFiles::LoadList() {
   count_ = 0;
   names_[0][0] = '\0';
   titles_[0][0] = '\0';
-  const u32 size = sys::File::ReadAll(SANGO_STUDIO_FOLDER u"/music/list.txt", text,
+  const u32 size = sys::File::ReadAll(GEN6_STUDIO_FOLDER u"/music/list.txt", text,
                                       kListCapacity - 1);
   text[size] = '\0';
   // A line is "name|title". `part` 0 reads the name, 1 reads the title.

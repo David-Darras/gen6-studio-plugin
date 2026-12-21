@@ -53,7 +53,7 @@ bool has_place[BerryTreeFiles::kCount];
 
 void ReadTrees() {
   core::LineReader reader;
-  if (!reader.Open(SANGO_STUDIO_FOLDER u"/berry_tree/trees.csv")) return;
+  if (!reader.Open(GEN6_STUDIO_FOLDER u"/berry_tree/trees.csv")) return;
   // The Berries of a new game are in the data of the code that the game does not write.
   MEMORY_SCOPE(address::kBerryDefaultTable,
                BerryTreeFiles::kCount * sizeof(DefaultBerry));

@@ -17,12 +17,12 @@
 
 /**
  * @file status.h
- * @brief The rules of the status condition that Sango Studio adds.
+ * @brief The rules of the status condition that Gen6 Studio adds.
  *
- * The Status Condition page of Sango Studio can add one status condition. Its
+ * The Status Condition page of Gen6 Studio can add one status condition. Its
  * rules say what it does ("at the end of the turn, a Pokémon that has it loses
  * HP", "a healing move cures it"). They are in the file
- * `sdmc:/sango-studio/status/custom_rules.bin`. Each Pokémon of a battle gets
+ * `sdmc:/gen6-studio/status/custom_rules.bin`. Each Pokémon of a battle gets
  * one more listener that runs these rules, with the Pokémon as owner: the
  * conditions of the rules test the status condition (see battle/patch/extension/status_reaction.h
  * for the place that the condition uses).

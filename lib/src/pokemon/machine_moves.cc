@@ -68,7 +68,7 @@ void MachineMoves::Update() {
   is_done = true;
   is_loaded = true;
   core::LineReader reader;
-  if (!reader.Open(SANGO_STUDIO_FOLDER u"/machine/moves.csv")) return;
+  if (!reader.Open(GEN6_STUDIO_FOLDER u"/machine/moves.csv")) return;
   MoveId* table = TechnicalMachineTable::GetTable();
   c8 line[48];
   while (reader.Next(line, sizeof(line))) {

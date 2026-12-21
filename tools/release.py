@@ -2,13 +2,13 @@
 """Builds the release zip of the plugin and publishes it on GitHub.
 
 Usage (the Makefile calls it):
-  release.py pack    --version 7.6.0 --plugin sango_plugin-release.3gx
+  release.py pack    --version 7.6.0 --plugin gen6_studio_plugin-release.3gx
   release.py publish --version 7.6.0 [--draft] [--yes]
 
 The zip has the layout of the SD card for the players:
-  luma/plugins/000400000011C500/sango_plugin.3gx    the plugin (players)
-  sango-studio/plugin/items/                                      the icons of the plugin
-  sango-studio/plugin/names/                                      the names of the menus
+  luma/plugins/000400000011C500/gen6_studio_plugin.3gx    the plugin (players)
+  gen6-studio/plugin/items/                                      the icons of the plugin
+  gen6-studio/plugin/names/                                      the names of the menus
   README.txt
 """
 
@@ -45,7 +45,7 @@ def read_asset(name):
 
 
 def zip_path(version):
-    return os.path.join(DIST, "Sango-Plugin-%s.zip" % version)
+    return os.path.join(DIST, "Gen6-Studio-Plugin-%s.zip" % version)
 
 
 def notes_path():
@@ -85,22 +85,22 @@ def pack(args):
 
     target = zip_path(args.version)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(args.plugin, "luma/plugins/%s/sango_plugin.3gx" % TITLE_ID)
+        z.write(args.plugin, "luma/plugins/%s/gen6_studio_plugin.3gx" % TITLE_ID)
         z.writestr("README.txt", readme.replace("\r\n", "\n").replace("\n", "\r\n"))
-        # The plugin has no new type: the user adds types with Sango Studio.
-        # The names of the menus (sdmc:/sango-studio/plugin/names): the plugin reads them
+        # The plugin has no new type: the user adds types with Gen6 Studio.
+        # The names of the menus (sdmc:/gen6-studio/plugin/names): the plugin reads them
         # from the SD card, they are not in the plugin.
-        names_dir = tempfile.mkdtemp(prefix="sango-names-")
+        names_dir = tempfile.mkdtemp(prefix="gen6-names-")
         try:
             subprocess.run([sys.executable,
                             os.path.join(ROOT, "tools", "gen_data_names.py"),
                             "--names", names_dir], check=True,
                            stdout=subprocess.DEVNULL)
             for name in sorted(os.listdir(names_dir)):
-                z.write(os.path.join(names_dir, name), "sango-studio/plugin/names/%s" % name)
+                z.write(os.path.join(names_dir, name), "gen6-studio/plugin/names/%s" % name)
         finally:
             shutil.rmtree(names_dir, ignore_errors=True)
-    shutil.copyfile(args.plugin, os.path.join(DIST, "sango_plugin.3gx"))
+    shutil.copyfile(args.plugin, os.path.join(DIST, "gen6_studio_plugin.3gx"))
 
     print("Release pack: %s" % target)
     with zipfile.ZipFile(target) as z:
@@ -144,8 +144,8 @@ def publish(args):
             sys.exit("Cancelled.")
 
     cmd = ["gh", "release", "create", tag, target,
-           os.path.join(DIST, "sango_plugin.3gx"),
-           "--title", "Sango Plugin %s" % tag,
+           os.path.join(DIST, "gen6_studio_plugin.3gx"),
+           "--title", "Gen6 Plugin %s" % tag,
            "--notes-file", notes_path(), "--target", head]
     if args.draft:
         cmd.append("--draft")

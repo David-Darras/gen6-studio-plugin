@@ -66,7 +66,7 @@ MoveId data_move = MoveId::kNone;
 SpeciesId data_species = SpeciesId::kNone;
 FormId data_form = FormId::kNormal;
 
-// A change in the menu lasts: the page writes the data in the file of Sango
+// A change in the menu lasts: the page writes the data in the file of Gen6
 // Studio. A randomizer setting that changes this data stops it: the file
 // would keep the new values by chance.
 void KeepMove(void*) {

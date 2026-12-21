@@ -118,9 +118,9 @@ bool IsTypeIcon(const LayoutTexture& texture) {
 LayoutTexture status_textures[kStoredStatusIcons];
 State status_states[kStoredStatusIcons];
 
-// Writes SANGO_STUDIO_TEXT "/status/icon/[<folder>/]<number>.bclim".
+// Writes GEN6_STUDIO_TEXT "/status/icon/[<folder>/]<number>.bclim".
 void MakeStatusPath(u32 number, const c16* folder, c16* out) {
-  static const c16 kRoot[] = SANGO_STUDIO_FOLDER u"/status/icon/";
+  static const c16 kRoot[] = GEN6_STUDIO_FOLDER u"/status/icon/";
   static const c16 kSuffix[] = u".bclim";
   u32 at = 0;
   for (const c16* c = kRoot; *c != 0; c++) out[at++] = *c;

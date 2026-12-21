@@ -37,7 +37,7 @@ namespace core {
 bool CrashReport::is_enabled = false;
 
 namespace {
-const c16* const kPath = u"sdmc:/sango-studio/plugin/crash_report.txt";
+const c16* const kPath = u"sdmc:/gen6-studio/plugin/crash_report.txt";
 /// The file always has this size: a new write replaces the old text.
 constexpr u32 kFileSize = 512;
 /// The frames between two reads of the state of the game.

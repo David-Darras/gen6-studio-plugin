@@ -26,7 +26,7 @@
 
 namespace overworld {
 
-/// Reads sdmc:/sango-studio/training/bags.csv and writes its lines in the
+/// Reads sdmc:/gen6-studio/training/bags.csv and writes its lines in the
 /// table of the training bags of the game. A line is
 /// "number,kind,effect,strength,points,message" with a number from 1 to 26.
 /// The strength is a decimal number. A bag without a line keeps the values of

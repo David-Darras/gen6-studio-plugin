@@ -47,8 +47,8 @@
  * pokemon::NewSpecies() adds a species to the game (Alpha Sapphire only):
  *
  * @code
- * const SpeciesId kSangoat =
- *     pokemon::NewSpecies(u"Sangoat", SpeciesId::kSkiddo, SpeciesId::kGogoat)
+ * const SpeciesId kNewgoat =
+ *     pokemon::NewSpecies(u"Newgoat", SpeciesId::kSkiddo, SpeciesId::kGogoat)
  *         .WithStats(80, 95, 70, 60, 75, 85)
  *         .WithTypes(TypeId::kGrass, TypeId::kRock)
  *         .GetSpecies();
@@ -140,7 +140,7 @@ private:
  * has no evolution. Change its data with the With functions of the result.
  *
  * @param name The name of the species. The text must stay in memory: use a
- *        text in quotes (u"Sangoat").
+ *        text in quotes (u"Newgoat").
  * @param data_from The species that gives the first data and the learnset.
  * @param model The species that gives its 3D model. SpeciesId::kNone: the
  *        model of @a data_from.

@@ -60,7 +60,7 @@ void RomInfo::Load() {
   data.is_loaded = true;
   // 8 KB: not on the stack.
   static core::Ini ini;
-  if (!ini.Load(SANGO_STUDIO_FOLDER u"/rom.ini")) return;
+  if (!ini.Load(GEN6_STUDIO_FOLDER u"/rom.ini")) return;
   data.is_menu_disabled = ini.GetBool("menu", "disabled", false);
   Copy(data.name, sizeof(data.name), ini.Get("rom", "name", ""));
   Copy(data.version, sizeof(data.version), ini.Get("rom", "version", ""));

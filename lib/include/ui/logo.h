@@ -17,7 +17,7 @@
 
 /**
  * @file logo.h
- * @brief The logo of Sango Studio, drawn by the plugin.
+ * @brief The logo of Gen6 Studio, drawn by the plugin.
  */
 
 #pragma once

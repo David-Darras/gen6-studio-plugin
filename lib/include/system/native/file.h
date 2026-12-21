@@ -19,7 +19,7 @@
  * @file file.h
  * @brief Reads and writes files on the SD card.
  *
- * The paths start with "sdmc:/". They are UTF-16 texts: u"sdmc:/sango-studio/plugin/file.bin".
+ * The paths start with "sdmc:/". They are UTF-16 texts: u"sdmc:/gen6-studio/plugin/file.bin".
  */
 
 #pragma once
@@ -34,7 +34,7 @@ namespace sys {
  * @brief A file on the SD card.
  *
  * @code
- * sys::File file(u"sdmc:/sango-studio/plugin/log.txt", true);  // true: empty the file.
+ * sys::File file(u"sdmc:/gen6-studio/plugin/log.txt", true);  // true: empty the file.
  * file.WriteText(u"Level %u\n", level);
  * @endcode
  */

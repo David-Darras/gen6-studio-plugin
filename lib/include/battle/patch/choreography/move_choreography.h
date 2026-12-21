@@ -263,17 +263,17 @@ public:
   /// Selects the file of a move that has a new choreography. The library calls it.
   static bool Resolve(pokemon::MoveId move, u32* id, bool* is_move);
 
-  /// Returns true when Sango Studio wrote a choreography file for this move:
+  /// Returns true when Gen6 Studio wrote a choreography file for this move:
   /// the file of the move in the archive of the choreographies is on the SD
   /// card. A new move has no file in the archive of the game.
   static bool HasStudioFile(pokemon::MoveId move);
 
-  /// Returns the number of the choreography file of a new move when Sango
+  /// Returns the number of the choreography file of a new move when Gen6
   /// Studio wrote it, else 0. The game takes a number that is not a move as the
   /// number of a file of the archive: play this number as an animation.
   static u32 StudioFile(pokemon::MoveId move);
 
-  /// Makes the game play the choreography file `file` of Sango Studio. The
+  /// Makes the game play the choreography file `file` of Gen6 Studio. The
   /// game plays a number that is not a move as a file of its archive, but only
   /// for the files that it has: the game gets the scratch file, and the file
   /// that it reads is `file`. Call ForgetStudioFile() before the next
@@ -281,7 +281,7 @@ public:
   static void UseStudioFile(u32 file, u32* id, bool* is_move);
 
   /**
-   * @brief Plays the choreography of the species of the attacker, when Sango
+   * @brief Plays the choreography of the species of the attacker, when Gen6
    * Studio wrote one.
    *
    * The list is the file `choreography/species.csv` of the SD card: one line

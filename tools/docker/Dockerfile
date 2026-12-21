@@ -1,7 +1,7 @@
-# The tools to build Sango Plugin, without devkitPro on your computer.
+# The tools to build Gen6 Plugin, without devkitPro on your computer.
 #
-#   docker build -t sango-build tools/docker
-#   docker run --rm -v "$PWD":/project sango-build make myhack
+#   docker build -t gen6-build tools/docker
+#   docker run --rm -v "$PWD":/project gen6-build make myhack
 #
 # tools/docker_make.sh and tools/docker_make.bat do these two steps for you.
 # To use an other version of devkitARM, add

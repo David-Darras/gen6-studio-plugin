@@ -48,7 +48,7 @@ void PackForms::Initialize() {
                                         GetMegaEvolvedFormNoHook);
 }
 
-// The extra forms are in the file that Sango Studio writes (see
+// The extra forms are in the file that Gen6 Studio writes (see
 // pokemon/patch/species_packs.h). They keep the order of the file.
 bool PackForms::HasForm(u16 species) {
   return FormCount(species) != 0;
@@ -169,7 +169,7 @@ bool PackForms::PatchMegaTable(SpeciesId species, MegaEvolutionData* table) {
   if (count != 0) {
     if (SpeciesTable::IsAddedSpecies(static_cast<u16>(species))) std::memset(table, 0, sizeof(*table));
     // Each form of the species that has an item is a route, in the order of
-    // the file (Sango Studio gives the item of each form).
+    // the file (Gen6 Studio gives the item of each form).
     u32 route = 0;
     for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
       const PackForm& entry = SpeciesPacks::GetForm(i);

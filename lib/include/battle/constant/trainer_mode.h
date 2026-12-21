@@ -27,7 +27,7 @@
 namespace battle {
 
 /// A rule of a trainer battle. A trainer can have several of them: the values
-/// are the bits of the file of Sango Studio (trainer/extra).
+/// are the bits of the file of Gen6 Studio (trainer/extra).
 enum class TrainerMode : u16 {
   kSwapTeams = 1 << 0,      ///< The player and the trainer exchange their teams.
   kMetronomeOnly = 1 << 1,  ///< All the moves are Metronome.

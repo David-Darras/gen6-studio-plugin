@@ -79,7 +79,7 @@ u32 team_slot = 0; ///< The place in the team of the entries of the Team section
 
 #ifdef GAME_ORAS
 // The Poke Marts of the game, in the order of their number (the Shop page of
-// Sango Studio has the same list).
+// Gen6 Studio has the same list).
 const c8* kShopNames[] = {
     "Poke Mart, no badge",
     "Poke Mart, 1 badge",

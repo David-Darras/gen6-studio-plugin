@@ -1,6 +1,6 @@
 # Tutorial 5: Add an ability
 
-> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Ability** makes a new ability and changes the abilities of the game with *When / If / Then* rules. See [Make the ability with Sango Studio](#make-the-ability-with-sango-studio-without-code). Write C++ only for an effect that the rules cannot do.
+> **No code needed.** In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Ability** makes a new ability and changes the abilities of the game with *When / If / Then* rules. See [Make the ability with Gen6 Studio](#make-the-ability-with-gen6-studio-without-code). Write C++ only for an effect that the rules cannot do.
 
 In this tutorial, you add a new ability: **Quick Start**.
 When the Pokémon enters a battle, its Speed increases by one stage.
@@ -134,15 +134,15 @@ make myhack
 2. Open the summary of the first Pokémon: the ability is **Quick Start**.
 3. Start a battle. The banner "Quick Start" shows, and the Speed increases.
 
-## Make the ability with Sango Studio, without code
+## Make the ability with Gen6 Studio, without code
 
-You can also make a new ability in Sango Studio. You write no code.
+You can also make a new ability in Gen6 Studio. You write no code.
 
 1. Open the page **Ability** and click **+ New ability**.
 2. In the **Text** tab, write the name and the description in each language.
 3. In the **Reactions** tab, build the reactions with the menus: **When** (a
    moment), **If** (conditions), **Then** (actions).
-4. Click **Save**. The studio writes `sdmc:/sango-studio/ability/<id>.bin`.
+4. Click **Save**. The studio writes `sdmc:/gen6-studio/ability/<id>.bin`.
 
 The plugin reads the file (see `studio/abilities.h`) and registers
 the ability, like `GameExtension::AddAbility()` does. It works in the overlay
@@ -160,15 +160,15 @@ Rules to know:
 - The plugin shows the text of the language of the game. When the player changes
   the language, the plugin reads the texts again.
 
-## Change an ability of the game with Sango Studio
+## Change an ability of the game with Gen6 Studio
 
 The **Reactions** tab of an ability of the game (1 to 191) shows what the game
 does, written as rules, for the abilities that the rules can express
 (Intimidate, Volt Absorb, Technician...). Change a value and click **Save**:
 
-- The studio writes `sdmc:/sango-studio/ability/<id>.bin` with empty texts (the
+- The studio writes `sdmc:/gen6-studio/ability/<id>.bin` with empty texts (the
   ability keeps the name and the description of the game) and
-  `sdmc:/sango-studio/ability/game.bin`, the list of the abilities of the game
+  `sdmc:/gen6-studio/ability/game.bin`, the list of the abilities of the game
   that have a file.
 - The plugin calls `GameExtension::ReplaceGameAbility()`: the battle runs the
   rules of the file and not the code of the game for this ability.

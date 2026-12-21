@@ -280,7 +280,7 @@ void LoadMaterialPage(MainApplication& app, void* args) {
                (unsigned long)target.width, (unsigned long)target.height);
       H3dModel* model = selected_model;
       const u32 material_index = selected_material;
-#ifdef SANGO_INGAME_EDITORS
+#ifdef GEN6_INGAME_EDITORS
       app.Add(texture_labels[unit],
               [model, material_index, unit](void*) {
                 const c8* open_error = nullptr;

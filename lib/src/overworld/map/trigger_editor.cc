@@ -42,7 +42,7 @@
 namespace overworld {
 
 namespace {
-const c16 kPath[] = SANGO_DATA_PATH(u"map_events.txt");
+const c16 kPath[] = GEN6_DATA_PATH(u"map_events.txt");
 // The talk direction "all sides" of a sign.
 constexpr u8 kTalkAllSides = 4;
 constexpr u32 kLineSize = 160;
@@ -645,7 +645,7 @@ bool TriggerEditor::Save() {
   sys::File file(kPath, true);
   if (!file.IsOpen()) return false;
   static const c8 kHeader[] =
-      "# Sango map events. map S+|S=|T+|T=|W+|W=|C= index fields. See the docs.\n";
+      "# Gen6 map events. map S+|S=|T+|T=|W+|W=|C= index fields. See the docs.\n";
   file.Write(kHeader, sizeof(kHeader) - 1);
   for (const Record& record : self.records_) {
     if (!record.is_used) continue;

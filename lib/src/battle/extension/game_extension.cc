@@ -75,7 +75,7 @@ constexpr u32 kMoveDescriptionFile = 16;
 constexpr u32 kAbilityDescriptionFile = 36;
 constexpr u32 kAbilityNameFile = 37;
 constexpr u32 kTypeNameFile = 18;
-// The text file of the names of the natures, and the one of the trainer memo of the summary screen. Sango
+// The text file of the names of the natures, and the one of the trainer memo of the summary screen. Gen6
 // Studio gives new names to the natures, and names to the new natures (25 to 31). The story texts use the
 // same file numbers: the number of lines tells the files apart.
 constexpr u32 kNatureNameFile = GAME_ADDRESS(47, 47, 51, 51);
@@ -268,7 +268,7 @@ bool GameExtension::AddType(const TypeSpec& spec) {
 
 bool GameExtension::GetTypeIconPath(const TypeSpec& spec, c16* path,
                                     u32 capacity) {
-  static const c16 kFolder[] = SANGO_DATA_PATH(u"types/");
+  static const c16 kFolder[] = GEN6_DATA_PATH(u"types/");
   static const c16 kExtension[] = u".bclim";
   if (spec.icon_path != nullptr) {
     u32 at = 0;
@@ -392,7 +392,7 @@ void GameExtension::BattleLoadAnimationHook(uptr self, u32 id, bool is_move) {
     } else if (spec != nullptr) {
       // A new move without an animation: the game has no animation for its
       // number, so it plays the animation of a simple move. A move that has a
-      // choreography file of Sango Studio plays that file.
+      // choreography file of Gen6 Studio plays that file.
       const u32 file = MoveChoreographies::StudioFile(static_cast<MoveId>(id));
       // The log shows the number of the file, or 0 when it is not on the SD
       // card (Tackle).
@@ -484,11 +484,11 @@ bool GameExtension::PatchAbilityDescription(AbilityId ability, String* output) {
 // The game registers one listener for the ability of each Pokemon in battle.
 // For a new ability, the listener gets the reactions of the AbilitySpec.
 uptr GameExtension::GetBattleAbilityHandlerHook(Pokemon* pkm) {
-  // The rules of the status condition that Sango Studio adds.
+  // The rules of the status condition that Gen6 Studio adds.
   StudioStatus::RegisterFor(pkm);
   // The reactions of Dynamax for the Pokémon of the player.
   Dynamax::RegisterFor(pkm);
-  // The effects of the start of the battle that a trainer of Sango Studio
+  // The effects of the start of the battle that a trainer of Gen6 Studio
   // asks for: the first Pokémon that enters gets one more listener.
   if (StudioTrainers::WantsStartListener()) {
     StudioTrainers::StartListenerMade();
@@ -521,7 +521,7 @@ uptr GameExtension::GetBattleMoveHandlerHook(Pokemon* pkm, MoveId move,
         PriorityTier::kActiveMoveDefault, x, UID{pkm->uid},
         spec->reactions, spec->reaction_count);
   }
-  // A move of the game with the reactions of Sango Studio: they replace the
+  // A move of the game with the reactions of Gen6 Studio: they replace the
   // code of the game.
   const GameMoveReactions* game = GetInstance().game_moves_.Find(
       [move](const GameMoveReactions& e) { return e.move == move; });
@@ -579,7 +579,7 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
       return;
     }
   }
-  // A nature has the name of natures.csv of Sango Studio, when the file has one.
+  // A nature has the name of natures.csv of Gen6 Studio, when the file has one.
   if (IsTextFile(self, kNatureNameFile, kNatureNameLines) &&
       pokemon::StudioFormulas::PatchNatureName(str_id, output)) {
     return;

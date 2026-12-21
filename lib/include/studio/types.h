@@ -17,11 +17,11 @@
 
 /**
  * @file types.h
- * @brief The new types and the type chart that Sango Studio makes.
+ * @brief The new types and the type chart that Gen6 Studio makes.
  *
- * In the page "Type" of Sango Studio, the user adds types (a name in English
- * and an image), changes the icons and changes the type chart. Sango Studio
- * writes these files in `sdmc:/sango-studio`:
+ * In the page "Type" of Gen6 Studio, the user adds types (a name in English
+ * and an image), changes the icons and changes the type chart. Gen6 Studio
+ * writes these files in `sdmc:/gen6-studio`:
  *
  * - `type/types.csv`: the new types. The header is
  *   `id,name,colour_type,ja,ja_kanji,fr,it,de,es,ko`, with one line for each
@@ -57,7 +57,7 @@
 
 namespace battle {
 
-/// Reads the type files of Sango Studio.
+/// Reads the type files of Gen6 Studio.
 class StudioTypes {
 public:
   /// The numbers of the new types.

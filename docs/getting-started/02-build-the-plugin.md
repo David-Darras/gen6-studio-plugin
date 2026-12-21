@@ -16,13 +16,13 @@ cd /c/
 Download the source code:
 
 ```bash
-git clone https://github.com/David-Darras/sango-plugin.git
+git clone https://github.com/David-Darras/gen6-studio-plugin.git
 ```
 
 Go into the new folder:
 
 ```bash
-cd sango-plugin
+cd gen6-studio-plugin
 ```
 
 > **Note:** Use a folder path without spaces. `make` does not work well with spaces.
@@ -44,7 +44,7 @@ When the build is complete, the project folder contains these files:
 
 | File | Product | What it is |
 |---|---|---|
-| `sango_plugin-release.3gx` | overlay | All the pages in one menu. Use it to explore the game. |
+| `gen6_studio_plugin-release.3gx` | overlay | All the pages in one menu. Use it to explore the game. |
 
 The `.elf` files are the same programs before `3gxtool`. You do not need them.
 
@@ -81,7 +81,7 @@ your paths stay on your computer.
    ```
 
 The command builds the overlay. Then it copies the plugin to
-`<SDMC>/luma/plugins/<title id>/sango_plugin.3gx`. Then it starts the emulator.
+`<SDMC>/luma/plugins/<title id>/gen6_studio_plugin.3gx`. Then it starts the emulator.
 
 ## How the build works
 

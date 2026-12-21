@@ -48,7 +48,7 @@ public:
   static void Set(TypeId attacking_type, TypeId defending_type, TypeMultiplier value);
   /// Returns one cell of the type chart (x1 for TypeId::kCount).
   static TypeMultiplier Get(TypeId attacking_type, TypeId defending_type);
-  /// Writes the whole chart in the file type/chart.bin of Sango Studio, so that
+  /// Writes the whole chart in the file type/chart.bin of Gen6 Studio, so that
   /// the changes of the menu last. Does nothing while the randomizer changes the chart.
   static void SaveFile();
   /// Gives all the cells (see GameExtension::SetTypeChart()).

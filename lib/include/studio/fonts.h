@@ -17,9 +17,9 @@
 
 /**
  * @file fonts.h
- * @brief Puts the fonts of Sango Studio in the fonts that the game already loaded.
+ * @brief Puts the fonts of Gen6 Studio in the fonts that the game already loaded.
  *
- * The page "Font" of Sango Studio writes `sdmc:/sango-studio/font/[n].bin`.
+ * The page "Font" of Gen6 Studio writes `sdmc:/gen6-studio/font/[n].bin`.
  * The game loads the fonts of the archive of the fonts (core::Archive replaces
  * the file when the game reads it). The two system fonts (files 0 and 1) are
  * loaded when the game starts, before the plugin starts, so the replacement

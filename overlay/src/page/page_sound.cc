@@ -96,7 +96,7 @@ void LoadSoundPage(MainApplication& app, void* args) {
   if (sd_music_count > 0) {
     app.Add("SD Music", sd_music)
         .WithArray(sd_music_names, sd_music_count)
-        .WithDescription("The files of sdmc:/sango-studio/music/list.txt.")
+        .WithDescription("The files of sdmc:/gen6-studio/music/list.txt.")
         .Add("Play SD Music", PlaySdMusic);
   }
 }

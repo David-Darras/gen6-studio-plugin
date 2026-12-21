@@ -39,7 +39,7 @@
 
 namespace ui {
 namespace {
-const c16* const kSettingsPath = SANGO_DATA_PATH(u"menu.ini");
+const c16* const kSettingsPath = GEN6_DATA_PATH(u"menu.ini");
 
 // The names of the buttons of Theme::keys. The index is the value.
 // The keys of the recent values (MainApplication::ValueKind).
@@ -150,8 +150,8 @@ void MainApplication::ResetSettings() {
     value_recent_counts_[kind] = 0;
   }
   SaveSettings();
-  sys::File::Delete(SANGO_DATA_PATH(u"layouts.ini"));
-  sys::File::Delete(SANGO_DATA_PATH(u"skeleton.ini"));
+  sys::File::Delete(GEN6_DATA_PATH(u"layouts.ini"));
+  sys::File::Delete(GEN6_DATA_PATH(u"skeleton.ini"));
 }
 
 void MainApplication::SaveSettings() {

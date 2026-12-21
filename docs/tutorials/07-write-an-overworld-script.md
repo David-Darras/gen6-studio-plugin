@@ -1,6 +1,6 @@
 # Tutorial 7: Write an overworld script
 
-> **Less code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **World** places the characters, the signs and the warps on the map in 3D, and the page **Script** writes the field script with a built-in assembler. Use C++ scripts when the script needs a function that the script pages do not have.
+> **Less code needed.** In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **World** places the characters, the signs and the warps on the map in 3D, and the page **Script** writes the field script with a built-in assembler. Use C++ scripts when the script needs a function that the script pages do not have.
 
 In this tutorial, you add a new character to a map. When the player talks to
 the character, the character asks a question and gives 5 Rare Candies.
@@ -8,14 +8,14 @@ The gift happens one time only.
 
 **Time:** 25 minutes.
 **You need:** [Tutorial 1](01-create-your-rom-hack.md) and the overlay
-(`sango_plugin-release.3gx`) to find a position.
+(`gen6_studio_plugin-release.3gx`) to find a position.
 **Read first:** [Scripts](../concepts/scripts.md).
 
 ## Step 1: Find a position
 
 You need the map id and the tile position of the new character.
 
-1. Install the overlay (`sango_plugin-release.3gx`) and start the game.
+1. Install the overlay (`gen6_studio_plugin-release.3gx`) and start the game.
 2. Walk to the place of the new character. Use an empty tile.
 3. Open the menu: **Overworld > Location**. Write down **Map ID**.
 4. Open the menu: **Overworld > Characters**. Write down **Tile X**, **Tile Z** and **Height** of the player.

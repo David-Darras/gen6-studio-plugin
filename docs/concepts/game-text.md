@@ -1,6 +1,6 @@
 # The texts of the game
 
-> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Story Text** changes the texts of the story, and the tabs Text of the pages **Species**, **Move**, **Ability** and **Item** change the names and the descriptions, in every language.
+> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Story Text** changes the texts of the story, and the tabs Text of the pages **Species**, **Move**, **Ability** and **Item** change the names and the descriptions, in every language.
 
 This page gives the markers of the tags (colors, pauses) that the files of the
 plugin accept.

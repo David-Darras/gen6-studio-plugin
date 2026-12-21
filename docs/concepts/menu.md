@@ -1,6 +1,6 @@
 # The menu
 
-> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Menu** hides entries of the in-game menu, turns the whole menu off, and writes the credits of your ROM.
+> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Menu** hides entries of the in-game menu, turns the whole menu off, and writes the credits of your ROM.
 
 The plugin has its own menu on the top screen. This page explains how it works.
 
@@ -178,7 +178,7 @@ automatically for the entries of type page.
 
 ## The settings file
 
-The menu keeps its settings in `sdmc:/sango-studio/plugin/menu.ini`: the look, the
+The menu keeps its settings in `sdmc:/gen6-studio/plugin/menu.ini`: the look, the
 sounds, the buttons that open the menu, the pinned entries and
 the recent values. The menu reads the file when the game starts, and writes
 it when the menu closes, only when a setting changed. The player can change

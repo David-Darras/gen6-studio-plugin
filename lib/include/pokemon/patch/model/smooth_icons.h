@@ -20,7 +20,7 @@
  * @brief Pokémon icons with smooth edges: 16 levels of transparency.
  *
  * An icon of the game has a palette of 16-bit colors, with a pixel that is
- * empty or full (RGBA5551). Sango Studio can write an icon with the format
+ * empty or full (RGBA5551). Gen6 Studio can write an icon with the format
  * RGBA4 instead, so the edges are smooth. The menus of the game draw it as it
  * is: the game copies the colors in a texture of the format that the file
  * gives. Two parts of the game expect the format of the game, and this class
@@ -39,7 +39,7 @@ namespace pokemon {
 /// Shows the icons with 16 levels of transparency everywhere.
 class SmoothIcons {
 public:
-  /// Corrects the game, when the SD card has icons of Sango Studio. Call it
+  /// Corrects the game, when the SD card has icons of Gen6 Studio. Call it
   /// once at the start. Alpha Sapphire only: the other games do nothing.
   static void Load();
 };

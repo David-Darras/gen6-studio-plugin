@@ -117,7 +117,7 @@ void CheckTypeIcons() {
     c16 path[96];
     if (battle::GameExtension::GetTypeIconPath(*spec, path, SIZE(path)) &&
         !IsFileOnSdCard(path)) {
-      Problems::Add(u"type %u: no icon in " SANGO_DATA_PATH(u"types"), id);
+      Problems::Add(u"type %u: no icon in " GEN6_DATA_PATH(u"types"), id);
     }
   }
 }
@@ -130,7 +130,7 @@ void CheckItemIcons() {
     c16 path[96];
     if (battle::ItemExtension::GetIconPath(spec, path, SIZE(path)) &&
         !IsFileOnSdCard(path)) {
-      Problems::Add(u"item %u: no icon in " SANGO_DATA_PATH(u"items"),
+      Problems::Add(u"item %u: no icon in " GEN6_DATA_PATH(u"items"),
                     static_cast<u32>(spec.id));
     }
   }
@@ -188,7 +188,7 @@ void Problems::DrawBottom() {
     return;
   }
 
-  // The look of the menu and of Sango Studio: a light page, a title bar with
+  // The look of the menu and of Gen6 Studio: a light page, a title bar with
   // the color of the selection.
   const ui::Theme& theme = ui::Theme::GetInstance();
   sys::Graphics::FillScreen(theme.background_color);

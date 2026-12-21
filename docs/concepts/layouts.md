@@ -1,6 +1,6 @@
 # The 2D layouts
 
-> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Layout** shows the layouts of the game as pictures that you can export and replace. Use this page to understand the panes.
+> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Layout** shows the layouts of the game as pictures that you can export and replace. Use this page to understand the panes.
 
 The menus of the game (the party, the bag, the PC...) are 2D layouts.
 
@@ -49,7 +49,7 @@ The page has these entries:
   longer text than the box can hold is cut.
 - **Colors**: the colors of a text box or of a picture.
 - **Reset This Pane**: removes the change.
-- **Save To The SD Card**: writes the changes to `sdmc:/sango-studio/plugin/layouts.ini`.
+- **Save To The SD Card**: writes the changes to `sdmc:/gen6-studio/plugin/layouts.ini`.
 
 ## The saved changes
 

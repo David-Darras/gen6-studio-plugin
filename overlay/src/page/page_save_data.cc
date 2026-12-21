@@ -76,7 +76,7 @@ static struct {
   pokemon::CoreData* core_data;
 } ctx;
 
-// The natures of the menu: the ones of the game, then the new ones of Sango
+// The natures of the menu: the ones of the game, then the new ones of Gen6
 // Studio, with the names that it gives, in UTF-8.
 static const c8** NatureMenu() {
   constexpr u32 kGame = pokemon::StudioFormulas::kGameNatures;

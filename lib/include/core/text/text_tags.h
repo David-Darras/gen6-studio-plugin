@@ -78,7 +78,7 @@ constexpr bool IsDefined(u16 c) { return IsLook(c) || IsRepeat(c); }
 
 /// Returns true when the keyboard of the game offers the character. It offers
 /// the effects, but only 64 of the 4096 colors: each of red, green and blue
-/// is 0, 5, 10 or 15. Sango Studio gives the others.
+/// is 0, 5, 10 or 15. Gen6 Studio gives the others.
 constexpr bool IsOffered(u16 c) {
   return IsDefined(c) &&
          (c < kRgbFirst || (((c - kRgbFirst) >> 8) % 5 == 0 &&

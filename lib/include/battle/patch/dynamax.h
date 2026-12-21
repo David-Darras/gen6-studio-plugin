@@ -31,7 +31,7 @@ struct Pokemon;
 /**
  * @brief Lets the first Pokémon of the player grow for three turns.
  *
- * The move choice of a battle of one against one has a Dynamax button. Sango
+ * The move choice of a battle of one against one has a Dynamax button. Gen6
  * Studio puts it in the layout of the screen when the setting is on (see the
  * file `layout/5/1.bin`). The game does not know the button: this class
  * shows or hides it, and reads the touch on its area.

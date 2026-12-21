@@ -17,7 +17,7 @@
 
 /**
  * @file events.cc
- * @brief Runs the events that the user made in Sango Studio.
+ * @brief Runs the events that the user made in Gen6 Studio.
  *
  * The declarations and the format of the files are in
  * studio/events.h.
@@ -63,7 +63,7 @@ u32 ReadU32(const u8* p) {
 
 /// Writes the path of the file of an event.
 void MakePath(u32 number, c16* path) {
-  static const c16 kPrefix[] = SANGO_STUDIO_FOLDER u"/event/";
+  static const c16 kPrefix[] = GEN6_STUDIO_FOLDER u"/event/";
   u32 n = 0;
   for (; kPrefix[n] != 0; n++) path[n] = kPrefix[n];
   c16 digits[4];

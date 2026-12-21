@@ -17,7 +17,7 @@
 
 /**
  * @file logo.cc
- * @brief The logo of Sango Studio, drawn by the plugin.
+ * @brief The logo of Gen6 Studio, drawn by the plugin.
  *
  * The declarations are in ui/logo.h.
  */

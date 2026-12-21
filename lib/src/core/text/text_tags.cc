@@ -22,7 +22,7 @@
  * A tag of a text is `0x0010`, the number of the next values, the code of
  * the tag, then its parameters. The code of the game skips a tag of the
  * group 0xBD that it does not know, so a text with these tags shows
- * correctly without the plugin (without the effect). Sango Studio writes
+ * correctly without the plugin (without the effect). Gen6 Studio writes
  * them (`[color #FF8000]`, `[size 150]`).
  *
  * | Code   | Parameters                         | Effect on the next letters  |
@@ -91,7 +91,7 @@ constexpr u32 Rgb(u32 red, u32 green, u32 blue) {
 }
 
 /// The 14 named colors, from the character kNamedColorFirst. The first nine
-/// are the colors of the tag of the game. Sango Studio has the same list.
+/// are the colors of the tag of the game. Gen6 Studio has the same list.
 constexpr u32 kPalette[] = {
     Rgb(255, 0, 0),     Rgb(0, 192, 0),     Rgb(0, 140, 255),
     Rgb(255, 128, 0),   Rgb(255, 128, 255), Rgb(140, 0, 255),

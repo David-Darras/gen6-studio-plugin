@@ -20,7 +20,7 @@ The file `.github/workflows/build.yml` gives the steps.
 ### Step 1: Make your copy of the project
 
 1. Sign in to [GitHub](https://github.com).
-2. Go to the [Sango Plugin page](https://github.com/David-Darras/sango-plugin).
+2. Go to the [Gen6 Plugin page](https://github.com/David-Darras/gen6-studio-plugin).
 3. Click **Fork**, then click **Create fork**.
 
 You now have your own copy of the project.
@@ -63,7 +63,7 @@ All the products take more time. To build only your ROM hack:
 ## Method 2: Build with Docker
 
 Docker runs a small Linux system with all the tools. The file
-`tools/docker/Dockerfile` makes this system (the image `sango-build`).
+`tools/docker/Dockerfile` makes this system (the image `gen6-build`).
 
 ### Step 1: Install Docker
 
@@ -87,7 +87,7 @@ On Linux and macOS:
 sh tools/docker_make.sh myhack
 ```
 
-The first time, the script makes the image `sango-build`. This takes some
+The first time, the script makes the image `gen6-build`. This takes some
 minutes. The next builds start at once.
 
 The arguments are the arguments of `make`:

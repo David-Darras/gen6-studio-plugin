@@ -35,8 +35,8 @@ namespace pokemon {
 #ifdef GAME_ORAS
 namespace {
 
-/// The list of the icon files of Sango Studio.
-constexpr const c16* kIconList = SANGO_STUDIO_FOLDER u"/species/icon/index.bin";
+/// The list of the icon files of Gen6 Studio.
+constexpr const c16* kIconList = GEN6_STUDIO_FOLDER u"/species/icon/index.bin";
 
 /// The footer of an image: its signature "CLIM", the offset of the number of
 /// its format and the offset of the size of its pixels.

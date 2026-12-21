@@ -17,10 +17,10 @@
 
 /**
  * @file species_table.h
- * @brief Adds the species of the packs of Sango Studio to the game.
+ * @brief Adds the species of the packs of Gen6 Studio to the game.
  *
  * The new species come after the 721 species of the game. Their data is in
- * the file that Sango Studio writes (see pokemon/patch/species_packs.h): the
+ * the file that Gen6 Studio writes (see pokemon/patch/species_packs.h): the
  * plugin has no data about them. Their models use the model slots of
  * existing species (the carriers).
  *
@@ -72,7 +72,7 @@ public:
   /// before the table is in place.
   static void ReloadPackData();
   /// Forgets the names of the species of the game that it read in the texts of
-  /// Sango Studio: the next request reads the file again. Call it after a change
+  /// Gen6 Studio: the next request reads the file again. Call it after a change
   /// of the files.
   static void ForgetNames();
   /// Changes the model of a new species into the model of its carrier.
@@ -120,7 +120,7 @@ private:
   static void LoadMovepoolHook(u16 species, u8 form);
   /// The learnset without the changes of the randomizer.
   static void LoadMovepoolBase(u16 species, u8 form);
-  /// The game has no cry for an added species: it gets the cry of Sango
+  /// The game has no cry for an added species: it gets the cry of Gen6
   /// Studio, or the cry of a species of the game.
   static void PlayCryHook(u32 voice, u32 species, u32 form, u32 kind,
                           u32 in_3d);

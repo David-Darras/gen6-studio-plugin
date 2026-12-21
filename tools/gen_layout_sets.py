@@ -1,6 +1,6 @@
 """Writes the lists of the layout archives that the plugin can replace from the SD card.
 
-The plugin reads `sdmc:/sango-studio/layout/<archive>/<file>.bin` in place of a file of an archive that has layouts (the menus of
+The plugin reads `sdmc:/gen6-studio/layout/<archive>/<file>.bin` in place of a file of an archive that has layouts (the menus of
 the game). This script looks in a dump of the romfs for the archives that have layouts, and writes two files that
 `lib/src/core/files/archive.cc` includes:
 
@@ -75,8 +75,8 @@ def main(dump):
     place = 0
     for number, capacity in rows:
       out.write(
-          '{static_cast<ArchiveId>(%d), u"sdmc:/sango-studio/layout/%d/index.bin",\n'
-          ' u"sdmc:/sango-studio/layout/%d/%%d.bin", kLayoutToken, true,\n'
+          '{static_cast<ArchiveId>(%d), u"sdmc:/gen6-studio/layout/%d/index.bin",\n'
+          ' u"sdmc:/gen6-studio/layout/%d/%%d.bin", kLayoutToken, true,\n'
           " layout_entries + %d, %d, 0, false},\n" % (number, number, number, place, capacity))
       place += capacity
   print("%d archives, %d entries" % (len(rows), total))

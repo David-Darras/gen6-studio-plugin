@@ -27,9 +27,9 @@
 
 namespace overworld {
 
-/// Reads sdmc:/sango-studio/static/encounters.csv and gifts.csv and writes
+/// Reads sdmc:/gen6-studio/static/encounters.csv and gifts.csv and writes
 /// their lines in the tables of the game. A line has the number of an entry and
-/// its values (see Sango Studio, the page Static Pokémon). An entry without a
+/// its values (see Gen6 Studio, the page Static Pokémon). An entry without a
 /// line keeps the values of the game. The first three gift Pokémon are the
 /// starters: the starter choice shows them. Only for ORAS.
 struct FixedPokemon {

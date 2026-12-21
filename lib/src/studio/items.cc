@@ -17,7 +17,7 @@
 
 /**
  * @file items.cc
- * @brief The new items and the changed items of Sango Studio.
+ * @brief The new items and the changed items of Gen6 Studio.
  *
  * The declarations and the layout of the files are in
  * studio/items.h.
@@ -168,7 +168,7 @@ const Reaction kGameReactions[studio::kMaxRules] = {
 /// text "SIRL", the version 1, the 16-bit id, the number of rules, then the
 /// rules. A missing file gives the code of the game back.
 void LoadGameRules(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/item/rules/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/item/rules/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -225,7 +225,7 @@ void LoadGameRules(u32 id) {
 /// The layout: the text "SILS", the version 1, 3 bytes 0, then one bit for
 /// each item (bit `id % 8` of the byte `id / 8`), for the ids 0 to 1023.
 void LoadGameRulesList() {
-  static const c16 kListPath[] = SANGO_STUDIO_FOLDER u"/item/rules/list.bin";
+  static const c16 kListPath[] = GEN6_STUDIO_FOLDER u"/item/rules/list.bin";
   constexpr u32 kListHeader = 8;
   constexpr u32 kListSize = kListHeader + 128;
   u8 list[kListSize] = {};
@@ -385,28 +385,28 @@ void PatchData(pokemon::ItemData& item) {
   std::memcpy(static_cast<void*>(&item), entries[kSlot].data, kDataSize);
 }
 
-#define SANGO_ROW(F, N) F<N>
-#define SANGO_TABLE(F)                                                        \
+#define GEN6_ROW(F, N) F<N>
+#define GEN6_TABLE(F)                                                        \
   {                                                                           \
-    SANGO_ROW(F, 0),  SANGO_ROW(F, 1),  SANGO_ROW(F, 2),  SANGO_ROW(F, 3),   \
-    SANGO_ROW(F, 4),  SANGO_ROW(F, 5),  SANGO_ROW(F, 6),  SANGO_ROW(F, 7),   \
-    SANGO_ROW(F, 8),  SANGO_ROW(F, 9),  SANGO_ROW(F, 10), SANGO_ROW(F, 11),  \
-    SANGO_ROW(F, 12), SANGO_ROW(F, 13), SANGO_ROW(F, 14), SANGO_ROW(F, 15),  \
-    SANGO_ROW(F, 16), SANGO_ROW(F, 17), SANGO_ROW(F, 18), SANGO_ROW(F, 19),  \
-    SANGO_ROW(F, 20), SANGO_ROW(F, 21), SANGO_ROW(F, 22), SANGO_ROW(F, 23),  \
-    SANGO_ROW(F, 24), SANGO_ROW(F, 25), SANGO_ROW(F, 26), SANGO_ROW(F, 27),  \
-    SANGO_ROW(F, 28), SANGO_ROW(F, 29), SANGO_ROW(F, 30), SANGO_ROW(F, 31),  \
+    GEN6_ROW(F, 0),  GEN6_ROW(F, 1),  GEN6_ROW(F, 2),  GEN6_ROW(F, 3),   \
+    GEN6_ROW(F, 4),  GEN6_ROW(F, 5),  GEN6_ROW(F, 6),  GEN6_ROW(F, 7),   \
+    GEN6_ROW(F, 8),  GEN6_ROW(F, 9),  GEN6_ROW(F, 10), GEN6_ROW(F, 11),  \
+    GEN6_ROW(F, 12), GEN6_ROW(F, 13), GEN6_ROW(F, 14), GEN6_ROW(F, 15),  \
+    GEN6_ROW(F, 16), GEN6_ROW(F, 17), GEN6_ROW(F, 18), GEN6_ROW(F, 19),  \
+    GEN6_ROW(F, 20), GEN6_ROW(F, 21), GEN6_ROW(F, 22), GEN6_ROW(F, 23),  \
+    GEN6_ROW(F, 24), GEN6_ROW(F, 25), GEN6_ROW(F, 26), GEN6_ROW(F, 27),  \
+    GEN6_ROW(F, 28), GEN6_ROW(F, 29), GEN6_ROW(F, 30), GEN6_ROW(F, 31),  \
   }
 
 typedef void (*PatchFunction)(pokemon::ItemData&);
 typedef bool (*CanUseFunction)(const pokemon::CoreData&);
 typedef const c16* (*UseFunction)(pokemon::CoreData&);
 
-const PatchFunction kPatches[StudioItems::kMaxItems] = SANGO_TABLE(PatchData);
-const CanUseFunction kCanUse[StudioItems::kMaxItems] = SANGO_TABLE(CanUse);
-const UseFunction kUse[StudioItems::kMaxItems] = SANGO_TABLE(Use);
-#undef SANGO_TABLE
-#undef SANGO_ROW
+const PatchFunction kPatches[StudioItems::kMaxItems] = GEN6_TABLE(PatchData);
+const CanUseFunction kCanUse[StudioItems::kMaxItems] = GEN6_TABLE(CanUse);
+const UseFunction kUse[StudioItems::kMaxItems] = GEN6_TABLE(Use);
+#undef GEN6_TABLE
+#undef GEN6_ROW
 
 // ---------------------------------------------------------------------------
 // The files.
@@ -467,7 +467,7 @@ void SetPlaceholder(u32 id) {
 
 /// Reads the file of a new item. A missing file gives the item the name "???".
 void LoadCustom(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/item/custom/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/item/custom/";
   static const c16 kSuffix[] = u".bin";
   static const c16 kIconSuffix[] = u".bclim";
   c16 path[96];
@@ -557,7 +557,7 @@ void LoadCustom(u32 id) {
 
 /// Reads the data of an item of the game ("item/data/<id>.bin").
 void LoadChange(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/item/data/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/item/data/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);

@@ -17,7 +17,7 @@
 
 /**
  * @file features.h
- * @brief The features that Sango Studio sets.
+ * @brief The features that Gen6 Studio sets.
  */
 
 #pragma once
@@ -26,13 +26,13 @@
 
 namespace core {
 /**
- * @brief Sets the features of the plugin, as the Features page of Sango Studio
+ * @brief Sets the features of the plugin, as the Features page of Gen6 Studio
  * asks.
  *
  * Without settings, the game is the game: every feature is off. The file is
- * read again each time that Sango Studio changes a file: a setting that leaves
+ * read again each time that Gen6 Studio changes a file: a setting that leaves
  * the file takes back the value that it had before. The file is
- * `sdmc:/sango-studio/features.ini`. Its section `[features]` has one line for
+ * `sdmc:/gen6-studio/features.ini`. Its section `[features]` has one line for
  * each setting that the user changed. A setting without a line keeps the value
  * that the product gives it. The menu of the plugin can still change a setting
  * while the game runs.
@@ -61,8 +61,8 @@ public:
   /// seconds.
   static void Update();
 
-  /// Starts from zero, as the same button of Sango Studio: removes every file
-  /// and folder in `sdmc:/sango-studio` except the folder `plugin`, then takes
+  /// Starts from zero, as the same button of Gen6 Studio: removes every file
+  /// and folder in `sdmc:/gen6-studio` except the folder `plugin`, then takes
   /// the settings back to the values of the game. The data that the game
   /// already loaded stays until the next start. Returns how many files and
   /// folders it removed, or -1 when the SD card does not answer.

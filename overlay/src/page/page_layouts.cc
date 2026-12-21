@@ -158,7 +158,7 @@ void ResetPane(void*) {
 
 void SaveChanges(void*) {
   MainApplication::GetInstance().ShowToast(
-      LayoutEditor::Save() ? "Saved to " SANGO_DATA_TEXT("layouts.ini") "."
+      LayoutEditor::Save() ? "Saved to " GEN6_DATA_TEXT("layouts.ini") "."
                            : "The SD card did not save the file.");
 }
 
@@ -215,7 +215,7 @@ void LoadLayoutsPage(MainApplication& app, void* args) {
      .Add("Saved Changes", edit_count)
      .WithReadOnly()
      .Add("Save To The SD Card", SaveChanges)
-     .WithDescription("Writes the changes to " SANGO_DATA_TEXT("layouts.ini") ".")
+     .WithDescription("Writes the changes to " GEN6_DATA_TEXT("layouts.ini") ".")
      .Add("Remove The Changes Of This Screen", RemoveScreenChanges)
      .WithConfirm();
 #endif
@@ -345,7 +345,7 @@ void LoadPanePage(MainApplication& app, void* args) {
   app.AddSection("This Pane")
      .Add("Reset This Pane", ResetPane)
      .Add("Save All The Changes", SaveChanges)
-     .WithDescription("Writes the changes to " SANGO_DATA_TEXT("layouts.ini") ".");
+     .WithDescription("Writes the changes to " GEN6_DATA_TEXT("layouts.ini") ".");
 
   // The tree: the parent, the children, then the brothers.
   Pane* parent = pane->parent;

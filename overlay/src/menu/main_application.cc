@@ -390,7 +390,7 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   // One rectangle for each button. A pressed button sinks by one pixel.
   Color fill = is_active || is_down ? theme_.selected_text_color
                                     : theme_.unselected_text_color;
-  // As in Sango Studio: a chosen button is blue with a white text.
+  // As in Gen6 Studio: a chosen button is blue with a white text.
   fill.a = (is_down ? 0.8f : (is_active ? 1.0f : 0.12f)) * fade_;
   const s32 inset = is_down ? 1 : 0;
   DrawPill(x + inset, y + inset, width - 2 * inset, height - 2 * inset, fill);

@@ -45,7 +45,7 @@ namespace {
 core::Hook<void(void*, void*, void*, void*)> mesh_draw_hook;
 core::Ini ini;
 
-const c16* const kPath = SANGO_DATA_PATH(u"skeleton.ini");
+const c16* const kPath = GEN6_DATA_PATH(u"skeleton.ini");
 
 constexpr u32 kMaxBones = 512;
 

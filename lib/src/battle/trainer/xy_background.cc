@@ -37,10 +37,10 @@ namespace battle {
 namespace {
 constexpr u32 kMaxValues = 512;
 const c16* const kChoicePaths[XyBackground::kKindCount] = {
-    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_G.bin",
-    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_F.bin",
-    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_B.bin",
-    SANGO_STUDIO_FOLDER u"/battle/xy_background/choices_O.bin",
+    GEN6_STUDIO_FOLDER u"/battle/xy_background/choices_G.bin",
+    GEN6_STUDIO_FOLDER u"/battle/xy_background/choices_F.bin",
+    GEN6_STUDIO_FOLDER u"/battle/xy_background/choices_B.bin",
+    GEN6_STUDIO_FOLDER u"/battle/xy_background/choices_O.bin",
 };
 const c8* const kKindNames[XyBackground::kKindCount] = {
     "bgground", "bgfar", "bgback", "bgplate"};
@@ -82,7 +82,7 @@ void XyBackground::Apply() {
     if (target >= kFirstNewFile &&
         !core::Archive::HasSdFile(core::ArchiveId::kBattleBackground,
                                   target)) {
-      ui::Log::Print(u"background: no file %u in sango-studio/battle/xy_background",
+      ui::Log::Print(u"background: no file %u in gen6-studio/battle/xy_background",
                      target);
       continue;
     }

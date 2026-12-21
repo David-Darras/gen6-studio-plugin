@@ -30,7 +30,7 @@ namespace battle {
  * @brief Changes how the status conditions act in a battle.
  *
  * The game keeps these numbers in its code. The file
- * `status/reaction.csv` of Sango Studio on the SD card gives other numbers.
+ * `status/reaction.csv` of Gen6 Studio on the SD card gives other numbers.
  * Each line is `key,value`. A line that starts with `#` is a comment. The game
  * keeps its number for a key that is not in the file. The keys are:
  * - `paralysis.cannot_move_percent`: the chance (0 to 100) that a paralyzed

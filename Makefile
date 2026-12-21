@@ -1,5 +1,5 @@
 #---------------------------------------------------------------------------------
-# Sango Plugin - build file
+# Gen6 Plugin - build file
 #
 # Usage (from the devkitPro shell):
 #   make                  builds all the products of the selected game
@@ -14,7 +14,7 @@
 #   make send-overlay     builds one product and sends it by FTP to the console
 #                         (CONSOLE_FTP in config.mk, for example 192.168.1.94:5000)
 #   make release-pack     builds the Alpha Sapphire plugin
-#                         and makes dist/Sango-Plugin-<version>.zip
+#                         and makes dist/Gen6-Studio-Plugin-<version>.zip
 #   make release          makes the zip, then publishes it on GitHub (needs gh)
 #   make clean            removes all the build output
 #
@@ -45,7 +45,7 @@ endif
 
 PLUGIN_VERSION  := 8.0.0
 PLUGIN_CREATOR  := ZettaD
-PLUGIN_NAME     := Sango
+PLUGIN_NAME     := Gen6
 ifneq ($(filter X Y,$(GAME)),)
 PLUGIN_NAME     := Kujira
 endif
@@ -67,7 +67,7 @@ PYTHON     ?= $(shell command -v python3 2>/dev/null || command -v python)
 # builds without it, for example to compare the two.
 LTO        ?= 1
 
-# The editors for the bottom screen (map, tiles, type chart, paint). Sango
+# The editors for the bottom screen (map, tiles, type chart, paint). Gen6
 # Studio does the same work, so they are not in the binary. `make EDITORS=1`
 # builds them again from the source code.
 EDITORS    ?= 0
@@ -137,15 +137,15 @@ LIB_INCLUDES	:=	lib/include \
 				lib/src
 
 # The settings of each product:
-#   overlay/  sango_plugin.3gx: every page of the library under one menu
+#   overlay/  gen6_studio_plugin.3gx: every page of the library under one menu
 # The data folder of a product on the SD card (see lib/include/core/data_folder.h):
-# sdmc:/sango-studio/plugin for the overlay, sdmc:/sango-studio/plugin/<product> for the others.
+# sdmc:/gen6-studio/plugin for the overlay, sdmc:/gen6-studio/plugin/<product> for the others.
 define PRODUCT_SETTINGS
 $(1)_PSF		:=	$(firstword $(wildcard $(1)/*.plgInfo))
 $(1)_TARGET		:=	$$(basename $$(notdir $$($(1)_PSF)))
 $(1)_SOURCES	:=	$(LIB_SOURCES) $(shell find $(1)/src -type d)
 $(1)_INCLUDES	:=	$(LIB_INCLUDES) $(1)/include
-$(1)_DATA_FOLDER	:=	sango-studio/plugin$(if $(filter overlay,$(1)),,/$(1))
+$(1)_DATA_FOLDER	:=	gen6-studio/plugin$(if $(filter overlay,$(1)),,/$(1))
 endef
 $(foreach product,$(FOUND_PRODUCTS),$(eval $(call PRODUCT_SETTINGS,$(product))))
 
@@ -158,7 +158,7 @@ CFLAGS	:=	-mword-relocations \
  			-ffunction-sections -fdata-sections -fno-strict-aliasing \
 			$(ARCH) $(BUILD_CFLAGS) $(G) \
 		   -DPLUGIN_CREATOR=\"$(PLUGIN_CREATOR)\" -DPLUGIN_VERSION=\"$(PLUGIN_VERSION)\" -DPLUGIN_NAME=\"$(PLUGIN_NAME)\" \
-		   -DUSE_SANGO_PLUGIN $(GAME_DEFINE) $(PRODUCT_DEFINES) $(if $(filter 1,$(EDITORS)),-DSANGO_INGAME_EDITORS)
+		   -DUSE_GEN6_PLUGIN $(GAME_DEFINE) $(PRODUCT_DEFINES) $(if $(filter 1,$(EDITORS)),-DGEN6_INGAME_EDITORS)
 
 CFLAGS		+=	$(INCLUDE) -D__3DS__ $(DEFINES)
 
@@ -196,7 +196,7 @@ clean:
 	@rm -fr $(foreach p,$(PRODUCTS),release-$(p) debug-$(p)) release debug dist *.elf *.3gx
 
 # `make release-pack` builds the overlay for Alpha Sapphire and puts it in
-# dist/Sango-Plugin-<version>.zip with a README.txt.
+# dist/Gen6-Studio-Plugin-<version>.zip with a README.txt.
 # `make release` then publishes the zip on GitHub (`make release DRAFT=1`
 # makes a draft, `make release YES=1` does not ask first).
 .PHONY: release-pack release
@@ -219,7 +219,7 @@ release: release-pack
 re: clean all
 
 # `make run-<product>` builds one product, installs it as the plugin the
-# emulator loads (always sango_plugin.3gx, so products never pile up) and
+# emulator loads (always gen6_studio_plugin.3gx, so products never pile up) and
 # launches the game. `make relink` is `make run-overlay`. It builds without
 # LTO, because the link with LTO is slow: the plugin is a bit bigger. `make
 # run-overlay LTO=1` builds as the release.
@@ -231,7 +231,7 @@ $(addprefix run-,$(PRODUCTS)): run-%:
 	@rm -f *.elf *.3gx
 	@$(MAKE) --no-print-directory LTO=$(if $(filter command line,$(origin LTO)),$(LTO),0) $*
 	@mkdir -p "$(DEST)"
-	@cp $($*_TARGET)-release.3gx "$(DEST)/sango_plugin.3gx"
+	@cp $($*_TARGET)-release.3gx "$(DEST)/gen6_studio_plugin.3gx"
 	@$(EMULATOR) $(GAME_PATH)
 
 # `make send-<product>` builds one product and sends it by FTP to the folder of the
@@ -243,7 +243,7 @@ $(addprefix send-,$(PRODUCTS)): send-%:
 	@test -n "$(CONSOLE_FTP)" || { echo "Set CONSOLE_FTP in config.mk, like 192.168.1.94:5000"; exit 1; }
 	@rm -f *.elf *.3gx
 	@$(MAKE) --no-print-directory $*
-	curl --silent --show-error --ftp-create-dirs -T $($*_TARGET)-release.3gx "ftp://$(CONSOLE_FTP)/luma/plugins/$(TITLE_ID)/sango_plugin.3gx"
+	curl --silent --show-error --ftp-create-dirs -T $($*_TARGET)-release.3gx "ftp://$(CONSOLE_FTP)/luma/plugins/$(TITLE_ID)/gen6_studio_plugin.3gx"
 	@echo "Sent to $(CONSOLE_FTP). Start the game again on the console."
 
 #---------------------------------------------------------------------------------
@@ -331,7 +331,7 @@ plugin.flag: FORCE
 
 # The source files that use the macros of the plugin.
 PLUGIN_USERS := $(patsubst %.cc,%.o,$(notdir $(shell grep -lE \
-	'PLUGIN_(NAME|VERSION|CREATOR)|SANGO_DATA_' $(wildcard $(addsuffix /*.cc,$(VPATH))) \
+	'PLUGIN_(NAME|VERSION|CREATOR)|GEN6_DATA_' $(wildcard $(addsuffix /*.cc,$(VPATH))) \
 	2>/dev/null)))
 
 $(OFILES): game.flag

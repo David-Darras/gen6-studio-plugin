@@ -17,13 +17,13 @@
 
 /**
  * @file abilities.h
- * @brief The new abilities that Sango Studio makes.
+ * @brief The new abilities that Gen6 Studio makes.
  *
- * In the "New abilities" tab of Sango Studio, the user makes an ability with
+ * In the "New abilities" tab of Gen6 Studio, the user makes an ability with
  * menus: a name and a description in the eight languages, and reactions. A
  * reaction says "when this happens, if all these conditions are true, do these
- * actions". Sango Studio writes one file for each ability:
- * `sdmc:/sango-studio/ability/<id>.bin`, with an id from 192 to 255.
+ * actions". Gen6 Studio writes one file for each ability:
+ * `sdmc:/gen6-studio/ability/<id>.bin`, with an id from 192 to 255.
  *
  * This feature reads the files and registers each ability with
  * battle::GameExtension::AddAbility(). One reaction function, written once in
@@ -63,7 +63,7 @@
 
 namespace battle {
 
-/// Reads the ability files of Sango Studio and runs their rules in battle.
+/// Reads the ability files of Gen6 Studio and runs their rules in battle.
 class StudioAbilities {
 public:
   /// The first id and the last id of an ability of the studio.

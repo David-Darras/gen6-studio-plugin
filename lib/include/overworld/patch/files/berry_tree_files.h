@@ -26,7 +26,7 @@
 
 namespace overworld {
 
-/// Reads sdmc:/sango-studio/berry_tree/trees.csv and writes its lines in the
+/// Reads sdmc:/gen6-studio/berry_tree/trees.csv and writes its lines in the
 /// tables of the Berry trees of the game. A line is
 /// "number,item,count,map,tile_x,height,tile_z" with a number from 1 to 90.
 /// The item and the count are the Berry that grows on the tree when a new game

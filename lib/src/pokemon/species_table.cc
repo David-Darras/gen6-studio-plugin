@@ -64,9 +64,9 @@ static constexpr u32 kNativeModel = 0x8000;
 static constexpr u32 kFirstPackEntry = SpeciesTable::kSpeciesCount + 3;
 static constexpr u16 kFirstCarrier = 494;
 
-// The names of the species of the game that the user changed in Sango Studio:
+// The names of the species of the game that the user changed in Gen6 Studio:
 // the file of the texts of the language (the file 98) that the studio writes
-// in sdmc:/sango-studio/game_text/<language>/98.bin. The game reads
+// in sdmc:/gen6-studio/game_text/<language>/98.bin. The game reads
 // its list of names once, before the plugin can change what it reads, so the
 // names are replaced here, when the game asks for one.
 namespace {
@@ -111,7 +111,7 @@ void FindNameFile() {
   std::memset(name_cache, 0, sizeof(name_cache));
   const c16* folder = TextFolder(language);
   if (folder == nullptr) return;
-  const c16 prefix[] = SANGO_STUDIO_FOLDER u"/game_text/";
+  const c16 prefix[] = GEN6_STUDIO_FOLDER u"/game_text/";
   u32 at = 0;
   for (u32 i = 0; prefix[i] != 0; i++) text_file_path[at++] = prefix[i];
   for (u32 i = 0; folder[i] != 0; i++) text_file_path[at++] = folder[i];
@@ -133,7 +133,7 @@ bool ReadNameFile(u32 place, void* buffer, u32 size) {
 }
 
 // Reads the name of a species in the file of the studio: the lines are
-// hidden with a key (see the file format in Sango Studio).
+// hidden with a key (see the file format in Gen6 Studio).
 bool ReadStudioName(u16 species, c16* out) {
   u8 header[4];
   if (!ReadNameFile(0, header, 4)) return false;
@@ -554,7 +554,7 @@ void SpeciesTable::LoadMovepoolBase(u16 species, u8 form) {
 }
 
 // The table of the cries of the game stops at the species 721: an added species
-// must never reach it. With a file of Sango Studio, the game plays the cry of
+// must never reach it. With a file of Gen6 Studio, the game plays the cry of
 // the first species with the wave archive of that file. Without one, a species
 // of a product has the cry of its first species, a species of a pack has the
 // cry of the species whose model it shows, else the cry of the first species.

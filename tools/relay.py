@@ -1,4 +1,4 @@
-"""UDP relay for the sango online mode (lib/include/net/wire.h).
+"""UDP relay for the gen6 online mode (lib/include/net/wire.h).
 
 Usage: python tools/relay.py [port]
 

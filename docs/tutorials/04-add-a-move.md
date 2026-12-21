@@ -1,6 +1,6 @@
 # Tutorial 4: Add a move
 
-> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Move** makes a new move (button **+ New move**) and changes the moves of the game, with the data, the texts and the reactions in menus. See [Make the move with Sango Studio](#make-the-move-with-sango-studio-without-code). Write C++ only for an effect that the reactions cannot do.
+> **No code needed.** In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Move** makes a new move (button **+ New move**) and changes the moves of the game, with the data, the texts and the reactions in menus. See [Make the move with Gen6 Studio](#make-the-move-with-gen6-studio-without-code). Write C++ only for an effect that the reactions cannot do.
 
 In this tutorial, you add a new move: **Thunderclap**.
 
@@ -209,9 +209,9 @@ The values come from the data of the game. The page **Game Data > Move Data** of
 the overlay shows the data of all the moves: use it to copy the values of a
 similar move.
 
-## Make the move with Sango Studio, without code
+## Make the move with Gen6 Studio, without code
 
-You can also make a new move in Sango Studio:
+You can also make a new move in Gen6 Studio:
 
 1. Open the page **Move** and click **+ New move**. The new move starts like the
    move that was open (the same data).
@@ -220,7 +220,7 @@ You can also make a new move in Sango Studio:
    the name and the description in every language.
 3. In the **Reactions** tab, build the reactions with the menus: **When** (a
    moment of the move), **If** (conditions), **Then** (actions).
-4. Click **Save**. The studio writes `sdmc:/sango-studio/move/custom/<id>.bin`.
+4. Click **Save**. The studio writes `sdmc:/gen6-studio/move/custom/<id>.bin`.
 
 The plugin reads the file (see `studio/moves.h`) and registers the
 move with `GameExtension::AddMove()`. The ids of the studio go from 900 to 931,
@@ -231,14 +231,14 @@ The changes that you make to a move of the game in the page **Move** go to
 `move/data/<id>.bin`: the plugin gives this data to the game each time it loads
 the move.
 
-## Change the code of a move of the game with Sango Studio
+## Change the code of a move of the game with Gen6 Studio
 
 Some moves of the game have code for their special effect (Hex, Weather Ball,
 Sonic Boom...). The **Reactions** tab of such a move shows this code as rules
 when the rules can do the same thing. Change a value and click **Save**:
 
-- The studio writes `sdmc:/sango-studio/move/rules/<id>.bin` (the rules) and
-  `sdmc:/sango-studio/move/rules/list.bin` (the moves that have a file).
+- The studio writes `sdmc:/gen6-studio/move/rules/<id>.bin` (the rules) and
+  `sdmc:/gen6-studio/move/rules/list.bin` (the moves that have a file).
 - The plugin calls `GameExtension::ReplaceGameMove()`: in battle, the move runs
   the rules and not the code of the game. Its data, its name and its animation
   stay.

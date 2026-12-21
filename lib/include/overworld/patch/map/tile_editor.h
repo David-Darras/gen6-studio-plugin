@@ -99,7 +99,7 @@ public:
 private:
   static constexpr u32 kMagic = 0x454C4954;
   static constexpr const c16* kFilename =
-      u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/sango_tiles.bin";
+      u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/gen6_tiles.bin";
 
   static bool IsHeapPointer(uptr address);
   static bool IsMapBlock(uptr object);

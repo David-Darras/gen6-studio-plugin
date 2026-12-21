@@ -66,7 +66,7 @@ namespace {
 
 // The entry of the hook of kArchiveGetInfo: it adds the object of the caller
 // (the register r4) to the arguments. The place of the call stays in lr.
-extern "C" __attribute__((used, noinline)) void SangoArchiveGetInfo(
+extern "C" __attribute__((used, noinline)) void Gen6ArchiveGetInfo(
     u32* archive, u32 file_id, u32* info, uptr caller_object) {
   Archive::GetInfoOfCaller(
       archive, file_id, info, caller_object,
@@ -75,7 +75,7 @@ extern "C" __attribute__((used, noinline)) void SangoArchiveGetInfo(
 
 __attribute__((naked)) static void GetInfoEntry(u32*, u32, u32*) {
   asm volatile("mov r3, r4\n"
-               "b SangoArchiveGetInfo\n");
+               "b Gen6ArchiveGetInfo\n");
 }
 
 void Archive::Initialize() {
@@ -158,18 +158,18 @@ static constexpr u32 kTrainerModelToken = 0xA0000000;
 static constexpr u32 kTrainerSequenceToken = 0x90000000;
 static constexpr u32 kTrainerLayoutToken = 0x70000000;
 static constexpr u32 kBackgroundToken = 0x60000000;
-// The fake offset of the Pokédex data file of Sango Studio. It is not a token
+// The fake offset of the Pokédex data file of Gen6 Studio. It is not a token
 // of the four high bits: the offsets of the model archive (1 GB) take all the
 // values below 0x40000000. A read is the one of the studio only when its
 // archive is the Pokédex data (see ReadHook).
 static constexpr u32 kStudioToken = 0x3F000000;
 static constexpr u32 kStudioMask = 0xFF000000;
-// The fake offset of the icons of the species that Sango Studio writes in
-// sdmc:/sango-studio/species/icon. Like the token of the studio, it is not a
+// The fake offset of the icons of the species that Gen6 Studio writes in
+// sdmc:/gen6-studio/species/icon. Like the token of the studio, it is not a
 // token of the four high bits: it is valid only in the archive of the icons
 // (a/0/9/1), which is small.
 static constexpr u32 kIconToken = 0x3E000000;
-// The same for the other small archives that Sango Studio replaces file by
+// The same for the other small archives that Gen6 Studio replaces file by
 // file: the level-up moves, the egg moves, the evolutions, the experience
 // tables (leveling_rate) and the texts of the eight languages (game_text). The
 // files of the SD card have the bytes of the files of the archive (these
@@ -178,56 +178,56 @@ static constexpr u32 kLevelUpToken = 0x3D000000;
 static constexpr u32 kEggMoveToken = 0x3C000000;
 static constexpr u32 kEvolutionToken = 0x3B000000;
 static constexpr u32 kGrowthToken = 0x3A000000;
-// The data, the teams and the classes of the trainers that Sango Studio
+// The data, the teams and the classes of the trainers that Gen6 Studio
 // writes (the archives 36, 38 and 37).
 static constexpr u32 kTrainerDataToken = 0x30000000;
 static constexpr u32 kTrainerClassToken = 0x2F000000;
 static constexpr u32 kTrainerTeamToken = 0x2E000000;
-// The pictures of the trainers that Sango Studio writes (the archive 160).
+// The pictures of the trainers that Gen6 Studio writes (the archive 160).
 static constexpr u32 kTrainerPictureToken = 0x2D000000;
-// The battle models of the trainers that Sango Studio writes (the archive
+// The battle models of the trainers that Gen6 Studio writes (the archive
 // 133): the files replace the models of the game by their number.
 static constexpr u32 kStudioTrainerModelToken = 0x2C000000;
-// The choreographies of the moves that Sango Studio writes (the archive 34): the
+// The choreographies of the moves that Gen6 Studio writes (the archive 34): the
 // files replace the choreographies of the game by their number.
 static constexpr u32 kStudioChoreographyToken = 0x2B000000;
-// The particle effects that Sango Studio writes (the archive 31): the files
+// The particle effects that Gen6 Studio writes (the archive 31): the files
 // replace the effects of the game by their number.
 static constexpr u32 kStudioEffectToken = 0x2A000000;
-// The scripts that Sango Studio writes: the field scripts (the archive 29), the
+// The scripts that Gen6 Studio writes: the field scripts (the archive 29), the
 // AI of the trainers (7) and the scripts of Pokémon-Amie (89). The files
 // replace the files of the game by their number.
 static constexpr u32 kStudioFieldScriptToken = 0x29000000;
 static constexpr u32 kStudioBattleAiToken = 0x28000000;
 static constexpr u32 kStudioAmieScriptToken = 0x27000000;
-// The screen of the DexNav that Sango Studio writes (the archive 248, one file):
+// The screen of the DexNav that Gen6 Studio writes (the archive 248, one file):
 // the pictures and the layout of the bottom screen.
 static constexpr u32 kStudioDexNavToken = 0x26000000;
 static constexpr u32 kTextTokenFirst = 0x32000000;  // + 0x01000000 * language
 // The cries: the sequences and the wave archives of the Pokémon (the archive
 // 100), not compressed.
 static constexpr u32 kVoiceToken = 0x31000000;
-// The fonts that Sango Studio replaces (the archive 167), not compressed.
+// The fonts that Gen6 Studio replaces (the archive 167), not compressed.
 static constexpr u32 kFontToken = 0x25000000;
-// The item icons that Sango Studio replaces (the archive 92), compressed as in
+// The item icons that Gen6 Studio replaces (the archive 92), compressed as in
 // the archive.
 static constexpr u32 kStudioItemIconToken = 0x24000000;
-// The layouts (the menus) that Sango Studio replaces: every archive that has
+// The layouts (the menus) that Gen6 Studio replaces: every archive that has
 // layouts uses this token. The set of the archive is found by the archive, so
 // the token can be the same for all of them. The files have the bytes of the
 // files of the archive (compressed). A real offset of these archives is far
 // smaller than this token (the biggest one is 42 MB).
 static constexpr u32 kLayoutToken = 0x23000000;
-// The files of the battle backgrounds that Sango Studio replaces (the archive
+// The files of the battle backgrounds that Gen6 Studio replaces (the archive
 // 136), compressed as in the archive.
 static constexpr u32 kStudioBackgroundToken = 0x22000000;
-// The packs of the weather of the world that Sango Studio replaces (the archive
+// The packs of the weather of the world that Gen6 Studio replaces (the archive
 // 60, eight files), compressed as in the archive.
 static constexpr u32 kStudioWeatherToken = 0x19000000;
-// The camera animations of the battles that Sango Studio changes (the archive
+// The camera animations of the battles that Gen6 Studio changes (the archive
 // 3), not compressed.
 static constexpr u32 kStudioCameraToken = 0x20000000;
-// The data of Pokémon-Amie that Sango Studio changes: the decorations and the
+// The data of Pokémon-Amie that Gen6 Studio changes: the decorations and the
 // backgrounds (the archive 222, two files) and the Poké Puffs (the archive 223,
 // one file), not compressed.
 static constexpr u32 kStudioAmieGoodsToken = 0x18000000;
@@ -238,7 +238,7 @@ static constexpr u32 kStudioAmiePuffToken = 0x16000000;
 // The pictures of the Pokémon-Amie backgrounds (the archive 145, 241 files),
 // compressed as in the archive.
 static constexpr u32 kStudioAmieBackgroundToken = 0x15000000;
-// The Battle Maison that Sango Studio changes: the Pokémon sets of the Normal
+// The Battle Maison that Gen6 Studio changes: the Pokémon sets of the Normal
 // Maison (182), of the Super Maison (184) and of the Inverse Battles (186), and
 // the Trainers of the Normal Maison (183) and of the Super Maison (185). The
 // files have the bytes of the files of the archives, not compressed.
@@ -248,7 +248,7 @@ static constexpr u32 kSuperMaisonSetToken = 0x34000000;
 static constexpr u32 kSuperMaisonTrainerToken = 0x35000000;
 static constexpr u32 kInverseSetToken = 0x36000000;
 static constexpr u32 kMaxMaisonFiles = 1024;
-// The Training Battles that Sango Studio changes: ten archives of records
+// The Training Battles that Gen6 Studio changes: ten archives of records
 // (stages, bosses, minions, their moves and AI, missiles, fire patterns,
 // bullets and the prize tables). The files have the bytes of the files of the archives, not
 // compressed, and the same size.
@@ -265,22 +265,22 @@ static constexpr u32 kTrainingBattleBulletToken = 0x4A000000;
 static constexpr u32 kTrainingBattleGoodsPrizeToken = 0x4B000000;
 static constexpr u32 kTrainingBattleItemPrizeToken = 0x4C000000;
 static constexpr u32 kMaxTrainingBattleFiles = 1024;
-// The Contests that Sango Studio changes: the files of the archive 242 (the
+// The Contests that Gen6 Studio changes: the files of the archive 242 (the
 // moves, the appeals, the contestants and the gifts of the fans), not
 // compressed, and the same size.
 static constexpr u32 kContestToken = 0x4D000000;
 static constexpr u32 kMaxContestFiles = 16;
-// The fake offset of the mega evolution tables that Sango Studio writes
+// The fake offset of the mega evolution tables that Gen6 Studio writes
 // (the archive 193), not compressed.
 static constexpr u32 kMegaEvolutionToken = 0x21000000;
-// The PSS icons that Sango Studio replaces (the archive 108), the models of
+// The PSS icons that Gen6 Studio replaces (the archive 108), the models of
 // the player in the Soar sequence (the archive 254) and the pack of the
 // introduction (the archive 269, with the portraits of the choice of the
 // character). The files have the bytes of the files of the archives.
 static constexpr u32 kPlayerIconToken = 0x1F000000;
 static constexpr u32 kSoaringModelToken = 0x1E000000;
 // The sky map with its islands, ship and birds (the archive 251) and the
-// effects of the flight (the archive 253) that Sango Studio replaces. The files
+// effects of the flight (the archive 253) that Gen6 Studio replaces. The files
 // have the bytes of the files of the archives (compressed).
 static constexpr u32 kSoaringFieldToken = 0x4E000000;
 static constexpr u32 kSoaringEffectToken = 0x4F000000;
@@ -293,17 +293,17 @@ static constexpr u32 kSpecialMotionToken = 0x37000000;
 // with the bytes of the file of the archive (compressed). A small token too.
 static constexpr u32 kFlyBirdToken = 0x38000000;
 static constexpr u32 kIntroToken = 0x1D000000;
-// The title screen that Sango Studio changes: the models of the scene (the
+// The title screen that Gen6 Studio changes: the models of the scene (the
 // archive 152, compressed as in the archive) and the two sequences that play
 // it (the archive 162, not compressed).
 static constexpr u32 kTitleDataToken = 0x1C000000;
 static constexpr u32 kTitleSequenceToken = 0x1B000000;
-// The sequences of the game that Sango Studio changes: all the files of the
+// The sequences of the game that Gen6 Studio changes: all the files of the
 // archive 162 (the opening, the truck, the evolution, the hatching, the trades...).
 // The title screen is two of them.
 static constexpr u32 kMaxCutsceneSequences = 96;
 // The pictures of the Pokémon that the Pokédex shows (the archive 263), that
-// Sango Studio writes in sdmc:/sango-studio/species/picture. Like the icons,
+// Gen6 Studio writes in sdmc:/gen6-studio/species/picture. Like the icons,
 // the files have the bytes of the files of the archive (compressed).
 static constexpr u32 kPictureToken = 0x1A000000;
 static constexpr u32 kMaxPictures = 2048;
@@ -325,14 +325,14 @@ static c16 item_icon_paths[kMaxItemIcons][96];
 static constexpr u32 kMaxItemData = 128;
 static OverrideEntry item_data_entries[kMaxItemData];
 static u8 item_data_raw[kMaxItemData][Archive::kItemDataFileSize];
-// The Pokédex data file of Sango Studio: SetPokedexDataFile() fills this list.
+// The Pokédex data file of Gen6 Studio: SetPokedexDataFile() fills this list.
 static constexpr u32 kPokedexDataFile = 1;
 static const c16 kStudioPokedexPath[] =
-    SANGO_STUDIO_FOLDER u"/species/pokedex_data.bin";
+    GEN6_STUDIO_FOLDER u"/species/pokedex_data.bin";
 static OverrideEntry studio_pokedex_entries[1];
-// The icons of the species that Sango Studio changed: the index file lists them.
+// The icons of the species that Gen6 Studio changed: the index file lists them.
 static constexpr u32 kMaxSpeciesIcons = 1280;
-// The changed files of the other small archives of Sango Studio.
+// The changed files of the other small archives of Gen6 Studio.
 static constexpr u32 kMaxStudioFiles = 512;
 static constexpr u32 kMaxMegaEvolutionFiles = 128;
 static OverrideEntry mega_evolution_entries[kMaxMegaEvolutionFiles];
@@ -368,46 +368,46 @@ static OverrideEntry studio_weather_entries[16];
 #include "core/data/layout_pool.inc"
 static OverrideEntry layout_entries[kLayoutPoolSize];
 static OverrideSet override_sets[] = {
-    {ArchiveId::kPokemonModel, SANGO_STUDIO_FOLDER u"/species/model/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/model/%d.pc", kPokemonToken, false, nullptr,
+    {ArchiveId::kPokemonModel, GEN6_STUDIO_FOLDER u"/species/model/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/model/%d.pc", kPokemonToken, false, nullptr,
      6144, 0, false},
-    {ArchiveId::kOverworldModel, SANGO_STUDIO_FOLDER u"/overworld/model/index.bin",
-     SANGO_STUDIO_FOLDER u"/overworld/model/%d.bin", kOverworldToken, true, nullptr,
+    {ArchiveId::kOverworldModel, GEN6_STUDIO_FOLDER u"/overworld/model/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/model/%d.bin", kOverworldToken, true, nullptr,
      1024, 0, false},
-    {ArchiveId::kMapLandData, SANGO_STUDIO_FOLDER u"/overworld/land/index.bin",
-     SANGO_STUDIO_FOLDER u"/overworld/land/%d.bin", kLandToken, true, nullptr, 1024, 0,
+    {ArchiveId::kMapLandData, GEN6_STUDIO_FOLDER u"/overworld/land/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/land/%d.bin", kLandToken, true, nullptr, 1024, 0,
      false},
-    {ArchiveId::kOverworldArea, SANGO_STUDIO_FOLDER u"/overworld/area/index.bin",
-     SANGO_STUDIO_FOLDER u"/overworld/area/%d.bin", kAreaToken, true, nullptr, 512, 0,
+    {ArchiveId::kOverworldArea, GEN6_STUDIO_FOLDER u"/overworld/area/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/area/%d.bin", kAreaToken, true, nullptr, 512, 0,
      false},
-    {ArchiveId::kMapMatrix, SANGO_STUDIO_FOLDER u"/overworld/matrix/index.bin",
-     SANGO_STUDIO_FOLDER u"/overworld/matrix/%d.bin", kMatrixToken, true, nullptr, 512, 0,
+    {ArchiveId::kMapMatrix, GEN6_STUDIO_FOLDER u"/overworld/matrix/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/matrix/%d.bin", kMatrixToken, true, nullptr, 512, 0,
      false},
     // The packs of the zones (the events: characters, warps, signs, triggers)
-    // that the Overworld page of Sango Studio writes.
-    {ArchiveId::kZoneData, SANGO_STUDIO_FOLDER u"/overworld/zone/index.bin",
-     SANGO_STUDIO_FOLDER u"/overworld/zone/%d.bin", kZoneToken, true, nullptr, 1024, 0,
+    // that the Overworld page of Gen6 Studio writes.
+    {ArchiveId::kZoneData, GEN6_STUDIO_FOLDER u"/overworld/zone/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/zone/%d.bin", kZoneToken, true, nullptr, 1024, 0,
      false},
     // The models of the trainers of X and Y: the files after the last file of
     // the archive (see battle::TrainerModelExtension). The pack of X and Y of
-    // Sango Studio writes them.
-    {ArchiveId::kTrainerModel, SANGO_STUDIO_FOLDER u"/trainer/xy_model/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/xy_model/%d.bin", kTrainerModelToken, true,
+    // Gen6 Studio writes them.
+    {ArchiveId::kTrainerModel, GEN6_STUDIO_FOLDER u"/trainer/xy_model/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/xy_model/%d.bin", kTrainerModelToken, true,
      nullptr, 256, 0, false},
     // The introductions and the background of the trainers of X and Y: new
     // files of the archive of the battle animations and of the layouts of the
     // intros. The game gets them with the replacements of the extension.
     {ArchiveId::kBattleMoveChoreography,
-     SANGO_STUDIO_FOLDER u"/trainer/xy_sequence/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/xy_sequence/%d.bin", kTrainerSequenceToken, true,
+     GEN6_STUDIO_FOLDER u"/trainer/xy_sequence/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/xy_sequence/%d.bin", kTrainerSequenceToken, true,
      trainer_sequence_entries, 64, 0, false},
-    {ArchiveId::kMoveEffectLayout, SANGO_STUDIO_FOLDER u"/trainer/xy_layout/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/xy_layout/%d.bin", kTrainerLayoutToken, true,
+    {ArchiveId::kMoveEffectLayout, GEN6_STUDIO_FOLDER u"/trainer/xy_layout/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/xy_layout/%d.bin", kTrainerLayoutToken, true,
      trainer_layout_entries, 8, 0, false},
     // The pieces of the battle backgrounds of X and Y: new files after the
     // last file of the archive (see battle::XyBackground).
-    {ArchiveId::kBattleBackground, SANGO_STUDIO_FOLDER u"/battle/xy_background/index.bin",
-     SANGO_STUDIO_FOLDER u"/battle/xy_background/%d.bin", kBackgroundToken, true,
+    {ArchiveId::kBattleBackground, GEN6_STUDIO_FOLDER u"/battle/xy_background/index.bin",
+     GEN6_STUDIO_FOLDER u"/battle/xy_background/%d.bin", kBackgroundToken, true,
      background_entries, 128, 0, false},
     // The files of the icons have the paths that RegisterItemIcon() got. The
     // list is in memory: no index file, so the set is already loaded.
@@ -415,277 +415,277 @@ static OverrideSet override_sets[] = {
      kMaxItemIcons, 0, true},
     {ArchiveId::kItemData, u"", u"", kItemDataToken, true, item_data_entries,
      kMaxItemData, 0, true},
-    // The Pokédex data file of Sango Studio. The list is in memory: no index
+    // The Pokédex data file of Gen6 Studio. The list is in memory: no index
     // file, so the set is already loaded.
     {ArchiveId::kPokedexData, u"", u"", kStudioToken, true,
      studio_pokedex_entries, 1, 0, true},
-    // The icons of the species: the files of Sango Studio have the same bytes
+    // The icons of the species: the files of Gen6 Studio have the same bytes
     // as the files of the archive (compressed), and the index file has the
     // number of files, then (file id, size) for each one, sorted by file id.
-    {ArchiveId::kPokemonIcon, SANGO_STUDIO_FOLDER u"/species/icon/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/icon/%d.bin", kIconToken, true,
+    {ArchiveId::kPokemonIcon, GEN6_STUDIO_FOLDER u"/species/icon/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/icon/%d.bin", kIconToken, true,
      nullptr, kMaxSpeciesIcons, 0, false},
-    {ArchiveId::kPokemonPicture, SANGO_STUDIO_FOLDER u"/species/picture/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/picture/%d.bin", kPictureToken, true,
+    {ArchiveId::kPokemonPicture, GEN6_STUDIO_FOLDER u"/species/picture/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/picture/%d.bin", kPictureToken, true,
      nullptr, kMaxPictures, 0, false},
     // The moves, the evolutions and the experience tables.
-    {ArchiveId::kLevelUpMove, SANGO_STUDIO_FOLDER u"/species/level_up_moves/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/level_up_moves/%d.bin", kLevelUpToken, true,
+    {ArchiveId::kLevelUpMove, GEN6_STUDIO_FOLDER u"/species/level_up_moves/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/level_up_moves/%d.bin", kLevelUpToken, true,
      nullptr, kMaxStudioFiles, 0, false},
-    {ArchiveId::kEggMove, SANGO_STUDIO_FOLDER u"/species/egg_moves/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/egg_moves/%d.bin", kEggMoveToken, true,
+    {ArchiveId::kEggMove, GEN6_STUDIO_FOLDER u"/species/egg_moves/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/egg_moves/%d.bin", kEggMoveToken, true,
      nullptr, kMaxStudioFiles, 0, false},
-    {ArchiveId::kEvolutionTable, SANGO_STUDIO_FOLDER u"/species/evolution/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/evolution/%d.bin", kEvolutionToken, true,
+    {ArchiveId::kEvolutionTable, GEN6_STUDIO_FOLDER u"/species/evolution/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/evolution/%d.bin", kEvolutionToken, true,
      nullptr, kMaxStudioFiles, 0, false},
     {ArchiveId::kMegaEvolutionTable,
-     SANGO_STUDIO_FOLDER u"/species/mega_evolution/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/mega_evolution/%d.bin", kMegaEvolutionToken,
+     GEN6_STUDIO_FOLDER u"/species/mega_evolution/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/mega_evolution/%d.bin", kMegaEvolutionToken,
      true, mega_evolution_entries, kMaxMegaEvolutionFiles, 0, false},
-    {ArchiveId::kGrowthTable, SANGO_STUDIO_FOLDER u"/leveling_rate/index.bin",
-     SANGO_STUDIO_FOLDER u"/leveling_rate/%d.bin", kGrowthToken, true,
+    {ArchiveId::kGrowthTable, GEN6_STUDIO_FOLDER u"/leveling_rate/index.bin",
+     GEN6_STUDIO_FOLDER u"/leveling_rate/%d.bin", kGrowthToken, true,
      growth_entries, kMaxGrowthFiles, 0, false},
     // The trainers: their data, their classes and their teams.
-    {ArchiveId::kTrainerData, SANGO_STUDIO_FOLDER u"/trainer/data/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/data/%d.bin", kTrainerDataToken, true,
+    {ArchiveId::kTrainerData, GEN6_STUDIO_FOLDER u"/trainer/data/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/data/%d.bin", kTrainerDataToken, true,
      nullptr, kMaxTrainerFiles, 0, false},
-    {ArchiveId::kTrainerTypeData, SANGO_STUDIO_FOLDER u"/trainer/class/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/class/%d.bin", kTrainerClassToken, true,
+    {ArchiveId::kTrainerTypeData, GEN6_STUDIO_FOLDER u"/trainer/class/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/class/%d.bin", kTrainerClassToken, true,
      nullptr, kMaxTrainerFiles, 0, false},
-    {ArchiveId::kTrainerPokemonData, SANGO_STUDIO_FOLDER u"/trainer/pokemon/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/pokemon/%d.bin", kTrainerTeamToken, true,
+    {ArchiveId::kTrainerPokemonData, GEN6_STUDIO_FOLDER u"/trainer/pokemon/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/pokemon/%d.bin", kTrainerTeamToken, true,
      nullptr, kMaxTrainerFiles, 0, false},
     // The pictures of the trainers: the files have the bytes of the files of
     // the archive (compressed).
-    {ArchiveId::kTrainerTexture, SANGO_STUDIO_FOLDER u"/trainer/picture/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/picture/%d.bin", kTrainerPictureToken, true,
+    {ArchiveId::kTrainerTexture, GEN6_STUDIO_FOLDER u"/trainer/picture/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/picture/%d.bin", kTrainerPictureToken, true,
      nullptr, kMaxTrainerFiles, 0, false},
     // The battle models of the trainers: the files have the bytes of the files
     // of the archive (compressed). This set comes after the one of the models of
-    // X and Y: a file that Sango Studio replaces is found first.
-    {ArchiveId::kTrainerModel, SANGO_STUDIO_FOLDER u"/trainer/model/index.bin",
-     SANGO_STUDIO_FOLDER u"/trainer/model/%d.bin", kStudioTrainerModelToken, true,
+    // X and Y: a file that Gen6 Studio replaces is found first.
+    {ArchiveId::kTrainerModel, GEN6_STUDIO_FOLDER u"/trainer/model/index.bin",
+     GEN6_STUDIO_FOLDER u"/trainer/model/%d.bin", kStudioTrainerModelToken, true,
      nullptr, 256, 0, false},
     // The choreographies of the moves: the files have the bytes of the files of the
     // archive (compressed).
     {ArchiveId::kBattleMoveChoreography,
-     SANGO_STUDIO_FOLDER u"/choreography/index.bin",
-     SANGO_STUDIO_FOLDER u"/choreography/%d.bin", kStudioChoreographyToken,
+     GEN6_STUDIO_FOLDER u"/choreography/index.bin",
+     GEN6_STUDIO_FOLDER u"/choreography/%d.bin", kStudioChoreographyToken,
      true, nullptr, 1024, 0, false},
     // The particle effects: the files have the bytes of the files of the
     // archive (compressed).
-    {ArchiveId::kMoveEffectParticle, SANGO_STUDIO_FOLDER u"/effect/index.bin",
-     SANGO_STUDIO_FOLDER u"/effect/%d.bin", kStudioEffectToken, true,
+    {ArchiveId::kMoveEffectParticle, GEN6_STUDIO_FOLDER u"/effect/index.bin",
+     GEN6_STUDIO_FOLDER u"/effect/%d.bin", kStudioEffectToken, true,
      nullptr, 2048, 0, false},
     // The scripts: the files have the bytes of the files of the archive
     // (compressed).
-    {ArchiveId::kOverworldScript, SANGO_STUDIO_FOLDER u"/script/field/index.bin",
-     SANGO_STUDIO_FOLDER u"/script/field/%d.bin", kStudioFieldScriptToken, true,
+    {ArchiveId::kOverworldScript, GEN6_STUDIO_FOLDER u"/script/field/index.bin",
+     GEN6_STUDIO_FOLDER u"/script/field/%d.bin", kStudioFieldScriptToken, true,
      studio_field_script_entries, 128, 0, false},
-    {ArchiveId::kBattleAi, SANGO_STUDIO_FOLDER u"/script/ai/index.bin",
-     SANGO_STUDIO_FOLDER u"/script/ai/%d.bin", kStudioBattleAiToken, true,
+    {ArchiveId::kBattleAi, GEN6_STUDIO_FOLDER u"/script/ai/index.bin",
+     GEN6_STUDIO_FOLDER u"/script/ai/%d.bin", kStudioBattleAiToken, true,
      studio_battle_ai_entries, 32, 0, false},
-    {ArchiveId::kPokemonAmieScript, SANGO_STUDIO_FOLDER u"/script/amie/index.bin",
-     SANGO_STUDIO_FOLDER u"/script/amie/%d.bin", kStudioAmieScriptToken, true,
+    {ArchiveId::kPokemonAmieScript, GEN6_STUDIO_FOLDER u"/script/amie/index.bin",
+     GEN6_STUDIO_FOLDER u"/script/amie/%d.bin", kStudioAmieScriptToken, true,
      studio_amie_script_entries, 8, 0, false},
     // The DexNav: one file with the bytes of the file of the archive
     // (compressed).
-    {ArchiveId::kDexNav, SANGO_STUDIO_FOLDER u"/dexnav/index.bin",
-     SANGO_STUDIO_FOLDER u"/dexnav/%d.bin", kStudioDexNavToken, true,
+    {ArchiveId::kDexNav, GEN6_STUDIO_FOLDER u"/dexnav/index.bin",
+     GEN6_STUDIO_FOLDER u"/dexnav/%d.bin", kStudioDexNavToken, true,
      studio_dex_nav_entries, 4, 0, false},
     // The cries: the files of the wave archives that the user replaced.
-    {ArchiveId::kPokemonVoice, SANGO_STUDIO_FOLDER u"/species/cry/index.bin",
-     SANGO_STUDIO_FOLDER u"/species/cry/%d.bin", kVoiceToken, true,
+    {ArchiveId::kPokemonVoice, GEN6_STUDIO_FOLDER u"/species/cry/index.bin",
+     GEN6_STUDIO_FOLDER u"/species/cry/%d.bin", kVoiceToken, true,
      nullptr, kMaxVoiceFiles, 0, false},
     // The fonts: the files have the bytes of the font files of the archive.
-    {ArchiveId::kFont, SANGO_STUDIO_FOLDER u"/font/index.bin",
-     SANGO_STUDIO_FOLDER u"/font/%d.bin", kFontToken, true,
+    {ArchiveId::kFont, GEN6_STUDIO_FOLDER u"/font/index.bin",
+     GEN6_STUDIO_FOLDER u"/font/%d.bin", kFontToken, true,
      font_entries, 16, 0, false},
-    // The item icons that Sango Studio replaces (the Item page and the icon
+    // The item icons that Gen6 Studio replaces (the Item page and the icon
     // packs): the files have the bytes of the files of the archive (CLIM images
     // compressed with LZ11). This set comes after the set of the new items, so
     // the icons of the new items keep their own files.
-    {ArchiveId::kItemIcon, SANGO_STUDIO_FOLDER u"/item/icon/index.bin",
-     SANGO_STUDIO_FOLDER u"/item/icon/%d.bin", kStudioItemIconToken, true,
+    {ArchiveId::kItemIcon, GEN6_STUDIO_FOLDER u"/item/icon/index.bin",
+     GEN6_STUDIO_FOLDER u"/item/icon/%d.bin", kStudioItemIconToken, true,
      nullptr, kMaxStudioItemIcons, 0, false},
     // The PSS icons: the files have the bytes of the files of the archive (CLIM
     // images with a palette, compressed with LZ11).
-    {ArchiveId::kPlayerIcon, SANGO_STUDIO_FOLDER u"/player/icon/index.bin",
-     SANGO_STUDIO_FOLDER u"/player/icon/%d.bin", kPlayerIconToken, true,
+    {ArchiveId::kPlayerIcon, GEN6_STUDIO_FOLDER u"/player/icon/index.bin",
+     GEN6_STUDIO_FOLDER u"/player/icon/%d.bin", kPlayerIconToken, true,
      nullptr, kMaxPlayerIcons, 0, false},
     // The packs of the player in the Soar sequence (compressed).
     {ArchiveId::kSoaringCharacter,
-     SANGO_STUDIO_FOLDER u"/player/soaring_model/index.bin",
-     SANGO_STUDIO_FOLDER u"/player/soaring_model/%d.bin", kSoaringModelToken, true,
+     GEN6_STUDIO_FOLDER u"/player/soaring_model/index.bin",
+     GEN6_STUDIO_FOLDER u"/player/soaring_model/%d.bin", kSoaringModelToken, true,
      soaring_model_entries, 4, 0, false},
     // The sky map with its islands, ship and birds: four files.
-    {ArchiveId::kSoaringOverworld, SANGO_STUDIO_FOLDER u"/soaring/field/index.bin",
-     SANGO_STUDIO_FOLDER u"/soaring/field/%d.bin", kSoaringFieldToken, true,
+    {ArchiveId::kSoaringOverworld, GEN6_STUDIO_FOLDER u"/soaring/field/index.bin",
+     GEN6_STUDIO_FOLDER u"/soaring/field/%d.bin", kSoaringFieldToken, true,
      nullptr, 4, 0, false},
     // The effects of the flight: two files.
-    {ArchiveId::kSoaringEffect, SANGO_STUDIO_FOLDER u"/soaring/effect/index.bin",
-     SANGO_STUDIO_FOLDER u"/soaring/effect/%d.bin", kSoaringEffectToken, true,
+    {ArchiveId::kSoaringEffect, GEN6_STUDIO_FOLDER u"/soaring/effect/index.bin",
+     GEN6_STUDIO_FOLDER u"/soaring/effect/%d.bin", kSoaringEffectToken, true,
      nullptr, 2, 0, false},
     // The bird of the move Fly: one file.
-    {ArchiveId::kHmFlyModel, SANGO_STUDIO_FOLDER u"/soaring/bird/index.bin",
-     SANGO_STUDIO_FOLDER u"/soaring/bird/%d.bin", kFlyBirdToken, true, nullptr, 1,
+    {ArchiveId::kHmFlyModel, GEN6_STUDIO_FOLDER u"/soaring/bird/index.bin",
+     GEN6_STUDIO_FOLDER u"/soaring/bird/%d.bin", kFlyBirdToken, true, nullptr, 1,
      0, false},
     // The special motions of the characters: one file for each scene.
     {ArchiveId::kOverworldSpecialMotion,
-     SANGO_STUDIO_FOLDER u"/overworld/special_motion/index.bin",
-     SANGO_STUDIO_FOLDER u"/overworld/special_motion/%d.bin", kSpecialMotionToken,
+     GEN6_STUDIO_FOLDER u"/overworld/special_motion/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/special_motion/%d.bin", kSpecialMotionToken,
      true, nullptr, 64, 0, false},
     // The pack of the introduction: one file.
-    {ArchiveId::kIntroMovie, SANGO_STUDIO_FOLDER u"/player/intro/index.bin",
-     SANGO_STUDIO_FOLDER u"/player/intro/%d.bin", kIntroToken, true,
+    {ArchiveId::kIntroMovie, GEN6_STUDIO_FOLDER u"/player/intro/index.bin",
+     GEN6_STUDIO_FOLDER u"/player/intro/%d.bin", kIntroToken, true,
      intro_entries, 2, 0, false},
     // The title screen. The pictures of the logo are layouts: the set of the
     // layouts of the same archive has them.
-    {ArchiveId::kCutsceneData, SANGO_STUDIO_FOLDER u"/title/data/index.bin",
-     SANGO_STUDIO_FOLDER u"/title/data/%d.bin", kTitleDataToken, true,
+    {ArchiveId::kCutsceneData, GEN6_STUDIO_FOLDER u"/title/data/index.bin",
+     GEN6_STUDIO_FOLDER u"/title/data/%d.bin", kTitleDataToken, true,
      title_data_entries, 16, 0, false},
-    {ArchiveId::kCutsceneSequence, SANGO_STUDIO_FOLDER u"/title/sequence/index.bin",
-     SANGO_STUDIO_FOLDER u"/title/sequence/%d.bin", kTitleSequenceToken, true,
+    {ArchiveId::kCutsceneSequence, GEN6_STUDIO_FOLDER u"/title/sequence/index.bin",
+     GEN6_STUDIO_FOLDER u"/title/sequence/%d.bin", kTitleSequenceToken, true,
      title_sequence_entries, kMaxCutsceneSequences, 0, false},
     // The texts of the game, one archive for each language.
-    {ArchiveId::kGameTextJapanese, SANGO_STUDIO_FOLDER u"/game_text/ja/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/ja/%d.bin", kTextTokenFirst, true,
+    {ArchiveId::kGameTextJapanese, GEN6_STUDIO_FOLDER u"/game_text/ja/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/ja/%d.bin", kTextTokenFirst, true,
      nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextKanji, SANGO_STUDIO_FOLDER u"/game_text/ja_kanji/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
+    {ArchiveId::kGameTextKanji, GEN6_STUDIO_FOLDER u"/game_text/ja_kanji/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
      true, nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextEnglish, SANGO_STUDIO_FOLDER u"/game_text/en/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/en/%d.bin", kTextTokenFirst + 0x02000000,
+    {ArchiveId::kGameTextEnglish, GEN6_STUDIO_FOLDER u"/game_text/en/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/en/%d.bin", kTextTokenFirst + 0x02000000,
      true, nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextFrench, SANGO_STUDIO_FOLDER u"/game_text/fr/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
+    {ArchiveId::kGameTextFrench, GEN6_STUDIO_FOLDER u"/game_text/fr/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
      true, nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextItalian, SANGO_STUDIO_FOLDER u"/game_text/it/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/it/%d.bin", kTextTokenFirst + 0x04000000,
+    {ArchiveId::kGameTextItalian, GEN6_STUDIO_FOLDER u"/game_text/it/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/it/%d.bin", kTextTokenFirst + 0x04000000,
      true, nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextGerman, SANGO_STUDIO_FOLDER u"/game_text/de/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/de/%d.bin", kTextTokenFirst + 0x05000000,
+    {ArchiveId::kGameTextGerman, GEN6_STUDIO_FOLDER u"/game_text/de/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/de/%d.bin", kTextTokenFirst + 0x05000000,
      true, nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextSpanish, SANGO_STUDIO_FOLDER u"/game_text/es/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/es/%d.bin", kTextTokenFirst + 0x06000000,
+    {ArchiveId::kGameTextSpanish, GEN6_STUDIO_FOLDER u"/game_text/es/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/es/%d.bin", kTextTokenFirst + 0x06000000,
      true, nullptr, kMaxTextFiles, 0, false},
-    {ArchiveId::kGameTextKorean, SANGO_STUDIO_FOLDER u"/game_text/ko/index.bin",
-     SANGO_STUDIO_FOLDER u"/game_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
+    {ArchiveId::kGameTextKorean, GEN6_STUDIO_FOLDER u"/game_text/ko/index.bin",
+     GEN6_STUDIO_FOLDER u"/game_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
      true, nullptr, kMaxTextFiles, 0, false},
     // The texts of the story, one archive for each language. The token can be the
     // one of the other texts: a set is found by its archive.
-    {ArchiveId::kScriptMessageJapanese, SANGO_STUDIO_FOLDER u"/story_text/ja/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/ja/%d.bin", kTextTokenFirst,
+    {ArchiveId::kScriptMessageJapanese, GEN6_STUDIO_FOLDER u"/story_text/ja/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/ja/%d.bin", kTextTokenFirst,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageJapaneseKanji, SANGO_STUDIO_FOLDER u"/story_text/ja_kanji/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
+    {ArchiveId::kScriptMessageJapaneseKanji, GEN6_STUDIO_FOLDER u"/story_text/ja_kanji/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/ja_kanji/%d.bin", kTextTokenFirst + 0x01000000,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageEnglish, SANGO_STUDIO_FOLDER u"/story_text/en/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/en/%d.bin", kTextTokenFirst + 0x02000000,
+    {ArchiveId::kScriptMessageEnglish, GEN6_STUDIO_FOLDER u"/story_text/en/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/en/%d.bin", kTextTokenFirst + 0x02000000,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageFrench, SANGO_STUDIO_FOLDER u"/story_text/fr/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
+    {ArchiveId::kScriptMessageFrench, GEN6_STUDIO_FOLDER u"/story_text/fr/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/fr/%d.bin", kTextTokenFirst + 0x03000000,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageItalian, SANGO_STUDIO_FOLDER u"/story_text/it/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/it/%d.bin", kTextTokenFirst + 0x04000000,
+    {ArchiveId::kScriptMessageItalian, GEN6_STUDIO_FOLDER u"/story_text/it/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/it/%d.bin", kTextTokenFirst + 0x04000000,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageGerman, SANGO_STUDIO_FOLDER u"/story_text/de/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/de/%d.bin", kTextTokenFirst + 0x05000000,
+    {ArchiveId::kScriptMessageGerman, GEN6_STUDIO_FOLDER u"/story_text/de/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/de/%d.bin", kTextTokenFirst + 0x05000000,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageSpanish, SANGO_STUDIO_FOLDER u"/story_text/es/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/es/%d.bin", kTextTokenFirst + 0x06000000,
+    {ArchiveId::kScriptMessageSpanish, GEN6_STUDIO_FOLDER u"/story_text/es/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/es/%d.bin", kTextTokenFirst + 0x06000000,
      true, nullptr, kMaxStoryFiles, 0, false},
-    {ArchiveId::kScriptMessageKorean, SANGO_STUDIO_FOLDER u"/story_text/ko/index.bin",
-     SANGO_STUDIO_FOLDER u"/story_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
+    {ArchiveId::kScriptMessageKorean, GEN6_STUDIO_FOLDER u"/story_text/ko/index.bin",
+     GEN6_STUDIO_FOLDER u"/story_text/ko/%d.bin", kTextTokenFirst + 0x07000000,
      true, nullptr, kMaxStoryFiles, 0, false},
     // The pieces of the battle backgrounds (the ground, the plate...): the files
     // have the bytes of the files of the archive. This set comes after the one of
-    // the pieces of X and Y: a piece that Sango Studio replaces is found first.
-    {ArchiveId::kBattleBackground, SANGO_STUDIO_FOLDER u"/battle/background/index.bin",
-     SANGO_STUDIO_FOLDER u"/battle/background/%d.bin", kStudioBackgroundToken, true,
+    // the pieces of X and Y: a piece that Gen6 Studio replaces is found first.
+    {ArchiveId::kBattleBackground, GEN6_STUDIO_FOLDER u"/battle/background/index.bin",
+     GEN6_STUDIO_FOLDER u"/battle/background/%d.bin", kStudioBackgroundToken, true,
      studio_background_entries, 160, 0, false},
     // The weather of the world: one pack for each weather, with the bytes of the
     // file of the archive (compressed). The game reads this archive in its fast
     // mode: not tested with a replaced file.
-    {ArchiveId::kWeather, SANGO_STUDIO_FOLDER u"/weather/world/index.bin",
-     SANGO_STUDIO_FOLDER u"/weather/world/%d.bin", kStudioWeatherToken, true,
+    {ArchiveId::kWeather, GEN6_STUDIO_FOLDER u"/weather/world/index.bin",
+     GEN6_STUDIO_FOLDER u"/weather/world/%d.bin", kStudioWeatherToken, true,
      studio_weather_entries, 16, 0, false},
     // The camera animations of the battles: the files have the bytes of the
     // files of the archive (not compressed).
-    {ArchiveId::kBattle3d, SANGO_STUDIO_FOLDER u"/battle/camera/index.bin",
-     SANGO_STUDIO_FOLDER u"/battle/camera/%d.bin", kStudioCameraToken, true,
+    {ArchiveId::kBattle3d, GEN6_STUDIO_FOLDER u"/battle/camera/index.bin",
+     GEN6_STUDIO_FOLDER u"/battle/camera/%d.bin", kStudioCameraToken, true,
      studio_camera_entries, 256, 0, false},
     // The decorations, the backgrounds and the Poké Puffs of Pokémon-Amie: the
     // files have the bytes of the files of the archives (not compressed).
-    {ArchiveId::kPokemonAmieGoodsData, SANGO_STUDIO_FOLDER u"/amie/goods/index.bin",
-     SANGO_STUDIO_FOLDER u"/amie/goods/%d.bin", kStudioAmieGoodsToken, true,
+    {ArchiveId::kPokemonAmieGoodsData, GEN6_STUDIO_FOLDER u"/amie/goods/index.bin",
+     GEN6_STUDIO_FOLDER u"/amie/goods/%d.bin", kStudioAmieGoodsToken, true,
      studio_amie_goods_entries, 4, 0, false},
-    {ArchiveId::kPokemonAmieCakeData, SANGO_STUDIO_FOLDER u"/amie/cake/index.bin",
-     SANGO_STUDIO_FOLDER u"/amie/cake/%d.bin", kStudioAmieCakeToken, true,
+    {ArchiveId::kPokemonAmieCakeData, GEN6_STUDIO_FOLDER u"/amie/cake/index.bin",
+     GEN6_STUDIO_FOLDER u"/amie/cake/%d.bin", kStudioAmieCakeToken, true,
      studio_amie_cake_entries, 4, 0, false},
-    {ArchiveId::kPokemonAmiePokePuff, SANGO_STUDIO_FOLDER u"/amie/puff/index.bin",
-     SANGO_STUDIO_FOLDER u"/amie/puff/%d.bin", kStudioAmiePuffToken, true,
+    {ArchiveId::kPokemonAmiePokePuff, GEN6_STUDIO_FOLDER u"/amie/puff/index.bin",
+     GEN6_STUDIO_FOLDER u"/amie/puff/%d.bin", kStudioAmiePuffToken, true,
      studio_amie_puff_entries, 32, 0, false},
     {ArchiveId::kPokemonAmieBackground,
-     SANGO_STUDIO_FOLDER u"/amie/background/index.bin",
-     SANGO_STUDIO_FOLDER u"/amie/background/%d.bin", kStudioAmieBackgroundToken,
+     GEN6_STUDIO_FOLDER u"/amie/background/index.bin",
+     GEN6_STUDIO_FOLDER u"/amie/background/%d.bin", kStudioAmieBackgroundToken,
      true, studio_amie_background_entries, 256, 0, false},
     // The Battle Maison: the sets and the Trainers of each rank.
-    {ArchiveId::kBattleMaisonMovesets, SANGO_STUDIO_FOLDER u"/maison/set_normal/index.bin",
-     SANGO_STUDIO_FOLDER u"/maison/set_normal/%d.bin", kMaisonSetToken, true,
+    {ArchiveId::kBattleMaisonMovesets, GEN6_STUDIO_FOLDER u"/maison/set_normal/index.bin",
+     GEN6_STUDIO_FOLDER u"/maison/set_normal/%d.bin", kMaisonSetToken, true,
      nullptr, kMaxMaisonFiles, 0, false},
-    {ArchiveId::kBattleMaisonTrainerData, SANGO_STUDIO_FOLDER u"/maison/trainer_normal/index.bin",
-     SANGO_STUDIO_FOLDER u"/maison/trainer_normal/%d.bin", kMaisonTrainerToken, true,
+    {ArchiveId::kBattleMaisonTrainerData, GEN6_STUDIO_FOLDER u"/maison/trainer_normal/index.bin",
+     GEN6_STUDIO_FOLDER u"/maison/trainer_normal/%d.bin", kMaisonTrainerToken, true,
      nullptr, kMaxMaisonFiles, 0, false},
-    {ArchiveId::kSuperMaisonMovesets, SANGO_STUDIO_FOLDER u"/maison/set_super/index.bin",
-     SANGO_STUDIO_FOLDER u"/maison/set_super/%d.bin", kSuperMaisonSetToken, true,
+    {ArchiveId::kSuperMaisonMovesets, GEN6_STUDIO_FOLDER u"/maison/set_super/index.bin",
+     GEN6_STUDIO_FOLDER u"/maison/set_super/%d.bin", kSuperMaisonSetToken, true,
      nullptr, kMaxMaisonFiles, 0, false},
-    {ArchiveId::kSuperMaisonTrainerData, SANGO_STUDIO_FOLDER u"/maison/trainer_super/index.bin",
-     SANGO_STUDIO_FOLDER u"/maison/trainer_super/%d.bin", kSuperMaisonTrainerToken, true,
+    {ArchiveId::kSuperMaisonTrainerData, GEN6_STUDIO_FOLDER u"/maison/trainer_super/index.bin",
+     GEN6_STUDIO_FOLDER u"/maison/trainer_super/%d.bin", kSuperMaisonTrainerToken, true,
      nullptr, kMaxMaisonFiles, 0, false},
-    {ArchiveId::kInverseBattleMovesets, SANGO_STUDIO_FOLDER u"/maison/set_inverse/index.bin",
-     SANGO_STUDIO_FOLDER u"/maison/set_inverse/%d.bin", kInverseSetToken, true,
+    {ArchiveId::kInverseBattleMovesets, GEN6_STUDIO_FOLDER u"/maison/set_inverse/index.bin",
+     GEN6_STUDIO_FOLDER u"/maison/set_inverse/%d.bin", kInverseSetToken, true,
      nullptr, kMaxMaisonFiles, 0, false},
     // The Training Battles: one set for each kind of record.
-    {ArchiveId::kSuperTrainingStageData, SANGO_STUDIO_FOLDER u"/training_battle/stage/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/stage/%d.bin", kTrainingBattleStageToken, true,
+    {ArchiveId::kSuperTrainingStageData, GEN6_STUDIO_FOLDER u"/training_battle/stage/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/stage/%d.bin", kTrainingBattleStageToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingBossData, SANGO_STUDIO_FOLDER u"/training_battle/boss/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/boss/%d.bin", kTrainingBattleBossToken, true,
+    {ArchiveId::kSuperTrainingBossData, GEN6_STUDIO_FOLDER u"/training_battle/boss/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/boss/%d.bin", kTrainingBattleBossToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingMookData, SANGO_STUDIO_FOLDER u"/training_battle/minion/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/minion/%d.bin", kTrainingBattleMinionToken, true,
+    {ArchiveId::kSuperTrainingMookData, GEN6_STUDIO_FOLDER u"/training_battle/minion/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/minion/%d.bin", kTrainingBattleMinionToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingBossAction, SANGO_STUDIO_FOLDER u"/training_battle/boss_move/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/boss_move/%d.bin", kTrainingBattleBossMoveToken, true,
+    {ArchiveId::kSuperTrainingBossAction, GEN6_STUDIO_FOLDER u"/training_battle/boss_move/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/boss_move/%d.bin", kTrainingBattleBossMoveToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingMookAction, SANGO_STUDIO_FOLDER u"/training_battle/minion_move/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/minion_move/%d.bin", kTrainingBattleMinionMoveToken, true,
+    {ArchiveId::kSuperTrainingMookAction, GEN6_STUDIO_FOLDER u"/training_battle/minion_move/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/minion_move/%d.bin", kTrainingBattleMinionMoveToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingBossAi, SANGO_STUDIO_FOLDER u"/training_battle/boss_ai/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/boss_ai/%d.bin", kTrainingBattleBossAiToken, true,
+    {ArchiveId::kSuperTrainingBossAi, GEN6_STUDIO_FOLDER u"/training_battle/boss_ai/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/boss_ai/%d.bin", kTrainingBattleBossAiToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingMookAi, SANGO_STUDIO_FOLDER u"/training_battle/minion_ai/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/minion_ai/%d.bin", kTrainingBattleMinionAiToken, true,
+    {ArchiveId::kSuperTrainingMookAi, GEN6_STUDIO_FOLDER u"/training_battle/minion_ai/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/minion_ai/%d.bin", kTrainingBattleMinionAiToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingMissileData, SANGO_STUDIO_FOLDER u"/training_battle/missile/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/missile/%d.bin", kTrainingBattleMissileToken, true,
+    {ArchiveId::kSuperTrainingMissileData, GEN6_STUDIO_FOLDER u"/training_battle/missile/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/missile/%d.bin", kTrainingBattleMissileToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingFireData, SANGO_STUDIO_FOLDER u"/training_battle/fire/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/fire/%d.bin", kTrainingBattleFireToken, true,
+    {ArchiveId::kSuperTrainingFireData, GEN6_STUDIO_FOLDER u"/training_battle/fire/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/fire/%d.bin", kTrainingBattleFireToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingBulletData, SANGO_STUDIO_FOLDER u"/training_battle/bullet/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/bullet/%d.bin", kTrainingBattleBulletToken, true,
+    {ArchiveId::kSuperTrainingBulletData, GEN6_STUDIO_FOLDER u"/training_battle/bullet/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/bullet/%d.bin", kTrainingBattleBulletToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingGoodsData, SANGO_STUDIO_FOLDER u"/training_battle/goods_prize/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/goods_prize/%d.bin", kTrainingBattleGoodsPrizeToken, true,
+    {ArchiveId::kSuperTrainingGoodsData, GEN6_STUDIO_FOLDER u"/training_battle/goods_prize/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/goods_prize/%d.bin", kTrainingBattleGoodsPrizeToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
-    {ArchiveId::kSuperTrainingItemData, SANGO_STUDIO_FOLDER u"/training_battle/item_prize/index.bin",
-     SANGO_STUDIO_FOLDER u"/training_battle/item_prize/%d.bin", kTrainingBattleItemPrizeToken, true,
+    {ArchiveId::kSuperTrainingItemData, GEN6_STUDIO_FOLDER u"/training_battle/item_prize/index.bin",
+     GEN6_STUDIO_FOLDER u"/training_battle/item_prize/%d.bin", kTrainingBattleItemPrizeToken, true,
      nullptr, kMaxTrainingBattleFiles, 0, false},
     // The Contests: the files of the archive 242.
-    {ArchiveId::kContestData, SANGO_STUDIO_FOLDER u"/contest/index.bin",
-     SANGO_STUDIO_FOLDER u"/contest/%d.bin", kContestToken, true,
+    {ArchiveId::kContestData, GEN6_STUDIO_FOLDER u"/contest/index.bin",
+     GEN6_STUDIO_FOLDER u"/contest/%d.bin", kContestToken, true,
      nullptr, kMaxContestFiles, 0, false},
     // The layouts of the menus: one set for each archive that has some.
 #include "core/data/layout_sets.inc"
@@ -1049,7 +1049,7 @@ static bool raw_loaded = false;
 static void LoadRawTable() {
   if (raw_loaded) return;
   sys::File file;
-  if (!OpenSd(&file, SANGO_STUDIO_FOLDER u"/species/model/0.raw")) return;
+  if (!OpenSd(&file, GEN6_STUDIO_FOLDER u"/species/model/0.raw")) return;
   u32 size = 0;
   file.Read(&size, 4);
   if (size != 0 && size <= kMaxRawSize) {
@@ -1253,7 +1253,7 @@ u32 Archive::ReadNextHook(u32* archive, u32 size, void* buffer) {
 
 void Archive::ReadHook(u32* archive, u32 offset, u32 size,
                                 void* buffer, u32* read) {
-  // The Pokédex data file of Sango Studio: a fake offset in the archive of the
+  // The Pokédex data file of Gen6 Studio: a fake offset in the archive of the
   // Pokédex data (a real offset of this small archive never has this value).
   if (IsArchive(archive, ArchiveId::kPokedexData) &&
       (offset & kStudioMask) == kStudioToken) {
@@ -1265,7 +1265,7 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
       return;
     }
   }
-  // The small archives that Sango Studio replaces file by file (the icons of
+  // The small archives that Gen6 Studio replaces file by file (the icons of
   // the species, the moves, the evolutions, the experience tables, the texts).
   // The fake offset is valid only in the archive of the set.
   if (IsSmallToken(offset & kStudioMask)) {
@@ -1413,7 +1413,7 @@ static bool FileStartAsyncReadHook(void* file, void* heap, const c16* filename,
       if (studio.token == kStudioToken) set = &studio;
     }
   }
-  // The small archives of Sango Studio: the file of the archive is the last
+  // The small archives of Gen6 Studio: the file of the archive is the last
   // part of the name that the game gives (for example "a/0/9/1").
   if (set == nullptr && IsSmallToken(offset & kStudioMask)) {
     for (OverrideSet& small : override_sets) {

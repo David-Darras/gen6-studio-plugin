@@ -60,7 +60,7 @@ Each folder of `lib/include/` is a **domain**. Each domain is also a C++ namespa
 | `script/` | `script::` | The game scripts and the C++ scripts. |
 | `ui/` | `ui::` | The menu of the plugin and the patches of the game screens. |
 | `net/` | `net::` | The online mode (other players in the overworld). |
-| `studio/` | `core::`, `battle::`... | The files of Sango Studio that the plugin reads: features, moves, items, types, trainers, events, the save data. |
+| `studio/` | `core::`, `battle::`... | The files of Gen6 Studio that the plugin reads: features, moves, items, types, trainers, events, the save data. |
 
 ## Inside a domain
 
@@ -82,7 +82,7 @@ The `ui/` domain also has the menu framework at its root (`main_application.h`,
 These files are at the root of `lib/include/`:
 
 - `common.h`: include it in every file. It contains the base types and the macros.
-- `sango.h`: one header for a ROM hack. It includes the features of the library.
+- `gen6.h`: one header for a ROM hack. It includes the features of the library.
 - `hack.h`: the functions that a ROM hack writes (`SetUpHack()`...). The library calls them.
 - `plugin.h`: the functions that start the plugin.
 
@@ -118,7 +118,7 @@ sequenceDiagram
 The `entrypoint.cc` file of a product looks like this:
 
 ```cpp
-#include "sango.h"
+#include "gen6.h"
 
 void SetUpHack() {                 // Your settings and callbacks.
   pokemon::Shiny::GetInstance().is_enabled = true;

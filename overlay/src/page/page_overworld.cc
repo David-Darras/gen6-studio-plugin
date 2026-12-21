@@ -234,7 +234,7 @@ void LoadWorldLayoutPage(MainApplication& app, void* args) {
      .Add("Apply Grafts (Reload Map)", RefreshMap);
 
   app.AddSection("Tile Editor");
-#ifdef SANGO_INGAME_EDITORS
+#ifdef GEN6_INGAME_EDITORS
   app.Add("Tile Editor", [](void*) { TileEditorApplication::Open(); });
 #endif
   app.Add("Ignore Tile Edits", overworld::TileEditor::GetInstance().is_disabled)
@@ -595,7 +595,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
 
 // The first circle follows the drawing of the screens: the top, then
 // clockwise. The editors of the characters, the props, the hidden items and
-// the layout of the maps are in Sango Studio: the menu does not show them.
+// the layout of the maps are in Gen6 Studio: the menu does not show them.
 void LoadOverworldPage(MainApplication& app, void* args) {
   if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 

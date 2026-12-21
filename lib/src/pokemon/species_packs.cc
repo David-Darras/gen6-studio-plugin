@@ -16,7 +16,7 @@
  */
 /**
  * @file species_packs.cc
- * @brief Reads the species and the forms that Sango Studio installs.
+ * @brief Reads the species and the forms that Gen6 Studio installs.
  *
  * The declarations are in pokemon/patch/species_packs.h.
  */
@@ -42,7 +42,7 @@ constexpr u32 kSignature = 0x54505353; // 'SSPT'
 constexpr u32 kVersion = 2;
 
 // The lists take their room on the heap when a table file is read: without
-// Sango Studio files they use no memory.
+// Gen6 Studio files they use no memory.
 PackSpecies* species_list = nullptr;
 PackForm* form_list = nullptr;
 PackSpecies empty_species = {};
@@ -206,7 +206,7 @@ void LoadIconMap() {
   // Without a right file, the table has no entry.
   icon_count = 0;
   sys::File file;
-  file.Open(SANGO_STUDIO_FOLDER u"/species/icon_map.bin", sys::File::kRead);
+  file.Open(GEN6_STUDIO_FOLDER u"/species/icon_map.bin", sys::File::kRead);
   if (!file.IsOpen()) return;
   u8 header[8];
   if (file.Read(header, 8) != 8) return;
@@ -231,7 +231,7 @@ void SpeciesPacks::Load() {
   is_tried = true;
   LoadIconMap();
   sys::File file;
-  file.Open(SANGO_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
+  file.Open(GEN6_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
   if (!file.IsOpen()) return;
   u8 header[kHeaderSize];
   if (file.Read(header, kHeaderSize) != static_cast<s32>(kHeaderSize)) return;
@@ -272,7 +272,7 @@ void SpeciesPacks::Load() {
 bool SpeciesPacks::Reload() {
   if (!is_tried) return false;
   sys::File file;
-  file.Open(SANGO_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
+  file.Open(GEN6_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
   if (!file.IsOpen()) return false;
   u8 header[kHeaderSize];
   if (file.Read(header, kHeaderSize) != static_cast<s32>(kHeaderSize)) {

@@ -1,4 +1,4 @@
-# Doxygen settings of the Sango Plugin API reference.
+# Doxygen settings of the Gen6 Plugin API reference.
 #
 # Usage: type `doxygen` in the project folder.
 # Then open doxygen/html/index.html in a web browser.
@@ -7,7 +7,7 @@
 #---------------------------------------------------------------------------
 # Project
 #---------------------------------------------------------------------------
-PROJECT_NAME           = "Sango Plugin"
+PROJECT_NAME           = "Gen6 Plugin"
 PROJECT_NUMBER         = 6.0.0
 PROJECT_BRIEF          = "A C++ library to make ROM hacks of Pokémon Alpha Sapphire"
 OUTPUT_DIRECTORY       = doxygen
@@ -55,7 +55,7 @@ SEARCH_INCLUDES        = YES
 INCLUDE_PATH           = lib/include
 PREDEFINED             = GAME_ORAS \
                          __3DS__ \
-                         USE_SANGO_PLUGIN \
+                         USE_GEN6_PLUGIN \
                          "INLINE=inline" \
                          "STATIC_INLINE=static inline" \
                          "WEAK=" \

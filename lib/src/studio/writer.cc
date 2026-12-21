@@ -32,8 +32,8 @@
 namespace core {
 
 namespace {
-constexpr c16 kRoot[] = SANGO_STUDIO_FOLDER u"/";
-constexpr c16 kReloadPath[] = SANGO_STUDIO_FOLDER u"/reload.bin";
+constexpr c16 kRoot[] = GEN6_STUDIO_FOLDER u"/";
+constexpr c16 kReloadPath[] = GEN6_STUDIO_FOLDER u"/reload.bin";
 constexpr u32 kHeaderSize = 12;
 constexpr u32 kPathSize = 64;
 constexpr u32 kMaxPaths = 256;
@@ -54,8 +54,8 @@ bool FullPath(const c8* relative, c16* out, u32 capacity) {
 
 /// Makes each folder of a path. The SD card must be mounted.
 void MakeFolders(const c8* relative) {
-  sys::File::CreateDirectory(u"sdmc:/sango-studio");
-  sys::File::CreateDirectory(SANGO_STUDIO_FOLDER);
+  sys::File::CreateDirectory(u"sdmc:/gen6-studio");
+  sys::File::CreateDirectory(GEN6_STUDIO_FOLDER);
   c16 path[96];
   u32 at = 0;
   for (const c16* c = kRoot; *c != 0 && at < 95; c++) path[at++] = *c;
@@ -98,7 +98,7 @@ void ListPath(const c8* relative) {
       return;
     }
   }
-  // The list is full: the oldest path goes out, as in Sango Studio.
+  // The list is full: the oldest path goes out, as in Gen6 Studio.
   if (count >= kMaxPaths) {
     std::memmove(bytes + kHeaderSize, bytes + kHeaderSize + kPathSize,
                  (kMaxPaths - 1) * kPathSize);

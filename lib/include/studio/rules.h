@@ -17,7 +17,7 @@
 
 /**
  * @file rules.h
- * @brief The rules of the new abilities, moves and items of Sango Studio.
+ * @brief The rules of the new abilities, moves and items of Gen6 Studio.
  *
  * A rule is "when this happens, if all these conditions are true, do these
  * actions". The studio writes the rules in the file of an ability, of a move or
@@ -126,7 +126,7 @@ void Execute(const Rule* rules, u32 rule_index, Controller* controller,
              UID owner, s32* local_state);
 
 /// Writes the full path of a file of the studio: `folder`, the number `id`,
-/// then `suffix` (for example SANGO_STUDIO_TEXT "/move/custom/", 880, ".bin").
+/// then `suffix` (for example GEN6_STUDIO_TEXT "/move/custom/", 880, ".bin").
 void MakePath(const c16* folder, u32 id, const c16* suffix, c16* out);
 
 } // namespace studio

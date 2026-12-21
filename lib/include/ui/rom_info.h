@@ -27,8 +27,8 @@
 
 namespace ui {
 /**
- * @brief The file rom.ini of the folder of the studio (sdmc:/sango-studio). The maker of a ROM writes it
- *        (Sango Studio can write it). Without the file, nothing changes.
+ * @brief The file rom.ini of the folder of the studio (sdmc:/gen6-studio). The maker of a ROM writes it
+ *        (Gen6 Studio can write it). Without the file, nothing changes.
  *
  * @code
  * [rom]

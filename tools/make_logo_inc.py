@@ -12,9 +12,9 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
-"""Makes lib/include/ui/data/logo.inc from the logo of Sango Studio.
+"""Makes lib/include/ui/data/logo.inc from the logo of Gen6 Studio.
 
-    python tools/make_logo_inc.py <sango-studio>/app/assets/logo_512.png
+    python tools/make_logo_inc.py <gen6-studio>/app/assets/logo_512.png
 
 The logo has 64 x 64 pixels of 16 bits (RGBA, 4 bits each).
 """

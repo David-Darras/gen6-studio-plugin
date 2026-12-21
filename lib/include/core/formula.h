@@ -17,9 +17,9 @@
 
 /**
  * @file formula.h
- * @brief A small calculation that Sango Studio writes: a formula of integers.
+ * @brief A small calculation that Gen6 Studio writes: a formula of integers.
  *
- * The page "Formula" of Sango Studio turns the text of a formula, for example
+ * The page "Formula" of Gen6 Studio turns the text of a formula, for example
  * `(2 * base + iv + ev / 4) * level / 100 + 5`, into a program of a few bytes.
  * core::Formula checks the program and runs it. It does not allocate memory and
  * it cannot crash: a program that is not correct is refused when it is set.

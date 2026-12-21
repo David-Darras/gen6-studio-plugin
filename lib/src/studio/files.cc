@@ -17,7 +17,7 @@
 
 /**
  * @file files.cc
- * @brief Loads the files that Sango Studio writes on the SD card.
+ * @brief Loads the files that Gen6 Studio writes on the SD card.
  *
  * The declarations are in studio/files.h.
  */
@@ -55,11 +55,11 @@
 namespace core {
 namespace {
 
-/// The folder of Sango Studio on the SD card.
-constexpr const c16* kReloadPath = SANGO_STUDIO_FOLDER u"/reload.bin";
+/// The folder of Gen6 Studio on the SD card.
+constexpr const c16* kReloadPath = GEN6_STUDIO_FOLDER u"/reload.bin";
 constexpr const c16* kPokedexPath =
-    SANGO_STUDIO_FOLDER u"/species/pokedex_data.bin";
-const c16 kFolderPrefix[] = SANGO_STUDIO_FOLDER u"/";
+    GEN6_STUDIO_FOLDER u"/species/pokedex_data.bin";
+const c16 kFolderPrefix[] = GEN6_STUDIO_FOLDER u"/";
 const c8 kSpeciesFolder[] = "species/data/";
 const c8 kPokedexFile[] = "species/pokedex_data.bin";
 const c8 kAbilityFolder[] = "ability/";
@@ -288,7 +288,7 @@ void StudioFiles::TellChanges(u32 counter) {
     length += more;
   }
   if (length == 0) return;
-  static const c16 kStart[] = u"Sango Studio: ";
+  static const c16 kStart[] = u"Gen6 Studio: ";
   u32 out = 0;
   while (kStart[out] != 0) {
     message_[out] = kStart[out];

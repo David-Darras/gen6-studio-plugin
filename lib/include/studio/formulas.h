@@ -17,11 +17,11 @@
 
 /**
  * @file formulas.h
- * @brief The formulas of the statistics, the natures and the shiny chance of Sango Studio.
+ * @brief The formulas of the statistics, the natures and the shiny chance of Gen6 Studio.
  *
- * In the pages "Formula" and "Nature" of Sango Studio, the user changes how the game calculates the
- * statistics of a Pokémon, what each nature does, and the chance of a shiny Pokémon. Sango Studio
- * writes two files in `sdmc:/sango-studio`:
+ * In the pages "Formula" and "Nature" of Gen6 Studio, the user changes how the game calculates the
+ * statistics of a Pokémon, what each nature does, and the chance of a shiny Pokémon. Gen6 Studio
+ * writes two files in `sdmc:/gen6-studio`:
  *
  * - `formula/formulas.bin`: the formulas of the six statistics and the shiny chance.
  * - `nature/natures.csv`: the effect of each nature on the five statistics, in percent.

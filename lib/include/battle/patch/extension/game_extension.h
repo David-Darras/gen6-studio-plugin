@@ -111,9 +111,9 @@ struct TypeSpec {
   /// the icon) of the type of the game.
   ///
   /// The icon is the file `types/<name>.bclim` of the data folder
-  /// (sdmc:/sango-studio/plugin for the overlay, see core/data_folder.h), with the same
+  /// (sdmc:/gen6-studio/plugin for the overlay, see core/data_folder.h), with the same
   /// letters as the name (for example `Cosmic.bclim` for u"Cosmic"). The image
-  /// has 50 x 20 pixels and the format RGBA4 (Sango Studio makes the file).
+  /// has 50 x 20 pixels and the format RGBA4 (Gen6 Studio makes the file).
   /// Without the file, a type of the game keeps its icon, and a new type shows
   /// the icon of the type Fairy.
   const c16* name;
@@ -121,8 +121,8 @@ struct TypeSpec {
   /// of the moves in a battle (for example TypeId::kDragon).
   TypeId colour_type;
   /// Optional: the full path of the icon file, when it is not
-  /// `types/<name>.bclim` of the data folder. Sango Studio gives it (the file
-  /// `sdmc:/sango-studio/type/icon/<id>.bclim`). Null uses the name. A type of
+  /// `types/<name>.bclim` of the data folder. Gen6 Studio gives it (the file
+  /// `sdmc:/gen6-studio/type/icon/<id>.bclim`). Null uses the name. A type of
   /// the game with a null name and a path changes only its icon.
   const c16* icon_path;
 };
@@ -146,7 +146,7 @@ struct TypeSpec {
  * It also adds new types (AddType() and SetTypeChart()):
  *
  * @code
- * // The icon is sdmc:/sango-studio/plugin/types/Cosmic.bclim.
+ * // The icon is sdmc:/gen6-studio/plugin/types/Cosmic.bclim.
  * battle::GameExtension::AddType({static_cast<TypeId>(19), u"Cosmic",
  *                                 TypeId::kDragon});
  * battle::GameExtension::SetTypeChart(kMyChart, 19);
@@ -192,7 +192,7 @@ public:
    * @return false when no added ability has this id.
    *
    * The battle uses the new reactions at the next battle. core::StudioFiles
-   * uses this function when the user changes an ability in Sango Studio.
+   * uses this function when the user changes an ability in Gen6 Studio.
    */
   static bool UpdateAbility(const AbilitySpec& spec);
 
@@ -205,7 +205,7 @@ public:
    * @return false when the list is full.
    *
    * core::StudioFiles uses this function when the user changes the reaction
-   * of an ability of the game in Sango Studio.
+   * of an ability of the game in Gen6 Studio.
    */
   static bool ReplaceGameAbility(const AbilitySpec& spec);
 
@@ -221,7 +221,7 @@ public:
    *
    * The data, the name and the animation of the move do not change.
    * battle::StudioMoves uses this function for the files `move/rules/<id>.bin`
-   * of Sango Studio.
+   * of Gen6 Studio.
    */
   static bool ReplaceGameMove(MoveId move, const ReactionTable* reactions,
                               u32 count);

@@ -17,7 +17,7 @@
 
 /**
  * @file status.cc
- * @brief The rules of the status condition that Sango Studio adds.
+ * @brief The rules of the status condition that Gen6 Studio adds.
  *
  * The declarations and the layout of the file are in
  * studio/status.h.
@@ -41,7 +41,7 @@
 namespace battle {
 namespace {
 
-constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/status/custom_rules.bin";
+constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/status/custom_rules.bin";
 constexpr const c8* kReloadPath = "status/custom_rules.bin";
 constexpr u32 kHeaderSize = 8;
 constexpr u8 kVersion = 1;

@@ -92,7 +92,7 @@ bool CopyPart(Source* source, u32 at, u32 size, u32 live) {
 /// Writes the file of the font `id` in the font in memory. Returns the number
 /// of fonts in memory that changed.
 u32 Patch(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/font/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/font/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   battle::studio::MakePath(kFolder, id, kSuffix, path);

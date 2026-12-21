@@ -55,7 +55,7 @@ struct Shiny : public ShinySettings {
 
   /// Sets the chance of a shiny Pokémon with an exact number: `threshold` out of 65536 (0 never, 65536
   /// always, 16 is the chance of the game: 1 out of 4096). kGameThreshold keeps the chance of the game.
-  /// The setting `is_enabled` has priority when it is true. Sango Studio uses it (see
+  /// The setting `is_enabled` has priority when it is true. Gen6 Studio uses it (see
   /// studio/formulas.h).
   static void SetThreshold(u32 threshold);
 

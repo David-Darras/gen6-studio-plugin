@@ -31,28 +31,28 @@ namespace core {
  * @brief Replaces a music file of the game by a file of the SD card.
  *
  * The game plays its music from streams (".bcstm" files) of the folder
- * "sound" of the ROM. The folder `sdmc:/sango-studio/music/` has the files of the SD
+ * "sound" of the ROM. The folder `sdmc:/gen6-studio/music/` has the files of the SD
  * card. They must be DSP-ADPCM ".bcstm" files, as the files of the game.
  * There are two ways to use them:
  *
  * - Same name: when a file has the name of a music file of the game, for
  *   example `bgm_sg_ajito.dspadpcm.bcstm`, the game plays it in place of the
  *   file of the game.
- * - PlayFile(): plays any file of the list `sdmc:/sango-studio/music/list.txt`. The
+ * - PlayFile(): plays any file of the list `sdmc:/gen6-studio/music/list.txt`. The
  *   list has one line for each file: the name of the file without
  *   ".dspadpcm.bcstm", then "|", then the title that the menu shows. Without
  *   "|", the title is the name.
  *
  * A map can have a music that the game does not have: its value in the
  * settings of the map is kMapMusicBase plus a number, and its file is
- * `sdmc:/sango-studio/music/custom/<number>.dspadpcm.bcstm` (Sango Studio
+ * `sdmc:/gen6-studio/music/custom/<number>.dspadpcm.bcstm` (Gen6 Studio
  * writes it). ResolveMapMusic() gives the game a music that it never plays in
  * its place, and the hook reads the file of the number for it (ORAS only).
  *
  * The same hook reads the sound effects from a copy of the sound archive:
- * when the file `sdmc:/sango-studio/music/sango_sound.bcsar` exists, the game reads
+ * when the file `sdmc:/gen6-studio/music/gen6_sound.bcsar` exists, the game reads
  * the sounds that the archive holds (the sequences, the banks and the waves)
- * from it. Sango Studio writes this file when the user replaces a sound
+ * from it. Gen6 Studio writes this file when the user replaces a sound
  * effect. It has the size and the layout of the archive of the game. The SD
  * card is asked one time: restart the game after a change.
  * The hook is automatic: plugin::InitializeEngine() installs it.
@@ -65,9 +65,9 @@ public:
   static constexpr u32 kNameCapacity = 40;
   static constexpr u32 kTitleCapacity = 48;
 
-  /// The value of the first music of Sango Studio in the settings of a map.
+  /// The value of the first music of Gen6 Studio in the settings of a map.
   static constexpr u32 kMapMusicBase = 0x00530000;
-  /// The number of musics of the game that carry the musics of Sango Studio:
+  /// The number of musics of the game that carry the musics of Gen6 Studio:
   /// two, because the game fades a music out while the next one starts.
   static constexpr u32 kMapCarrierCount = 2;
 
@@ -76,11 +76,11 @@ public:
    *
    * @param sound_id The music that the settings of the map ask for.
    * @return The same id for a music of the game; a carrier for a music of
-   *         Sango Studio.
+   *         Gen6 Studio.
    */
   u32 ResolveMapMusic(u32 sound_id);
 
-  /// Returns the number of the music of Sango Studio that a file of the game
+  /// Returns the number of the music of Gen6 Studio that a file of the game
   /// carries, or 0.
   u32 GetCarried(const char* file_name) const;
 

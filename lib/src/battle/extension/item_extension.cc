@@ -154,7 +154,7 @@ bool ItemExtension::AddItem(const ItemSpec& spec) {
 
 bool ItemExtension::GetIconPath(const ItemSpec& spec, c16* path,
                                 u32 capacity) {
-  static const c16 kFolder[] = SANGO_DATA_PATH(u"items/");
+  static const c16 kFolder[] = GEN6_DATA_PATH(u"items/");
   static const c16 kExtension[] = u".bclim";
   if (spec.icon_path != nullptr) {
     u32 at = 0;
@@ -261,7 +261,7 @@ void ItemExtension::Update() {
       !core::ProcessManager::IsOverworldActive()) {
     return;
   }
-  // Each item gets its data one time. An item that Sango Studio adds while the
+  // Each item gets its data one time. An item that Gen6 Studio adds while the
   // game runs, or that it changes, is not given yet: it gets its data now.
   for (u32 i = 0; i < self.items_.Count(); i++) {
     const ItemId id = self.items_[i].id;
@@ -547,7 +547,7 @@ const ItemExtension::GameItemReactions* ItemExtension::FindGameItem(
 uptr ItemExtension::RegisterItemHook(Pokemon* pkm) {
   const ItemSpec* spec = FindItem(pkm->item);
   if (HasReactions(spec)) return RegisterReactions(pkm, spec);
-  // An item of the game with the reactions of Sango Studio: they replace the
+  // An item of the game with the reactions of Gen6 Studio: they replace the
   // code of the game.
   const GameItemReactions* game = FindGameItem(pkm->item);
   if (game != nullptr) {

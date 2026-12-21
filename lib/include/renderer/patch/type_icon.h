@@ -34,15 +34,15 @@ namespace renderer {
  * type Normal, then the next 17 images. A new type has no image there. The
  * plugin changes the function that gives the image of the resource: for the
  * number of a type that has a name (see battle::TypeSpec), it gives the image
- * that it reads from the SD card, sdmc:/sango-studio/plugin/types/<name>.bclim. The same is done for the animations of
+ * that it reads from the SD card, sdmc:/gen6-studio/plugin/types/<name>.bclim. The same is done for the animations of
  * the summary and of the party, which swap the texture of the icon. Without
  * the file, a new type shows the icon of the type Fairy.
  *
  * The image is 50 x 20 pixels, in the format RGBA4, as the icons of the game
- * (Sango Studio makes the file).
+ * (Gen6 Studio makes the file).
  *
  * The same function gives the six icons (and a seventh one for a status condition that the user adds) of the status conditions (50 x 10
- * pixels): the image comes from sdmc:/sango-studio/status/icon/<number>.bclim,
+ * pixels): the image comes from sdmc:/gen6-studio/status/icon/<number>.bclim,
  * or from the folder of the language, and without the file the game keeps its
  * icon.
  *

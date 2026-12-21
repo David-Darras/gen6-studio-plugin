@@ -378,7 +378,7 @@ bool NameList::GetName(const PageItem& entry, u32 value, c16* out,
       return true;
     }
     // The same for the new abilities (the ones of the overlay and the ones of
-    // Sango Studio): the text file of the game has no line for them.
+    // Gen6 Studio): the text file of the game has no line for them.
     if (source == NameSource::kAbility &&
         battle::GameExtension::FindAbility(static_cast<AbilityId>(value)) !=
             nullptr &&

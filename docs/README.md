@@ -1,9 +1,9 @@
-# Sango Plugin documentation
+# Gen6 Plugin documentation
 
 This documentation helps you to make your own ROM hack of Pokémon Alpha Sapphire
-with the Sango Plugin library. You do not need to know reverse engineering.
+with the Gen6 Plugin library. You do not need to know reverse engineering.
 
-**Start with [Sango Studio](https://github.com/David-Darras/sango-studio).** It is a desktop editor for all the data of the game
+**Start with [Gen6 Studio](https://github.com/David-Darras/gen6-studio).** It is a desktop editor for all the data of the game
 (species, moves, abilities, items, types, trainers, maps, wild Pokémon, shops, texts, music, models, scripts)
 and for the features of the plugin. It needs no code. You need some C++ only for a new mechanic that no page of
 Studio can set. Each tutorial and each concept page says which page of Studio does the same work.

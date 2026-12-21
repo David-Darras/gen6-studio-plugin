@@ -1,6 +1,6 @@
 # Scripts
 
-> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Script** writes the field scripts of the game with an assembler. Use the C++ scripts of this page for what the script pages cannot do.
+> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Script** writes the field scripts of the game with an assembler. Use the C++ scripts of this page for what the script pages cannot do.
 
 A **script** controls an event of the overworld: a conversation, a gift, a
 cutscene, a trainer battle. This page explains the scripts of the game and the

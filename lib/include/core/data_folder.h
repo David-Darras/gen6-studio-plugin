@@ -21,17 +21,17 @@
  *
  * Each product has its own data folder: two ROM hacks on the same SD card do
  * not change the files of each other.
- * - The overlay: sdmc:/sango-studio/plugin
- * - The other products: sdmc:/sango-studio/plugin/<name of the product>
+ * - The overlay: sdmc:/gen6-studio/plugin
+ * - The other products: sdmc:/gen6-studio/plugin/<name of the product>
  *
- * sdmc:/sango-studio is the folder of Sango Studio. The studio does not read,
+ * sdmc:/gen6-studio is the folder of Gen6 Studio. The studio does not read,
  * move or remove the folder `plugin` in it.
  *
  * The data folder holds the files of the ROM hack: the scripts, the map
  * events, the zones, the texts, the translations, the maps, the icons of the
  * new types and items, the textures, the layouts, the skeletons and the
  * settings of the menu.
- * The files that all the products share are in sdmc:/sango-studio/plugin: the
+ * The files that all the products share are in sdmc:/gen6-studio/plugin: the
  * logs, and the pack of the grass.
  *
  * The Makefile gives the folder (PRODUCT_DATA_FOLDER).
@@ -44,24 +44,24 @@
 
 #ifndef PRODUCT_DATA_FOLDER
 /// The data folder after sdmc:/. The Makefile sets it for each product.
-#define PRODUCT_DATA_FOLDER "sango-studio/plugin"
+#define PRODUCT_DATA_FOLDER "gen6-studio/plugin"
 #endif
 
-/// The data folder of the product: u"sdmc:/sango-studio/plugin/myhack".
-#define SANGO_DATA_FOLDER u"sdmc:/" PRODUCT_DATA_FOLDER
-/// A file of the data folder: SANGO_DATA_PATH(u"map_events.txt").
-#define SANGO_DATA_PATH(name) SANGO_DATA_FOLDER u"/" name
+/// The data folder of the product: u"sdmc:/gen6-studio/plugin/myhack".
+#define GEN6_DATA_FOLDER u"sdmc:/" PRODUCT_DATA_FOLDER
+/// A file of the data folder: GEN6_DATA_PATH(u"map_events.txt").
+#define GEN6_DATA_PATH(name) GEN6_DATA_FOLDER u"/" name
 /// A file of the data folder, as a text of the menu:
-/// SANGO_DATA_TEXT("map_events.txt").
-#define SANGO_DATA_TEXT(name) "sdmc:/" PRODUCT_DATA_FOLDER "/" name
+/// GEN6_DATA_TEXT("map_events.txt").
+#define GEN6_DATA_TEXT(name) "sdmc:/" PRODUCT_DATA_FOLDER "/" name
 
 namespace core {
 
 /// Makes the data folder of the product, and the folders before it.
 INLINE void MakeDataFolder() {
-  sys::File::CreateDirectory(u"sdmc:/sango-studio");
-  sys::File::CreateDirectory(u"sdmc:/sango-studio/plugin");
-  sys::File::CreateDirectory(SANGO_DATA_FOLDER);
+  sys::File::CreateDirectory(u"sdmc:/gen6-studio");
+  sys::File::CreateDirectory(u"sdmc:/gen6-studio/plugin");
+  sys::File::CreateDirectory(GEN6_DATA_FOLDER);
 }
 
 } // namespace core

@@ -1,6 +1,6 @@
 # Tutorial 1: Create your ROM hack
 
-> **Data first.** Most of a ROM hack is data (species, moves, items, trainers, maps, texts). [Sango Studio](https://github.com/David-Darras/sango-studio) edits all of it without code and writes the files that the plugin reads. Use C++ for what no page can set. In Studio, the page **Menu** writes the name, the version and the credits of your ROM.
+> **Data first.** Most of a ROM hack is data (species, moves, items, trainers, maps, texts). [Gen6 Studio](https://github.com/David-Darras/gen6-studio) edits all of it without code and writes the files that the plugin reads. Use C++ for what no page can set. In Studio, the page **Menu** writes the name, the version and the credits of your ROM.
 
 In this tutorial, you make your own product: `myhack`.
 At the end, you have the file `myhack-release.3gx`. In the game, all the
@@ -53,7 +53,7 @@ Title: myhack
 Summary: My ROM hack
 
 Description: |
-  My ROM hack. A ROM hack for Pokemon Alpha Sapphire v1.4, made with Sango Plugin.
+  My ROM hack. A ROM hack for Pokemon Alpha Sapphire v1.4, made with Gen6 Plugin.
 
 Compatibility: Any
 
@@ -76,7 +76,7 @@ Open `myhack/src/entrypoint.cc` and replace its contents with this code:
  * @brief The settings and the menu of my ROM hack.
  */
 
-#include "sango.h"
+#include "gen6.h"
 
 // The library calls this function one time, when the game starts.
 void SetUpHack() {
@@ -86,7 +86,7 @@ void SetUpHack() {
 }
 ```
 
-`sango.h` includes the features of the library. Include it in each file of
+`gen6.h` includes the features of the library. Include it in each file of
 your ROM hack.
 
 The library calls the functions of your product (see `lib/include/hack.h`):
@@ -101,13 +101,13 @@ The library calls the functions of your product (see `lib/include/hack.h`):
 
 ### The data folder
 
-Your ROM hack has its own folder on the SD card: `sdmc:/sango-studio/plugin/myhack`. The
+Your ROM hack has its own folder on the SD card: `sdmc:/gen6-studio/plugin/myhack`. The
 editors of the menu write their files there (`map_events.txt`,
 `maps/`...), and the icons of your types and items go there. The files of
-the overlay (`sdmc:/sango-studio/plugin`) do not change your ROM hack.
+the overlay (`sdmc:/gen6-studio/plugin`) do not change your ROM hack.
 
 Give these files to the players with your `.3gx` file. The packs of models and
-of music stay in `sdmc:/sango-studio/plugin`: all the products share them.
+of music stay in `sdmc:/gen6-studio/plugin`: all the products share them.
 
 ## Step 4: Build
 

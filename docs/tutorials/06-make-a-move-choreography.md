@@ -1,6 +1,6 @@
 # Tutorial 6: Make a move choreography
 
-> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Choreography** shows the steps of a move animation on a timeline, with a preview of the battle. You change a step, add one, or make a new choreography for a new move. Use this tutorial only to understand the engine or to write steps from C++.
+> **No code needed.** In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Choreography** shows the steps of a move animation on a timeline, with a preview of the battle. You change a step, add one, or make a new choreography for a new move. Use this tutorial only to understand the engine or to write steps from C++.
 
 In this tutorial, you change the choreography of a move of the game.
 Then you make a new choreography for Thunderclap, the move of [Tutorial 4](04-add-a-move.md).

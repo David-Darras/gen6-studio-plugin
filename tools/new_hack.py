@@ -45,7 +45,7 @@ Title: {name}
 Summary: {summary}
 
 Description: |
-  {summary}. A ROM hack for Pokemon Alpha Sapphire v1.4, made with Sango Plugin.
+  {summary}. A ROM hack for Pokemon Alpha Sapphire v1.4, made with Gen6 Plugin.
 
 Compatibility: Any
 
@@ -66,7 +66,7 @@ ENTRYPOINT = """\
  * Remove a function that you do not need.
  */
 
-#include "sango.h"
+#include "gen6.h"
 
 // Sets the features of the ROM hack: new moves, wild Pokemon, scripts...
 // The tutorials of docs/tutorials/ add their code here.
@@ -116,7 +116,7 @@ def main():
     if not re.match(r"^[a-z][a-z0-9_]*$", name):
         fail("the name must start with a lowercase letter and contain only "
              "lowercase letters, digits and _: " + name)
-    # The name is also the data folder sdmc:/sango-studio/plugin/<name>: the paths of the
+    # The name is also the data folder sdmc:/gen6-studio/plugin/<name>: the paths of the
     # library must stay short.
     if len(name) > 20:
         fail("the name must have 20 characters at most: " + name)
@@ -145,7 +145,7 @@ def main():
     print("    make " + name)
     print()
     print("The plugin file is " + name + "-release.3gx.")
-    print("The files of the ROM hack on the SD card are in sdmc:/sango-studio/plugin/" + name + ".")
+    print("The files of the ROM hack on the SD card are in sdmc:/gen6-studio/plugin/" + name + ".")
 
 
 if __name__ == "__main__":

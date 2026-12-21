@@ -210,7 +210,7 @@ void InitializeEngine() {
   ui::PartySelect::Initialize();
   // The hooks of HOOK(), in the library and in the product.
   core::HookBase::InstallAll();
-  // The files of Sango Studio, and the other players.
+  // The files of Gen6 Studio, and the other players.
   core::StudioFiles::Load();
   core::StudioSave::Load();
   pokemon::SmoothIcons::Load();
@@ -226,7 +226,7 @@ void OpenApplication(ui::Application& application) {
 void Start(void (*every_frame)()) {
   // The settings of the product are complete: check them.
   core::Problems::CheckHack();
-  // The features that Sango Studio turns on or off, over the ones of the
+  // The features that Gen6 Studio turns on or off, over the ones of the
   // product.
   core::StudioFeatures::Apply();
   // The patches of the start of the game, before the game runs.

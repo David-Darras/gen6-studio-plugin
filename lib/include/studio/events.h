@@ -17,7 +17,7 @@
 
 /**
  * @file events.h
- * @brief Runs the events that the user made in Sango Studio, without code.
+ * @brief Runs the events that the user made in Gen6 Studio, without code.
  */
 
 #pragma once
@@ -28,13 +28,13 @@
 namespace script {
 
 /**
- * @brief Runs the events of Sango Studio.
+ * @brief Runs the events of Gen6 Studio.
  *
  * An event is a list of steps: show a text, ask a question, give an item,
  * start a battle, send the player to a map... The steps can jump, so an event
  * can test a flag, an item or a variable, and ask a question with choices.
- * Sango Studio (page Events) writes one file for each event:
- * `sdmc:/sango-studio/event/<number>.bin`, where the number is from 0 to 255.
+ * Gen6 Studio (page Events) writes one file for each event:
+ * `sdmc:/gen6-studio/event/<number>.bin`, where the number is from 0 to 255.
  * The event has the script number 32100 plus its number. A sign, a trigger or
  * a character that has this script number starts the event.
  *
@@ -83,9 +83,9 @@ public:
     kGiveItem = 2,     ///< Gives the item a, b times (0 is 1).
     kTakeItem = 3,     ///< Takes the item a, b times (0 is 1).
     kMoney = 4,        ///< a: the amount. b: 0 gives it, 1 takes it.
-    kSetFlag = 5,      ///< Sets the flag a. b: 0 flag of the game, 1 flag of Sango.
+    kSetFlag = 5,      ///< Sets the flag a. b: 0 flag of the game, 1 flag of Gen6.
     kResetFlag = 6,    ///< Clears the flag a. b: as kSetFlag.
-    kSetVariable = 7,  ///< Gives the value b to the variable a of Sango.
+    kSetVariable = 7,  ///< Gives the value b to the variable a of Gen6.
     kSound = 8,        ///< Plays the sound effect a.
     kJingle = 9,       ///< Plays the short music a, then the music of the map.
     kWait = 10,        ///< Waits a frames.

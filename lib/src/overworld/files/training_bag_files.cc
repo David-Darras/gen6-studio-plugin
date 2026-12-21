@@ -74,7 +74,7 @@ bool ReadLine(const c8* p, s32* n, f32& strength) {
 
 void ReadBags() {
   core::LineReader reader;
-  if (!reader.Open(SANGO_STUDIO_FOLDER u"/training/bags.csv")) return;
+  if (!reader.Open(GEN6_STUDIO_FOLDER u"/training/bags.csv")) return;
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     s32 n[5];  // number, kind, effect, points, message

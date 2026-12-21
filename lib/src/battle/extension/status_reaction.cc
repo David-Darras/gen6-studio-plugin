@@ -43,8 +43,8 @@ namespace battle {
 
 namespace {
 #ifdef GAME_ORAS
-constexpr const c16* kPath = SANGO_STUDIO_FOLDER u"/status/reaction.csv";
-constexpr const c16* kCustomPath = SANGO_STUDIO_FOLDER u"/status/custom.csv";
+constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/status/reaction.csv";
+constexpr const c16* kCustomPath = GEN6_STUDIO_FOLDER u"/status/custom.csv";
 
 // The settings. Each one has the number of the game as default.
 enum Setting : u32 {

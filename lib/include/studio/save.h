@@ -17,11 +17,11 @@
 
 /**
  * @file save.h
- * @brief Takes the changes of the save that Sango Studio makes while the
+ * @brief Takes the changes of the save that Gen6 Studio makes while the
  * game runs.
  *
- * The page Save of Sango Studio writes the save file of the game, and writes
- * the blocks that changed in sdmc:/sango-studio/save/blocks.bin. The plugin
+ * The page Save of Gen6 Studio writes the save file of the game, and writes
+ * the blocks that changed in sdmc:/gen6-studio/save/blocks.bin. The plugin
  * looks for this file while the game runs. When the player walks freely in
  * the world, it writes the blocks in the save in memory, moves the player
  * when the file asks for it, and removes the file.
@@ -45,12 +45,12 @@ class File;
 
 namespace core {
 
-/// Takes the changes of the save that Sango Studio sends to the running game.
+/// Takes the changes of the save that Gen6 Studio sends to the running game.
 class StudioSave {
   MAKE_SINGLETON(StudioSave)
 
 public:
-  /// Watches the folder of Sango Studio. Call it once at the start.
+  /// Watches the folder of Gen6 Studio. Call it once at the start.
   /// Alpha Sapphire only: the other games do nothing.
   static void Load();
 

@@ -16,10 +16,10 @@
  */
 /**
  * @file species_packs.h
- * @brief The species and the forms that Sango Studio installs from packs.
+ * @brief The species and the forms that Gen6 Studio installs from packs.
  *
- * Sango Studio owns the data of the species that the game does not have. It
- * writes the file `sdmc:/sango-studio/species/table.bin`. This class reads it
+ * Gen6 Studio owns the data of the species that the game does not have. It
+ * writes the file `sdmc:/gen6-studio/species/table.bin`. This class reads it
  * at the start, and Reload() reads it again while the game runs. The plugin
  * has no data about these species.
  *
@@ -27,7 +27,7 @@
  * number of species, the number of forms, 4 bytes of zero), then the species
  * (256 bytes each, with the numbers 724, 725...) and then the forms (88 bytes
  * each). The layout is in the structures PackSpecies and PackForm. The
- * writer is `module/pack/src/table.rs` in Sango Studio.
+ * writer is `module/pack/src/table.rs` in Gen6 Studio.
  *
  * A species or a form that was removed in Studio has an empty name and zero
  * data: it keeps its place, so the numbers of the other species stay the same.
@@ -95,13 +95,13 @@ class SpeciesPacks {
 public:
   /// The number of the first species of a pack.
   static constexpr u16 kFirstSpecies = 724;
-  /// The most species and forms that the plugin keeps. Sango Studio refuses a
+  /// The most species and forms that the plugin keeps. Gen6 Studio refuses a
   /// pack that does not fit (the same numbers are in module/pack/src/library.rs).
   static constexpr u32 kMaxSpecies = 384;
   static constexpr u32 kMaxForms = 256;
   /// The file of the cry of the first species of a pack, in the archive of
   /// the cries: the file of a species is this number plus its place. The files
-  /// are after the files of the archive. Sango Studio writes them in
+  /// are after the files of the archive. Gen6 Studio writes them in
   /// `species/cry` (the same number is in module/cry/src/lib.rs).
   static constexpr u32 kFirstCryFile = 5000;
 
@@ -126,10 +126,10 @@ public:
 
   /// Returns the file of the icon for a species of a pack and a form, in the
   /// archive of the Pokémon icons, or 0xFFFFFFFF when the table of the icons
-  /// (`species/icon_map.bin`) has none. Sango Studio writes the table.
+  /// (`species/icon_map.bin`) has none. Gen6 Studio writes the table.
   static u32 IconFile(u16 species, u16 form);
 
-  /// Reads the table of the icons again, after a change of Sango Studio.
+  /// Reads the table of the icons again, after a change of Gen6 Studio.
   static void ReloadIcons();
 
   /// Makes the game find the icon of a species of a pack in the boxes, the
@@ -140,7 +140,7 @@ public:
   /// The file of the picture of the first species of a pack, in the archive of
   /// the Pokédex pictures: the file of a species is this number plus its place.
   /// The picture with the other colors is `kPictureShinyOffset` files after.
-  /// The files are after the files of the archive. Sango Studio writes them in
+  /// The files are after the files of the archive. Gen6 Studio writes them in
   /// `species/picture` (the same numbers are in module/pack/src/library.rs).
   static constexpr u32 kFirstPictureFile = 2100;
   static constexpr u32 kPictureShinyOffset = 1008;

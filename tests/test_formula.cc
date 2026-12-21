@@ -17,7 +17,7 @@
 
 /**
  * @file test_formula.cc
- * @brief The tests of core::Formula: the programs that Sango Studio writes.
+ * @brief The tests of core::Formula: the programs that Gen6 Studio writes.
  */
 
 #include "core/formula.h"
@@ -158,7 +158,7 @@ TEST(TheSubtractionTakesTheTopNumberOff) {
   CHECK_EQ(formula.Evaluate(nullptr, 0), 7);
 }
 
-// The programs that Sango Studio writes for the formulas of the game. They are the same bytes as the test
+// The programs that Gen6 Studio writes for the formulas of the game. They are the same bytes as the test
 // `the_programs_of_the_game_have_the_bytes_of_the_plugin_tests` of the studio (module/formula/src/expr.rs).
 static const u8 kStudioStat[] = {0x01, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x12, 0x02, 0x01, 0x10, 0x02,
                                  0x02, 0x01, 0x04, 0x00, 0x00, 0x00, 0x13, 0x10, 0x02, 0x03, 0x12, 0x01,

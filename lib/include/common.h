@@ -30,7 +30,7 @@
 #pragma once
 
 #ifdef __CLION_IDE__
-#define USE_SANGO_PLUGIN
+#define USE_GEN6_PLUGIN
 #endif
 
 // Base tools of the library.

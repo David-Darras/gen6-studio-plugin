@@ -17,10 +17,10 @@
 
 /**
  * @file files.h
- * @brief Loads the files that Sango Studio writes on the SD card.
+ * @brief Loads the files that Gen6 Studio writes on the SD card.
  *
- * Sango Studio is the desktop editor of the game data. It writes each file
- * that the user changes in sdmc:/sango-studio, and it lists the file in
+ * Gen6 Studio is the desktop editor of the game data. It writes each file
+ * that the user changes in sdmc:/gen6-studio, and it lists the file in
  * reload.bin. The plugin loads the files after the start, and loads them
  * again while the game runs when reload.bin changes.
  *
@@ -74,13 +74,13 @@
 
 namespace core {
 
-/// Loads the files of Sango Studio from the SD card, and loads them again
+/// Loads the files of Gen6 Studio from the SD card, and loads them again
 /// when the studio changes them while the game runs.
 class StudioFiles {
   MAKE_SINGLETON(StudioFiles)
 
 public:
-  /// Watches the folder of Sango Studio. Call it once at the start.
+  /// Watches the folder of Gen6 Studio. Call it once at the start.
   /// Alpha Sapphire only: the other games do nothing.
   static void Load();
 

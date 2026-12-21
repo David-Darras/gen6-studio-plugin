@@ -35,7 +35,7 @@ namespace battle {
  * hidden while a choreography plays (a move, a damage effect, a Mega
  * Evolution) and it comes back when the choreography is finished.
  *
- * The list of species is the file `species/idle_effects.csv` of Sango Studio
+ * The list of species is the file `species/idle_effects.csv` of Gen6 Studio
  * on the SD card. The Model tab of the species page writes it. Each line is
  * `species,form,effect,frames,size,x,y,z`:
  * - `species` is the number of the species.

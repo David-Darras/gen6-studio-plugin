@@ -85,7 +85,7 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
   if (feat.apply_trainer_teams) TrainerTeams::Apply(*config, trainer_id);
   // The randomizer changes the Pokémon of the game and of the teams.
   randomizer::Randomizer::PatchTrainerTeam(*config, trainer_id);
-  // What Sango Studio adds to the team: the nature, the EVs, the start of the battle...
+  // What Gen6 Studio adds to the team: the nature, the EVs, the start of the battle...
   const u16 modes = StudioTrainers::Apply(*config, trainer_id);
   feat.on_trainer_battle.Emit(*config, trainer_id);
   // The game modes of this trainer. The teams are exchanged last, after all

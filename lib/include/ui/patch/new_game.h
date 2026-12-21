@@ -35,7 +35,7 @@ class NewGame {
 
 public:
   bool skip_intro = false; ///< true: the new game starts without the introduction.
-  const c16* player_name = u"Sango";
+  const c16* player_name = u"Gen6";
   Gender player_gender = Gender::kMale;
   MapId start_zone = MapId::kNone; ///< The first map of a new game. kNone: the map of the game.
   s16 start_tile_x = -1; ///< -1: the tile of the map.

@@ -40,10 +40,10 @@ constexpr u32 kMaxNames = 20000;
 // The size of the beginning of a file: its size and the number of names.
 constexpr u32 kHeaderSize = 8;
 
-// The folders of the lists: the folder of Sango Studio (the packs write lists
+// The folders of the lists: the folder of Gen6 Studio (the packs write lists
 // there), then the folder of the plugin.
-const c16* const kPrefixes[] = {SANGO_STUDIO_FOLDER u"/names/",
-                                u"sdmc:/sango-studio/plugin/names/"};
+const c16* const kPrefixes[] = {GEN6_STUDIO_FOLDER u"/names/",
+                                u"sdmc:/gen6-studio/plugin/names/"};
 
 // Makes the path "<prefix><kind>.bin".
 bool MakePath(const c16* prefix, const c8* kind, c16* path, u32 capacity) {

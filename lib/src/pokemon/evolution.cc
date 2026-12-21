@@ -79,7 +79,7 @@ void Evolution::EvolveHook(void* pokemon, u32 next_species, u32 place) {
   SpeciesAndForm(pokemon, &species, &form);
   evolve_hook(pokemon, next_species, place);
   if (place >= kEvolutionPlaces) return;
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/species/evolution_form/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/species/evolution_form/";
   c16 path[80];
   u32 at = 0;
   for (const c16* c = kFolder; *c != 0; c++) path[at++] = *c;

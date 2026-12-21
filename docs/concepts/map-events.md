@@ -1,6 +1,6 @@
 # The signs and the triggers of the map
 
-> In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **World** (mode Events) edits the signs, the triggers and the warps of a map. Use this page to understand what the plugin reads.
+> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **World** (mode Events) edits the signs, the triggers and the warps of a map. Use this page to understand what the plugin reads.
 
 A character is not the only thing that starts a script. A map also has
 **signs** and **triggers**: zones of tiles that start a script.
@@ -16,8 +16,8 @@ change these two tables.
 
 ## Change them
 
-Use Sango Studio (page **World**, mode Events). The plugin keeps the changes in
-`sdmc:/sango-studio/plugin/map_events.txt`. The game reads the file when the
+Use Gen6 Studio (page **World**, mode Events). The plugin keeps the changes in
+`sdmc:/gen6-studio/plugin/map_events.txt`. The game reads the file when the
 map loads. The file keeps 64 events for all the maps.
 
 The editor does not remove an event of the game. To disable one, give it the
@@ -50,7 +50,7 @@ A **trigger** has the same zone, and:
 
 ## The warps and the characters
 
-Sango Studio also changes the **warps** (the zones that change the map) and the
+Gen6 Studio also changes the **warps** (the zones that change the map) and the
 **characters** of the map, in the mode Events. A warp
 has a zone, a destination map and exit, and the direction of the exit. A
 character has a tile, a direction, a script, a movement, a kind and

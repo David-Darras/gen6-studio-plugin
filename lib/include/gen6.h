@@ -16,7 +16,7 @@
  */
 
 /**
- * @file sango.h
+ * @file gen6.h
  * @brief One header for a ROM hack: it includes the features of the library.
  *
  * Include this file in each file of your ROM hack. You then do not have to

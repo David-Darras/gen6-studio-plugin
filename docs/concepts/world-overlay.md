@@ -1,6 +1,6 @@
 # The world overlay
 
-> The page **World** of [Sango Studio](https://github.com/David-Darras/sango-studio) shows the same layers (walls, water, events, trainers) on a 3D map of the computer.
+> The page **World** of [Gen6 Studio](https://github.com/David-Darras/gen6-studio) shows the same layers (walls, water, events, trainers) on a 3D map of the computer.
 
 The overlay draws colors on the ground of the overworld, on the top screen. It
 shows what the game knows about the tiles and the events around the player.

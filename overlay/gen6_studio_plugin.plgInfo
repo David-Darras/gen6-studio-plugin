@@ -10,12 +10,12 @@ Targets: # Low TitleId of games which are compatibles with this plugin (0 for al
     #- 0x0011C500
 
 
-Title: sango-plugin
+Title: gen6-studio-plugin
 
-Summary: Sango Plugin, the overlay
+Summary: Gen6 Plugin, the overlay
 
 Description: |
-  Every page of the Sango library under one menu.
+  Every page of the Gen6 library under one menu.
   Explore and edit Pokémon Alpha Sapphire while it runs: battle,
   overworld, Pokémon data, save data, renderer, scripts and more.
 

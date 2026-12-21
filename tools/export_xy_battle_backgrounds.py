@@ -18,9 +18,9 @@ of the program SPICA (Windows only, see tools/convert_bch.ps1), and writes each
 piece as a new file after the 158 files of the archive of ORAS (a/1/3/6): the
 piece number n (0 is the first) is the file 158 + n.
 
-Sango Studio puts the files in a pack (module/pack, bin add_characters, kinds
+Gen6 Studio puts the files in a pack (module/pack, bin add_characters, kinds
 background, background_choices and name_list): the pack writes them in
-sdmc:/sango-studio/battle/xy_background and sdmc:/sango-studio/names. The file list.txt shows the kind and the names of each piece, and
+sdmc:/gen6-studio/battle/xy_background and sdmc:/gen6-studio/names. The file list.txt shows the kind and the names of each piece, and
 oras_list.txt shows the same for the files of ORAS.
 
 These files are data of the game: do not share them.
@@ -135,7 +135,7 @@ def write_choices(folder, names_folder, oras_pieces, xy_pieces):
   entry 0 is the default and has no file); u16 count of the files of ORAS of
   the kind; u16 each of these files. The files of ORAS are the ones that the
   game can ask for: the plugin replaces all of them by the chosen piece.
-  names_folder/bg<name>.bin: the names of the entries (the format of sango-studio/plugin/names).
+  names_folder/bg<name>.bin: the names of the entries (the format of gen6-studio/plugin/names).
   """
   for kind, name in CHOICE_KINDS:
     entries = [(0, "Game Default")]
@@ -321,7 +321,7 @@ def main():
     for entry in index_entries:
       f.write(struct.pack("<II", *entry))
   # The piece of ORAS that each new piece replaces (u16 each), and the list of
-  # names for the menu (the format of sango-studio/plugin/names).
+  # names for the menu (the format of gen6-studio/plugin/names).
   with open(os.path.join(folder, "match.bin"), "wb") as f:
     f.write(struct.pack("<%dH" % len(matches), *matches))
   header = 8 + 4 * len(labels)

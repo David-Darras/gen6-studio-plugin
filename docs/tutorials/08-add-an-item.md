@@ -1,6 +1,6 @@
 # Tutorial 8: Add an item
 
-> **No code needed.** In [Sango Studio](https://github.com/David-Darras/sango-studio), the page **Item** has the button **+ New item**. You set the data, the icon, the texts and the reactions in menus. See [Make the item with Sango Studio](#make-the-item-with-sango-studio-without-code). Write C++ only for an effect that the reactions cannot do.
+> **No code needed.** In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Item** has the button **+ New item**. You set the data, the icon, the texts and the reactions in menus. See [Make the item with Gen6 Studio](#make-the-item-with-gen6-studio-without-code). Write C++ only for an effect that the reactions cannot do.
 
 In this tutorial, you add a new item: **Quick Charm**. When a Pokémon that holds
 it enters a battle, its Speed increases by one stage. 
@@ -134,19 +134,19 @@ item.
 ## Step 3: Make the icon
 
 The icon of an item is an image of 30 x 30 pixels. The game reads it as a file
-on the SD card: `sdmc:/sango-studio/plugin/items/<name>.bclim`, with the name of the item
+on the SD card: `sdmc:/gen6-studio/plugin/items/<name>.bclim`, with the name of the item
 (for example `Quick Charm.bclim`). You do not give the path.
 
 Draw a PNG with any program (the size is 30 x 30 pixels, the background is
-transparent). Sango Studio changes it to the format that the game reads (a
+transparent). Gen6 Studio changes it to the format that the game reads (a
 BCLIM file, 15 colors for the opaque pixels).
 
 Copy the file to the folder `items` of the data folder of your product:
 
 | Product | The file on the SD card |
 |---|---|
-| Your ROM hack `myhack` | `sdmc:/sango-studio/plugin/myhack/items/Quick Charm.bclim` |
-| The overlay | `sdmc:/sango-studio/plugin/items/Quick Charm.bclim` |
+| Your ROM hack `myhack` | `sdmc:/gen6-studio/plugin/myhack/items/Quick Charm.bclim` |
+| The overlay | `sdmc:/gen6-studio/plugin/items/Quick Charm.bclim` |
 
 See [Data folder](../reference/glossary.md).
 
@@ -311,9 +311,9 @@ removes HP, and the HP stay between 1 and the maximum HP. Set the last field of
 the `ItemSpec` (`changes_hp`) to `true`: the Bag then plays the animation of the HP
 bar like for a medicine, and the bar counts down when the HP go down.
 
-## Make the item with Sango Studio, without code
+## Make the item with Gen6 Studio, without code
 
-You can also make a new item in Sango Studio:
+You can also make a new item in Gen6 Studio:
 
 1. Open the page **Item** and click **+ New item**. The new item starts like the
    item that was open (the same data and picture).
@@ -324,7 +324,7 @@ You can also make a new item in Sango Studio:
    Pokémon in the Bag (change the HP, make the Pokémon shiny, go to the next
    ability, set the level, add EVs) and what it does when a Pokémon holds it in
    a battle (reactions with the menus **When**, **If** and **Then**).
-4. Click **Save**. The studio writes `sdmc:/sango-studio/item/custom/<id>.bin` and
+4. Click **Save**. The studio writes `sdmc:/gen6-studio/item/custom/<id>.bin` and
    the picture `<id>.bclim`.
 
 The plugin reads the files (see `studio/items.h`) and registers the
@@ -332,15 +332,15 @@ item with `ItemExtension::AddItem()`. The ids of the studio go from 900 to 931,
 and the plugin keeps 32 items of the studio at the same time. The changes that
 you make to an item of the game in the page **Item** go to `item/data/<id>.bin`.
 
-## Change the code of a held item of the game with Sango Studio
+## Change the code of a held item of the game with Gen6 Studio
 
 Some held items of the game have code for their effect in battle (Leftovers,
 Life Orb, Charcoal...). The **Reactions** tab of such an item shows this code as
 rules when the rules can do the same thing, and else says why it cannot. Change
 a value and click **Save**:
 
-- The studio writes `sdmc:/sango-studio/item/rules/<id>.bin` (the rules) and
-  `sdmc:/sango-studio/item/rules/list.bin` (the items that have a file).
+- The studio writes `sdmc:/gen6-studio/item/rules/<id>.bin` (the rules) and
+  `sdmc:/gen6-studio/item/rules/list.bin` (the items that have a file).
 - The plugin calls `ItemExtension::ReplaceGameItem()`: in battle, the item runs
   the rules and not the code of the game. Its data, its name and its icon stay.
 - **Back to the code of the game** deletes the file.
@@ -368,7 +368,7 @@ battle::ItemExtension::AddItem(
 | Field | With the id of an item of the game |
 |---|---|
 | `name`, `description` | Null keeps the text of the game. |
-| `icon_item` | `ItemId::kNone` keeps the icon of the game. A file `sdmc:/sango-studio/plugin/items/<name>.bclim` also changes the icon (use the name of the item). |
+| `icon_item` | `ItemId::kNone` keeps the icon of the game. A file `sdmc:/gen6-studio/plugin/items/<name>.bclim` also changes the icon (use the name of the item). |
 | `patch_data` | Changes the data of the game (price, Fling...). Null keeps it. |
 | `reactions` | Null keeps the reactions of the game. A table replaces all the reactions of the game. |
 

@@ -39,7 +39,7 @@ namespace core {
 bool FrameTrace::is_enabled = false;
 
 namespace {
-const c16* const kPath = u"sdmc:/sango-studio/plugin/frame_trace.txt";
+const c16* const kPath = u"sdmc:/gen6-studio/plugin/frame_trace.txt";
 // The file always has this size: a new write replaces the old text.
 constexpr u32 kFileSize = 1024;
 // The frames between two writes: 3 writes each second at 60 frames.

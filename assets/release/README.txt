@@ -1,6 +1,6 @@
-Sango Plugin {{VERSION}}
+Gen6 Plugin {{VERSION}}
 by ZettaD
-https://github.com/David-Darras/sango-plugin
+https://github.com/David-Darras/gen6-studio-plugin
 
 A plugin for Pokemon Alpha Sapphire v1.4. It changes the game while it runs:
 you do not patch the game, and you share no game file.
@@ -14,8 +14,8 @@ You need
 
 What is in this zip
 -------------------
-  luma/plugins/000400000011C500/sango_plugin.3gx   The plugin.
-  sango-studio/plugin/types/, sango-studio/plugin/items/                       The icons of the plugin.
+  luma/plugins/000400000011C500/gen6_studio_plugin.3gx   The plugin.
+  gen6-studio/plugin/types/, gen6-studio/plugin/items/                       The icons of the plugin.
   README.txt                                       This file.
 
 Install the plugin
@@ -23,7 +23,7 @@ Install the plugin
 1. Unzip the zip at the root of the SD card.
    Azahar on Windows:  %APPDATA%/Azahar/sdmc/
    A 3DS console:      the root of the SD card.
-   You get luma/plugins/000400000011C500/sango_plugin.3gx .
+   You get luma/plugins/000400000011C500/gen6_studio_plugin.3gx .
    Put only one .3gx file in this folder.
 2. Azahar only: Emulation > Configure > System > Enable 3GX Plugin Loader.
    Console only: press L + Down + Select to open the Rosalina menu, select
@@ -38,7 +38,7 @@ have NO folder inside: they hold the files directly. So you must make the
 folder yourself, then unzip the pack INSIDE this folder.
 
 The folders go in the "sango" folder of the SD card:
-  Azahar on Windows:  %APPDATA%/Azahar/sdmc/sango-studio/plugin/
+  Azahar on Windows:  %APPDATA%/Azahar/sdmc/gen6-studio/plugin/
   A 3DS console:      sango/ at the root of the SD card.
 Make the "sango" folder if it does not exist.
 
@@ -55,8 +55,8 @@ Make the "sango" folder if it does not exist.
 
 3. Music (the music of Pokemon X and Y, optional):
      {{MUSIC_URL}}
-   Make the folder  sango-studio/music/  and unzip the pack in it.
-   You must get sango-studio/music/list.txt and the music files next to it.
+   Make the folder  gen6-studio/music/  and unzip the pack in it.
+   You must get gen6-studio/music/list.txt and the music files next to it.
 
 4. Trainer models (the battle models of the trainers of Pokemon X and Y,
    optional):
@@ -67,15 +67,15 @@ Make the "sango" folder if it does not exist.
 
 5. Tall grass (the 5 kinds of grass of Pokemon X and Y, optional):
      {{GRASS_URL}}
-   This is one file, not an archive. Make the folder  sango-studio/plugin/grass/  and copy
-   the file in it. You must get sango-studio/plugin/grass/grass.pc .
+   This is one file, not an archive. Make the folder  gen6-studio/plugin/grass/  and copy
+   the file in it. You must get gen6-studio/plugin/grass/grass.pc .
 
 6. Battle backgrounds (the backgrounds of the battles of Pokemon X and Y,
    optional):
      {{BACKGROUNDS_URL}}
    Unzip the pack in  sango/ . The pack has its own folders:
-   sango-studio/plugin/battle_background/ and sango-studio/plugin/names/ . You must get files like
-   sango-studio/plugin/battle_background/index.bin and sango-studio/plugin/names/bgground.bin .
+   gen6-studio/plugin/battle_background/ and gen6-studio/plugin/names/ . You must get files like
+   gen6-studio/plugin/battle_background/index.bin and gen6-studio/plugin/names/bgground.bin .
 
 If a file is in sango/ and not in its folder, the plugin does not find it.
 Without the packs the plugin works, but the new Pokemon, the new characters,
@@ -99,7 +99,7 @@ Problems
 - The game stops at the start: the game version must be 1.4.
 - Nothing happens: check that the plugin loader is on and that the .3gx
   file is the only one in the folder.
-- Report a bug: https://github.com/David-Darras/sango-plugin/issues
+- Report a bug: https://github.com/David-Darras/gen6-studio-plugin/issues
 
 =====================================================================
 

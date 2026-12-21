@@ -53,27 +53,27 @@ core::Hook<u32(uptr, uptr, uptr, uptr)> save_hook;
 constexpr u32 kResultOk = 0;
 constexpr u32 kResultError = 5;
 
-const c16* const kFolder = SANGO_STUDIO_FOLDER u"/saves";
+const c16* const kFolder = GEN6_STUDIO_FOLDER u"/saves";
 const c16* const kSlotFolders[SaveSlots::kSlotCount] = {
-    SANGO_STUDIO_FOLDER u"/saves/0", SANGO_STUDIO_FOLDER u"/saves/1",
-    SANGO_STUDIO_FOLDER u"/saves/2", SANGO_STUDIO_FOLDER u"/saves/3",
-    SANGO_STUDIO_FOLDER u"/saves/4", SANGO_STUDIO_FOLDER u"/saves/5",
-    SANGO_STUDIO_FOLDER u"/saves/6", SANGO_STUDIO_FOLDER u"/saves/7",
-    SANGO_STUDIO_FOLDER u"/saves/8",
+    GEN6_STUDIO_FOLDER u"/saves/0", GEN6_STUDIO_FOLDER u"/saves/1",
+    GEN6_STUDIO_FOLDER u"/saves/2", GEN6_STUDIO_FOLDER u"/saves/3",
+    GEN6_STUDIO_FOLDER u"/saves/4", GEN6_STUDIO_FOLDER u"/saves/5",
+    GEN6_STUDIO_FOLDER u"/saves/6", GEN6_STUDIO_FOLDER u"/saves/7",
+    GEN6_STUDIO_FOLDER u"/saves/8",
 };
 const c16* const kSlotFiles[SaveSlots::kSlotCount] = {
-    SANGO_STUDIO_FOLDER u"/saves/0/main", SANGO_STUDIO_FOLDER u"/saves/1/main",
-    SANGO_STUDIO_FOLDER u"/saves/2/main", SANGO_STUDIO_FOLDER u"/saves/3/main",
-    SANGO_STUDIO_FOLDER u"/saves/4/main", SANGO_STUDIO_FOLDER u"/saves/5/main",
-    SANGO_STUDIO_FOLDER u"/saves/6/main", SANGO_STUDIO_FOLDER u"/saves/7/main",
-    SANGO_STUDIO_FOLDER u"/saves/8/main",
+    GEN6_STUDIO_FOLDER u"/saves/0/main", GEN6_STUDIO_FOLDER u"/saves/1/main",
+    GEN6_STUDIO_FOLDER u"/saves/2/main", GEN6_STUDIO_FOLDER u"/saves/3/main",
+    GEN6_STUDIO_FOLDER u"/saves/4/main", GEN6_STUDIO_FOLDER u"/saves/5/main",
+    GEN6_STUDIO_FOLDER u"/saves/6/main", GEN6_STUDIO_FOLDER u"/saves/7/main",
+    GEN6_STUDIO_FOLDER u"/saves/8/main",
 };
 const c16* const kDateFiles[SaveSlots::kSlotCount] = {
-    SANGO_STUDIO_FOLDER u"/saves/0/date", SANGO_STUDIO_FOLDER u"/saves/1/date",
-    SANGO_STUDIO_FOLDER u"/saves/2/date", SANGO_STUDIO_FOLDER u"/saves/3/date",
-    SANGO_STUDIO_FOLDER u"/saves/4/date", SANGO_STUDIO_FOLDER u"/saves/5/date",
-    SANGO_STUDIO_FOLDER u"/saves/6/date", SANGO_STUDIO_FOLDER u"/saves/7/date",
-    SANGO_STUDIO_FOLDER u"/saves/8/date",
+    GEN6_STUDIO_FOLDER u"/saves/0/date", GEN6_STUDIO_FOLDER u"/saves/1/date",
+    GEN6_STUDIO_FOLDER u"/saves/2/date", GEN6_STUDIO_FOLDER u"/saves/3/date",
+    GEN6_STUDIO_FOLDER u"/saves/4/date", GEN6_STUDIO_FOLDER u"/saves/5/date",
+    GEN6_STUDIO_FOLDER u"/saves/6/date", GEN6_STUDIO_FOLDER u"/saves/7/date",
+    GEN6_STUDIO_FOLDER u"/saves/8/date",
 };
 
 /// The block of the place of the player, and where the game keeps the player

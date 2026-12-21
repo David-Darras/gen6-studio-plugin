@@ -111,8 +111,8 @@ typedef void (*SetSizeFunction)(uptr effect, const f32* size, bool adjust);
 /// the choreography is finished.
 constexpr u32 kMaxPause = 1500;
 
-/// The list of the effects: Sango Studio writes it.
-constexpr const c16* kListPath = SANGO_STUDIO_FOLDER u"/species/idle_effects.csv";
+/// The list of the effects: Gen6 Studio writes it.
+constexpr const c16* kListPath = GEN6_STUDIO_FOLDER u"/species/idle_effects.csv";
 
 Entry entries[IdleEffects::kMaxEntries];
 u32 entry_count = 0;

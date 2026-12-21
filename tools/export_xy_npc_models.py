@@ -15,7 +15,7 @@ games: the file "a/0/2/1" of the RomFS. The tool writes:
   <out_dir>/overworld/model/index.bin   the list of the models
   <out_dir>/overworld/model/<id>.bin    one model (the id of overworld::ModelId)
 
-Copy the folder "overworld" to sdmc:/sango-studio/. Then use the id with
+Copy the folder "overworld" to sdmc:/gen6-studio/. Then use the id with
 overworld::ModelId, for example in the page Model Loader of the overlay.
 
 The models of X and Y have an older 3D format than the models of ORAS. The

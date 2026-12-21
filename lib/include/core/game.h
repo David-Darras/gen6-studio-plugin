@@ -86,9 +86,9 @@
 #define GAME_TITLE_ID_TEXT "000400000011C500"
 #endif
 
-/// The folder of Sango Studio for the target game on the SD card: each game has
+/// The folder of Gen6 Studio for the target game on the SD card: each game has
 /// its own files. Add the rest of the path as a literal:
-/// SANGO_STUDIO_FOLDER u"/species/0.bin".
-#define SANGO_STUDIO_FOLDER u"sdmc:/sango-studio/" GAME_TITLE_ID
-/// The same, as a text of the menu: SANGO_STUDIO_TEXT "/rom.ini".
-#define SANGO_STUDIO_TEXT "sdmc:/sango-studio/" GAME_TITLE_ID_TEXT
+/// GEN6_STUDIO_FOLDER u"/species/0.bin".
+#define GEN6_STUDIO_FOLDER u"sdmc:/gen6-studio/" GAME_TITLE_ID
+/// The same, as a text of the menu: GEN6_STUDIO_TEXT "/rom.ini".
+#define GEN6_STUDIO_TEXT "sdmc:/gen6-studio/" GAME_TITLE_ID_TEXT

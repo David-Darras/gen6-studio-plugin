@@ -135,7 +135,7 @@ static void LoadSystemDiagnosticsPage(MainApplication& app, void* args) {
                       "or a freeze, read the file to see where it stopped.");
 }
 
-// Takes the features, the menu settings and the files of Sango Studio back to
+// Takes the features, the menu settings and the files of Gen6 Studio back to
 // their first state.
 static void ResetEverything(void*) {
   const s32 removed = core::StudioFeatures::ResetAll();
@@ -158,7 +158,7 @@ static void LoadUtilsPage(MainApplication& app, void* args) {
   app.Add("Search", OpenSearchPage)
      .Add("Reset Everything", ResetEverything)
      .WithConfirm()
-     .WithDescription("Removes every file of Sango Studio on the SD card, "
+     .WithDescription("Removes every file of Gen6 Studio on the SD card, "
          "takes every feature back to the game, and takes the menu settings, "
          "the shortcuts and the editors back to their first state. The logs "
          "stay. The save slots go too.");

@@ -17,7 +17,7 @@
 
 /**
  * @file formula.cc
- * @brief A small calculation that Sango Studio writes: a formula of integers.
+ * @brief A small calculation that Gen6 Studio writes: a formula of integers.
  *
  * The declarations and the instructions are in core/formula.h.
  */

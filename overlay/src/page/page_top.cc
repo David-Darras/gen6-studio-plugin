@@ -53,7 +53,7 @@ void LoadTopPage(MainApplication& app, void* args) {
 }
 
 // The tables of the game (the species, the moves, the items, the types).
-// They are in Sango Studio: the menu does not show them.
+// They are in Gen6 Studio: the menu does not show them.
 void LoadDatabasePage(MainApplication& app, void* args) {
   app.AsPie();
   LoadGameDataPage(app, args);

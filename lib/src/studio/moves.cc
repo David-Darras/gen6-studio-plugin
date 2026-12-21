@@ -17,7 +17,7 @@
 
 /**
  * @file moves.cc
- * @brief The new moves and the changed moves of Sango Studio.
+ * @brief The new moves and the changed moves of Gen6 Studio.
  *
  * The declarations and the layout of the files are in
  * studio/moves.h.
@@ -138,21 +138,21 @@ void PatchData(pokemon::MoveData& move) {
 
 typedef void (*PatchFunction)(pokemon::MoveData&);
 
-#define SANGO_PATCH_ROW(N) PatchData<N>
+#define GEN6_PATCH_ROW(N) PatchData<N>
 const PatchFunction kPatches[StudioMoves::kMaxMoves] = {
-    SANGO_PATCH_ROW(0),  SANGO_PATCH_ROW(1),  SANGO_PATCH_ROW(2),
-    SANGO_PATCH_ROW(3),  SANGO_PATCH_ROW(4),  SANGO_PATCH_ROW(5),
-    SANGO_PATCH_ROW(6),  SANGO_PATCH_ROW(7),  SANGO_PATCH_ROW(8),
-    SANGO_PATCH_ROW(9),  SANGO_PATCH_ROW(10), SANGO_PATCH_ROW(11),
-    SANGO_PATCH_ROW(12), SANGO_PATCH_ROW(13), SANGO_PATCH_ROW(14),
-    SANGO_PATCH_ROW(15), SANGO_PATCH_ROW(16), SANGO_PATCH_ROW(17),
-    SANGO_PATCH_ROW(18), SANGO_PATCH_ROW(19), SANGO_PATCH_ROW(20),
-    SANGO_PATCH_ROW(21), SANGO_PATCH_ROW(22), SANGO_PATCH_ROW(23),
-    SANGO_PATCH_ROW(24), SANGO_PATCH_ROW(25), SANGO_PATCH_ROW(26),
-    SANGO_PATCH_ROW(27), SANGO_PATCH_ROW(28), SANGO_PATCH_ROW(29),
-    SANGO_PATCH_ROW(30), SANGO_PATCH_ROW(31),
+    GEN6_PATCH_ROW(0),  GEN6_PATCH_ROW(1),  GEN6_PATCH_ROW(2),
+    GEN6_PATCH_ROW(3),  GEN6_PATCH_ROW(4),  GEN6_PATCH_ROW(5),
+    GEN6_PATCH_ROW(6),  GEN6_PATCH_ROW(7),  GEN6_PATCH_ROW(8),
+    GEN6_PATCH_ROW(9),  GEN6_PATCH_ROW(10), GEN6_PATCH_ROW(11),
+    GEN6_PATCH_ROW(12), GEN6_PATCH_ROW(13), GEN6_PATCH_ROW(14),
+    GEN6_PATCH_ROW(15), GEN6_PATCH_ROW(16), GEN6_PATCH_ROW(17),
+    GEN6_PATCH_ROW(18), GEN6_PATCH_ROW(19), GEN6_PATCH_ROW(20),
+    GEN6_PATCH_ROW(21), GEN6_PATCH_ROW(22), GEN6_PATCH_ROW(23),
+    GEN6_PATCH_ROW(24), GEN6_PATCH_ROW(25), GEN6_PATCH_ROW(26),
+    GEN6_PATCH_ROW(27), GEN6_PATCH_ROW(28), GEN6_PATCH_ROW(29),
+    GEN6_PATCH_ROW(30), GEN6_PATCH_ROW(31),
 };
-#undef SANGO_PATCH_ROW
+#undef GEN6_PATCH_ROW
 
 /// The game loads the data of a move: a move of the game that the studio
 /// changed gets its data.
@@ -187,7 +187,7 @@ void Publish(u32 slot) {
 
 /// Reads the file of a new move. A missing file removes its reactions.
 void LoadCustom(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/move/custom/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/move/custom/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -255,7 +255,7 @@ void LoadCustom(u32 id) {
 
 /// Reads the data of a move of the game ("move/data/<id>.bin").
 void LoadChange(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/move/data/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/move/data/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -297,7 +297,7 @@ void LoadChange(u32 id) {
 /// is the text "SMRL", the version 1, the 16-bit id, the number of rules, then
 /// the rules. A missing file gives the code of the game back.
 void LoadGameRules(u32 id) {
-  static const c16 kFolder[] = SANGO_STUDIO_FOLDER u"/move/rules/";
+  static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/move/rules/";
   static const c16 kSuffix[] = u".bin";
   c16 path[96];
   studio::MakePath(kFolder, id, kSuffix, path);
@@ -354,7 +354,7 @@ void LoadGameRules(u32 id) {
 /// layout: the text "SMLS", the version 1, 3 bytes 0, then one bit for each
 /// move (bit `id % 8` of the byte `id / 8`), for the ids 0 to 1023.
 void LoadGameRulesList() {
-  static const c16 kListPath[] = SANGO_STUDIO_FOLDER u"/move/rules/list.bin";
+  static const c16 kListPath[] = GEN6_STUDIO_FOLDER u"/move/rules/list.bin";
   constexpr u32 kListHeader = 8;
   constexpr u32 kListSize = kListHeader + 128;
   u8 list[kListSize] = {};

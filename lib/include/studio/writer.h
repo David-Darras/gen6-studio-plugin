@@ -23,11 +23,11 @@ namespace core {
 
 /**
  * @file writer.h
- * @brief Keeps the changes of the menu on the SD card, in the files of Sango Studio.
+ * @brief Keeps the changes of the menu on the SD card, in the files of Gen6 Studio.
  *
  * A change in "Game Data" lasts only until the game stops. This class writes
- * the changed data in the same file that Sango Studio writes, and lists the
- * file in reload.bin. Sango Studio then shows the change, and the plugin
+ * the changed data in the same file that Gen6 Studio writes, and lists the
+ * file in reload.bin. Gen6 Studio then shows the change, and the plugin
  * reads the file at the next start.
  */
 class StudioWriter {

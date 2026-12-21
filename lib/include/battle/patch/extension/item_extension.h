@@ -65,9 +65,9 @@ struct ItemSpec {
   /// of an item of the game.
   ///
   /// The icon of its own is the file `items/<name>.bclim` of the data folder
-  /// (sdmc:/sango-studio/plugin for the overlay, see core/data_folder.h), with the
+  /// (sdmc:/gen6-studio/plugin for the overlay, see core/data_folder.h), with the
   /// same letters as the name (for example `Plasma Core.bclim`). The image has
-  /// 30 x 30 pixels (Sango Studio makes the file).
+  /// 30 x 30 pixels (Gen6 Studio makes the file).
   ItemId icon_item;
   /// Sets the data of the item (price, pocket, Fling...). Can be null.
   void (*patch_data)(pokemon::ItemData& item);
@@ -102,7 +102,7 @@ struct ItemSpec {
   /// goes down when the HP go down.
   bool changes_hp;
   /// Optional: the full path of the icon file, when it is not
-  /// `items/<name>.bclim` of the data folder. Sango Studio gives it. Null uses
+  /// `items/<name>.bclim` of the data folder. Gen6 Studio gives it. Null uses
   /// the name.
   const c16* icon_path;
 };
@@ -176,7 +176,7 @@ public:
    *
    * The data, the name and the icon of the item do not change. Omega Ruby and
    * Alpha Sapphire only. battle::StudioItems uses this function for the files
-   * `item/rules/<id>.bin` of Sango Studio.
+   * `item/rules/<id>.bin` of Gen6 Studio.
    */
   static bool ReplaceGameItem(ItemId item, const ReactionTable* reactions,
                               u32 count);

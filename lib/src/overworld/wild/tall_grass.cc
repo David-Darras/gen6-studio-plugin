@@ -76,13 +76,13 @@ void* FindResidentModels() {
   return reinterpret_cast<void*>(models);
 }
 #endif
-const c16 kMapsFolder[] = SANGO_DATA_PATH(u"maps");
+const c16 kMapsFolder[] = GEN6_DATA_PATH(u"maps");
 // Shared by all the products, like the folders of the models.
-const c16 kPackPath[] = u"sdmc:/sango-studio/plugin/grass/grass.pc";
+const c16 kPackPath[] = u"sdmc:/gen6-studio/plugin/grass/grass.pc";
 constexpr u32 kPlacedMagic = 0x31535247;  // "GRS1"
 
 void MakePlacedPath(u32 layout, c16* out) {
-  core::Utils::Format(out, SANGO_DATA_PATH(u"maps/layout_%d.grass"),
+  core::Utils::Format(out, GEN6_DATA_PATH(u"maps/layout_%d.grass"),
                       static_cast<int>(layout));
 }
 
@@ -149,7 +149,7 @@ bool TallGrass::LoadXyResources() {
   if (pack == nullptr) {
     // The heap of the field may be not ready: try some times.
     if (++ctx.xy_failures_ >= kPackAttempts) {
-      ui::Log::Print(u"tall grass: no file sango-studio/plugin/grass/grass.pc");
+      ui::Log::Print(u"tall grass: no file gen6-studio/plugin/grass/grass.pc");
       ctx.is_xy_missing_ = true;
     }
     return false;

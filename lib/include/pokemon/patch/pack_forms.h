@@ -20,7 +20,7 @@
  * @brief Gives the forms that the packs add to a species: their numbers, models and Mega Evolution conditions.
  *
  * A Pokémon changes into its extra form in battle, like a Mega Evolution,
- * when it meets the condition of the form. Sango Studio gives the condition
+ * when it meets the condition of the form. Gen6 Studio gives the condition
  * of each form in its file (see pokemon/patch/species_packs.h).
  */
 

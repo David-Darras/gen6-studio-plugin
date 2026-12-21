@@ -57,7 +57,7 @@ public:
   /// Returns where the names of the values of an entry come from.
   static NameSource GetSource(const PageItem& entry);
 
-  /// Forgets the names that the menu keeps: it reads the texts of the game again. Sango Studio changed some files.
+  /// Forgets the names that the menu keeps: it reads the texts of the game again. Gen6 Studio changed some files.
   static void ForgetNames();
 
   /**

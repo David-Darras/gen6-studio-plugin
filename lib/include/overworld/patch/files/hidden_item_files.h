@@ -27,7 +27,7 @@
 
 namespace overworld {
 
-/// Reads sdmc:/sango-studio/hidden_item/items.csv and random.csv, and writes
+/// Reads sdmc:/gen6-studio/hidden_item/items.csv and random.csv, and writes
 /// their lines in the tables of the hidden items. A line of items.csv is
 /// "number,item,map,tile_x,height,tile_z,respawn_rate,placed" with a number from
 /// 1 to 171. A line of random.csv is

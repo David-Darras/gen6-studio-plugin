@@ -40,7 +40,7 @@ u32 ReadNumbers(const c8* p, s32* out, u32 max) {
 
 void ReadItems() {
   core::LineReader reader;
-  if (!reader.Open(SANGO_STUDIO_FOLDER u"/hidden_item/items.csv")) return;
+  if (!reader.Open(GEN6_STUDIO_FOLDER u"/hidden_item/items.csv")) return;
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     s32 n[8];
@@ -64,7 +64,7 @@ void ReadItems() {
 
 void ReadRandom() {
   core::LineReader reader;
-  if (!reader.Open(SANGO_STUDIO_FOLDER u"/hidden_item/random.csv")) return;
+  if (!reader.Open(GEN6_STUDIO_FOLDER u"/hidden_item/random.csv")) return;
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     s32 n[12];
