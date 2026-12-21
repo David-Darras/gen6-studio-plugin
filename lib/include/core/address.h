@@ -162,8 +162,8 @@ constexpr uptr kShopGetItemInfo =
     GAME_ADDRESS(0x00331324, 0x00331324, 0x003469E0, 0x003469E0);
 constexpr uptr kShopDisplayItemInfo =
     GAME_ADDRESS(0x003C68AC, 0x003C68AC, 0x003E6554, 0x003E6550);
-/// XY: maybe 0x003C69BC (not verified).
-constexpr uptr kShopPurchaseItem = GAME_ADDRESS(0, 0, 0x003E6768, 0x003E6764);
+constexpr uptr kShopPurchaseItem =
+    GAME_ADDRESS(0x003C69BC, 0x003C69BC, 0x003E6768, 0x003E6764);
 constexpr uptr kBagAddItem =
     GAME_ADDRESS(0x004362FC, 0x004362FC, 0x00463758, 0x00463750);
 

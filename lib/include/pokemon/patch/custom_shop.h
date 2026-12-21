@@ -24,6 +24,7 @@
 #pragma once
 
 #include "common.h"
+#include "core/game.h"
 #include "core/fixed_list.h"
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/item.h"
@@ -110,7 +111,7 @@ private:
     kOffsetDispCursor = 0x1C,
     kOffsetBuyCount = 0x24,
     kOffsetItems = 0x28,
-    kOffsetLayout = 0x274,
+    kOffsetLayout = GAME_CONSTANT(0x264, 0x274),
   };
 
   static constexpr ItemId kIcon = ItemId::kPokeBall;
