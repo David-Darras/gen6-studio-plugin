@@ -98,16 +98,13 @@ void ReadBags() {
 } // namespace
 
 void TrainingBagFiles::Update() {
-#ifdef GAME_ORAS
   static bool is_done = false;
   if (is_done) return;
   is_done = true;
   ReadBags();
-#endif
 }
 
 void TrainingBagFiles::PatchLoad() {
-#ifdef GAME_ORAS
   // The table is in the data of the overworld, which exists only when the
   // overworld is loaded.
   MEMORY_SCOPE(core::Module::Field().Real(address::kTrainingBagTable), (kCount + 1) * sizeof(Bag));
@@ -115,7 +112,6 @@ void TrainingBagFiles::PatchLoad() {
   for (u32 i = 1; i <= kCount; i++) {
     if (has_bag[i]) table[i] = bags[i];
   }
-#endif
 }
 
 } // namespace overworld
