@@ -421,7 +421,9 @@ public:
                bool replace_turn = false) {
     Call(natives_.MdlAcmdInit, object_id);
     for (u32 i = 0; i < count; i++) {
-      Call(natives_.MdlAcmdSet, (u16)steps[i].action, (u8)steps[i].direction,
+      const u32 action = overworld::GameValue(steps[i].action);
+      if (action == overworld::kUnavailableAction) continue;
+      Call(natives_.MdlAcmdSet, (u16)action, (u8)steps[i].direction,
            steps[i].count, replace_turn);
     }
     Call(natives_.MdlAcmdSetEnd);

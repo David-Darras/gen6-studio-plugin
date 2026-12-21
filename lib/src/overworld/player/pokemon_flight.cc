@@ -65,8 +65,10 @@ f32 WrapAngle(f32 angle) {
 // The game starts an action of a character: a number of the action and the
 // direction.
 void PlayAction(Model* model, ActionCommand action, Facing direction) {
+  const u32 value = GameValue(action);
+  if (value == kUnavailableAction) return;
   core::GameFunction<u32(Model*, u32, u32)>::Call(
-      renderer::address::kModelPlayAnimation, model, static_cast<u32>(action),
+      renderer::address::kModelPlayAnimation, model, value,
       static_cast<u32>(direction));
 }
 

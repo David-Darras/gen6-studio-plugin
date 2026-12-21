@@ -171,8 +171,8 @@ void RemoteAvatars::Play(Model& model, Avatar& avatar, Pose pose,
                                    ? ActionCommand::kWalkInPlace8Frames
                                    : ActionCommand::kFace;
   core::GameFunction<u32(Model*, u32, u32)>::Call(
-      renderer::address::kModelPlayAnimation, &model, static_cast<u32>(action),
-      static_cast<u32>(facing));
+      renderer::address::kModelPlayAnimation, &model,
+      overworld::GameValue(action), static_cast<u32>(facing));
 }
 
 void RemoteAvatars::Drive(Model& model, Avatar& avatar,

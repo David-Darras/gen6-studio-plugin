@@ -114,8 +114,8 @@ void HealerFollower::Play(Model& nurse, State state, Facing facing) {
                                  ? ActionCommand::kWalkInPlace8Frames
                                  : ActionCommand::kFace;
   core::GameFunction<u32(Model*, u32, u32)>::Call(
-      renderer::address::kModelPlayAnimation, &nurse, static_cast<u32>(action),
-      static_cast<u32>(facing));
+      renderer::address::kModelPlayAnimation, &nurse,
+      overworld::GameValue(action), static_cast<u32>(facing));
 }
 
 void HealerFollower::Follow(Model& nurse) {

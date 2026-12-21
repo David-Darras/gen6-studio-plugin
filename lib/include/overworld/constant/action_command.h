@@ -292,6 +292,14 @@ enum class ActionCommand : u16 {
   kEndList = 65535, ///< End of the list.
 };
 
+/// The value that GameValue() gives for a movement that the game does not have.
+constexpr u32 kUnavailableAction = 0xFFFF0000;
+
+/// The number of a movement in the target game. The values of ActionCommand are
+/// the numbers of Omega Ruby and Alpha Sapphire. X and Y use other numbers, and
+/// some movements do not exist there: the result is then kUnavailableAction.
+u32 GameValue(ActionCommand command);
+
 } // namespace overworld
 
 using overworld::ActionCommand;
