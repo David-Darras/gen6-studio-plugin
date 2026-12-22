@@ -149,9 +149,7 @@ void WriteNow(c8* out, u32 size) {
 void SaveSlots::Initialize() {
   load_hook.Install(sys::address::kSaveFileLoad, LoadHook);
   save_hook.Install(sys::address::kSaveFileSave, SaveHook);
-#ifdef GAME_ORAS
   plugin::AddFrameListener(Update);
-#endif
 }
 
 void SaveSlots::Update() {
@@ -220,7 +218,6 @@ bool SaveSlots::WriteSlot(u32 slot, bool from_menu) {
     if (data == nullptr) return false;
     const u32 padding = Padded(size, kAlignment) - size;
     const bool is_last = i + 1 == savedata::SaveData::kSegmentCount;
-#ifdef GAME_ORAS
     // The game writes the place of the player in its save only when it saves.
     // A save of the menu writes the place of now in the file.
     static u8 position[kPositionSize];
@@ -234,7 +231,6 @@ bool SaveSlots::WriteSlot(u32 slot, bool from_menu) {
       position[kMoveOnAt] = 0;
       data = position;
     }
-#endif
     // The card writes its buffer once, with the last bytes of the file.
     file.Write(data, size, 0, is_last && padding == 0);
     if (padding > 0) file.Write(zeros, padding, 0, is_last);

@@ -55,6 +55,9 @@ bool MapDataLoader::LoadMapData(MapData* map_data) {
   // The battles read the encounter table of the map from here: the tables
   // of WildEncounter::SetTable() must be in it before the first step.
   WildEncounter::ApplyTables(loaded_map_id, &map_data->GetEncounterData());
+#ifdef GAME_XY
+  WildEncounter::UseTable(loaded_map_id, &map_data->GetEncounterData());
+#endif
 
   if (!GetInstance().is_contact_enabled) {
     auto& data = map_data->GetEncounterData();

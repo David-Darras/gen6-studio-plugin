@@ -130,6 +130,11 @@ struct WildEncounter {
   /// the table.
   static void ApplyTables(MapId map_id, EncounterData* data);
 
+  /// Gives the table of the map that the game uses to the listeners, the
+  /// randomizer and the features that draw the grass and the water. The game
+  /// calls it: from the DexNav table, and in X and Y (no DexNav) from the map.
+  static void UseTable(MapId map_id, EncounterData* data);
+
   /// Copies the tall grass table of the map that the game loaded last. Gives
   /// the number of places that have a species, or 0 when `map_id` is not the
   /// map of the last table (or the map has no wild Pokémon in the grass).

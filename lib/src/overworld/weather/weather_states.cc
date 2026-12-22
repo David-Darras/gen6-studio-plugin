@@ -31,11 +31,7 @@
 
 namespace overworld {
 
-// The weather of X and Y has other states: the feature works in Omega Ruby and
-// Alpha Sapphire only.
-#ifdef GAME_ORAS
 namespace {
-#define NUM_OVERWORLD_WEATHERS 9
 
 typedef struct {
   Weather weather;
@@ -48,6 +44,12 @@ typedef struct {
   u32 minDurationSec;
   u32 maxDurationSec;
 } WeatherStateData;
+
+#define WEATHER_ENTRY(arr, tmin, tmax) \
+{ arr, SIZE(arr), tmin, tmax }
+
+#ifdef GAME_ORAS
+#define NUM_OVERWORLD_WEATHERS 9
 
 static const WeatherTransition sTrans_Sunny[] = {
     {Weather::kSunny, 50},
@@ -109,9 +111,6 @@ static const WeatherTransition sTrans_Dry[] = {
     {Weather::kSandstorm, 15},
 };
 
-#define WEATHER_ENTRY(arr, tmin, tmax) \
-{ arr, SIZE(arr), tmin, tmax }
-
 static const WeatherStateData sWeatherStateData[NUM_OVERWORLD_WEATHERS] =
 {
     WEATHER_ENTRY(sTrans_Sunny, 180, 600), // 0 SUNNY
@@ -124,12 +123,137 @@ static const WeatherStateData sWeatherStateData[NUM_OVERWORLD_WEATHERS] =
     WEATHER_ENTRY(sTrans_Stormy, 60, 240), // 7 STORMY
     WEATHER_ENTRY(sTrans_Dry, 200, 600), // 8 DRY
 };
+#else
+// X and Y have rain and snow of several strengths.
+static const WeatherTransition sTrans_Sunny[] = {
+    {Weather::kSunny, 50},
+    {Weather::kCloudy, 35},
+    {Weather::kSunnyWind, 15},
+};
 
+static const WeatherTransition sTrans_SunnyWind[] = {
+    {Weather::kSunny, 60},
+    {Weather::kCloudy, 40},
+};
+
+static const WeatherTransition sTrans_Cloudy[] = {
+    {Weather::kCloudy, 30},
+    {Weather::kLightRain, 25},
+    {Weather::kSunny, 25},
+    {Weather::kLightSnow, 10},
+    {Weather::kSunnyWind, 10},
+};
+
+static const WeatherTransition sTrans_LightRain[] = {
+    {Weather::kLightRain, 30},
+    {Weather::kRainy, 35},
+    {Weather::kCloudy, 35},
+};
+
+static const WeatherTransition sTrans_Rainy[] = {
+    {Weather::kRainy, 35},
+    {Weather::kHeavyRain, 25},
+    {Weather::kLightRain, 30},
+    {Weather::kCloudy, 10},
+};
+
+static const WeatherTransition sTrans_HeavyRain[] = {
+    {Weather::kHeavyRain, 35},
+    {Weather::kRainy, 45},
+    {Weather::kCloudy, 20},
+};
+
+static const WeatherTransition sTrans_LightSnow[] = {
+    {Weather::kLightSnow, 30},
+    {Weather::kSnow, 35},
+    {Weather::kCloudy, 25},
+    {Weather::kDiamondDust, 10},
+};
+
+static const WeatherTransition sTrans_Snow[] = {
+    {Weather::kSnow, 35},
+    {Weather::kHeavySnow, 25},
+    {Weather::kLightSnow, 30},
+    {Weather::kCloudy, 10},
+};
+
+static const WeatherTransition sTrans_HeavySnow[] = {
+    {Weather::kHeavySnow, 30},
+    {Weather::kSnowstorm, 25},
+    {Weather::kSnow, 45},
+};
+
+static const WeatherTransition sTrans_Snowstorm[] = {
+    {Weather::kSnowstorm, 30},
+    {Weather::kHeavySnow, 50},
+    {Weather::kSnow, 20},
+};
+
+static const WeatherTransition sTrans_DiamondDust[] = {
+    {Weather::kDiamondDust, 30},
+    {Weather::kSunny, 30},
+    {Weather::kLightSnow, 40},
+};
+
+static const WeatherStateData sData_Sunny =
+    WEATHER_ENTRY(sTrans_Sunny, 180, 600);
+static const WeatherStateData sData_SunnyWind =
+    WEATHER_ENTRY(sTrans_SunnyWind, 150, 400);
+static const WeatherStateData sData_Cloudy =
+    WEATHER_ENTRY(sTrans_Cloudy, 100, 300);
+static const WeatherStateData sData_LightRain =
+    WEATHER_ENTRY(sTrans_LightRain, 100, 300);
+static const WeatherStateData sData_Rainy =
+    WEATHER_ENTRY(sTrans_Rainy, 120, 400);
+static const WeatherStateData sData_HeavyRain =
+    WEATHER_ENTRY(sTrans_HeavyRain, 90, 300);
+static const WeatherStateData sData_LightSnow =
+    WEATHER_ENTRY(sTrans_LightSnow, 120, 350);
+static const WeatherStateData sData_Snow =
+    WEATHER_ENTRY(sTrans_Snow, 120, 400);
+static const WeatherStateData sData_HeavySnow =
+    WEATHER_ENTRY(sTrans_HeavySnow, 90, 300);
+static const WeatherStateData sData_Snowstorm =
+    WEATHER_ENTRY(sTrans_Snowstorm, 60, 240);
+static const WeatherStateData sData_DiamondDust =
+    WEATHER_ENTRY(sTrans_DiamondDust, 120, 300);
+#endif
+
+const WeatherStateData& DataOf(Weather weather) {
+#ifdef GAME_ORAS
+  return sWeatherStateData[static_cast<u8>(weather)];
+#else
+  switch (weather) {
+    case Weather::kSunnyWind:
+      return sData_SunnyWind;
+    case Weather::kCloudy:
+      return sData_Cloudy;
+    case Weather::kLightRain:
+      return sData_LightRain;
+    case Weather::kRainy:
+      return sData_Rainy;
+    case Weather::kHeavyRain:
+      return sData_HeavyRain;
+    case Weather::kLightSnow:
+      return sData_LightSnow;
+    case Weather::kSnow:
+      return sData_Snow;
+    case Weather::kHeavySnow:
+      return sData_HeavySnow;
+    case Weather::kSnowstorm:
+      return sData_Snowstorm;
+    case Weather::kDiamondDust:
+      return sData_DiamondDust;
+    default:
+      return sData_Sunny;
+  }
+#endif
+}
 
 } // namespace
 
 u32 WeatherStates::RollDuration(Weather weather) {
-  const WeatherStateData* data = &sWeatherStateData[static_cast<u8>(weather)];
+  const WeatherStateData* data = &DataOf(weather);
   const u32 range = data->maxDurationSec - data->minDurationSec;
   const u32 result =
       data->minDurationSec + (range ? core::Utils::GetRandomValue(range) : 0);
@@ -138,7 +262,7 @@ u32 WeatherStates::RollDuration(Weather weather) {
 }
 
 Weather WeatherStates::PickNext(Weather current) {
-  const WeatherStateData* data = &sWeatherStateData[static_cast<u8>(current)];
+  const WeatherStateData* data = &DataOf(current);
   u32 total_weight = 0;
   for (u32 i = 0; i < data->numTransitions; i++) {
     total_weight += data->transitions[i].weight;
@@ -158,7 +282,12 @@ void WeatherStates::Update() {
   if (!self.is_enabled) {
     // The setting goes off: the maps change the weather again.
     if (self.was_enabled_) {
+#ifdef GAME_XY
+      if (!core::ProcessManager::IsOverworldActive()) return;
+      override.Release(WeatherManager::GetInstance());
+#else
       override.ignore_zone_weather = self.saved_ignore_zone_;
+#endif
       self.was_enabled_ = false;
     }
     return;
@@ -170,8 +299,10 @@ void WeatherStates::Update() {
     core::Utils::GetElapsedTime(&self.start_time_);
     self.duration_seconds_ = RollDuration(self.current_);
   }
+#ifdef GAME_ORAS
   // The weather of the maps does not apply while the states work.
   override.ignore_zone_weather = true;
+#endif
   if (!core::ProcessManager::IsOverworldActive()) return;
 
   self.counter_++;
@@ -187,11 +318,16 @@ void WeatherStates::Update() {
     self.start_time_ = now;
     self.duration_seconds_ = RollDuration(self.current_);
   }
-  WeatherManager::GetInstance().SetWeather(self.current_);
-}
-
+#ifdef GAME_XY
+  // The weather that the plugin keeps also shows in the buildings.
+  if (override.IsIndoors() && !override.keep_weather_indoors) {
+    override.Release(WeatherManager::GetInstance());
+  } else {
+    override.Force(WeatherManager::GetInstance(), self.current_);
+  }
 #else
-void WeatherStates::Update() {}
+  WeatherManager::GetInstance().SetWeather(self.current_);
 #endif
+}
 
 } // namespace overworld

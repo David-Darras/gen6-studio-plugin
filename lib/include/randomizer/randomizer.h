@@ -122,7 +122,7 @@ public:
   Mode wild = Mode::kOff;           ///< The wild Pokémon of a zone.
   WildStyle wild_style = WildStyle::kEverySlot;
   bool wild_legendaries = false;    ///< Legendary Pokémon can be a wild Pokémon.
-  Mode weather = Mode::kOff;        ///< The weather of a zone (Omega Ruby and Alpha Sapphire).
+  Mode weather = Mode::kOff;        ///< The weather of a zone.
   Mode machines = Mode::kOff;       ///< The moves of the TMs (Omega Ruby and Alpha Sapphire).
   bool machine_hms = false;         ///< With machines: the HMs too. The story can need them.
   Mode trainers = Mode::kOff;       ///< The species of the Pokémon of the trainers.

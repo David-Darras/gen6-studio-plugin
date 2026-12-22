@@ -734,26 +734,30 @@ void Randomizer::PatchEncounters(u32 map, overworld::EncounterData* data) {
 }
 
 overworld::Weather Randomizer::PatchWeather(u32 zone, overworld::Weather weather) {
-#ifdef GAME_XY
-  (void)zone;
-  return weather;
-#else
   auto& self = GetInstance();
   if (self.weather == Mode::kOff || weather == overworld::Weather::kNone) {
     return weather;
   }
   static const overworld::Weather kAllowed[] = {
+#ifdef GAME_XY
+      overworld::Weather::kSunny,     overworld::Weather::kCloudy,
+      overworld::Weather::kLightRain, overworld::Weather::kRainy,
+      overworld::Weather::kHeavyRain, overworld::Weather::kLightSnow,
+      overworld::Weather::kSnow,      overworld::Weather::kHeavySnow,
+      overworld::Weather::kSnowstorm, overworld::Weather::kDiamondDust,
+      overworld::Weather::kSunnyWind,
+#else
       overworld::Weather::kSunny,     overworld::Weather::kRainy,
       overworld::Weather::kThunderstorm, overworld::Weather::kMisty,
       overworld::Weather::kAsh,       overworld::Weather::kSandstorm,
       overworld::Weather::kCloudy,
+#endif
   };
   const u32 seed = self.weather == Mode::kFixed
                        ? Mix(self.seed, Mix(kSaltWeather, zone))
                        : Mix(Fresh(), kSaltWeather);
   Rng rng(seed);
   return kAllowed[rng.Below(sizeof(kAllowed) / sizeof(kAllowed[0]))];
-#endif
 }
 
 } // namespace randomizer

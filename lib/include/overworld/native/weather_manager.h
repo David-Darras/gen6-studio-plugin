@@ -56,6 +56,9 @@ public:
     WRITEF((uptr)this + 0x40, 10.0f);
     WRITE8((uptr)this + 0x44, season);
   }
+  INLINE Weather GetForcedWeather() {
+    return static_cast<Weather>(READ8((uptr)this + 0x3D));
+  }
   INLINE void ReleaseWeather() { WRITE32((uptr)this + 0x2C, 0); }
   INLINE void SetWeather(Weather weather) { ForceWeather(weather, 0); }
 #else

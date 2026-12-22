@@ -53,11 +53,42 @@ void WeatherOverride::SetZoneHook(WeatherManager* self, u16 zone_id,
                                   u32 list_idx, u32 wind_id, u32 arg4) {
   auto& feat = GetInstance();
   const bool indoors = list_idx == WeatherManager::kNoWeatherZone;
+  feat.is_indoors_ = indoors;
+  // The map decides first; the weather of the plugin comes back below.
+  feat.Release(*self);
   if (feat.ignore_zone_weather || self->IsForced() ||
       (indoors && feat.keep_weather_indoors)) {
     list_idx = self->GetZoneListIndex();
   }
   set_zone_hook(self, zone_id, list_idx, wind_id, arg4);
+  if (!indoors &&
+      randomizer::Randomizer::GetInstance().weather != randomizer::Mode::kOff) {
+    feat.Force(*self,
+               randomizer::Randomizer::PatchWeather(zone_id, Weather::kSunny));
+  }
+}
+
+bool WeatherOverride::IsOurWeather(WeatherManager& manager) const {
+  return owns_force_ && manager.IsForced() != 0 &&
+         manager.GetForcedWeather() == forced_;
+}
+
+void WeatherOverride::Force(WeatherManager& manager, Weather weather) {
+  const bool ours = IsOurWeather(manager);
+  if (manager.IsForced() != 0 && !ours) {
+    owns_force_ = false;
+    return;
+  }
+  // Each call starts the change of weather again: one call for one change.
+  if (ours && forced_ == weather) return;
+  manager.ForceWeather(weather, 0);
+  forced_ = weather;
+  owns_force_ = true;
+}
+
+void WeatherOverride::Release(WeatherManager& manager) {
+  if (IsOurWeather(manager)) manager.ReleaseWeather();
+  owns_force_ = false;
 }
 #endif
 

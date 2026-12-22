@@ -116,7 +116,6 @@ bool StudioSave::CanTakeChanges() {
 }
 
 bool StudioSave::LoadMainFile(const c16* path, u32 alignment) {
-#ifdef GAME_ORAS
   constexpr u32 kPositionSize = 0x150;
   // The place of the player in the block of the position: the place of the
   // next "Continue" when the game moves the player, the player as it was at
@@ -167,18 +166,9 @@ bool StudioSave::LoadMainFile(const c16* path, u32 alignment) {
   std::memcpy(&header.z, at + 0x18, 4);
   MovePlayer(header);
   return true;
-#else
-  (void)path;
-  (void)alignment;
-  return false;
-#endif
 }
 
-void StudioSave::Load() {
-#ifdef GAME_ORAS
-  plugin::AddFrameListener(Update);
-#endif
-}
+void StudioSave::Load() { plugin::AddFrameListener(Update); }
 
 void StudioSave::Update() {
   auto& self = GetInstance();

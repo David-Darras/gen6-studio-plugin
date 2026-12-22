@@ -180,20 +180,25 @@ void WildEncounter::ApplyTables(MapId map_id, EncounterData* data) {
   }
 }
 
+void WildEncounter::UseTable(MapId map_id, EncounterData* data) {
+  auto& feat = GetInstance();
+  feat.on_encounter_table.Emit(data);
+  randomizer::Randomizer::PatchEncounters(static_cast<u32>(map_id), data);
+  // The grass of the map, for the 3D grass that starts battles.
+  feat.grass_map_ = map_id;
+  for (u32 i = 0; i < 12; i++) feat.grass_slots_[i] = data->on_walk[i];
+  CopyWaterSlots(data, feat.water_slots_);
+}
+
 u16* WildEncounter::GetDexNavTable(EncounterData* data, s32 data_size,
                                 u32* count, void* heap,
                                 u8 p4, bool p5) {
   if (data_size <= 0 || data == nullptr) return nullptr;
 
   // The tables of the product first: the callback can still change them.
-  ApplyTables(MapManager::GetInstance().GetMap(), data);
-  auto& feat = GetInstance();
-  feat.on_encounter_table.Emit(data);
-  randomizer::Randomizer::PatchEncounters(static_cast<u32>(MapManager::GetInstance().GetMap()), data);
-  // The grass of the map, for the 3D grass that starts battles.
-  feat.grass_map_ = MapManager::GetInstance().GetMap();
-  for (u32 i = 0; i < 12; i++) feat.grass_slots_[i] = data->on_walk[i];
-  CopyWaterSlots(data, feat.water_slots_);
+  const MapId map_id = MapManager::GetInstance().GetMap();
+  ApplyTables(map_id, data);
+  UseTable(map_id, data);
 
   return get_dex_nav_table_hook(data, data_size, count, heap, p4, p5);
 }
