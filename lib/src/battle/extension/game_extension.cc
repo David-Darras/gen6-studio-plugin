@@ -69,12 +69,12 @@ core::Hook<u32(uptr, MoveId)> load_move_data_hook;
 // MessageGetStringHook below replaces the text of the new entries.
 namespace {
 // The game uses two text files for move names and two for item names.
-constexpr u32 kMoveNameFile1 = 14;
-constexpr u32 kMoveNameFile2 = 15;
-constexpr u32 kMoveDescriptionFile = 16;
-constexpr u32 kAbilityDescriptionFile = 36;
-constexpr u32 kAbilityNameFile = 37;
-constexpr u32 kTypeNameFile = 18;
+constexpr u32 kMoveNameFile1 = GAME_CONSTANT(13, 14);
+constexpr u32 kMoveNameFile2 = GAME_CONSTANT(13, 15);
+constexpr u32 kMoveDescriptionFile = GAME_CONSTANT(15, 16);
+constexpr u32 kAbilityDescriptionFile = GAME_CONSTANT(33, 36);
+constexpr u32 kAbilityNameFile = GAME_CONSTANT(34, 37);
+constexpr u32 kTypeNameFile = GAME_CONSTANT(17, 18);
 // The text file of the names of the natures, and the one of the trainer memo of the summary screen. Gen6
 // Studio gives new names to the natures, and names to the new natures (25 to 31). The story texts use the
 // same file numbers: the number of lines tells the files apart.
@@ -83,12 +83,12 @@ constexpr u32 kTrainerMemoFile = GAME_ADDRESS(27, 27, 28, 28);
 constexpr u32 kNatureNameLines = 26;
 constexpr u32 kTrainerMemoLines = 90;
 constexpr u32 kGameTypeCount = 18;
-constexpr u32 kItemNameFile1 = 113;
-constexpr u32 kItemNameFile2 = 116;
-constexpr u32 kItemPluralFile = 115;
-constexpr u32 kItemDescriptionFile = 117;
-constexpr u32 kBagFile = 164;
-constexpr u32 kTrainerClassFile = 21;
+constexpr u32 kItemNameFile1 = GAME_CONSTANT(95, 113);
+constexpr u32 kItemNameFile2 = GAME_CONSTANT(98, 116);
+constexpr u32 kItemPluralFile = GAME_CONSTANT(97, 115);
+constexpr u32 kItemDescriptionFile = GAME_CONSTANT(99, 117);
+constexpr u32 kBagFile = GAME_CONSTANT(140, 164);
+constexpr u32 kTrainerClassFile = GAME_CONSTANT(20, 21);
 
 // The move that lends its data to a new move before patch_data runs.
 constexpr u32 kTemplateMove = static_cast<u32>(MoveId::kPound);
@@ -612,7 +612,9 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
   message_get_string_hook(self, str_id, output);
   switch (ItemExtension::ResolveTextFile(self->file_id)) {
     case kMoveNameFile1:
+#ifndef GAME_XY
     case kMoveNameFile2:
+#endif
       PatchMoveName(static_cast<MoveId>(str_id), output);
       break;
     case kMoveDescriptionFile:

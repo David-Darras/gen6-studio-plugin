@@ -164,7 +164,7 @@ constexpr uptr kItemRecover = GAME_ADDRESS(0x0043F778, 0x0043F778, 0x0046CE74, 0
 constexpr uptr kBagHpBarStep = GAME_ADDRESS(0, 0, 0x00704AD8, 0x00704AD8);
 /// The table of the item icons: one 32-bit number for each item. It gives the
 /// file of the icon in the archive of the item icons. ORAS only.
-constexpr uptr kItemIconTable = GAME_ADDRESS(0, 0, 0x0057C648, 0x0057C648);
+constexpr uptr kItemIconTable = GAME_ADDRESS(0x00540B78, 0x00540B78, 0x0057C648, 0x0057C648);
 /// The three places in the game code that hold the address of the table of the
 /// item icons. ORAS only.
 constexpr uptr kItemIconTableUser1 = GAME_ADDRESS(0x003FB54C, 0x003FB54C, 0x0041E520, 0x0041E518);

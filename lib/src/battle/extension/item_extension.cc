@@ -95,7 +95,6 @@ uptr RegisterReactions(Pokemon* pkm, const ItemSpec* spec) {
 } // namespace
 
 void ItemExtension::Initialize() {
-#ifdef GAME_ORAS
   item_data_hook.Install(pokemon::address::kItemDataInitialize, ItemDataHook);
   item_name_hook.Install(pokemon::address::kItemDataGetName, ItemNameHook);
   get_text_of_file_hook.Install(sys::address::kGetTextOfFile,
@@ -113,7 +112,6 @@ void ItemExtension::Initialize() {
   register_temporary_item_hook.Install(address::kRegisterTemporaryItemListener,
                                        RegisterTemporaryItemHook,
                                        address::kVtable);
-#endif
 }
 
 bool ItemExtension::AddItem(const ItemSpec& spec) {
@@ -243,10 +241,8 @@ u32 ItemExtension::ResolveTextFile(u32 file_id) {
 // of the game) and removes an item that is above it. The patch changes the
 // number to 1024 (CMP R0, #0x400).
 void ItemExtension::PatchBattleLoad() {
-#ifdef GAME_ORAS
   ARM_CMP(core::Module::Battle().Real(address::kItemLimitCheck1), 0, 1024);
   ARM_CMP(core::Module::Battle().Real(address::kItemLimitCheck2), 0, 1024);
-#endif
 }
 
 // The Bag reads the data of an item from the archive of the item data, and not
@@ -254,7 +250,6 @@ void ItemExtension::PatchBattleLoad() {
 // one time (the game does it with the hooks above), and the archive gives it to
 // the Bag.
 void ItemExtension::Update() {
-#ifdef GAME_ORAS
   auto& self = GetInstance();
   if (self.items_.Count() == 0) return;
   if (core::GameManager::GetInstance().GetSystemHeap() == nullptr ||
@@ -271,14 +266,12 @@ void ItemExtension::Update() {
                                     reinterpret_cast<const u8*>(&data));
     self.is_data_given_[i] = true;
   }
-#endif
 }
 
 // The game finds the file of an item icon in a table of 776 numbers, in three
 // places of its code. The plugin makes a bigger table (a copy of the table of
 // the game, then the new items) and writes its address in the three places.
 void ItemExtension::MakeIconTable() {
-#ifdef GAME_ORAS
   auto& self = GetInstance();
   if (self.is_icon_table_ready_) return;
   for (u32 i = 0; i < kGameItemCount; i++) {
@@ -292,7 +285,6 @@ void ItemExtension::MakeIconTable() {
     svcFlushProcessDataCache(CUR_PROCESS_HANDLE, user, 4);
   }
   self.is_icon_table_ready_ = true;
-#endif
 }
 
 // Adds the evolution of each evolution stone to the evolutions that the game
@@ -494,7 +486,7 @@ bool ItemExtension::RecoverHook(void* pokemon, u16 item, u16 move, u16 place,
 
 bool ItemExtension::PatchUseMessage(u32 file_id, u32 text_id, String* output) {
   // The text file of the Bag, and the text "The PP were restored".
-  constexpr u32 kBagFile = 164;
+  constexpr u32 kBagFile = GAME_CONSTANT(140, 164);
   constexpr u32 kPpRestoredText = 114;
   // The messages of the HP: "recovered X HP", and "no HP recovered".
   constexpr u32 kHpRecoveredText = 109;

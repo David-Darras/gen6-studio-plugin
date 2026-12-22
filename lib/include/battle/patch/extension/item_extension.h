@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "core/game.h"
 #include "common.h"
 #include "core/fixed_list.h"
 #include "battle/native/reaction_table.h"
@@ -128,8 +129,9 @@ struct ItemSpec {
 class ItemExtension {
   MAKE_SINGLETON(ItemExtension)
 public:
-  /// The number of items of the game: the ids 1 to 775 are items of the game.
-  static constexpr u32 kGameItemCount = 776;
+  /// The number of items of the game: the ids 1 to 775 are items of the game
+  /// (1 to 717 in X and Y).
+  static constexpr u32 kGameItemCount = GAME_CONSTANT(718, 776);
   /// The first id for a new item.
   static constexpr u32 kFirstId = 800;
   /// The last id for a new item.
