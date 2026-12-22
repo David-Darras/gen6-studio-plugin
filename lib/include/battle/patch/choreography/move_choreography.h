@@ -95,6 +95,7 @@ private:
     : choreography_(choreography), offset_(offset) {
   }
 
+  u32 ValueBytes() const;
   u8* Values() const;
   bool HasValue(u32 index, u32 width) const;
 

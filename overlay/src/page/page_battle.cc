@@ -165,9 +165,7 @@ static void LoadBattleAnimationsPage(MainApplication& app, void* args) {
      .Add("No Poke Ball Animation", ctx.no_pokeball_animation)
      .Add("Show Fade In", ctx.show_fade_in)
      .Add("No Shiny Animation", ctx.no_shiny_animation)
-#ifdef GAME_ORAS
      .Add("Show Shiny Effect", battle::ShinyEntry::GetInstance().is_enabled)
-#endif
       ;
 }
 

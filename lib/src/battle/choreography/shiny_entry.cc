@@ -31,9 +31,12 @@ namespace battle {
 namespace {
 // The animation file of the game that plays when a shiny Pokémon comes out.
 constexpr u32 kShinyEntryFile = 3;
+// The stars of the bursts. X and Y number the effects in another way.
+constexpr EffectId kStars = static_cast<EffectId>(
+    GAME_CONSTANT(149, static_cast<u32>(EffectId::kBattleScene3)));
 // The steps that restore the backdrop start at this frame. They move to the
 // end of the longer animation.
-constexpr s32 kClosingFrame = 43;
+constexpr s32 kClosingFrame = GAME_CONSTANT(32, 43);
 constexpr s32 kExtraFrames = 20;
 // The bursts of the plugin use the effect groups 3 to 9. The game uses 1 and 2.
 constexpr u16 kFirstGroup = 3;
@@ -82,7 +85,7 @@ void EditAnimation(MoveChoreography& animation) {
     const s32 start = 6 + (s32)i * kBurstDelay;
     const s32 end = start + kBurstLife < last ? start + kBurstLife : last;
     const u16 group = kFirstGroup + (u16)i;
-    animation.EffectSpawn(start, end, EffectId::kBattleScene3, true,
+    animation.EffectSpawn(start, end, kStars, true,
                           EffectDrawOrder::kStandard, group,
                           StepCondition::kRareOnly);
     animation.EffectGlideToPokemonRotated(
@@ -101,8 +104,8 @@ void EditAnimation(MoveChoreography& animation) {
   }
 
   // Bigger stars, and fewer of them.
-  animation.ScaleEffectSize(EffectId::kBattleScene3, 5.0f);
-  animation.ScaleEffectDensity(EffectId::kBattleScene3, 0.6f);
+  animation.ScaleEffectSize(kStars, 5.0f);
+  animation.ScaleEffectDensity(kStars, 0.6f);
 }
 } // namespace
 

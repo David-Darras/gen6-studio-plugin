@@ -36,9 +36,8 @@ namespace battle {
 
 namespace {
 
-constexpr bool kSupported = GAME_CONSTANT(false, true);
 constexpr u32 kFirstMoveFile = GAME_CONSTANT(116, 119);
-constexpr u32 kScratchFile = GAME_CONSTANT(0, 119);
+constexpr u32 kScratchFile = GAME_CONSTANT(116, 119);
 constexpr u32 kFileMagic = 0x44534553;
 
 constexpr u32 kFileHeaderSize = 16;
@@ -98,9 +97,36 @@ void Write(u8* data, u32 offset, T value) {
   std::memcpy(data + offset, &value, sizeof(T));
 }
 
+#ifdef GAME_XY
+#include "move_choreography_xy.inc"
+
+constexpr u32 kFileKindCount = sizeof(kFileKinds);
+constexpr u8 kNoKind = 255;
+
+// The step kind of the plugin for a number of the file.
+u16 PluginKind(u16 file_kind) {
+  return kFileKinds[file_kind] == kNoKind ? 0 : kFileKinds[file_kind];
+}
+
+// The number of a step kind in the file, or kFileKindCount when the game does
+// not have this step.
+u16 FileKind(u32 kind) {
+  for (u32 i = 0; i < kFileKindCount; i++) {
+    if (kFileKinds[i] == kind) return static_cast<u16>(i);
+  }
+  return kFileKindCount;
+}
+#else
+constexpr u32 kFileKindCount = kChoreographyStepKindCount;
+constexpr const u8* kFileValueBytes = kValueBytes;
+
+u16 PluginKind(u16 file_kind) { return file_kind; }
+u16 FileKind(u32 kind) { return static_cast<u16>(kind); }
+#endif
+
 u32 StepLength(const u8* data, u32 offset) {
   const u16 kind = Read<u16>(data, offset + kKindOffset);
-  return kStepHeaderSize + kValueBytes[kind];
+  return kStepHeaderSize + kFileValueBytes[kind];
 }
 
 // A changed choreography file, between PatchedSize() and Serve(). The data
@@ -151,8 +177,8 @@ bool MoveChoreography::Validate(const u8* data, u32 size, u32* used_size) {
     if (Read<s32>(data, offset) == kEndMarker) break;
     if (offset + kStepHeaderSize > size) return false;
     const u16 kind = Read<u16>(data, offset + kKindOffset);
-    if (kind >= kChoreographyStepKindCount) return false;
-    offset += kStepHeaderSize + kValueBytes[kind];
+    if (kind >= kFileKindCount) return false;
+    offset += kStepHeaderSize + kFileValueBytes[kind];
   }
   if (used_size != nullptr) *used_size = offset + kEndMarkerSize;
   return true;
@@ -164,7 +190,7 @@ MoveChoreography::LimitProblem MoveChoreography::FindLimitProblem(
   u32 next = 0;
   u32 index = 0;
   while (NextOffset(offset, &next)) {
-    const u16 kind = Read<u16>(data_, offset + kKindOffset);
+    const u16 kind = PluginKind(Read<u16>(data_, offset + kKindOffset));
     const u16 group = Read<u16>(data_, offset + kGroupOffset);
     const u16 option = Read<u16>(data_, offset + kOptionOffset);
     const u8 family = kStepFamilies[kind];
@@ -179,7 +205,8 @@ MoveChoreography::LimitProblem MoveChoreography::FindLimitProblem(
       u32 earlier = kFileHeaderSize;
       u32 earlier_next = 0;
       while (earlier < offset && NextOffset(earlier, &earlier_next)) {
-        const u16 other_kind = Read<u16>(data_, earlier + kKindOffset);
+        const u16 other_kind =
+            PluginKind(Read<u16>(data_, earlier + kKindOffset));
         if (kStepFamilies[other_kind] == family && IsSpawnKind(other_kind) &&
             Read<u16>(data_, earlier + kGroupOffset) == group &&
             Read<u16>(data_, earlier + kOptionOffset) == 0 &&
@@ -235,7 +262,7 @@ ChoreographyStep MoveChoreography::First(ChoreographyStepKind kind, u32 skip) {
   u32 offset = kFileHeaderSize;
   u32 next = 0;
   while (NextOffset(offset, &next)) {
-    if (Read<u16>(data_, offset + kKindOffset) == (u16)kind) {
+    if (PluginKind(Read<u16>(data_, offset + kKindOffset)) == (u16)kind) {
       if (skip == 0) return ChoreographyStep(this, offset);
       skip--;
     }
@@ -249,7 +276,7 @@ u32 MoveChoreography::Count(ChoreographyStepKind kind) const {
   u32 offset = kFileHeaderSize;
   u32 next = 0;
   while (NextOffset(offset, &next)) {
-    if (Read<u16>(data_, offset + kKindOffset) == (u16)kind) count++;
+    if (PluginKind(Read<u16>(data_, offset + kKindOffset)) == (u16)kind) count++;
     offset = next;
   }
   return count;
@@ -260,7 +287,7 @@ void MoveChoreography::ForEach(ChoreographyStepKind kind,
   u32 offset = kFileHeaderSize;
   u32 next = 0;
   while (NextOffset(offset, &next)) {
-    if (Read<u16>(data_, offset + kKindOffset) == (u16)kind) {
+    if (PluginKind(Read<u16>(data_, offset + kKindOffset)) == (u16)kind) {
       ChoreographyStep step(this, offset);
       visitor(step);
     }
@@ -284,9 +311,11 @@ ChoreographyStep MoveChoreography::Add(ChoreographyStepKind kind, s32 start_fram
                                  s32 end_frame, u16 group,
                                  StepCondition condition) {
   if ((u32)kind >= kChoreographyStepKindCount) return ChoreographyStep();
+  const u16 file_kind = FileKind((u32)kind);
+  if (file_kind >= kFileKindCount) return ChoreographyStep();
   if (end_frame < start_frame) end_frame = start_frame;
 
-  const u32 length = kStepHeaderSize + kValueBytes[(u32)kind];
+  const u32 length = kStepHeaderSize + kFileValueBytes[file_kind];
   if (size_ + length > capacity_) return ChoreographyStep();
 
   const u32 offset = InsertionOffset(start_frame);
@@ -298,7 +327,7 @@ ChoreographyStep MoveChoreography::Add(ChoreographyStepKind kind, s32 start_fram
   Write<s32>(data_, offset + kEndFrameOffset, end_frame);
   Write<u16>(data_, offset + kGroupOffset, group);
   Write<u16>(data_, offset + kOptionOffset, (u16)condition);
-  Write<u16>(data_, offset + kKindOffset, (u16)kind);
+  Write<u16>(data_, offset + kKindOffset, file_kind);
 
   if (end_frame > last_frame()) WriteMaxFrame(end_frame);
   return ChoreographyStep(this, offset);
@@ -471,7 +500,8 @@ void MoveChoreography::ScaleModels(f32 factor) {
 }
 
 ChoreographyStepKind ChoreographyStep::kind() const {
-  return (ChoreographyStepKind)Read<u16>(choreography_->data_, offset_ + kKindOffset);
+  return (ChoreographyStepKind)PluginKind(
+      Read<u16>(choreography_->data_, offset_ + kKindOffset));
 }
 
 s32 ChoreographyStep::start_frame() const {
@@ -487,7 +517,7 @@ u16 ChoreographyStep::group() const {
 }
 
 u32 ChoreographyStep::value_count() const {
-  return kValueBytes[(u32)kind()] / 4;
+  return ValueBytes() / 4;
 }
 
 void ChoreographyStep::SetStartFrame(s32 frame) {
@@ -503,12 +533,17 @@ void ChoreographyStep::SetGroup(u16 group) {
   Write<u16>(choreography_->data_, offset_ + kGroupOffset, group);
 }
 
+u32 ChoreographyStep::ValueBytes() const {
+  return kFileValueBytes[Read<u16>(choreography_->data_,
+                                   offset_ + kKindOffset)];
+}
+
 u8* ChoreographyStep::Values() const {
   return choreography_->data_ + offset_ + kStepHeaderSize;
 }
 
 bool ChoreographyStep::HasValue(u32 index, u32 width) const {
-  return (index * 4 + width) <= kValueBytes[(u32)kind()];
+  return (index * 4 + width) <= ValueBytes();
 }
 
 s32 ChoreographyStep::GetS32(u32 index) const {
@@ -561,7 +596,7 @@ bool MoveChoreographies::Edit(pokemon::MoveId move, Editor editor) {
 
 bool MoveChoreographies::EditFile(u32 file_id, Editor editor) {
   auto& ctx = GetInstance();
-  if (!kSupported || editor == nullptr) return false;
+  if (editor == nullptr) return false;
   if (ctx.editor_count_ >= kMaxEditors) return false;
   ctx.editors_[ctx.editor_count_].file_id = file_id;
   ctx.editors_[ctx.editor_count_].editor = editor;
@@ -572,7 +607,7 @@ bool MoveChoreographies::EditFile(u32 file_id, Editor editor) {
 
 bool MoveChoreographies::Define(pokemon::MoveId move, Editor build) {
   auto& ctx = GetInstance();
-  if (!kSupported || build == nullptr || move == pokemon::MoveId::kNone) {
+  if (build == nullptr || move == pokemon::MoveId::kNone) {
     return false;
   }
   for (u32 i = 0; i < ctx.definition_count_; i++) {
@@ -605,7 +640,6 @@ void MoveChoreographies::Invalidate() {
 bool MoveChoreographies::Resolve(pokemon::MoveId move, u32* id, bool* is_move) {
   auto& ctx = GetInstance();
   ctx.active_definition_ = kMaxDefinitions;
-  if (!kSupported) return false;
   for (u32 i = 0; i < ctx.definition_count_; i++) {
     if (ctx.definitions_[i].move == move) {
       ctx.active_definition_ = i;
@@ -631,7 +665,6 @@ bool MoveChoreographies::HasStudioFile(pokemon::MoveId move) {
 }
 
 void MoveChoreographies::UseStudioFile(u32 file, u32* id, bool* is_move) {
-  if (!kSupported) return;
   core::Archive::ReplaceFile(core::ArchiveId::kBattleMoveChoreography,
                              kScratchFile, file);
   *id = kScratchFile;
@@ -639,7 +672,6 @@ void MoveChoreographies::UseStudioFile(u32 file, u32* id, bool* is_move) {
 }
 
 void MoveChoreographies::ForgetStudioFile() {
-  if (!kSupported) return;
   core::Archive::RemoveReplacement(core::ArchiveId::kBattleMoveChoreography,
                                    kScratchFile);
 }
@@ -754,7 +786,6 @@ bool MoveChoreographies::UseSpeciesVariant(uptr view, pokemon::MoveId move,
 }
 
 u32 MoveChoreographies::StudioFile(pokemon::MoveId move) {
-  if (!kSupported) return 0;
   const u32 file = kFirstMoveFile + static_cast<u32>(move);
   return core::Archive::HasStudioFile(
              core::ArchiveId::kBattleMoveChoreography, file)
@@ -774,7 +805,7 @@ bool MoveChoreographies::HasEditor(u32 file_id) {
 
 u32 MoveChoreographies::ScratchOwner(u32 file_id) {
   auto& ctx = GetInstance();
-  if (!kSupported || file_id != kScratchFile) return kMaxDefinitions;
+  if (file_id != kScratchFile) return kMaxDefinitions;
   return ctx.active_definition_;
 }
 
