@@ -784,7 +784,7 @@ static void LoadOverrideIndex(OverrideSet& set) {
 // The file of the Egg of the hatching sequence (the archive of the cutscene
 // models): when the Pokémon that hatches has an egg design, the file comes from
 // species/hatch of the SD card. Returns its size, or 0 for the file of the game.
-static constexpr u32 kHatchEggFile = 1053;
+static constexpr u32 kHatchEggFile = GAME_CONSTANT(396, 1053);
 static u32 HatchEggFile(const OverrideSet& set, u32 file_id,
                         const c16*& path) {
   if (set.archive != ArchiveId::kCutsceneData || file_id != kHatchEggFile) {
