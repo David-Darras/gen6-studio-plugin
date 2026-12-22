@@ -58,7 +58,7 @@ constexpr uptr kPokemonModelHitsCamera =
     GAME_ADDRESS(0, 0, 0x0071FCD0, 0x0071FCD0);
 /// Tells if a Pokemon model is far enough in front of the camera. ORAS only.
 constexpr uptr kPokemonModelInFrontOfCamera =
-    GAME_ADDRESS(0, 0, 0x00720B6C, 0x00720B6C);
+    GAME_ADDRESS(0x006D6704, 0x006D6704, 0x00720B6C, 0x00720B6C);
 constexpr uptr kUpdateGauge =
     GAME_ADDRESS(0x006D4578, 0x006D4578, 0x0071E174, 0x0071E174);
 constexpr uptr kTypeChart =
@@ -66,40 +66,40 @@ constexpr uptr kTypeChart =
 // The effect of a type against a type: the number of the result (0 no effect,
 // 6 not very effective, 7 normal, 8 super effective), and the flag of the
 // inverse battle (a byte that is not 0 when the battle is inverse).
-constexpr uptr kTypeMatchup = GAME_ADDRESS(0, 0, 0x007585BC, 0x007585BC);
+constexpr uptr kTypeMatchup = GAME_ADDRESS(0x0070A138, 0x0070A138, 0x007585BC, 0x007585BC);
 constexpr uptr kInverseBattleFlag = GAME_ADDRESS(0, 0, 0x08152AD9, 0x08152AD9);
 /// The function that shows the icon of a type in a pane of a battle layout
 /// (this, the layout, the pane, the type). ORAS only.
-constexpr uptr kShowTypeIcon = GAME_ADDRESS(0, 0, 0x0074B2DC, 0x0074B2DC);
+constexpr uptr kShowTypeIcon = GAME_ADDRESS(0x006FCE70, 0x006FCE70, 0x0074B2DC, 0x0074B2DC);
 
 /// The numbers of the status conditions in the code of the battle (see
 /// battle/patch/extension/status_reaction.h). ORAS only. The damage at the end of a turn
 /// (the Pokémon, the condition), the stat of a Pokémon (the Pokémon, the
 /// number of the stat), then the instructions that hold a number of the game.
-constexpr uptr kCalcStatusDamage = GAME_ADDRESS(0, 0, 0x007C5104, 0x007C5104);
+constexpr uptr kCalcStatusDamage = GAME_ADDRESS(0x00771E2C, 0x00771E2C, 0x007C5104, 0x007C5104);
 /// The function of the gauge that shows the icon of the status condition. First
 /// number: the gauge; second: the status condition (0 to 6).
-constexpr uptr kGaugeSetSick = GAME_ADDRESS(0, 0, 0x00756DE8, 0x00756DE8);
-constexpr uptr kGetBattleStat = GAME_ADDRESS(0, 0, 0x0076D934, 0x0076D934);
+constexpr uptr kGaugeSetSick = GAME_ADDRESS(0x00708BA8, 0x00708BA8, 0x00756DE8, 0x00756DE8);
+constexpr uptr kGetBattleStat = GAME_ADDRESS(0x0071D8D8, 0x0071D8D8, 0x0076D934, 0x0076D934);
 constexpr uptr kParalysisCannotMoveCompare =
-    GAME_ADDRESS(0, 0, 0x0071AD1C, 0x0071AD1C);
+    GAME_ADDRESS(0x006D10D8, 0x006D10D8, 0x0071AD1C, 0x0071AD1C);
 constexpr uptr kParalysisSpeedMultiply =
-    GAME_ADDRESS(0, 0, 0x007604D8, 0x007604D8);
-constexpr uptr kFreezeThawCompare = GAME_ADDRESS(0, 0, 0x0071AA58, 0x0071AA58);
-constexpr uptr kBurnPhysicalDamage = GAME_ADDRESS(0, 0, 0x00763380, 0x00763380);
+    GAME_ADDRESS(0x00710C4C, 0x00710C4C, 0x007604D8, 0x007604D8);
+constexpr uptr kFreezeThawCompare = GAME_ADDRESS(0x006D0E14, 0x006D0E14, 0x0071AA58, 0x0071AA58);
+constexpr uptr kBurnPhysicalDamage = GAME_ADDRESS(0x00713AEC, 0x00713AEC, 0x00763380, 0x00763380);
 constexpr uptr kConfusionHitItselfCompare =
-    GAME_ADDRESS(0, 0, 0x007146F4, 0x007146F4);
-constexpr uptr kInfatuationCompare = GAME_ADDRESS(0, 0, 0x0071766C, 0x0071766C);
-constexpr uptr kSleepTurnsRange = GAME_ADDRESS(0, 0, 0x007587F4, 0x007587F4);
-constexpr uptr kSleepTurnsMinimum = GAME_ADDRESS(0, 0, 0x00758800, 0x00758800);
+    GAME_ADDRESS(0x006C9BC0, 0x006C9BC0, 0x007146F4, 0x007146F4);
+constexpr uptr kInfatuationCompare = GAME_ADDRESS(0x006CCD8C, 0x006CCD8C, 0x0071766C, 0x0071766C);
+constexpr uptr kSleepTurnsRange = GAME_ADDRESS(0x0070A2F0, 0x0070A2F0, 0x007587F4, 0x007587F4);
+constexpr uptr kSleepTurnsMinimum = GAME_ADDRESS(0x0070A2FC, 0x0070A2FC, 0x00758800, 0x00758800);
 constexpr uptr kYawnSleepTurnsRange =
-    GAME_ADDRESS(0, 0, 0x0079BB4C, 0x0079BB4C);
+    GAME_ADDRESS(0x00749670, 0x00749670, 0x0079BB4C, 0x0079BB4C);
 constexpr uptr kYawnSleepTurnsMinimum =
-    GAME_ADDRESS(0, 0, 0x0079BB58, 0x0079BB58);
+    GAME_ADDRESS(0x0074967C, 0x0074967C, 0x0079BB58, 0x0079BB58);
 constexpr uptr kConfusionTurnsRange =
-    GAME_ADDRESS(0, 0, 0x007433C4, 0x007433C4);
+    GAME_ADDRESS(0x006F57D0, 0x006F57D0, 0x007433C4, 0x007433C4);
 constexpr uptr kConfusionTurnsMinimum =
-    GAME_ADDRESS(0, 0, 0x007433D0, 0x007433D0);
+    GAME_ADDRESS(0x006F57DC, 0x006F57DC, 0x007433D0, 0x007433D0);
 constexpr uptr kGetEffectiveness =
     GAME_ADDRESS(0x00719DB8, 0x00719DB8, 0x00769D1C, 0x00769D1C);
 constexpr uptr kGetPokemonTypes =
@@ -137,7 +137,7 @@ constexpr uptr kControllerListArea =
 // The weather of the field (none when Air Lock or Cloud Nine is in battle).
 // Found in the code of Swift Swim of ORAS.
 constexpr uptr kControllerGetFieldWeather =
-    GAME_ADDRESS(0, 0, 0x00742D94, 0x00742D94);
+    GAME_ADDRESS(0x006F51A0, 0x006F51A0, 0x00742D94, 0x00742D94);
 constexpr uptr kBroadcasterRegister =
     GAME_ADDRESS(0x006F6308, 0x006F6308, 0x00743EFC, 0x00743EFC);
 constexpr uptr kBroadcasterFindListener =
@@ -157,11 +157,11 @@ constexpr uptr kRegisterMoveListener =
 // same after a check of the battle server. The third registers an item for a
 // short time (a Pokémon and an item). ORAS only.
 constexpr uptr kRegisterItemListener =
-    GAME_ADDRESS(0, 0, 0x007A8124, 0x007A8124);
+    GAME_ADDRESS(0x007556DC, 0x007556DC, 0x007A8124, 0x007A8124);
 constexpr uptr kRegisterItemListenerChecked =
-    GAME_ADDRESS(0, 0, 0x007A1D54, 0x007A1D54);
+    GAME_ADDRESS(0x0074F484, 0x0074F484, 0x007A1D54, 0x007A1D54);
 constexpr uptr kRegisterTemporaryItemListener =
-    GAME_ADDRESS(0, 0, 0x007A821C, 0x007A821C);
+    GAME_ADDRESS(0x007557D4, 0x007557D4, 0x007A821C, 0x007A821C);
 /// The two places of the battle code that compare the item of a Pokémon with
 /// the number of items of the game (776). The battle removes an item that is
 /// above this number. ORAS only.
@@ -171,24 +171,24 @@ constexpr uptr kRegisterTemporaryItemListener =
 /// of the trapping abilities and moves with "no trap" (5). The third is the
 /// test of the player's chance in the code that makes the Pokémon run away:
 /// the game skips the chance when the battle is not a wild one.
-constexpr uptr kRunTrainerBranch = GAME_ADDRESS(0, 0, 0x006F90D8, 0x006F90D8);
-constexpr uptr kRunTrapCompare = GAME_ADDRESS(0, 0, 0x006F9148, 0x006F9148);
-constexpr uptr kRunChanceCompare = GAME_ADDRESS(0, 0, 0x00763C94, 0x00763C94);
-constexpr uptr kItemLimitCheck1 = GAME_ADDRESS(0, 0, 0x0076F7C4, 0x0076F7C4);
-constexpr uptr kItemLimitCheck2 = GAME_ADDRESS(0, 0, 0x007962D4, 0x007962D4);
+constexpr uptr kRunTrainerBranch = GAME_ADDRESS(0x006AEE60, 0x006AEE60, 0x006F90D8, 0x006F90D8);
+constexpr uptr kRunTrapCompare = GAME_ADDRESS(0x006AEEA8, 0x006AEEA8, 0x006F9148, 0x006F9148);
+constexpr uptr kRunChanceCompare = GAME_ADDRESS(0x00714400, 0x00714400, 0x00763C94, 0x00763C94);
+constexpr uptr kItemLimitCheck1 = GAME_ADDRESS(0x0071F8F0, 0x0071F8F0, 0x0076F7C4, 0x0076F7C4);
+constexpr uptr kItemLimitCheck2 = GAME_ADDRESS(0x00744160, 0x00744160, 0x007962D4, 0x007962D4);
 /// The check of the second function (a Pokémon number, and the number 5).
 /// It returns 1 when the check refuses the registration. ORAS only.
-constexpr uptr kItemListenerCheck = GAME_ADDRESS(0, 0, 0x0077526C, 0x0077526C);
+constexpr uptr kItemListenerCheck = GAME_ADDRESS(0x007254DC, 0x007254DC, 0x0077526C, 0x0077526C);
 
 constexpr uptr kLoadAnimation =
     GAME_ADDRESS(0x006FF9EC, 0x006FF9EC, 0x0074E908, 0x0074E908);
 /// The step of the battle scene that shows the trainer of a side and its first
 /// Pokémon (the scene, true for the player, true for the fade). Returns true
 /// when the step is finished. ORAS only.
-constexpr uptr kStartSideEntry = GAME_ADDRESS(0, 0, 0x00750BB8, 0x00750BB8);
+constexpr uptr kStartSideEntry = GAME_ADDRESS(0x0070225C, 0x0070225C, 0x00750BB8, 0x00750BB8);
 /// Adds the 3D model of a trainer to the battle scene. ORAS only.
 constexpr uptr kAddTrainerModelToScene =
-    GAME_ADDRESS(0, 0, 0x0074E05C, 0x0074E05C);
+    GAME_ADDRESS(0x006FF238, 0x006FF238, 0x0074E05C, 0x0074E05C);
 /// Adds the parts of a trainer to the scene, one by one with the scene
 /// functions. ORAS only.
 constexpr uptr kTrainerPartsToScene =
@@ -196,8 +196,8 @@ constexpr uptr kTrainerPartsToScene =
 /// Loads a sequence of the battle scene and starts it (the scene, the file),
 /// and the function that returns true when the sequence is finished (the scene,
 /// true to keep the resources). ORAS only.
-constexpr uptr kStartSequence = GAME_ADDRESS(0, 0, 0x007510A8, 0x007510A8);
-constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0, 0, 0x00750954, 0x00750954);
+constexpr uptr kStartSequence = GAME_ADDRESS(0x007027AC, 0x007027AC, 0x007510A8, 0x007510A8);
+constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0x00702000, 0x00702000, 0x00750954, 0x00750954);
 /// The function of a trainer model that starts one of its motions (the model,
 /// the number of the motion). It is in the main code. ORAS only.
 constexpr uptr kChangeTrainerMotion =
@@ -206,12 +206,12 @@ constexpr uptr kLoadEffect = GAME_ADDRESS(0, 0, 0x0076728C, 0x0076728C);
 /// Makes an effect that the battle shows (the list of effects, a description
 /// of the file, true to draw it in front of the Pokémon). Returns the effect.
 /// ORAS only.
-constexpr uptr kCreateEffect = GAME_ADDRESS(0, 0, 0x007501F0, 0x007501F0);
+constexpr uptr kCreateEffect = GAME_ADDRESS(0x0070104C, 0x0070104C, 0x007501F0, 0x007501F0);
 
 /// The update of the move choice of a battle of one against one (a virtual
 /// function of the screen), and the function that shows or hides a pane of a
 /// layout (the layout, its number, the pane, true to show). ORAS only.
-constexpr uptr kMoveSelectUpdate = GAME_ADDRESS(0, 0, 0x0078CDB0, 0x0078CDB0);
+constexpr uptr kMoveSelectUpdate = GAME_ADDRESS(0x0073B078, 0x0073B078, 0x0078CDB0, 0x0078CDB0);
 constexpr uptr kSetPaneVisibility = GAME_ADDRESS(0, 0, 0x006F46B0, 0x006F46B0);
 
 constexpr uptr kGetHpGaugePane =

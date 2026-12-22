@@ -357,7 +357,6 @@ void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
      .AddItem("Item ID 5", random_item.item_id[5]);
 }
 
-#ifdef GAME_ORAS
 static void LoadWorldOverlayPage(MainApplication& app, void* args) {
   app.Folded();
   static const c8* PIVOTS[] = {"Turned (3DS)", "Not Turned"};
@@ -429,7 +428,6 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .Add("Screen Pivot", overlay.pivot)
      .WithArray(PIVOTS, SIZE(PIVOTS));
 }
-#endif
 
 namespace {
 u32 target_map = 0;
@@ -619,9 +617,7 @@ void LoadMapObjectsPage(MainApplication& app, void* args) {
      .Add("Props", LoadPropModelPage)
      .Add("Hidden Items", LoadHiddenItemPage)
      .Add("Random Hidden Items", LoadRandomHiddenItemPage)
-#ifdef GAME_ORAS
      .Add("World Overlay", LoadWorldOverlayPage)
-#endif
      .Add("World Layout", LoadWorldLayoutPage);
 }
 } // namespace ui

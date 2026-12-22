@@ -78,9 +78,7 @@ bool IsReadableArray(uptr address) {
 } // namespace
 
 void ModelViewer::Initialize() {
-#ifdef GAME_ORAS
   remove_model_hook.Install(address::kSceneRemoveModel, RemoveHook);
-#endif
 }
 
 void ModelViewer::RemoveHook(uptr scene, H3dModel* model) {
@@ -94,7 +92,6 @@ void ModelViewer::RemoveHook(uptr scene, H3dModel* model) {
 }
 
 void ModelViewer::OnModelAdded(H3dModel* model) {
-#ifdef GAME_ORAS
   auto& self = GetInstance();
   for (H3dModel* slot : self.models_) {
     if (slot == model) return;
@@ -108,9 +105,6 @@ void ModelViewer::OnModelAdded(H3dModel* model) {
   // The list is full: the oldest model leaves.
   self.models_[self.next_slot_] = model;
   self.next_slot_ = (self.next_slot_ + 1) % kMaxModels;
-#else
-  (void)model;
-#endif
 }
 
 u32 ModelViewer::GetModels(H3dModel** out, u32 max) {
@@ -138,16 +132,12 @@ const c8* ModelViewer::GetKindName(const H3dModel* model) {
 }
 
 void ModelViewer::GetPosition(const H3dModel* model, f32 out[3]) {
-#ifdef GAME_ORAS
   Vec3 position = {};
   core::GameFunction<void(const H3dModel*, Vec3*)>::Call(
       address::kH3dModelGetTranslate, model, &position);
   out[0] = position.x;
   out[1] = position.y;
   out[2] = position.z;
-#else
-  out[0] = out[1] = out[2] = 0.0f;
-#endif
 }
 
 bool ModelViewer::IsVisible(const H3dModel* model) {
@@ -155,62 +145,35 @@ bool ModelViewer::IsVisible(const H3dModel* model) {
 }
 
 void ModelViewer::SetVisible(H3dModel* model, bool is_visible) {
-#ifdef GAME_ORAS
   core::GameFunction<void(H3dModel*, s32)>::Call(
       address::kH3dModelSetVisible, model, is_visible);
-#else
-  (void)model;
-  (void)is_visible;
-#endif
 }
 
 u32 ModelViewer::GetPartCount(const H3dModel* model) {
-#ifdef GAME_ORAS
   const s32 count =
       core::GameFunction<s32(const H3dModel*)>::Call(
           address::kH3dModelGetMeshNodeCount, model);
   return count > 0 && count < 512 ? static_cast<u32>(count) : 0;
-#else
-  (void)model;
-  return 0;
-#endif
 }
 
 const c8* ModelViewer::GetPartName(const H3dModel* model, u32 index) {
-#ifdef GAME_ORAS
   const c8* name = core::GameFunction<const c8*(const H3dModel*, s32)>::Call(
       address::kH3dModelGetMeshNodeName, model, index);
   if (name != nullptr && sys::Graphics::IsDataAddress(
                              reinterpret_cast<uptr>(name))) {
     return name;
   }
-#else
-  (void)model;
-  (void)index;
-#endif
   return "";
 }
 
 bool ModelViewer::IsPartVisible(const H3dModel* model, u32 index) {
-#ifdef GAME_ORAS
   return core::GameFunction<bool(const H3dModel*, s32)>::Call(
       address::kH3dModelIsMeshNodeVisible, model, index);
-#else
-  (void)model;
-  (void)index;
-  return true;
-#endif
 }
 
 void ModelViewer::SetPartVisible(H3dModel* model, u32 index, bool is_visible) {
-#ifdef GAME_ORAS
   core::GameFunction<void(H3dModel*, s32, s32)>::Call(
       address::kH3dModelSetMeshNodeVisible, model, index, is_visible);
-#else
-  (void)model;
-  (void)index;
-  (void)is_visible;
-#endif
 }
 
 u32 ModelViewer::GetMaterialCount(const H3dModel* model) {
@@ -219,17 +182,12 @@ u32 ModelViewer::GetMaterialCount(const H3dModel* model) {
 }
 
 const c8* ModelViewer::GetMaterialName(const H3dModel* model, u32 index) {
-#ifdef GAME_ORAS
   const c8* name = core::GameFunction<const c8*(const H3dModel*, s32)>::Call(
       address::kH3dModelGetMaterialName, model, index);
   if (name != nullptr && sys::Graphics::IsDataAddress(
                              reinterpret_cast<uptr>(name))) {
     return name;
   }
-#else
-  (void)model;
-  (void)index;
-#endif
   return "";
 }
 
@@ -293,7 +251,6 @@ UvTransform ModelViewer::ReadUv(const H3dModel* model, u32 material, u32 unit) {
 
 void ModelViewer::WriteUv(H3dModel* model, u32 material, u32 unit,
                           const UvTransform& uv) {
-#ifdef GAME_ORAS
   if (unit >= 3 || material >= GetMaterialCount(model)) return;
   const f32 scale[2] = {uv.scale[0], uv.scale[1]};
   const f32 translate[2] = {uv.translate[0], uv.translate[1]};
@@ -304,17 +261,10 @@ void ModelViewer::WriteUv(H3dModel* model, u32 material, u32 unit,
       uv.rotate * (3.14159265f / 180.0f));
   core::GameFunction<void(H3dModel*, s32, s32, const f32*)>::Call(
       address::kH3dModelSetUvTranslate, model, material, unit, translate);
-#else
-  (void)model;
-  (void)material;
-  (void)unit;
-  (void)uv;
-#endif
 }
 
 void ModelViewer::WriteMaterial(H3dModel* model, u32 index,
                                 const MaterialState& state) {
-#ifdef GAME_ORAS
   if (index >= GetMaterialCount(model)) return;
   auto set_ambient = (void (*)(H3dModel*, s32, const Color&))
       address::kH3dModelSetMaterialColorAmbient;
@@ -322,15 +272,18 @@ void ModelViewer::WriteMaterial(H3dModel* model, u32 index,
       address::kH3dModelSetMaterialColorDiffuse;
   auto set_culling =
       (void (*)(H3dModel*, s32, s32))address::kH3dModelSetCullingMode;
-  set_ambient(model, index, state.ambient);
+  if (address::kH3dModelSetMaterialColorAmbient != 0) {
+    set_ambient(model, index, state.ambient);
+  } else {
+    // Without the function of the ambient color, the one of the diffuse color
+    // converts the color, and the word goes to the place of the ambient.
+    set_diffuse(model, index, state.ambient);
+    const uptr material = READ32(reinterpret_cast<uptr>(model) + 48) + 340 * index;
+    WRITE32(material + kAmbientOffset, READ32(material + kAmbientOffset + 4));
+  }
   set_diffuse(model, index, state.diffuse);
   set_culling(model, index, state.culling);
   model->SetAlphaTestEnable(index, state.has_alpha_test);
-#else
-  (void)model;
-  (void)index;
-  (void)state;
-#endif
 }
 
 } // namespace renderer

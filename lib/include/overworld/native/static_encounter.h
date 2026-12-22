@@ -37,6 +37,7 @@
 #include "pokemon/constant/item.h"
 #include "pokemon/constant/shiny_roll.h"
 #include "pokemon/constant/species.h"
+#include "core/game.h"
 #include "pokemon/address.h"
 
 namespace overworld {
@@ -58,6 +59,11 @@ struct StaticEncounter {
   GroundId ground;
   EncounterAnimationId animation;
   u8 _0;
+
+  /// The row that the plugin borrows to start a battle of its own, and gives
+  /// back after it. X and Y have fewer rows than the number of Wurmple.
+  static constexpr StaticEncounterId kLentRow =
+      static_cast<StaticEncounterId>(GAME_CONSTANT(5, 55));
 
   STATIC_INLINE StaticEncounter& GetInstance(StaticEncounterId id) {
     auto* table = (StaticEncounter*)core::Module::Field().Real(pokemon::address::kStaticEncounterTable);

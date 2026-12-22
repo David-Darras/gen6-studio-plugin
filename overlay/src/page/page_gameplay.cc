@@ -56,6 +56,7 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
           overworld::TallGrass::GetInstance().everywhere)
      .WithDescription("Plain grass on the free tiles around you (3 "
          "tiles). Battles use the grass table of the zone.");
+#endif
   app.AddSection("Wild Pokémon In The Zone")
      .Add("Pokémon In The Overworld",
           overworld::WildSpawns::GetInstance().is_enabled)
@@ -69,7 +70,6 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
           overworld::WildSpawns::GetInstance().stay_seconds)
      .WithDescription("A Pokémon leaves after about this time, and a new "
          "one comes.");
-#endif
   app.AddSection("Shiny");
   LoadShinyPage(app, nullptr);
 #ifdef GAME_ORAS

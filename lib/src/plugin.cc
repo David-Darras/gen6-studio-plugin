@@ -151,9 +151,7 @@ void InitializeEngine() {
   overworld::MapTile::Initialize();
   overworld::Camera::Initialize();
   overworld::FieldMove::Initialize();
-#ifdef GAME_ORAS
   pokemon::ItemCustomizer::Initialize();
-#endif
   overworld::Overworld::Initialize();
   overworld::MapDataLoader::Initialize();
   overworld::WildEncounter::Initialize();
@@ -195,10 +193,10 @@ void InitializeEngine() {
   overworld::StaticRandomizer::Initialize();
   overworld::Trade::Initialize();
   overworld::MapCharacter::Initialize();
-#ifndef GAME_XY
   overworld::MapGraft::Initialize();
   overworld::TileEditor::Initialize();
   overworld::WorldOverlay::Initialize();
+#ifndef GAME_XY
   pokemon::CustomShop::Initialize();
   overworld::RunAnimation::Initialize();
 #endif
@@ -260,9 +258,9 @@ void UpdateFrame() {
   overworld::MapCharacter::Update();
   battle::Battle::UpdateZone();
   overworld::PlacedDecorations::Update();
+  overworld::WildSpawns::Update();
 #ifdef GAME_ORAS
   overworld::TallGrass::Update();
-  overworld::WildSpawns::Update();
   battle::XyBackground::Update();
   battle::ItemExtension::Update();
 #endif
@@ -273,10 +271,8 @@ void UpdateFrame() {
   if (core::ProcessManager::IsOverworldActive()) {
     pokemon::ModelLoader::UpdateMotions();
   }
-#ifndef GAME_XY
   overworld::MapGraft::Update();
   overworld::TileEditor::Update();
-#endif
 #ifdef GAME_ORAS
   net::RemoteAvatars::Update();
 #endif

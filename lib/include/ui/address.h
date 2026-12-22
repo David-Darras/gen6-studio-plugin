@@ -37,7 +37,7 @@ constexpr uptr kAppStatusVtable =
     GAME_ADDRESS(0x006CCE54, 0x006CCE54, 0x0071C3BC, 0x0071C3BC);
 constexpr uptr kAppPokeListVtable =
     GAME_ADDRESS(0x006BBAD8, 0x006BBAD8, 0x00705B08, 0x00705B08);
-constexpr uptr kCallPokemonList = GAME_ADDRESS(0, 0, 0x00369D60, 0x00369D60);
+constexpr uptr kCallPokemonList = GAME_ADDRESS(0x0035238C, 0x0035238C, 0x00369D60, 0x00369D60);
 constexpr uptr kKeyboardVtable =
     GAME_ADDRESS(sys::address::kMemoryRegionKeyboard + 0x9608, sys::address::kMemoryRegionKeyboard + 0x9608, 0x0074B628, 0x0074B628);
 constexpr uptr kFontHasGlyph =

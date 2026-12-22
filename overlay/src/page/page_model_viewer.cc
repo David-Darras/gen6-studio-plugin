@@ -106,7 +106,6 @@ void ApplyMaterial(void*) {
 } // namespace
 
 void LoadModelViewerPage(MainApplication& app, void* args) {
-#ifdef GAME_ORAS
   H3dModel* models[ModelViewer::kMaxModels];
   const u32 count = ModelViewer::GetModels(models, ModelViewer::kMaxModels);
 
@@ -129,9 +128,6 @@ void LoadModelViewerPage(MainApplication& app, void* args) {
     app.Add(model_labels[i], LoadModelPage, models[i]);
   }
   opened_material = nullptr;
-#else
-  app.Add("The model viewer needs the data of Alpha Sapphire.");
-#endif
 }
 
 void LoadModelPage(MainApplication& app, void* args) {

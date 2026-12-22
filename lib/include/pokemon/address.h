@@ -74,7 +74,7 @@ constexpr uptr kGetSpeciesName =
     GAME_ADDRESS(0x00399BB8, 0x00399BB8, 0x003B08F8, 0x003B08F8);
 /// The function of the Pokémon icons that gives the file of the archive 91 for
 /// a species, a form, a sex and an egg flag. XY: not known.
-constexpr uptr kGetIconFile = GAME_ADDRESS(0, 0, 0x0041ECA0, 0x0041EC98);
+constexpr uptr kGetIconFile = GAME_ADDRESS(0x003FBCC0, 0x003FBCC0, 0x0041ECA0, 0x0041EC98);
 /// The function of the Pokédex pictures that gives the file of the archive 263
 /// for a Pokémon: it reads the species (u16), the form (u8), the sex (u8) and
 /// the other-colors flag (u8) of a structure, and returns 0 for a species that
@@ -191,11 +191,11 @@ constexpr uptr kAccessorGetForm =
 constexpr uptr kLoadMegaEvolutionTable =
     GAME_ADDRESS(0x00168108, 0x00168108, 0x00168974, 0x00168974);
 constexpr uptr kGetMegaEvolvedFormNo =
-    GAME_ADDRESS(0, 0, 0x004D09F0, 0x004D09E8);
+    GAME_ADDRESS(0x004A0A14, 0x004A0A14, 0x004D09F0, 0x004D09E8);
 /// Returns the first block of the data of a Pokémon (the data, 0). The
 /// byte at +21 has the gender in the bits 1 and 2 and the form in the 5 high bits.
 constexpr uptr kAccessorGetBlock = GAME_ADDRESS(0x0016B57C, 0x0016B57C, 0x0016BC00, 0x0016BC00);
-constexpr uptr kCoreDataGetSpecies = GAME_ADDRESS(0, 0, 0x00153310, 0x00153310);
+constexpr uptr kCoreDataGetSpecies = GAME_ADDRESS(0x001532B4, 0x001532B4, 0x00153310, 0x00153310);
 constexpr uptr kCoreDataGetItem = GAME_ADDRESS(0x004A314C, 0x004A314C, 0x004D309C, 0x004D3094);
 /// Returns true when the Pokémon knows a move (the Pokémon, the move).
 constexpr uptr kCoreDataHasMove = GAME_ADDRESS(0x004A3534, 0x004A3534, 0x004D3484, 0x004D347C);

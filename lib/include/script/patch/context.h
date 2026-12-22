@@ -715,7 +715,7 @@ private:
   /// The row of the static encounter table that WildBattle() lends: a normal
   /// wild battle of the game.
   static constexpr overworld::StaticEncounterId kLentEncounter =
-      overworld::StaticEncounterId::kWurmple;
+      overworld::StaticEncounter::kLentRow;
   /// The row of the gift table that GivePokemon() lends.
   static constexpr u32 kLentGift = 0;
 

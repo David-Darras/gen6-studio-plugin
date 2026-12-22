@@ -27,6 +27,8 @@
 
 #include "pokemon/patch/model/following_model.h"
 #include "overworld/patch/player/healer_follower.h"
+#include "overworld/patch/map/world_overlay.h"
+#include "overworld/patch/wild/wild_spawns.h"
 #include "overworld/patch/player/player_cheats.h"
 #include "overworld/patch/player/pokemon_flight.h"
 #include "core/game.h"
@@ -86,11 +88,9 @@
 #include "overworld/patch/player/run_animation.h"
 #include "overworld/patch/wild/static_randomizer.h"
 #include "overworld/patch/wild/tall_grass.h"
-#include "overworld/patch/wild/wild_spawns.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/map/tile_editor.h"
 #include "overworld/patch/wild/trade.h"
-#include "overworld/patch/map/world_overlay.h"
 #include "pokemon/patch/item_customizer.h"
 #endif
 
@@ -446,43 +446,12 @@ const Setting kSettings[] = {
                   overworld::PlayerCheats::GetInstance().walk_frames),
     GEN6_FEATURE("overworld.run_frames",
                   overworld::PlayerCheats::GetInstance().run_frames),
-#ifdef GAME_ORAS
-    GEN6_FEATURE("overworld.run_animation",
-                  overworld::RunAnimation::GetInstance().enabled),
-    GEN6_FEATURE("overworld.other_players",
-                  net::RemoteAvatars::GetInstance().is_enabled),
-    GEN6_FEATURE("grass.everywhere",
-                  overworld::TallGrass::GetInstance().everywhere),
-    GEN6_FEATURE("grass.enabled",
-                  overworld::TallGrass::GetInstance().is_enabled),
-    GEN6_FEATURE("grass.types", overworld::TallGrass::GetInstance().mix),
-    GEN6_FEATURE("grass.battles",
-                  overworld::TallGrass::GetInstance().starts_battles),
-    GEN6_FEATURE("grass.battle_chance",
-                  overworld::TallGrass::GetInstance().battle_chance),
-    GEN6_FEATURE("grass.radius", overworld::TallGrass::GetInstance().radius),
-    GEN6_FEATURE("grass.density",
-                  overworld::TallGrass::GetInstance().density),
     GEN6_FEATURE("wild_spawns.enabled",
                   overworld::WildSpawns::GetInstance().is_enabled),
     GEN6_FEATURE("wild_spawns.count",
                   overworld::WildSpawns::GetInstance().count),
     GEN6_FEATURE("wild_spawns.stay_seconds",
                   overworld::WildSpawns::GetInstance().stay_seconds),
-    GEN6_FEATURE("camera.mode",
-                  overworld::Camera::GetInstance().overworld_state),
-    GEN6_FEATURE("camera.distance", overworld::Camera::GetInstance().tps_dist),
-    GEN6_FEATURE("camera.height", overworld::Camera::GetInstance().tps_height),
-    GEN6_FEATURE("camera.shoulder",
-                  overworld::Camera::GetInstance().tps_offset),
-    GEN6_FEATURE("camera.eye_height",
-                  overworld::Camera::GetInstance().fpv_height),
-    GEN6_FEATURE("camera.eye_offset",
-                  overworld::Camera::GetInstance().fpv_offset),
-    GEN6_FEATURE("camera.orbit_radius", overworld::Camera::GetInstance().radius),
-    GEN6_FEATURE("camera.orbit_height", overworld::Camera::GetInstance().height),
-    GEN6_FEATURE("camera.orbit_speed",
-                  overworld::Camera::GetInstance().theta_speed),
     GEN6_FEATURE("marks.enabled",
                   overworld::WorldOverlay::GetInstance().is_enabled),
     GEN6_FEATURE("marks.hide_tiles",
@@ -505,6 +474,37 @@ const Setting kSettings[] = {
                   overworld::WorldOverlay::GetInstance().radius),
     GEN6_FEATURE("marks.opacity",
                   overworld::WorldOverlay::GetInstance().opacity),
+#ifdef GAME_ORAS
+    GEN6_FEATURE("overworld.run_animation",
+                  overworld::RunAnimation::GetInstance().enabled),
+    GEN6_FEATURE("overworld.other_players",
+                  net::RemoteAvatars::GetInstance().is_enabled),
+    GEN6_FEATURE("grass.everywhere",
+                  overworld::TallGrass::GetInstance().everywhere),
+    GEN6_FEATURE("grass.enabled",
+                  overworld::TallGrass::GetInstance().is_enabled),
+    GEN6_FEATURE("grass.types", overworld::TallGrass::GetInstance().mix),
+    GEN6_FEATURE("grass.battles",
+                  overworld::TallGrass::GetInstance().starts_battles),
+    GEN6_FEATURE("grass.battle_chance",
+                  overworld::TallGrass::GetInstance().battle_chance),
+    GEN6_FEATURE("grass.radius", overworld::TallGrass::GetInstance().radius),
+    GEN6_FEATURE("grass.density",
+                  overworld::TallGrass::GetInstance().density),
+    GEN6_FEATURE("camera.mode",
+                  overworld::Camera::GetInstance().overworld_state),
+    GEN6_FEATURE("camera.distance", overworld::Camera::GetInstance().tps_dist),
+    GEN6_FEATURE("camera.height", overworld::Camera::GetInstance().tps_height),
+    GEN6_FEATURE("camera.shoulder",
+                  overworld::Camera::GetInstance().tps_offset),
+    GEN6_FEATURE("camera.eye_height",
+                  overworld::Camera::GetInstance().fpv_height),
+    GEN6_FEATURE("camera.eye_offset",
+                  overworld::Camera::GetInstance().fpv_offset),
+    GEN6_FEATURE("camera.orbit_radius", overworld::Camera::GetInstance().radius),
+    GEN6_FEATURE("camera.orbit_height", overworld::Camera::GetInstance().height),
+    GEN6_FEATURE("camera.orbit_speed",
+                  overworld::Camera::GetInstance().theta_speed),
     GEN6_FEATURE("maps.ignore_tile_changes",
                   overworld::TileEditor::GetInstance().is_disabled),
     GEN6_FEATURE("maps.no_joined_maps",

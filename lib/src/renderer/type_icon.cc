@@ -367,7 +367,6 @@ void ShowTypeIconHook(void* self, void* layout, u32 pane, u32 type) {
 } // namespace
 
 void TypeIcon::Initialize() {
-#ifdef GAME_ORAS
   get_image_hook.Install(address::kLayoutGetImage, GetImageHook);
   seek_animation_hook.Install(address::kLayoutSeekAnimation,
                                SeekAnimationHook);
@@ -375,7 +374,6 @@ void TypeIcon::Initialize() {
                              battle::address::kVtable);
   play_material_animation_hook.Install(address::kLayoutPlayMaterialAnimation,
                                 PlayMaterialAnimationHook);
-#endif
 }
 
 void TypeIcon::RequestCustomStatusIcon(bool requested) {

@@ -56,7 +56,7 @@ constexpr uptr kPlayerSetCommand = GAME_ADDRESS(0x0071AAFC, 0x0071AAFC, 0x0076A6
 /// Gives a model of the resident resources of the field (the grass, the
 /// shadows, the particles...) by its number in the pack of the field. The
 /// first parameter is the object that keeps these resources (ORAS only).
-constexpr uptr kGetResidentModel = GAME_ADDRESS(0, 0, 0x0075B450, 0x0075B450);
+constexpr uptr kGetResidentModel = GAME_ADDRESS(0x0070D080, 0x0070D080, 0x0075B450, 0x0075B450);
 constexpr uptr kLoadMapData =
     GAME_ADDRESS(0x003BCFA0, 0x003BCFA0, 0x003D9BD8, 0x003D9BD4);
 /// The size of the table of the settings of all the maps, in bytes: a number in
@@ -118,7 +118,7 @@ constexpr uptr kGetDrawModel =
 /// Returns the chance (in percent) of a wild encounter at each step.
 constexpr uptr kGetEncounterChance = GAME_ADDRESS(0x006ACC40, 0x006ACC40, 0x006F7620, 0x006F7620);
 constexpr uptr kCallStaticEncounter =
-    GAME_ADDRESS(0, 0, 0x0077D0C4, 0x0077D0C4);
+    GAME_ADDRESS(0x0074A810, 0x0074A810, 0x0077D0C4, 0x0077D0C4);
 /// Starts a trainer battle (game manager, parameter). The parameter has 16
 /// bytes: see page_battle.cc. ORAS only.
 constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0, 0, 0x003DA0A0, 0x003DA09C);
@@ -132,7 +132,7 @@ constexpr uptr kSimulateButtonPress =
     GAME_ADDRESS(0x006D7A74, 0x006D7A74, 0x00715C48, 0x00715C48);
 
 constexpr uptr kPlayerCheckPushEvent =
-    GAME_ADDRESS(0, 0, 0x0070B80C, 0x0070B80C);
+    GAME_ADDRESS(0x006C64C4, 0x006C64C4, 0x0070B80C, 0x0070B80C);
 constexpr uptr kPlayerCallSwimOnEvent =
     GAME_ADDRESS(0, 0, 0x0070B9E0, 0x0070B9E0);
 constexpr uptr kPlayerIsSwimOn = GAME_ADDRESS(0, 0, 0x00783008, 0x00783008);

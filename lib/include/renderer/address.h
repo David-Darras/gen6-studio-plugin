@@ -65,7 +65,7 @@ constexpr uptr kSceneDraw = GAME_ADDRESS(0x0037B54C, 0x0037B54C, 0x00392098, 0x0
 /// Draws a 3D scene for the two eyes at once, with a stereo camera (the top
 /// screen in 3D). It does not call kSceneDraw. Arguments: scene, graphics,
 /// stereo camera, a bool. ORAS only (overworld::WorldOverlay).
-constexpr uptr kSceneStereoDraw = GAME_ADDRESS(0, 0, 0x003896D4, 0x003896D4);
+constexpr uptr kSceneStereoDraw = GAME_ADDRESS(0x00372C98, 0x00372C98, 0x003896D4, 0x003896D4);
 /// Gives the view matrix and the projection matrix of a camera.
 constexpr uptr kCameraGetMatrices = GAME_ADDRESS(0x0049BEF4, 0x0049BEF4, 0x004CBDDC, 0x004CBDD4);
 constexpr uptr kStereoCameraUpdateMatrices =
@@ -184,28 +184,28 @@ constexpr uptr kH3dModelSetShaderSymbol =
 constexpr uptr kCameraGetFovY = GAME_ADDRESS(0x0049C4D0, 0x0049C4D0, 0x004CC3B8, 0x004CC3B0);
 constexpr uptr kCameraSetFovY = GAME_ADDRESS(0x0037DC00, 0x0037DC00, 0x00394770, 0x00394770);
 /// More functions of the 3D models. ORAS only.
-constexpr uptr kH3dModelSetVisible = GAME_ADDRESS(0, 0, 0x00396558, 0x00396558);
+constexpr uptr kH3dModelSetVisible = GAME_ADDRESS(0x0037FB88, 0x0037FB88, 0x00396558, 0x00396558);
 constexpr uptr kH3dModelSetMeshNodeVisible =
-    GAME_ADDRESS(0, 0, 0x00396CE8, 0x00396CE8);
+    GAME_ADDRESS(0x00380314, 0x00380314, 0x00396CE8, 0x00396CE8);
 constexpr uptr kH3dModelSetMaterialColorAmbient =
     GAME_ADDRESS(0, 0, 0x00397DFC, 0x00397DFC);
 constexpr uptr kH3dModelSetMaterialColorDiffuse =
-    GAME_ADDRESS(0, 0, 0x00397E6C, 0x00397E6C);
+    GAME_ADDRESS(0x00381480, 0x00381480, 0x00397E6C, 0x00397E6C);
 constexpr uptr kH3dModelSetCullingMode =
-    GAME_ADDRESS(0, 0, 0x00399814, 0x00399814);
+    GAME_ADDRESS(0x00382D6C, 0x00382D6C, 0x00399814, 0x00399814);
 constexpr uptr kH3dModelGetMeshNodeCount =
-    GAME_ADDRESS(0, 0, 0x004CD1C0, 0x004CD1B8);
+    GAME_ADDRESS(0x0049D2D4, 0x0049D2D4, 0x004CD1C0, 0x004CD1B8);
 constexpr uptr kH3dModelGetMeshNodeName =
-    GAME_ADDRESS(0, 0, 0x004CD0E0, 0x004CD0D8);
+    GAME_ADDRESS(0x0049D204, 0x0049D204, 0x004CD0E0, 0x004CD0D8);
 constexpr uptr kH3dModelIsMeshNodeVisible =
-    GAME_ADDRESS(0, 0, 0x004CD260, 0x004CD258);
+    GAME_ADDRESS(0x0049D364, 0x0049D364, 0x004CD260, 0x004CD258);
 constexpr uptr kH3dModelGetMaterialName =
     GAME_ADDRESS(0x0049D1C0, 0x0049D1C0, 0x004CD09C, 0x004CD094);
 /// The light set of a material (the set of lights that lights the material). ORAS only.
 constexpr uptr kH3dModelSetMaterialLightSet =
     GAME_ADDRESS(0x00381FE4, 0x00381FE4, 0x003989B0, 0x003989B0);
 constexpr uptr kH3dModelGetMaterialLightSet =
-    GAME_ADDRESS(0, 0, 0x004CD6D0, 0x004CD6C8);
+    GAME_ADDRESS(0x0049D7C8, 0x0049D7C8, 0x004CD6D0, 0x004CD6C8);
 /// Makes a directional light and a light set, and adds them to a scene.
 /// Arguments: heap allocator, device allocator, an array of two pointers for
 /// the light and the set, the scene, the calculation group, the light set
@@ -225,11 +225,11 @@ constexpr uptr kSceneRemoveNodeFromCalc =
     GAME_ADDRESS(0x00375764, 0x00375764, 0x0038C1E4, 0x0038C1E4);
 /// The setters of the texture coordinates of a material: the scale, the turn
 /// and the move of the UV. ORAS only.
-constexpr uptr kH3dModelSetUvScale = GAME_ADDRESS(0, 0, 0x003999AC, 0x003999AC);
+constexpr uptr kH3dModelSetUvScale = GAME_ADDRESS(0x00382F28, 0x00382F28, 0x003999AC, 0x003999AC);
 constexpr uptr kH3dModelSetUvRotate =
-    GAME_ADDRESS(0, 0, 0x00399AC8, 0x00399AC8);
+    GAME_ADDRESS(0x00382FEC, 0x00382FEC, 0x00399AC8, 0x00399AC8);
 constexpr uptr kH3dModelSetUvTranslate =
-    GAME_ADDRESS(0, 0, 0x00399D0C, 0x00399D0C);
+    GAME_ADDRESS(0x00383210, 0x00383210, 0x00399D0C, 0x00399D0C);
 /// The functions of the skeleton of a model: the number of bones and the name
 /// of a bone. ORAS only.
 constexpr uptr kH3dModelGetBonesCount =

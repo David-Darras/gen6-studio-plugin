@@ -728,7 +728,6 @@ void TallGrass::UpdateBattles() {
 }
 
 void TallGrass::StartBattle() {
-#ifdef GAME_ORAS
   if (!core::Module::Field().Real(address::kCallStaticEncounter)) return;
   // The Pokémon of the grass of this zone.
   PokeInfoOnAction places[12];
@@ -741,16 +740,14 @@ void TallGrass::StartBattle() {
   StartWildBattle(static_cast<SpeciesId>(place.species),
                   static_cast<u32>(place.form),
                   low + core::Utils::GetRandomValue(high - low + 1));
-#endif
 }
 
 bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
                                 ShinyRoll shiny, s32 background, s32 ground) {
-#ifdef GAME_ORAS
   auto& ctx = GetInstance();
   if (!core::Module::Field().Real(address::kCallStaticEncounter)) return false;
 
-  constexpr StaticEncounterId kLent = StaticEncounterId::kWurmple;
+  constexpr StaticEncounterId kLent = StaticEncounter::kLentRow;
   StaticEncounter& row = StaticEncounter::GetInstance(kLent);
   if (!ctx.has_saved_encounter_) {
     static_assert(sizeof(StaticEncounter) <= sizeof(ctx.saved_encounter_),
@@ -761,6 +758,7 @@ bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
   row.species = static_cast<decltype(row.species)>(species);
   row.form = static_cast<decltype(row.form)>(form);
   row.level = static_cast<u8>(level);
+  row.item = static_cast<decltype(row.item)>(0);
   row.is_shiny = shiny;
   row.gender = GenderRoll::kRandom;
   row.ability = AbilitySlot::kRandom;
@@ -783,9 +781,6 @@ bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
   randomizer.randomize_species = was_randomizing;
   RemoveModelsBeforeBattle();
   return true;
-#else
-  return false;
-#endif
 }
 
 void TallGrass::RemoveModelsBeforeBattle() {
@@ -861,14 +856,12 @@ void TallGrass::Update() {
                 ctx.frame_ - ctx.battle_start_frame_ > kBattleTimeoutFrames)) {
       ctx.is_battle_starting_ = false;
       ctx.is_battle_seen_ = false;
-#ifdef GAME_ORAS
       // The battle gives the row of the static encounters back.
       if (ctx.has_saved_encounter_) {
-        std::memcpy(&StaticEncounter::GetInstance(StaticEncounterId::kWurmple),
+        std::memcpy(&StaticEncounter::GetInstance(StaticEncounter::kLentRow),
                     ctx.saved_encounter_, sizeof(StaticEncounter));
         ctx.has_saved_encounter_ = false;
       }
-#endif
     }
   }
 

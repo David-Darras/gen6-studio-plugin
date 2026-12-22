@@ -199,12 +199,12 @@ void Battle::Initialize() {
                               address::kVtable);
   update_view_hook.Install(address::kUpdateView, UpdateViewHook,
                            address::kVtable);
-#ifdef GAME_ORAS
   model_hits_camera_hook.Install(address::kPokemonModelHitsCamera,
                                  ModelHitsCameraHook, address::kVtable);
   model_in_front_of_camera_hook.Install(address::kPokemonModelInFrontOfCamera,
                                         ModelInFrontOfCameraHook,
                                         address::kVtable);
+#ifdef GAME_ORAS
   pokemon_model_update_hook.Install(kPokemonModelUpdate, PokemonModelUpdateHook);
 #endif
   pokemon_model_settings_hook.Install(pokemon::address::kPokemonModelSettings,
@@ -272,12 +272,11 @@ void Battle::PatchLoad() {
   Ground::OnBattleStart();
   StatusReaction::PatchLoad();
   ForgetAlivePokemon();
-#ifdef GAME_ORAS
   {
     // The Run command. Each word has the instruction of the game when the setting is off.
     const auto& run = GetInstance();
     // Trainer: the branch goes to the test of the trapping abilities, not to the message.
-    ARM_BEQ(core::Module::Battle().Real(address::kRunTrainerBranch), run.escape_from_trainers ? 19 : 2);
+    ARM_BEQ(core::Module::Battle().Real(address::kRunTrainerBranch), run.escape_from_trainers ? GAME_CONSTANT(9, 19) : 2);
     // "cmp r0, r0": no trapping ability or move stops the player.
     if (run.always_escape_wild) {
       ARM_CMP_REG(core::Module::Battle().Real(address::kRunTrapCompare), 0, 0);
@@ -291,7 +290,6 @@ void Battle::PatchLoad() {
       ARM_CMP(core::Module::Battle().Real(address::kRunChanceCompare), 0, 0);
     }
   }
-#endif
 
   auto& feat = GetInstance();
   feat.modes = feat.next_modes;

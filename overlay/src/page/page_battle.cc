@@ -203,11 +203,9 @@ static void LoadBattleRulesPage(MainApplication& app, void* args) {
                       "Pokémon of the player grows for three turns.")
 #endif
      .Add("No Items", ctx.no_items)
-#ifdef GAME_ORAS
      .AddSection("Escape")
      .Add("Run From Trainers", ctx.escape_from_trainers)
      .Add("Always Run From Wild", ctx.always_escape_wild)
-#endif
      .AddSection("Nuzlocke")
      .Add("Level Cap For Each Badge", ctx.level_caps)
      .Add("One Catch For Each Map", ctx.one_catch_per_zone)

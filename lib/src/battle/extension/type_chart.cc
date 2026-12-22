@@ -109,8 +109,14 @@ u32 TypeMatchupHook(u32 attacking, u32 defending) {
   MakeChart();
   const TypeMultiplier* cell = FindCustomCell(attacking, defending);
   if (cell == nullptr) return kResultNormal;
+  // Without the address of the flag, the game itself tells: in an inverse
+  // battle, Normal has an effect on Ghost.
   const bool is_inverse =
-      *reinterpret_cast<volatile s8*>(address::kInverseBattleFlag) != 0;
+      address::kInverseBattleFlag != 0
+          ? *reinterpret_cast<volatile s8*>(address::kInverseBattleFlag) != 0
+          : type_matchup_hook(static_cast<u32>(pokemon::TypeId::kNormal),
+                              static_cast<u32>(pokemon::TypeId::kGhost)) !=
+                kResultNone;
   switch (*cell) {
     case TypeMultiplier::k0:
       return is_inverse ? kResultDouble : kResultNone;
@@ -125,11 +131,9 @@ u32 TypeMatchupHook(u32 attacking, u32 defending) {
 } // namespace
 
 void TypeChart::Initialize() {
-#ifdef GAME_ORAS
   MakeChart();
   type_matchup_hook.Install(address::kTypeMatchup, TypeMatchupHook,
                              address::kVtable);
-#endif
 }
 
 void TypeChart::PatchLoad() {
@@ -174,7 +178,6 @@ TypeMultiplier TypeChart::Get(TypeId attacking_type,
 }
 
 void TypeChart::SaveFile() {
-#ifdef GAME_ORAS
   if (randomizer::Randomizer::IsChangingTypeChart()) return;
   // The file: "TCHT", the version 1, the 32 types on a side, then 32 x 32 cells.
   constexpr u32 kSide = 32;
@@ -196,7 +199,6 @@ void TypeChart::SaveFile() {
     }
   }
   core::StudioWriter::Write("type/chart.bin", file, sizeof(file));
-#endif
 }
 
 void TypeChart::SetTable(const TypeMultiplier* table, u32 type_count) {

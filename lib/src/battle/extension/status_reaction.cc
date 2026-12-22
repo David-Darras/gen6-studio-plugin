@@ -42,7 +42,6 @@
 namespace battle {
 
 namespace {
-#ifdef GAME_ORAS
 constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/status/reaction.csv";
 constexpr const c16* kCustomPath = GEN6_STUDIO_FOLDER u"/status/custom.csv";
 
@@ -208,7 +207,7 @@ void ApplyMutationHook(Controller* controller, Mutation* mutation) {
 constexpr u32 kFirstStatValue = 8;
 constexpr u32 kLastStatValue = 12;
 // The function that gives the value of a stat without the stages.
-constexpr uptr kGetBaseValue = GAME_ADDRESS(0, 0, 0x0076D8BC, 0x0076D8BC);
+constexpr uptr kGetBaseValue = GAME_ADDRESS(0x0071D860, 0x0071D860, 0x0076D8BC, 0x0076D8BC);
 core::Hook<u32(uptr, u32)> get_value_hook;
 
 u32 GetValueHook(uptr pokemon, u32 value_id) {
@@ -326,11 +325,9 @@ void PatchWord(uptr address, u32 word, bool is_changed) {
   core::Write<u32>(address, word);
   has_patched_now = true;
 }
-#endif
 } // namespace
 
 void StatusReaction::Initialize() {
-#ifdef GAME_ORAS
   for (u32 i = 0; i < kSettingCount; i++) values[i] = kEntries[i].game;
   calc_status_damage_hook.Install(address::kCalcStatusDamage,
                                   CalcStatusDamageHook, address::kVtable);
@@ -340,11 +337,9 @@ void StatusReaction::Initialize() {
                               ApplyMutationHook, address::kVtable);
   get_value_hook.Install(address::kGetBattleStat, GetValueHook,
                          address::kVtable);
-#endif
 }
 
 void StatusReaction::PatchLoad() {
-#ifdef GAME_ORAS
   ReadFile();
   ReadCustomFile();
   has_patched_now = false;
@@ -373,7 +368,7 @@ void StatusReaction::PatchLoad() {
   // (maximum - minimum).
   if (IsChanged(kSleepMinTurns) || IsChanged(kSleepMaxTurns)) {
     const u32 range = values[kSleepMaxTurns] - values[kSleepMinTurns] + 1;
-    PatchWord(address::kSleepTurnsRange, core::arm::Mov(1, range), true);
+    PatchWord(core::Module::Battle().Real(address::kSleepTurnsRange), core::arm::Mov(1, range), true);
     PatchWord(core::Module::Battle().Real(address::kSleepTurnsMinimum),
               core::arm::Add(0, 0, values[kSleepMinTurns]), true);
     PatchWord(core::Module::Battle().Real(address::kYawnSleepTurnsRange), core::arm::Mov(1, range), true);
@@ -388,7 +383,6 @@ void StatusReaction::PatchLoad() {
               core::arm::Add(0, 0, values[kConfusionMinTurns]), true);
   }
   if (has_patched_now) was_patched = true;
-#endif
 }
 
 } // namespace battle

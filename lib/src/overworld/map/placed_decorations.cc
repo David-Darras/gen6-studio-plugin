@@ -56,7 +56,7 @@ constexpr u32 kTallGrassGroundBits = 0x20u << 24;
 constexpr u32 kTileBackgroundShift = 17;
 constexpr u32 kTileBackgroundMask = 0x7Fu << kTileBackgroundShift;
 
-constexpr StaticEncounterId kBorrowedEncounter = StaticEncounterId::kWurmple;
+constexpr StaticEncounterId kBorrowedEncounter = StaticEncounter::kLentRow;
 constexpr u32 kTallGrassPokemonLevel = 100;
 constexpr battle::BackgroundId kTallGrassBackground =
     battle::BackgroundId::kShore;

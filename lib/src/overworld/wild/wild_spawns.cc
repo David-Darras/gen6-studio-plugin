@@ -46,7 +46,6 @@
 
 namespace overworld {
 namespace {
-#ifdef GAME_ORAS
 constexpr f32 kPi = 3.14159265f;
 
 s32 Abs(s32 value) { return value < 0 ? -value : value; }
@@ -88,14 +87,8 @@ s32 ReadBattleResult() {
   if (function == nullptr) return -1;
   return script::NativeTable::Call(function, nullptr);
 }
-#endif
 } // namespace
 
-#ifndef GAME_ORAS
-void WildSpawns::Update() {}
-void WildSpawns::RemoveModelsBeforeBattle() {}
-bool WildSpawns::TakeBattleNature(Nature*) { return false; }
-#else
 
 void WildSpawns::DropModels() {
   auto& ctx = GetInstance();
@@ -661,6 +654,5 @@ void WildSpawns::Update() {
     }
   }
 }
-#endif
 
 } // namespace overworld

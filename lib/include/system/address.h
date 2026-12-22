@@ -158,11 +158,11 @@ constexpr uptr kSoundManager = GAME_ADDRESS(0x005B20E8, 0x005B20E8, 0x005F4F88, 
 /// Writes the volume of a group of sounds (a player of the sound system).
 /// Parameters: the sound system, the id of the group, the volume.
 constexpr uptr kSoundSetPlayerVolume =
-    GAME_ADDRESS(0, 0, 0x0011BFA0, 0x0011BFA0);
+    GAME_ADDRESS(0x0011BBF8, 0x0011BBF8, 0x0011BFA0, 0x0011BFA0);
 /// Reads the volume of a group of sounds. Parameters: the sound system, the
 /// id of the group.
 constexpr uptr kSoundGetPlayerVolume =
-    GAME_ADDRESS(0, 0, 0x004CF120, 0x004CF118);
+    GAME_ADDRESS(0x0049F1B8, 0x0049F1B8, 0x004CF120, 0x004CF118);
 /// Gives the id that the sound system uses for a sound id of the game (a
 /// group of sounds has one). Parameter: the sound id.
 constexpr uptr kSoundGetItemId = GAME_ADDRESS(0x00115618, 0x00115618, 0x00115904, 0x00115904);
