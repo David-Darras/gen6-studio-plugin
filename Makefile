@@ -45,10 +45,12 @@ endif
 
 PLUGIN_VERSION  := 8.0.0
 PLUGIN_CREATOR  := ZettaD
-PLUGIN_NAME     := Gen6
-ifneq ($(filter X Y,$(GAME)),)
-PLUGIN_NAME     := Kujira
-endif
+# The name that the plugin shows, one for each game.
+PLUGIN_NAME_X   := Kujira-1
+PLUGIN_NAME_Y   := Kujira-2
+PLUGIN_NAME_OR  := Sango-1
+PLUGIN_NAME_AS  := Sango-2
+PLUGIN_NAME     := $(PLUGIN_NAME_$(GAME))
 
 # The links of the packs that the release README and notes show. Set them
 # in config.mk.
@@ -357,7 +359,8 @@ $(basename $(OUTPUT)).elf : $(OFILES)
 #---------------------------------------------------------------------------------
 %.3gx: %.elf
 	@echo creating $(notdir $@)
-	@3gxtool -s $^ $(TOPDIR)/$(PSF) $@
+	@sed -e 's/^Title:.*/Title: $(PLUGIN_NAME) Plugin/' -e 's/Gen6 Plugin/$(PLUGIN_NAME) Plugin/' $(TOPDIR)/$(PSF) > game.plgInfo
+	@3gxtool -s $^ game.plgInfo $@
 
 -include $(DEPENDS)
 

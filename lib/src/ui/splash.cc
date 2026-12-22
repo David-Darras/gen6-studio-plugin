@@ -91,7 +91,7 @@ void Splash::DrawTop() {
       y += 15;
     }
   } else {
-    // The name in Japanese, small, above the name of the plugin: Gen6 (ORAS)
+    // The name in Japanese, small, above the name of the plugin: Sango (ORAS)
     // or Kujira (XY).
 #ifdef GAME_XY
     static const c16 kJapaneseName[] = {0x300E, 0x304F, 0x3058, 0x3089, 0x300F, 0};
