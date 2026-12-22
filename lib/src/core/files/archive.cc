@@ -365,7 +365,11 @@ static OverrideEntry studio_amie_cake_entries[4];
 static OverrideEntry studio_amie_puff_entries[32];
 static OverrideEntry studio_amie_background_entries[256];
 static OverrideEntry studio_weather_entries[16];
+#ifdef GAME_XY
+#include "core/data/layout_pool_xy.inc"
+#else
 #include "core/data/layout_pool.inc"
+#endif
 static OverrideEntry layout_entries[kLayoutPoolSize];
 static OverrideSet override_sets[] = {
     {ArchiveId::kPokemonModel, GEN6_STUDIO_FOLDER u"/species/model/index.bin",
@@ -688,7 +692,11 @@ static OverrideSet override_sets[] = {
      GEN6_STUDIO_FOLDER u"/contest/%d.bin", kContestToken, true,
      nullptr, kMaxContestFiles, 0, false},
     // The layouts of the menus: one set for each archive that has some.
+#ifdef GAME_XY
+#include "core/data/layout_sets_xy.inc"
+#else
 #include "core/data/layout_sets.inc"
+#endif
 };
 
 static u32 OverrideSize(OverrideSet& set, u32 file_id);
