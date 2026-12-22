@@ -144,7 +144,6 @@ u32 MeasureFile(const c16* path) {
 } // namespace
 
 u32 EggDesign::FindHatchFile(const c16*& path) {
-#ifdef GAME_ORAS
   if (!is_hatch_found) {
     is_hatch_found = true;
     hatch_size = 0;
@@ -161,10 +160,6 @@ u32 EggDesign::FindHatchFile(const c16*& path) {
   }
   if (hatch_size != 0) path = hatch_path;
   return hatch_size;
-#else
-  (void)path;
-  return 0;
-#endif
 }
 
 void EggDesign::PatchModelRequest(PokeInfo* info) {
