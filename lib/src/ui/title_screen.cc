@@ -41,10 +41,17 @@ constexpr uptr kOffsetMenuCancel = 0x1E;
 constexpr uptr kOffsetSaveManager = 0x1C; ///< In the manager.
 constexpr u32 kStateOpenMenu = 2;
 constexpr u32 kStateMenuResult = 3;
+#ifdef GAME_XY
+/// strb r1, [r4, #66]: the instruction of the game, with r1 = 1.
+constexpr u32 kStoreBackFlag = core::arm::Strb(1, 4, 66);
+/// A nop: the flag stays 0, as the event was made.
+constexpr u32 kStoreZeroBackFlag = core::arm::kNop;
+#else
 /// strb r8, [r4, #78]: r8 is 0 here, so the event does not go back.
 constexpr u32 kStoreZeroBackFlag = core::arm::Strb(8, 4, 78);
 /// strb r9, [r4, #78]: the instruction of the game.
 constexpr u32 kStoreBackFlag = core::arm::Strb(9, 4, 78);
+#endif
 
 // The game opens the title menu in the state 2 and reads its choice in the
 // state 3. With a save, the choice is made here: Continue.

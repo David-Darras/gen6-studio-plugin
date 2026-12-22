@@ -147,11 +147,12 @@ constexpr uptr kSoundPlayBackgroundMusic =
 constexpr uptr kSoundStartBattleMusic =
     GAME_ADDRESS(0x00425238, 0x00425238, 0x0044D568, 0x0044D560);
 /// Ends the music of a battle: fades it out and gives the music of the
-/// overworld back (ORAS only). Parameter: the music to play next, or -1.
+/// overworld back. Parameter: the music to play next, or -1.
 constexpr uptr kSoundEndBattleMusic =
-    GAME_ADDRESS(0, 0, 0x0044E368, 0x0044E360);
-/// Fades the music in (ORAS only). Parameter: the fade frames.
-constexpr uptr kSoundFadeInMusic = GAME_ADDRESS(0, 0, 0x0044D364, 0x0044D35C);
+    GAME_ADDRESS(0x00425EC8, 0x00425EC8, 0x0044E368, 0x0044E360);
+/// Fades the music in. Parameter: the fade frames.
+constexpr uptr kSoundFadeInMusic =
+    GAME_ADDRESS(0x00425028, 0x00425028, 0x0044D364, 0x0044D35C);
 /// The sound manager of the game: the pointer at +4 leads to the music
 /// player, which keeps the id of the playing music at +0x20 (ORAS only).
 constexpr uptr kSoundManager = GAME_ADDRESS(0x005B20E8, 0x005B20E8, 0x005F4F88, 0x005F4F88);

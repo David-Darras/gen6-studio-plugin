@@ -131,9 +131,9 @@ constexpr uptr kCheckEggHatching =
     GAME_ADDRESS(0x006D7BAC, 0x006D7BAC, 0x00715D8C, 0x00715D8C);
 constexpr uptr kDayCareUpdate = GAME_ADDRESS(0, 0, 0x007111F8, 0x007111F8);
 /// The training friendship of a Pokémon (the steps that an egg has left before it hatches). The check of the eggs reads it: an egg
-/// hatches when it is 0. XY: not found yet.
+/// hatches when it is 0.
 constexpr uptr kGetTrainingFriendship =
-    GAME_ADDRESS(0, 0, 0x004D2254, 0x004D224C);
+    GAME_ADDRESS(0x004A22C8, 0x004A22C8, 0x004D2254, 0x004D224C);
 /// True for an egg (the second parameter 0: only a legal egg). XY: not found yet.
 constexpr uptr kIsEgg = GAME_ADDRESS(0x004A30DC, 0x004A30DC, 0x004D302C, 0x004D3024);
 constexpr uptr kEggGeneration = GAME_ADDRESS(0, 0, 0x00711364, 0x00711364);

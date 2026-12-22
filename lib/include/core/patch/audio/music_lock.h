@@ -65,9 +65,7 @@ public:
 private:
   static void ChangeMusicHook(u32 id, u32 fade_out, u32 fade_in, u32 flag);
   static void StartBattleMusicHook(uptr sound, u32 id, u8 fade);
-#ifdef GAME_ORAS
   static void EndBattleMusicHook(u32 next_music);
-#endif
 
   u32 kept_ = 0; ///< The music that the lock keeps.
   u32 last_played_ = 0; ///< The last music that a change asked for.
