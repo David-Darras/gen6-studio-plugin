@@ -162,9 +162,9 @@ void InitializeEngine() {
   script::StudioEvents::Initialize();
   overworld::AutoSurf::Initialize();
   overworld::PlacedDecorations::Initialize();
+  overworld::HealerFollower::Initialize();
 #ifdef GAME_ORAS
   overworld::WhosThatPokemon::Initialize();
-  overworld::HealerFollower::Initialize();
   overworld::PlayerShow::Initialize();
   overworld::GameApps::Initialize();
 #endif
@@ -265,6 +265,7 @@ void UpdateFrame() {
   overworld::WildSpawns::Update();
   battle::XyBackground::Update();
   battle::ItemExtension::Update();
+#endif
   overworld::HealerFollower::Update();
   UpdateFollowingPokemon();
   overworld::PokemonFlight::Update();
@@ -272,7 +273,6 @@ void UpdateFrame() {
   if (core::ProcessManager::IsOverworldActive()) {
     pokemon::ModelLoader::UpdateMotions();
   }
-#endif
 #ifndef GAME_XY
   overworld::MapGraft::Update();
   overworld::TileEditor::Update();

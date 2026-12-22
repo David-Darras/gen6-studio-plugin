@@ -94,12 +94,12 @@ struct H3dModel {
     return core::GameFunction<s32(H3dModel*, s32)>::Call(
         address::kH3dModelGetMaterialLightSet, this, mat);
   }
+#endif
 
   INLINE void SetLightSet(s32 mat, s32 light_set) {
     core::GameFunction<void(H3dModel*, s32, s32)>::Call(
         address::kH3dModelSetMaterialLightSet, this, mat, light_set);
   }
-#endif
 
   INLINE void SetCombineRgb(s32 mat, s32 step, s32 combine) {
     return core::GameFunction<void(H3dModel*, s32, s32, s32)>::Call(

@@ -9,8 +9,8 @@
 # Use forward slashes (/) in the paths, also on Windows.
 #---------------------------------------------------------------------------------
 
-# The game to build for: ORAS (Alpha Sapphire v1.4), OR (Omega Ruby v1.4) or XY (X v1.5, experimental).
-# GAME := ORAS
+# The game to build for: X (v1.5), Y (v1.5), OR (Omega Ruby v1.4) or AS (Alpha Sapphire v1.4).
+# GAME := AS
 
 # The SD card folder of your emulator.
 #   Azahar on Windows: C:/Users/<you>/AppData/Roaming/Azahar/sdmc
@@ -20,7 +20,7 @@ SDMC := C:/Users/<you>/AppData/Roaming/Azahar/sdmc
 # The emulator program. Keep the quotes if the path has spaces.
 EMULATOR := "C:/Program Files/Azahar/azahar.exe"
 
-# Your dump of the game (.3ds, .cci or .cia), one line for each game.
+# Your dump of the game (.3ds, .cci or .cia), one line for each game. XY_GAME_PATH is X, ORAS_GAME_PATH is Alpha Sapphire.
 ORAS_GAME_PATH := "C:/Games/3DS/alpha_sapphire.3ds"
 OR_GAME_PATH   := "C:/Games/3DS/omega_ruby.3ds"
 XY_GAME_PATH   := "C:/Games/3DS/pokemon_x.3ds"

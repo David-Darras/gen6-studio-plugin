@@ -48,7 +48,9 @@ void HealerFollower::Initialize() {
 
 void HealerFollower::AddCharacter() {
   auto& ctx = GetInstance();
-  if (ctx.model == ModelId::kNone) ctx.model = ModelId::kMomOras;
+  if (ctx.model == ModelId::kNone) {
+    ctx.model = GAME_CONSTANT(ModelId::kPcClerk, ModelId::kPcLady);
+  }
 
   MapCharacterRequest request = Character(ctx.model)
                                     .WithFacing(Facing::kDown)

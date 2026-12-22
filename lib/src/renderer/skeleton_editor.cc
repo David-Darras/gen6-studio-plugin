@@ -496,8 +496,9 @@ void SkeletonEditor::ClearSeatPose() {
 }
 
 void SkeletonEditor::Initialize() {
-#ifdef GAME_ORAS
+  // The hook also plays the animations of the Pokémon models of the overworld.
   mesh_draw_hook.Install(address::kMeshDrawCommand, MeshDrawHook);
+#ifdef GAME_ORAS
   Load();
 #endif
 }
@@ -519,7 +520,6 @@ void SkeletonEditor::MeshDrawHook(void* mesh, void* helper, void* state,
 
 f32* SkeletonEditor::GetWorldMatrices(const H3dModel* model, u32* count,
                                       const u16** parents) {
-#ifdef GAME_ORAS
   const u32 bones = GetBoneCount(model);
   if (bones == 0) return nullptr;
   const uptr base = reinterpret_cast<uptr>(model);
@@ -535,29 +535,17 @@ f32* SkeletonEditor::GetWorldMatrices(const H3dModel* model, u32* count,
   *count = bones;
   *parents = reinterpret_cast<const u16*>(parents_address);
   return reinterpret_cast<f32*>(worlds_address);
-#else
-  (void)model;
-  (void)count;
-  (void)parents;
-  return nullptr;
-#endif
 }
 
 u32 SkeletonEditor::GetBoneCount(const H3dModel* model) {
-#ifdef GAME_ORAS
   const s32 count = core::GameFunction<s32(const H3dModel*)>::Call(
       address::kH3dModelGetBonesCount, model);
   return count > 0 && count <= static_cast<s32>(kMaxBones)
              ? static_cast<u32>(count)
              : 0;
-#else
-  (void)model;
-  return 0;
-#endif
 }
 
 const c8* SkeletonEditor::GetBoneName(const H3dModel* model, u32 bone) {
-#ifdef GAME_ORAS
   if (bone >= GetBoneCount(model)) return "";
   const c8* name = core::GameFunction<const c8*(const H3dModel*, s32)>::Call(
       address::kH3dModelGetBonesName, model, bone);
@@ -565,10 +553,6 @@ const c8* SkeletonEditor::GetBoneName(const H3dModel* model, u32 bone) {
       sys::Graphics::IsDataAddress(reinterpret_cast<uptr>(name))) {
     return name;
   }
-#else
-  (void)model;
-  (void)bone;
-#endif
   return "";
 }
 

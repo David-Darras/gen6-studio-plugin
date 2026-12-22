@@ -283,12 +283,12 @@ constexpr uptr kUtilsFromBallIdToItemId =
 /// makes for each Pokémon model. The functions are: set up the motion with its
 /// data, the model and the heap; move the motion forward one frame; copy the
 /// bones of the motion to a model; make a block of memory in a game heap.
-constexpr uptr kMotionVtable = GAME_ADDRESS(0, 0, 0x005DED60, 0x005DED60);
+constexpr uptr kMotionVtable = GAME_ADDRESS(0x0059C39C, 0x0059C39C, 0x005DED60, 0x005DED60);
 constexpr uptr kMotionInitialize = GAME_ADDRESS(0x003A9E84, 0x003A9E84, 0x003C0CB4, 0x003C0CB4);
-constexpr uptr kMotionUpdate = GAME_ADDRESS(0, 0, 0x003BFCBC, 0x003BFCBC);
-constexpr uptr kMotionApplyToModel = GAME_ADDRESS(0, 0, 0x003BED24, 0x003BED24);
-constexpr uptr kMotionIsAvailable = GAME_ADDRESS(0, 0, 0x003ADDB0, 0x003ADDB0);
-constexpr uptr kHeapNew = GAME_ADDRESS(0, 0, 0x001235A8, 0x001235A8);
+constexpr uptr kMotionUpdate = GAME_ADDRESS(0x003A8E18, 0x003A8E18, 0x003BFCBC, 0x003BFCBC);
+constexpr uptr kMotionApplyToModel = GAME_ADDRESS(0x003A7F50, 0x003A7F50, 0x003BED24, 0x003BED24);
+constexpr uptr kMotionIsAvailable = GAME_ADDRESS(0x00396D08, 0x00396D08, 0x003ADDB0, 0x003ADDB0);
+constexpr uptr kHeapNew = GAME_ADDRESS(0x00122C60, 0x00122C60, 0x001235A8, 0x001235A8);
 /// Plays the cry of a Pokémon. Arguments: the voice (0), the species, the form,
 /// the kind of cry (0), and true for a cry in 3D. ORAS only.
 constexpr uptr kPlayCry = GAME_ADDRESS(0x00427988, 0x00427988, 0x004500C8, 0x004500C0);

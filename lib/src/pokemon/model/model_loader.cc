@@ -284,11 +284,9 @@ void ModelLoader::Untrack(LoadedModel* entry) {
 }
 
 void ModelLoader::DestroyMotion(LoadedModel* entry) {
-#ifdef GAME_ORAS
   if (entry->motion != nullptr) ModelMotion::Destroy(entry->motion);
   if (entry->amie_motion != nullptr) ModelMotion::Destroy(entry->amie_motion);
   entry->amie_motion = nullptr;
-#endif
   entry->motion = nullptr;
 }
 
@@ -333,7 +331,6 @@ void ModelLoader::UpdatePokemonLight() {
 }
 
 void ModelLoader::ReleaseLight(void* scene) {
-#ifdef GAME_ORAS
   if (scene == nullptr || g_light_scene != scene) return;
   auto& context = GetInstance();
   for (u32 i = 0; i < context.loaded_count_; ++i) {
@@ -346,9 +343,6 @@ void ModelLoader::ReleaseLight(void* scene) {
   core::GameFunction<void(void*, void*)>::Call(
       renderer::address::kSceneRemoveNodeFromCalc, scene, g_light_and_set[0]);
   g_light_scene = nullptr;
-#else
-  (void)scene;
-#endif
 }
 
 void ModelLoader::ReleasePacks(LoadedModel* entry) {
@@ -566,7 +560,6 @@ bool ModelLoader::BuildModel(LoadedModel* out, const Vec3& position) {
 }
 
 void ModelLoader::AttachMotion(LoadedModel* out, u32 pack_top) {
-#ifdef GAME_ORAS
   out->motion_pack = ReadFile(ArchiveId::kPokemonModel,
                               pack_top + POKEMON_FILE_SECTION_BATTLE_ANIMATION,
                               true);
@@ -597,10 +590,6 @@ void ModelLoader::AttachMotion(LoadedModel* out, u32 pack_top) {
   }
   out->next_action_frames =
       kQuietFramesMin + core::Utils::GetRandomValue(kQuietFramesRandom);
-#else
-  (void)out;
-  (void)pack_top;
-#endif
 }
 
 void* ModelLoader::ActiveMotion(const LoadedModel& entry) {
@@ -610,18 +599,13 @@ void* ModelLoader::ActiveMotion(const LoadedModel& entry) {
 
 
 void ModelLoader::BackToIdle(LoadedModel* entry) {
-#ifdef GAME_ORAS
   entry->is_amie = false;
   entry->is_one_shot = false;
   ModelMotion::Play(entry->motion, 0);
   ModelMotion::SetLoop(entry->motion, true);
-#else
-  (void)entry;
-#endif
 }
 
 bool ModelLoader::StartAction(LoadedModel* entry, u32 kind) {
-#ifdef GAME_ORAS
   const bool use_amie = entry->amie_motion != nullptr &&
                         (kind == 1 || (kind == 2 && core::Utils::GetRandomValue(2) == 0));
   void* motion = use_amie ? entry->amie_motion : entry->motion;
@@ -637,21 +621,17 @@ bool ModelLoader::StartAction(LoadedModel* entry, u32 kind) {
     entry->is_one_shot = true;
     return true;
   }
-#else
-  (void)entry;
-  (void)kind;
-#endif
   return false;
 }
 
 void ModelLoader::Act(LoadedModel* entry, bool use_amie) {
-#ifdef GAME_ORAS
   if (entry == nullptr || entry->motion == nullptr) return;
   StartAction(entry, use_amie ? 1 : 0);
   entry->quiet_frames = 0;
   core::GameFunction<void(u32, u32, u32, u32, bool)>::Call(
       address::kPlayCry, 0,
       static_cast<u32>(entry->species), static_cast<u32>(entry->form), 0, false);
+#ifdef GAME_ORAS
   // The cry is quiet in the overworld: raise the volume of the voice 0.
   if (READ32(address::kVoiceManager + 12) > 0) {
     u8* voice = reinterpret_cast<u8*>(READ32(address::kVoicePlayers));
@@ -661,14 +641,10 @@ void ModelLoader::Act(LoadedModel* entry, bool use_amie) {
       *reinterpret_cast<u32*>(voice + 0x1C) |= 1;
     }
   }
-#else
-  (void)entry;
-  (void)use_amie;
 #endif
 }
 
 void ModelLoader::UpdateMotions() {
-#ifdef GAME_ORAS
   auto& context = GetInstance();
   static u32 frame = 0;
   UpdatePokemonLight();
@@ -699,11 +675,9 @@ void ModelLoader::UpdateMotions() {
                          entry->model->rotation, entry->model->scale);
     ModelMotion::Advance(active);
   }
-#endif
 }
 
 void ModelLoader::ApplyMotion(const void* model) {
-#ifdef GAME_ORAS
   auto& context = GetInstance();
   for (u32 i = 0; i < context.loaded_count_; ++i) {
     LoadedModel* entry = context.loaded_[i];
@@ -713,14 +687,10 @@ void ModelLoader::ApplyMotion(const void* model) {
       return;
     }
   }
-#else
-  (void)model;
-#endif
 }
 
 void ModelLoader::ApplyPokemonLight(renderer::H3dShaderModel* model,
                                     void* scene) {
-#ifdef GAME_ORAS
   // The shaders of the Pokémon read a light set of their own. The game makes
   // one light for them, and a Pokémon of the overworld uses the set 15.
   // The light belongs to a scene: a new scene needs a new light.
@@ -735,10 +705,6 @@ void ModelLoader::ApplyPokemonLight(renderer::H3dShaderModel* model,
   for (s32 mat = 0; mat < material_count; ++mat) {
     own->SetLightSet(mat, kPokemonLightSet);
   }
-#else
-  (void)model;
-  (void)scene;
-#endif
 }
 
 void ModelLoader::Track(LoadedModel* entry) {

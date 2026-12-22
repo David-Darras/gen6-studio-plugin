@@ -32,23 +32,23 @@ namespace pokemon {
  *
  * The motion data is the first resource of the pack section 5 of the
  * Pokémon (the battle animations). Motion 0 of the data is the idle loop.
- * ORAS only.
  */
 struct ModelMotion {
-  static constexpr u32 kSize = 0x1A8;
+  // The object of X and Y is 4 bytes longer: every field after the offset 0x40
+  // is 4 bytes further.
+  static constexpr u32 kSize = GAME_CONSTANT(0x1AC, 0x1A8);
   /// The number of the first motion of the data.
   static constexpr s32 kFirstMotion = 2;
-  static constexpr u32 kAttributeOffset = 0x140;
-  static constexpr u32 kScaleFlagsOffset = 0x14B;
-  static constexpr u32 kRootPositionOffset = 0x150;
-  static constexpr u32 kRootRotationOffset = 0x15C;
-  static constexpr u32 kRootScaleOffset = 0x168;
-  static constexpr u32 kLastScaleOffset = 0x19C;
+  static constexpr u32 kAttributeOffset = GAME_CONSTANT(0x144, 0x140);
+  static constexpr u32 kScaleFlagsOffset = GAME_CONSTANT(0x14F, 0x14B);
+  static constexpr u32 kRootPositionOffset = GAME_CONSTANT(0x154, 0x150);
+  static constexpr u32 kRootRotationOffset = GAME_CONSTANT(0x160, 0x15C);
+  static constexpr u32 kRootScaleOffset = GAME_CONSTANT(0x16C, 0x168);
+  static constexpr u32 kLastScaleOffset = GAME_CONSTANT(0x1A0, 0x19C);
   /// Attribute bits: no leg correction, loop.
   static constexpr u32 kNoCorrection = 0x10;
   static constexpr u32 kLoop = 0x20;
 
-#ifdef GAME_ORAS
   /// Makes a motion for a model. Returns null when the data or the model
   /// are not valid. @a heap_base is the heap of the game for the object.
   static void* Create(void* heap_base, void* motion_data, void* model) {
@@ -133,7 +133,6 @@ struct ModelMotion {
     uptr* vtable = *(uptr**)motion;
     core::GameFunction<void(void*)>::Call(vtable[1], motion);
   }
-#endif
 };
 
 } // namespace pokemon

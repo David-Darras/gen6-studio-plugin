@@ -26,6 +26,9 @@
  */
 
 #include "pokemon/patch/model/following_model.h"
+#include "overworld/patch/player/healer_follower.h"
+#include "overworld/patch/player/player_cheats.h"
+#include "overworld/patch/player/pokemon_flight.h"
 #include "core/game.h"
 #include "studio/features.h"
 
@@ -77,12 +80,9 @@
 #include "net/remote_avatars.h"
 #include "overworld/patch/player/field_move.h"
 #include "overworld/patch/wild/gift_pokemon.h"
-#include "overworld/patch/player/healer_follower.h"
 #include "overworld/patch/map/map_character.h"
 #include "overworld/patch/map/map_graft.h"
-#include "overworld/patch/player/player_cheats.h"
 #include "studio/map.h"
-#include "overworld/patch/player/pokemon_flight.h"
 #include "overworld/patch/player/run_animation.h"
 #include "overworld/patch/wild/static_randomizer.h"
 #include "overworld/patch/wild/tall_grass.h"
@@ -411,22 +411,7 @@ const Setting kSettings[] = {
     GEN6_FEATURE("system.tile_info", ui::TileInfo::GetInstance().is_enabled),
     GEN6_FEATURE("system.change_message",
                   StudioFiles::GetInstance().show_change_message),
-#ifdef GAME_ORAS
-    GEN6_FEATURE("overworld.run_animation",
-                  overworld::RunAnimation::GetInstance().enabled),
-    GEN6_FEATURE("overworld.no_collision",
-                  overworld::PlayerCheats::GetInstance().no_collision),
-    GEN6_FEATURE("overworld.walk_frames",
-                  overworld::PlayerCheats::GetInstance().walk_frames),
-    GEN6_FEATURE("overworld.run_frames",
-                  overworld::PlayerCheats::GetInstance().run_frames),
-    GEN6_FEATURE("overworld.other_players",
-                  net::RemoteAvatars::GetInstance().is_enabled),
     GEN6_FEATURE("overworld.following_pokemon", FollowingPokemonSwitch()),
-    GEN6_FEATURE("overworld.nurse_follower",
-                  overworld::HealerFollower::GetInstance().is_enabled),
-    GEN6_FEATURE("overworld.nurse_model",
-                  overworld::HealerFollower::GetInstance().model),
     GEN6_FEATURE("flight.enabled",
                   overworld::PokemonFlight::GetInstance().is_enabled),
     GEN6_FEATURE("flight.species",
@@ -451,6 +436,21 @@ const Setting kSettings[] = {
                   overworld::PokemonFlight::GetInstance().ride_spread),
     GEN6_FEATURE("ride.back",
                   overworld::PokemonFlight::GetInstance().ride_back),
+    GEN6_FEATURE("overworld.nurse_follower",
+                  overworld::HealerFollower::GetInstance().is_enabled),
+    GEN6_FEATURE("overworld.nurse_model",
+                  overworld::HealerFollower::GetInstance().model),
+    GEN6_FEATURE("overworld.no_collision",
+                  overworld::PlayerCheats::GetInstance().no_collision),
+    GEN6_FEATURE("overworld.walk_frames",
+                  overworld::PlayerCheats::GetInstance().walk_frames),
+    GEN6_FEATURE("overworld.run_frames",
+                  overworld::PlayerCheats::GetInstance().run_frames),
+#ifdef GAME_ORAS
+    GEN6_FEATURE("overworld.run_animation",
+                  overworld::RunAnimation::GetInstance().enabled),
+    GEN6_FEATURE("overworld.other_players",
+                  net::RemoteAvatars::GetInstance().is_enabled),
     GEN6_FEATURE("grass.everywhere",
                   overworld::TallGrass::GetInstance().everywhere),
     GEN6_FEATURE("grass.enabled",
@@ -759,10 +759,10 @@ void StudioFeatures::Apply() {
   static CheatOriginal swarm;
   ApplyCheatCode(line("overworld.noclip"), CheatCodeId::kNoclip, noclip);
   ApplyCheatCode(line("overworld.swarm"), CheatCodeId::kSwarmMod, swarm);
-#ifdef GAME_ORAS
-  pokemon::ItemCustomizer::UpdateLimitPatch();
   // As the menu does after a change: a feature that is off stops what it did.
   overworld::PokemonFlight::Apply(nullptr);
+#ifdef GAME_ORAS
+  pokemon::ItemCustomizer::UpdateLimitPatch();
   ui::AppStatus::Apply(nullptr);
   // The short intro changes choreography files: they are built again.
   battle::MoveChoreographies::Invalidate();

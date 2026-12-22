@@ -34,9 +34,12 @@
 #include "ui/page/pages.h"
 
 namespace ui {
-#ifdef GAME_ORAS
 namespace {
 const c8* kStepFrames[] = {"1", "2", "3", "4", "5", "6", "7", "8", "12"};
+} // namespace
+
+#ifdef GAME_ORAS
+namespace {
 
 using overworld::ActionCommand;
 using overworld::PlayerEffect;
@@ -114,13 +117,11 @@ void LoadPlayerPage(MainApplication& app, void* args) {
      .Add("Noclip", CheatCodeId::kNoclip)
      .WithDescription("Fly through walls. D-pad moves, R up, L down, "
                       "L + R let go: back to the ground.")
-#ifdef GAME_ORAS
      .Add("No Collision", cheats.no_collision)
      .Add("Walk Frames Per Tile", cheats.walk_frames)
      .WithArray(kStepFrames, SIZE(kStepFrames))
      .Add("Run Frames Per Tile", cheats.run_frames)
      .WithArray(kStepFrames, SIZE(kStepFrames))
-#endif
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
      .WithDescription("Surf starts when you walk into water.");
 

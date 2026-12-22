@@ -80,7 +80,6 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
 #endif
 }
 
-#ifdef GAME_ORAS
 // The switch of the Pokemon that follows: it turns the flight and the ride off.
 static void ApplyFollower(void* arg) {
   if (FollowingPokemonSwitch()) {
@@ -91,30 +90,26 @@ static void ApplyFollower(void* arg) {
   }
   ApplyFollowingPokemon(arg);
 }
-#endif
 
 // The folder of the characters and the Pokemon that follow the player.
 static void LoadFollowersPage(MainApplication& app, void* args) {
   auto& swarm = overworld::PlayerCheats::GetInstance();
-#ifdef GAME_ORAS
   app.OnChange(ApplyFollower);
   app.Add("Following Pokémon", FollowingPokemonSwitch())
      .WithDescription("Your first Pokémon walks behind you. Off when "
-         "Flight or Ride is on.")
-     .AddSection("Healer Follower")
+         "Flight or Ride is on.");
+  app.AddSection("Healer Follower")
      .Add("Is Enabled",
           overworld::HealerFollower::GetInstance().is_enabled)
      .WithDescription("A character follows you and heals the team.")
      .Add("Character", overworld::HealerFollower::GetInstance().model)
      .WithArray(kModelNames, SIZE(kModelNames));
-#endif
   app.AddSection("Swarm")
       .Add("Mod", CheatCodeId::kSwarmMod)
      .Add("Radius", swarm.radius)
      .Add("Rotation Speed", swarm.theta_speed);
 }
 
-#ifdef GAME_ORAS
 // The folder of the flight on a Pokemon.
 static void LoadFlightPage(MainApplication& app, void* args) {
   app.OnChange(overworld::PokemonFlight::ApplyFlight)
@@ -154,7 +149,6 @@ static void LoadRidePage(MainApplication& app, void* args) {
      .Add("Ride Back", overworld::PokemonFlight::GetInstance().ride_back)
      .WithFactor(2.0f);
 }
-#endif
 
 // The folder of the helpers that the player changes all the time.
 static void LoadFavoritesPage(MainApplication& app, void* args) {
@@ -186,10 +180,7 @@ void LoadGameplayPage(MainApplication& app, void* args) {
      .Add("Followers", LoadFollowersPage)
      .Add("Rules", LoadRulesPage)
      .Add("Randomizer", LoadRandomizerPage)
-#ifdef GAME_ORAS
       .Add("Flight", LoadFlightPage)
-      .Add("Ride", LoadRidePage)
-#endif
-      ;
+      .Add("Ride", LoadRidePage);
 }
 } // namespace ui

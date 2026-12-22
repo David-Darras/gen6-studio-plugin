@@ -29,6 +29,7 @@
 #include "core/patch/device_patch.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
+#include "overworld/constant/action_command.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/patch/player/pokemon_flight.h"
 #include "system/native/controller.h"
@@ -36,7 +37,6 @@
 
 namespace overworld {
 
-#ifdef GAME_ORAS
 namespace {
 // The hit bit of the end of the map: the player never leaves the map space.
 constexpr u32 kHitEndOfMap = 1 << 4;
@@ -46,15 +46,17 @@ core::Hook<u32(void*, void*, void*, u32, void*, f32, void*, void*, void*, u32,
                void*, void*, void*)>
     hit_check_analog_hook;
 
+// The numbers of the movements below are the ones of Omega Ruby and Alpha
+// Sapphire. Game() gives the number of the same movement in the game that runs.
+u32 Game(u32 oras) { return GameValue(static_cast<ActionCommand>(oras)); }
+
 // The commands of the game that move the player one tile in a number of
 // frames, from the fastest to the slowest: 1, 2, 3, 4, 5, 6, 7, 8 and 12.
-constexpr u32 kStepCommands[] = {16, 15, 21, 14, 22, 20, 19, 13, 17};
-constexpr u32 kWalkCommand = 19; // The walk of the game: 7 frames.
-// The number of frames of each step command, in the order of kStepCommands.
+constexpr u32 kStepOras[] = {16, 15, 21, 14, 22, 20, 19, 13, 17};
+constexpr u32 kStepCount = SIZE(kStepOras);
+u32 StepCommand(u32 i) { return Game(kStepOras[i]); }
+// The number of frames of each step command, in the order of kStepOras.
 constexpr u32 kStepFrames[] = {1, 2, 3, 4, 5, 6, 7, 8, 12};
-constexpr u32 kFaceCommand = 1; // The player stands and faces a direction.
-constexpr u32 kSitWaitCommand = 134; // The player sits and waits.
-constexpr u32 kRunCommand = 14;  // The run of the game: 4 frames.
 
 core::Hook<void(void*, u32, u32)> set_command_hook;
 
@@ -68,7 +70,7 @@ void SetCommandHook(void* player, u32 command, u32 direction) {
   core::CheatCode* noclip =
       core::CheatCodeManager::GetInstance().Get(CheatCodeId::kNoclip);
   if (noclip != nullptr && noclip->IsEnabled() && !PokemonFlight::IsFlying()) {
-    set_command_hook(player, kFaceCommand, direction);
+    set_command_hook(player, Game(1), direction);  // Face a direction.
     return;
   }
   // The player sits on a Pokémon in flight: the game cannot make it walk.
@@ -76,23 +78,23 @@ void SetCommandHook(void* player, u32 command, u32 direction) {
     // All the orders of the game become the sit order (a walk, a wait, a
     // turn), with the direction of the flight: the player stays seated, and it
     // turns with the flight.
-    set_command_hook(player, kSitWaitCommand, PokemonFlight::GetSitDirection());
+    set_command_hook(player, Game(134), PokemonFlight::GetSitDirection());
     return;
   }
   // The player rides a Pokémon on the ground: the game moves the player, and
   // the sit pose replaces the pose of the walk.
   if (PokemonFlight::IsRiding()) {
     bool is_step = false;
-    for (u32 step_command : kStepCommands) {
-      if (command == step_command) is_step = true;
+    for (u32 i = 0; i < kStepCount; i++) {
+      if (command == StepCommand(i)) is_step = true;
     }
     if (is_step) {
       // The mount is faster: the step takes fewer frames.
       f32 speed = PokemonFlight::GetInstance().ride_speed;
       if (speed < 1.0f) speed = 1.0f;
       u32 frames = 7;
-      for (u32 i = 0; i < SIZE(kStepCommands); i++) {
-        if (kStepCommands[i] == command) frames = kStepFrames[i];
+      for (u32 i = 0; i < kStepCount; i++) {
+        if (StepCommand(i) == command) frames = kStepFrames[i];
       }
       const f32 wanted = static_cast<f32>(frames) / speed;
       u32 best = 0;
@@ -104,16 +106,17 @@ void SetCommandHook(void* player, u32 command, u32 direction) {
           best = i;
         }
       }
-      set_command_hook(player, kStepCommands[best], direction);
+      set_command_hook(player, StepCommand(best), direction);
     } else {
-      set_command_hook(player, kSitWaitCommand, direction);
+      set_command_hook(player, Game(134), direction);
     }
     return;
   }
-  if (command == kWalkCommand && cheats.walk_frames < SIZE(kStepCommands)) {
-    command = kStepCommands[cheats.walk_frames];
-  } else if (command == kRunCommand && cheats.run_frames < SIZE(kStepCommands)) {
-    command = kStepCommands[cheats.run_frames];
+  // The walk of the game takes 7 frames, the run 4.
+  if (command == Game(19) && cheats.walk_frames < kStepCount) {
+    command = StepCommand(cheats.walk_frames);
+  } else if (command == Game(14) && cheats.run_frames < kStepCount) {
+    command = StepCommand(cheats.run_frames);
   }
   set_command_hook(player, command, direction);
 }
@@ -137,17 +140,14 @@ u32 HitCheckAnalogHook(void* player, void* map, void* model, u32 dir,
                                          slice_dir, next_check, forced_way));
 }
 } // namespace
-#endif
 
 void PlayerCheats::Initialize() {
-#ifdef GAME_ORAS
   hit_check_grid_hook.Install(address::kPlayerHitCheckGrid, HitCheckGridHook,
                               address::kVtable);
   hit_check_analog_hook.Install(address::kPlayerHitCheckAnalog,
                                 HitCheckAnalogHook, address::kVtable);
   set_command_hook.Install(address::kPlayerSetCommand, SetCommandHook,
                            address::kVtable);
-#endif
   core::CheatCodeManager::Initialize(CheatCodeId::kSwarmMod, SwarmMod, nullptr,
                                true);
   core::CheatCodeManager::Initialize(CheatCodeId::kNoclip, Noclip, nullptr, true);

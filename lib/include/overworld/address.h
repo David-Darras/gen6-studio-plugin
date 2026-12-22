@@ -43,16 +43,16 @@ constexpr uptr kGetMapTile =
 constexpr uptr kTileFlagTable = GAME_ADDRESS(0, 0, 0x005860E4, 0x005860E4);
 constexpr uptr kGetPlayerMovement =
     GAME_ADDRESS(0x007338E4, 0x007338E4, 0x00782A8C, 0x00782A8C);
-/// Checks if the player can walk to the next tile with the D-pad (ORAS only).
+/// Checks if the player can walk to the next tile with the D-pad.
 /// Returns the hit bits: the map limit, the tile attribute, an object, the
 /// height, or the end of the map.
-constexpr uptr kPlayerHitCheckGrid = GAME_ADDRESS(0, 0, 0x00757698, 0x00757698);
+constexpr uptr kPlayerHitCheckGrid = GAME_ADDRESS(0x00709F68, 0x00709F68, 0x00757698, 0x00757698);
 /// The same check for the walk with the Circle Pad (ORAS only).
 constexpr uptr kPlayerHitCheckAnalog =
-    GAME_ADDRESS(0, 0, 0x00755C58, 0x00755C58);
+    GAME_ADDRESS(0x007088B4, 0x007088B4, 0x00755C58, 0x00755C58);
 /// Starts the command of an action of the player (a walk, a run...), by its
 /// number (ORAS only). Parameters: the player, the command, the direction.
-constexpr uptr kPlayerSetCommand = GAME_ADDRESS(0, 0, 0x0076A6F4, 0x0076A6F4);
+constexpr uptr kPlayerSetCommand = GAME_ADDRESS(0x0071AAFC, 0x0071AAFC, 0x0076A6F4, 0x0076A6F4);
 /// Gives a model of the resident resources of the field (the grass, the
 /// shadows, the particles...) by its number in the pack of the field. The
 /// first parameter is the object that keeps these resources (ORAS only).
@@ -115,8 +115,8 @@ constexpr uptr kGetModelArchiveIndex =
 
 constexpr uptr kGetDrawModel =
     GAME_ADDRESS(0x004ACAC8, 0x004ACAC8, 0x004E3F98, 0x004E3F90);
-/// Returns the chance (in percent) of a wild encounter at each step. ORAS only.
-constexpr uptr kGetEncounterChance = GAME_ADDRESS(0, 0, 0x006F7620, 0x006F7620);
+/// Returns the chance (in percent) of a wild encounter at each step.
+constexpr uptr kGetEncounterChance = GAME_ADDRESS(0x006ACC40, 0x006ACC40, 0x006F7620, 0x006F7620);
 constexpr uptr kCallStaticEncounter =
     GAME_ADDRESS(0, 0, 0x0077D0C4, 0x0077D0C4);
 /// Starts a trainer battle (game manager, parameter). The parameter has 16

@@ -67,10 +67,8 @@ core::Hook<u32(void*, const void*)> get_encounter_chance_hook;
 } // namespace
 
 void WildEncounter::Initialize() {
-#ifdef GAME_ORAS
   get_encounter_chance_hook.Install(address::kGetEncounterChance,
                                     GetEncounterChanceHook, address::kVtable);
-#endif
   get_encounter_pokemon_hook.Install(pokemon::address::kEncounterSetPokemon,
                                      GetEncounterPokemonHook, address::kVtable);
   get_dex_nav_table_hook.Install(address::kGetDexNavTable, GetDexNavTable);

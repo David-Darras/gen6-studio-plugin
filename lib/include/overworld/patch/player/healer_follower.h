@@ -37,7 +37,8 @@ class HealerFollower {
 public:
   bool is_enabled = false;
   /// The character of the healer. A change shows at the next map.
-  ModelId model = ModelId::kMomOras;
+  // The nurse of the Pokémon Centers of the game.
+  ModelId model = GAME_CONSTANT(ModelId::kPcClerk, ModelId::kPcLady);
 
   static void Initialize();
   static void Update();

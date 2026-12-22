@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game.h"
 #include "core/types.h"
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/gender.h"
@@ -38,7 +39,8 @@ struct PokemonModelTable {
   /// The number of files of each Pokémon in the model archive, and the index of
   /// the first file.
   static constexpr u32 kFileSectionCount = 8;
-  static constexpr u32 kPackFirstFile = 3;
+  // X and Y have a file more before the first Pokémon.
+  static constexpr u32 kPackFirstFile = GAME_CONSTANT(4, 3);
   static constexpr u32 kInvalidPack = 0xFFFFFFFF;
 
   explicit PokemonModelTable(void* buffer)

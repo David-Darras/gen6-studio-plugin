@@ -222,7 +222,7 @@ constexpr uptr kLightSetDiffuse = GAME_ADDRESS(0, 0, 0x00386EE4, 0x00386EE4);
 constexpr uptr kLightSetSpecular0 = GAME_ADDRESS(0, 0, 0x0038702C, 0x0038702C);
 constexpr uptr kLightSetSpecular1 = GAME_ADDRESS(0, 0, 0x0038717C, 0x0038717C);
 constexpr uptr kSceneRemoveNodeFromCalc =
-    GAME_ADDRESS(0, 0, 0x0038C1E4, 0x0038C1E4);
+    GAME_ADDRESS(0x00375764, 0x00375764, 0x0038C1E4, 0x0038C1E4);
 /// The setters of the texture coordinates of a material: the scale, the turn
 /// and the move of the UV. ORAS only.
 constexpr uptr kH3dModelSetUvScale = GAME_ADDRESS(0, 0, 0x003999AC, 0x003999AC);
@@ -233,9 +233,9 @@ constexpr uptr kH3dModelSetUvTranslate =
 /// The functions of the skeleton of a model: the number of bones and the name
 /// of a bone. ORAS only.
 constexpr uptr kH3dModelGetBonesCount =
-    GAME_ADDRESS(0, 0, 0x004CCFF8, 0x004CCFF0);
+    GAME_ADDRESS(0x0049D11C, 0x0049D11C, 0x004CCFF8, 0x004CCFF0);
 constexpr uptr kH3dModelGetBonesName =
-    GAME_ADDRESS(0, 0, 0x004CCD6C, 0x004CCD64);
+    GAME_ADDRESS(0x0049CE98, 0x0049CE98, 0x004CCD6C, 0x004CCD64);
 /// The function that writes the draw commands of one mesh of a model with a
 /// skeleton. Its third argument is the state of the skeleton. ORAS only.
 constexpr uptr kMeshDrawCommand = GAME_ADDRESS(0x0048D31C, 0x0048D31C, 0x004BC8CC, 0x004BC8C4);
