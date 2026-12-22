@@ -59,9 +59,16 @@ u32 StudioMap::Hash(u32 map) {
 
 namespace {
 
-/// The table of the maps is the file 536 of the archive of the maps: one entry
-/// of 56 bytes for each map of the game, or for StudioMap::kMaxMaps maps.
-constexpr u32 kTableFile = 536;
+/// The table of the maps is a file of the archive of the maps (536, or 360 in X
+/// and Y), after the files of the maps: one entry of 56 bytes for each map of the game, or for StudioMap::kMaxMaps maps.
+constexpr u32 kTableFile = GAME_CONSTANT(360, 536);
+constexpr const c16* kTablePath =
+    GAME_CONSTANT(GEN6_STUDIO_FOLDER u"/overworld/zone/360.bin",
+                  GEN6_STUDIO_FOLDER u"/overworld/zone/536.bin");
+/// A map of the game that has the script of most maps.
+constexpr u32 kUsualScriptMap = GAME_CONSTANT(1, 0);
+/// "cmp r0, #n": the number of files that the game asks of a map block.
+constexpr u32 kBlockFileCompare = GAME_CONSTANT(0xE3500006, 0xE3500007);
 constexpr u32 kEntrySize = 56;
 constexpr u32 kGameTableSize = kTableFile * kEntrySize;
 constexpr u32 kLargeTableSize = StudioMap::kMaxMaps * kEntrySize;
@@ -87,7 +94,6 @@ u32 StudioMap::TableSize() {
 }
 
 void StudioMap::PatchMapCount() {
-#ifdef GAME_ORAS
   if (TableSize() != kLargeTableSize) return;
   // The code of the game is read-only: it is writable until the end of the
   // block.
@@ -96,35 +102,31 @@ void StudioMap::PatchMapCount() {
   ARM_CMP(address::kZoneNumberCheck1, 5, kMaxMaps);
   ARM_CMP(address::kZoneNumberCheck2, 6, kMaxMaps);
   PatchMapScripts();
-#endif
 }
 
 void StudioMap::PatchMapScripts() {
-#ifdef GAME_ORAS
   static u32 scripts[kMaxMaps];
   const uptr uses[] = {address::kZoneScriptTableRef1,
                        address::kZoneScriptTableRef2};
   const u32* game = reinterpret_cast<const u32*>(address::kZoneScriptTable);
-  // A new map gets the script of the first map: most maps of the game have it.
+  // A new map gets the script that most maps of the game have.
   for (u32 i = 0; i < kMaxMaps; i++) {
-    scripts[i] = game[i < kTableFile ? i : 0];
+    scripts[i] = game[i < kTableFile ? i : kUsualScriptMap];
   }
   for (const uptr use : uses) {
     if (READ32(use) != address::kZoneScriptTable) continue;
     MEMORY_SCOPE(use, 4);
     WRITE32(use, reinterpret_cast<u32>(scripts));
   }
-#endif
 }
 
 bool StudioMap::LoadMapTable() {
-#ifdef GAME_ORAS
   u8* table = reinterpret_cast<u8*>(READ32(address::kZoneTablePointer));
   if (table == nullptr) return false;
   const u32 size = TableSize();
   if (size == 0) return true;
   sys::File file;
-  file.Open(GEN6_STUDIO_FOLDER u"/overworld/zone/536.bin", sys::File::kRead);
+  file.Open(kTablePath, sys::File::kRead);
   if (!file.IsOpen()) return true;
   u8* buffer = static_cast<u8*>(std::malloc(size));
   if (buffer == nullptr) return true;
@@ -138,7 +140,6 @@ bool StudioMap::LoadMapTable() {
     // stays in its own buffer until the game ends.
     WRITE32(address::kZoneTablePointer, reinterpret_cast<u32>(buffer));
   }
-#endif
   return true;
 }
 
@@ -199,19 +200,15 @@ bool StudioMap::HasStudioBlocks() {
 }
 
 void StudioMap::PatchBlockCheck() {
-#ifdef GAME_ORAS
-  // "cmp r0, #7", then 5 words later the call. The module can be loaded again,
+  // The comparison, then 5 words later the call. The module can be loaded again,
   // with its check, so the test runs at each frame.
-  static constexpr u32 kCompare = 0xE3500007;
   const uptr check = address::kMapBlockFileCountCheck;
-  if (READ32(check - 20) != kCompare || (READ32(check) >> 24) != 0xEB) return;
+  if (READ32(check - 20) != kBlockFileCompare || (READ32(check) >> 24) != 0xEB) return;
   MEMORY_SCOPE(check, 4);
   ARM_NOP(check);
-#endif
 }
 
 void StudioMap::Update() {
-#ifdef GAME_ORAS
   StudioMap& self = GetInstance();
   // The first frame, not the start of the plugin: the files of the SD card are
   // read here.
@@ -251,7 +248,6 @@ void StudioMap::Update() {
   }
   self.is_waiting_ = false;
   MapManager::ChangeMap(manager->GetMap(), position, Facing::kUp, true, false);
-#endif
 }
 
 void StudioMap::OnStudioChange() {

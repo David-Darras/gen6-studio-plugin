@@ -413,7 +413,7 @@ const c8* kBackgroundMusicNames[216] = {
 #endif
 
 #ifdef GAME_XY
-const c8* kMapNames[360] = {
+const c8* kMapNames[1024] = {
     "Vaniville Town",
     "Vaniville Town Player House 1 F",
     "Inside Of Truck",
@@ -1800,12 +1800,8 @@ const c8* kSoundEffectNames[119] = {
 #endif
 
 u32 GetMapNameCount() {
-#ifdef GAME_ORAS
-  static constexpr u32 kGameMaps = 536;
+  static constexpr u32 kGameMaps = GAME_CONSTANT(360, 536);
   return overworld::StudioMap::ApplyNames(kMapNames, SIZE(kMapNames), kGameMaps);
-#else
-  return SIZE(kMapNames);
-#endif
 }
 
 } // namespace ui

@@ -14,16 +14,11 @@ extern const c8* kBackgroundMusicNames[180];
 /// The names of BackgroundMusicId. The index is the value.
 extern const c8* kBackgroundMusicNames[216];
 #endif
-#ifdef GAME_XY
-/// The names of MapId. The index is the value.
-extern const c8* kMapNames[360];
-#endif
-#ifndef GAME_XY
-/// The names of MapId. The index is the value. The first 536 are the maps of the
-/// game; the next ones are for the maps that Gen6 Studio made after them (see
+/// The names of MapId. The index is the value. The first ones are the maps of the
+/// game (360 in X and Y, 536 in Omega Ruby and Alpha Sapphire); the next ones
+/// are for the maps that Gen6 Studio made after them (see
 /// overworld::StudioMap::ApplyNames()).
 extern const c8* kMapNames[1024];
-#endif
 /// The number of names of kMapNames to show in a list: the maps of the game and
 /// the maps of Gen6 Studio after them. Call it each time a page is made.
 u32 GetMapNameCount();
