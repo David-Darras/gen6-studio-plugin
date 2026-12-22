@@ -22,6 +22,7 @@
  * The declarations are in ui/name_list.h.
  */
 
+#include "core/game.h"
 #include "ui/name_list.h"
 
 #include <cstring>
@@ -52,8 +53,11 @@ struct GameNames {
 constexpr u32 kGameSourceCount = 4;
 GameNames g_names[kGameSourceCount];
 
-// The text files of the names in the text archive of a language (ORAS).
-const u16 kNameFiles[kGameSourceCount] = {98, 116, 15, 37};
+// The text files of the names in the text archive of a language: species,
+// items, moves and abilities. X and Y number them in another way.
+const u16 kNameFiles[kGameSourceCount] = {
+    GAME_CONSTANT(80, 98), GAME_CONSTANT(98, 116), GAME_CONSTANT(13, 15),
+    GAME_CONSTANT(34, 37)};
 
 // A text file of the game: the strings are XOR-coded with a key that
 // changes for each string and each character.
