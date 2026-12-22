@@ -204,8 +204,8 @@ constexpr uptr kCoreDataHasMove = GAME_ADDRESS(0x004A3534, 0x004A3534, 0x004D348
 constexpr uptr kPokemonDataGetAbility =
     GAME_ADDRESS(0x004A1978, 0x004A1978, 0x004D193C, 0x004D1934);
 constexpr uptr kSpeciesBound[] = {
-    GAME_ADDRESS(0, 0, 0x00168868, 0x00168868), GAME_ADDRESS(0, 0, 0x003B0ACC, 0x003B0ACC),
-    GAME_ADDRESS(0x00399D48, 0x00399D48, 0x003B0C14, 0x003B0C14), GAME_ADDRESS(0, 0, 0x00139FB4, 0x00139FB4)};
+    GAME_ADDRESS(0x00174EA8, 0x00174EA8, 0x00168868, 0x00168868), GAME_ADDRESS(0x00167EC0, 0x00167EC0, 0x003B0ACC, 0x003B0ACC),
+    GAME_ADDRESS(0x00399D48, 0x00399D48, 0x003B0C14, 0x003B0C14), GAME_ADDRESS(0x00167FCC, 0x00167FCC, 0x00139FB4, 0x00139FB4)};
 constexpr uptr kResetMegaEvolution =
     GAME_ADDRESS(0x00441778, 0x00441778, 0x0046F204, 0x0046F1FC);
 constexpr uptr kScriptCreatePokemon =
@@ -239,10 +239,11 @@ constexpr uptr kDatabase =
 constexpr uptr kLoadMovepool =
     GAME_ADDRESS(0x0014F594, 0x0014F594, 0x0014EB80, 0x0014EB80);
 constexpr uptr kMovepool = GAME_ADDRESS(0, 0, 0x08029330, 0x08029330);
-constexpr uptr kMovepoolPointer = GAME_ADDRESS(0, 0, 0x00617A28, 0x00617A28);
+constexpr uptr kMovepoolPointer =
+    GAME_ADDRESS(0x005D4BB4, 0x005D4BB4, 0x00617A28, 0x00617A28);
 /// The pointer to the learnsets that the game keeps after a load.
 constexpr uptr kMovepoolCachePointer =
-    GAME_ADDRESS(0, 0, 0x00617A34, 0x00617A34);
+    GAME_ADDRESS(0x005D4BB8, 0x005D4BB8, 0x00617A34, 0x00617A34);
 /// The pointers to the experience table and the evolution table that the game
 /// loaded, and to the tables that it keeps after a load (the same for the Mega
 /// Evolution table that it loaded). ORAS only.

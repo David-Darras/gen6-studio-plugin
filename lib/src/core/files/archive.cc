@@ -35,6 +35,7 @@
 #include "core/hook.h"
 #include "core/debug/problems.h"
 #include "pokemon/patch/egg_design.h"
+#include "pokemon/patch/species_table.h"
 #include "core/utils.h"
 #include "system/native/file.h"
 #include "system/address.h"
@@ -1096,6 +1097,13 @@ static bool ItemDataIsRegistered(u32 file_id);
 // (patch_data) is for the code that reads the item through ItemData.
 static u32 RemapItemFile(const u32* archive, u32 file_id,
                          bool keep_registered = true) {
+  // The forms moved in the table of the species: their files did not.
+  if (file_id >= pokemon::SpeciesTable::kEntries &&
+      (Archive::IsArchive(archive, ArchiveId::kLevelUpMove) ||
+       Archive::IsArchive(archive, ArchiveId::kEvolutionTable) ||
+       Archive::IsArchive(archive, ArchiveId::kMegaEvolutionTable))) {
+    return pokemon::SpeciesTable::DataFile(file_id);
+  }
   if (file_id < battle::ItemExtension::kFirstId ||
       file_id > battle::ItemExtension::kLastId) {
     return file_id;

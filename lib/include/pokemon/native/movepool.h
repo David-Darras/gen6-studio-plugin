@@ -47,8 +47,7 @@ class Movepool {
   }
 
   /// Forgets the learnsets that the game keeps: the next request of a species
-  /// reads its file again. Call it after a change of the files. ORAS only: the
-  /// other games do nothing.
+  /// reads its file again. Call it after a change of the files.
   STATIC_INLINE void ForgetLoaded() {
     if (address::kMovepoolCachePointer == 0) return;
     // The cache has a list of places (offset 4) and their number (offset 8).

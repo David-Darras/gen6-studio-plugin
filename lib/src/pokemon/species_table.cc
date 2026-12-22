@@ -61,12 +61,11 @@ u32 cry_file = 0;
 static constexpr u16 kSecondCarrier = 721;
 static constexpr u32 kSecondCarrierBase = 256;
 static constexpr u32 kNativeModel = 0x8000;
-static constexpr u32 kFirstPackEntry = SpeciesTable::kSpeciesCount + 3;
 static constexpr u16 kFirstCarrier = 494;
 
 // The names of the species of the game that the user changed in Gen6 Studio:
-// the file of the texts of the language (the file 98) that the studio writes
-// in sdmc:/gen6-studio/game_text/<language>/98.bin. The game reads
+// the file of the texts of the language (the file 98, 80 in X and Y)
+// that the studio writes in sdmc:/gen6-studio/game_text/<language>/. The game reads
 // its list of names once, before the plugin can change what it reads, so the
 // names are replaced here, when the game asks for one.
 namespace {
@@ -115,7 +114,11 @@ void FindNameFile() {
   u32 at = 0;
   for (u32 i = 0; prefix[i] != 0; i++) text_file_path[at++] = prefix[i];
   for (u32 i = 0; folder[i] != 0; i++) text_file_path[at++] = folder[i];
+#ifdef GAME_XY
+  const c16 suffix[] = u"/80.bin";
+#else
   const c16 suffix[] = u"/98.bin";
+#endif
   for (u32 i = 0; suffix[i] != 0; i++) text_file_path[at++] = suffix[i];
   text_file_path[at] = 0;
   sys::File file;
@@ -210,7 +213,6 @@ const SpeciesTable::NewSpeciesEntry* SpeciesTable::FindNewSpecies(u16 species) {
 
 SpeciesId SpeciesTable::AddSpecies(const c16* name, SpeciesId data_from,
                                    SpeciesId model, FormId model_form) {
-#ifdef GAME_ORAS
   auto& feat = GetInstance();
   if (feat.is_built_) {
     core::Problems::Add(u"NewSpecies: call it in SetUpHack()");
@@ -232,14 +234,6 @@ SpeciesId SpeciesTable::AddSpecies(const c16* name, SpeciesId data_from,
   feat.new_species_.Add(entry);
   return static_cast<SpeciesId>(kFirstNewSpecies + feat.new_species_.Count() -
                                 1);
-#else
-  (void)name;
-  (void)data_from;
-  (void)model;
-  (void)model_form;
-  core::Problems::Add(u"NewSpecies: Alpha Sapphire only");
-  return SpeciesId::kNone;
-#endif
 }
 
 void SpeciesTable::PatchModelRequest(PokeInfo* info) {
@@ -301,24 +295,38 @@ void SpeciesTable::BuildTable(u8* game_table) {
       return;
     }
   }
+  if (feat.origin_ == nullptr) {
+    feat.origin_ =
+        static_cast<u16*>(std::malloc(kTotalEntries * sizeof(u16)));
+    if (feat.origin_ == nullptr) {
+      core::Problems::Add(u"species: no room for the table of the species");
+      std::free(feat.table_);
+      feat.table_ = nullptr;
+      return;
+    }
+  }
   u8* out = feat.table_;
 
   SpeciesPacks::Load();
-  const u32 species_entries = kFirstPackEntry;
-  const u32 form_entries = kEntries - species_entries;
   // The places of the species of the product stay empty when they are not used.
   std::memset(out, 0, kTotalEntries * kEntrySize);
-  std::memcpy(out, game_table, species_entries * kEntrySize);
-  std::memcpy(out + (species_entries + SpeciesTable::kAddedCount) * kEntrySize,
-              game_table + species_entries * kEntrySize,
-              form_entries * kEntrySize);
+  std::memset(feat.origin_, 0, kTotalEntries * sizeof(u16));
+  // The species of the game keep their place (in X and Y, the two places after
+  // the last species take a copy of the first forms).
+  std::memcpy(out, game_table, kFirstPackEntry * kEntrySize);
+  for (u32 i = 0; i < kFirstPackEntry; i++) feat.origin_[i] = (u16)i;
+  std::memcpy(out + kFirstFormEntry * kEntrySize,
+              game_table + kGameSpeciesEntries * kEntrySize,
+              kGameFormEntries * kEntrySize);
+  for (u32 i = 0; i < kGameFormEntries; i++) {
+    feat.origin_[kFirstFormEntry + i] = (u16)(kGameSpeciesEntries + i);
+  }
 
-  for (u32 i = 0; i < species_entries; i++) {
+  constexpr u32 kShift = kFirstFormEntry - kGameSpeciesEntries;
+  for (u32 i = 0; i < kGameSpeciesEntries; i++) {
     auto* entry = (SpeciesData*)(out + i * kEntrySize);
-    if (entry->form_index != 0) entry->form_index += SpeciesTable::kAddedCount;
-    if (entry->form_model_index != 0) {
-      entry->form_model_index += SpeciesTable::kAddedCount;
-    }
+    if (entry->form_index != 0) entry->form_index += kShift;
+    if (entry->form_model_index != 0) entry->form_model_index += kShift;
   }
 
   for (u32 i = 0; i < SpeciesPacks::SpeciesCount(); i++) {
@@ -342,7 +350,7 @@ void SpeciesTable::BuildTable(u8* game_table) {
     entry->total_form_count = 1;
   }
 
-  feat.next_entry_ = kEntries + SpeciesTable::kAddedCount;
+  feat.next_entry_ = kFirstFormEntry + kGameFormEntries;
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
     if (!AddForm(SpeciesPacks::GetForm(i))) break;
   }
@@ -352,7 +360,7 @@ void SpeciesTable::BuildTable(u8* game_table) {
 bool SpeciesTable::AddForm(const PackForm& form) {
   auto& feat = GetInstance();
   u8* out = feat.table_;
-  if (form.species == 0 || form.species >= kEntries + kAddedCount) return true;
+  if (form.species == 0 || form.species >= kFirstFormEntry) return true;
   auto* base = (SpeciesData*)(out + form.species * kEntrySize);
   const u32 existing =
       base->total_form_count > 1 ? base->total_form_count - 1u : 0u;
@@ -368,6 +376,7 @@ bool SpeciesTable::AddForm(const PackForm& form) {
   for (u32 k = 0; k < existing; k++) {
     std::memcpy(out + next * kEntrySize,
                 out + (base->form_index + k) * kEntrySize, kEntrySize);
+    feat.origin_[next] = feat.origin_[base->form_index + k];
     next++;
   }
   auto* entry = (SpeciesData*)(out + next * kEntrySize);
@@ -376,11 +385,21 @@ bool SpeciesTable::AddForm(const PackForm& form) {
   entry->form_index = 0;
   entry->form_model_index = 0;
   entry->total_form_count = 1;
+  // A new form has no file of its own: it takes the one of its species.
+  feat.origin_[next] = feat.origin_[form.species];
   base->form_index = (u16)first;
   base->form_model_index = (u16)first;
   base->total_form_count = (u8)(existing + 2);
   next++;
   return true;
+}
+
+u32 SpeciesTable::DataFile(u32 entry) {
+  // The entries below the end of the table of the game have a file.
+  if (entry < kEntries || entry >= kTotalEntries) return entry;
+  const auto& feat = GetInstance();
+  if (feat.table_ == nullptr) return entry;
+  return feat.origin_[entry];
 }
 
 void SpeciesTable::ForgetNames() {
@@ -390,7 +409,6 @@ void SpeciesTable::ForgetNames() {
 }
 
 void SpeciesTable::ReloadPackData() {
-#ifdef GAME_ORAS
   auto& feat = GetInstance();
   if (feat.table_ == nullptr || !SpeciesPacks::Reload()) return;
   // The places of the forms of an entry stay: the table gave them.
@@ -422,7 +440,7 @@ void SpeciesTable::ReloadPackData() {
       feat.forms_in_table_ = i + 1;
       continue;
     }
-    if (form.species == 0 || form.species >= kEntries + kAddedCount) continue;
+    if (form.species == 0 || form.species >= kFirstFormEntry) continue;
     auto* base = reinterpret_cast<SpeciesData*>(feat.table_ +
                                                 form.species * kEntrySize);
     // The entry of the form, as SpeciesData::GetInstance() finds it.
@@ -434,11 +452,9 @@ void SpeciesTable::ReloadPackData() {
         feat.table_ + (base->form_index + form.form - 1) * kEntrySize);
     replace(entry, form.data, base);
   }
-#endif
 }
 
 void SpeciesTable::Update() {
-#ifdef GAME_ORAS
   auto& feat = GetInstance();
   if (feat.is_built_) return;
   // The game loads its data of Pokémon again when the player chooses the
@@ -457,7 +473,6 @@ void SpeciesTable::Update() {
   db.species = (SpeciesData*)feat.table_;
   // The new species and forms exist now: apply the changes of the product.
   SpeciesChanges::ApplyPending();
-#endif
 }
 
 void SpeciesTable::GetSpeciesNameHook(String* output, u16 species) {

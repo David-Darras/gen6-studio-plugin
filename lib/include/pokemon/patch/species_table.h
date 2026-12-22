@@ -49,8 +49,12 @@ class SpeciesTable {
 public:
   /// The number of species of the game.
   static constexpr u16 kSpeciesCount = 721;
-  static constexpr u32 kEntries = 826;
-  static constexpr u32 kEntrySize = 0x50;
+  /// The number of entries of the table of the game, and the size of one. X and
+  /// Y have fewer forms and shorter entries: the first bytes are the same.
+  static constexpr u32 kEntries = GAME_CONSTANT(799, 826);
+  static constexpr u32 kEntrySize = GAME_CONSTANT(0x40, 0x50);
+  /// The entries of the table of the game before the first form of a species.
+  static constexpr u32 kGameSpeciesEntries = GAME_CONSTANT(722, 724);
   /// The number of species that the packs can add.
   static constexpr u32 kMaxPackSpecies = SpeciesPacks::kMaxSpecies;
   /// The number of entries for the forms of the packs. A form of a species
@@ -60,13 +64,25 @@ public:
   static constexpr u32 kMaxNewSpecies = 64;
   /// The number of entries between the species of the game and their forms.
   static constexpr u32 kAddedCount = kMaxPackSpecies + kMaxNewSpecies;
-  static constexpr u32 kTotalEntries = kEntries + kFormSlots + kAddedCount;
+  /// The number of the first species of a pack: its place in the table.
+  static constexpr u32 kFirstPackEntry = kSpeciesCount + 3;
+  /// The number of entries of the forms of the game.
+  static constexpr u32 kGameFormEntries = kEntries - kGameSpeciesEntries;
+  /// The place of the first form of the game in the bigger table.
+  static constexpr u32 kFirstFormEntry = kFirstPackEntry + kAddedCount;
+  static constexpr u32 kTotalEntries =
+      kFirstFormEntry + kGameFormEntries + kFormSlots;
 
   static void Initialize();
   /// Puts the bigger table in place. The library calls it at each frame.
   static void Update();
   /// Returns true when the bigger table is in place.
   static bool IsBuilt() { return GetInstance().is_built_; }
+  /// Returns the file of the game for an entry of the table, in the archives
+  /// that have one file for each entry (learnsets, evolutions, Mega
+  /// Evolutions). The forms moved in the bigger table: the game must read
+  /// their file at its own place.
+  static u32 DataFile(u32 entry);
   /// Reads the file of the packs again and gives its data to the table, with
   /// the added species and forms (see SpeciesPacks::Reload()). Does nothing
   /// before the table is in place.
@@ -131,6 +147,8 @@ private:
   core::FixedList<NewSpeciesEntry, kMaxNewSpecies> new_species_;
   /// The table of the species, allocated on the heap when it is built (kTotalEntries * kEntrySize bytes).
   u8* table_ = nullptr;
+  /// For each entry, the file of the game (see DataFile()).
+  u16* origin_ = nullptr;
   /// The first free entry for the forms, at the end of the table.
   u32 next_entry_ = 0;
   /// The number of forms of the packs that the table has.

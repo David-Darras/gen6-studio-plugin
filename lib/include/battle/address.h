@@ -38,10 +38,10 @@ constexpr uptr kVtable =
 /// The model of the trainer class: a number of TrainerModelId, or -1 for no
 /// 3D model. It is in the main code, not in the battle CRO.
 constexpr uptr kGetTrainerClassModel =
-    GAME_ADDRESS(0, 0, 0x004E7BDC, 0x004E7BD4);
+    GAME_ADDRESS(0x004B00B0, 0x004B00B0, 0x004E7BDC, 0x004E7BD4);
 /// The kind of entrance of the model of the trainer class: -1 for no model.
 constexpr uptr kGetTrainerClassModelEntrance =
-    GAME_ADDRESS(0, 0, 0x004E7C1C, 0x004E7C14);
+    GAME_ADDRESS(0x004B00FC, 0x004B00FC, 0x004E7C1C, 0x004E7C14);
 constexpr uptr kMainProcess = GAME_ADDRESS(0, 0, 0x08C69214, 0x08C69214);
 constexpr uptr kLevelUp =
     GAME_ADDRESS(0x0070DEB0, 0x0070DEB0, 0x0075D73C, 0x0075D73C);
@@ -202,7 +202,8 @@ constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0x00702000, 0x00702000, 0x0075
 /// the number of the motion). It is in the main code. ORAS only.
 constexpr uptr kChangeTrainerMotion =
     GAME_ADDRESS(0, 0, 0x004559BC, 0x004559B4);
-constexpr uptr kLoadEffect = GAME_ADDRESS(0, 0, 0x0076728C, 0x0076728C);
+constexpr uptr kLoadEffect =
+    GAME_ADDRESS(0x00717488, 0x00717488, 0x0076728C, 0x0076728C);
 /// Makes an effect that the battle shows (the list of effects, a description
 /// of the file, true to draw it in front of the Pokémon). Returns the effect.
 /// ORAS only.

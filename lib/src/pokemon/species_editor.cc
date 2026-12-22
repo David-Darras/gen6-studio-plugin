@@ -149,13 +149,9 @@ Species NewSpecies(const c16* name, SpeciesId data_from, SpeciesId model,
 // SpeciesChanges.
 
 bool SpeciesChanges::IsReady() {
-#ifdef GAME_ORAS
   // The new species and the new forms exist after the start, in the bigger
   // table of SpeciesTable.
   return SpeciesTable::IsBuilt();
-#else
-  return true;
-#endif
 }
 
 void SpeciesChanges::Add(const Change& change) {
