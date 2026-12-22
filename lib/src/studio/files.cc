@@ -141,7 +141,6 @@ void FullPath(const c8* relative, c16* out, u32 capacity) {
   out[at] = 0;
 }
 
-#ifdef GAME_ORAS
 /// The party keeps the calculated data (the stats and the HP) of each Pokémon: after a change of the
 /// base stats, the Pokémon of this species and form calculate them again. The boxes have no calculated
 /// data, the game calculates it when a Pokémon leaves the box.
@@ -167,15 +166,12 @@ void RefreshWholeParty() {
     if (party.pokemons[i] != nullptr) party.pokemons[i]->UpdateRuntimeData();
   }
 }
-#endif
 
 } // namespace
 
 void StudioFiles::Load() {
-#ifdef GAME_ORAS
   RefreshPokedexData();
   plugin::AddFrameListener(Update);
-#endif
 }
 
 bool StudioFiles::ReadCounter(u32* counter) {
@@ -241,10 +237,8 @@ void StudioFiles::Update() {
   LoadAll();
   // After the files: the game takes the new data at its next request of a move.
   pokemon::MoveData::ForgetLoaded();
-#ifdef GAME_ORAS
   // After the files: the natures and the formulas are the new ones.
   RefreshWholeParty();
-#endif
 }
 
 void StudioFiles::TellChanges(u32 counter) {
@@ -373,7 +367,6 @@ void StudioFiles::Apply(const c8* path) {
 }
 
 void StudioFiles::ApplySpeciesData(const c8* path) {
-#ifdef GAME_ORAS
   using pokemon::SpeciesData;
   u32 species = 0;
   u32 form = 0;
@@ -423,9 +416,6 @@ void StudioFiles::ApplySpeciesData(const c8* path) {
   entry.form_model_index = form_model_index;
   entry.total_form_count = total_form_count;
   RefreshParty(static_cast<SpeciesId>(species), static_cast<FormId>(form));
-#else
-  (void)path;
-#endif
 }
 
 void StudioFiles::RefreshPokedexData() {
