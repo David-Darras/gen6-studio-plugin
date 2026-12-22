@@ -56,7 +56,7 @@ u32 AutoSurf::CheckPushEventHook(uptr player, uptr event_manager,
       core::Module::Field().Real(address::kMoveModelGetFacing), READ32(player + kPlayerModel));
   if (*(const u16*)(request + kRequestKeyDirection) != facing) return 0;
   if (core::GameFunction<u32(uptr, u32)>::Call(
-      address::kPlayerIsSwimOn, player, facing) == 0) {
+      core::Module::Field().Real(address::kPlayerIsSwimOn), player, facing) == 0) {
     return 0;
   }
 

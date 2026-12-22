@@ -133,10 +133,13 @@ constexpr uptr kSimulateButtonPress =
 constexpr uptr kPlayerCheckPushEvent =
     GAME_ADDRESS(0x006C64C4, 0x006C64C4, 0x0070B80C, 0x0070B80C);
 constexpr uptr kPlayerCallSwimOnEvent =
-    GAME_ADDRESS(0, 0, 0x0070B9E0, 0x0070B9E0);
-constexpr uptr kPlayerIsSwimOn = GAME_ADDRESS(0, 0, 0x00783008, 0x00783008);
-constexpr uptr kMoveModelGetFacing = GAME_ADDRESS(0, 0, 0x006F3C30, 0x006F3C30);
-constexpr uptr kPartyGetMember = GAME_ADDRESS(0, 0, 0x006F3B30, 0x006F3B30);
+    GAME_ADDRESS(0x006C6644, 0x006C6644, 0x0070B9E0, 0x0070B9E0);
+constexpr uptr kPlayerIsSwimOn =
+    GAME_ADDRESS(0x00733E94, 0x00733E94, 0x00783008, 0x00783008);
+constexpr uptr kMoveModelGetFacing =
+    GAME_ADDRESS(0x006AA0A0, 0x006AA0A0, 0x006F3C30, 0x006F3C30);
+constexpr uptr kPartyGetMember =
+    GAME_ADDRESS(0x006AA8C0, 0x006AA8C0, 0x006F3B30, 0x006F3B30);
 
 constexpr uptr kBerryTreeLocationTable =
     GAME_ADDRESS(0, 0, 0x007E4458, 0x007E4458);
