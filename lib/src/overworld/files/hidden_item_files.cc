@@ -52,7 +52,10 @@ void ReadItems() {
       continue;
     }
     HiddenItem& e = HiddenItem::GetInstance(static_cast<u32>(n[0] - 1));
+#ifndef GAME_XY
+    // X and Y: the item is in a script file, that the studio writes.
     e.item_id = static_cast<ItemId>(n[1]);
+#endif
     e.map_id = static_cast<MapId>(n[2]);
     e.tile_x = static_cast<s16>(n[3]);
     e.height = static_cast<s16>(n[4]);
@@ -62,6 +65,7 @@ void ReadItems() {
   }
 }
 
+#ifdef GAME_ORAS
 void ReadRandom() {
   core::LineReader reader;
   if (!reader.Open(GEN6_STUDIO_FOLDER u"/hidden_item/random.csv")) return;
@@ -87,14 +91,15 @@ void ReadRandom() {
     }
   }
 }
+#endif
 } // namespace
 
 void HiddenItemFiles::Update() {
-#ifdef GAME_ORAS
   static bool is_done = false;
   if (is_done) return;
   is_done = true;
   ReadItems();
+#ifdef GAME_ORAS
   ReadRandom();
 #endif
 }

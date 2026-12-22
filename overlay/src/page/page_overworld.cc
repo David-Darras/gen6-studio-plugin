@@ -313,7 +313,9 @@ void LoadHiddenItemPage(MainApplication& app, void* args) {
   auto& hidden_item = overworld::HiddenItem::GetInstance(hidden_item_index);
 
   app.AddSection("Item")
+#ifdef GAME_ORAS
      .AddItem("Item", hidden_item.item_id)
+#endif
      .Add("UID", hidden_item.uid)
      .AddSection("Place")
      .Add("Tile X", hidden_item.tile_x)
@@ -327,6 +329,7 @@ void LoadHiddenItemPage(MainApplication& app, void* args) {
      .Add("Initially Placed", &hidden_item.flags, 7, 1);
 }
 
+#ifdef GAME_ORAS
 void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
   app.Folded();
   if (app.CheckProcess(core::Module::Field().process_vtable())) return;
@@ -356,6 +359,7 @@ void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
      .AddItem("Item ID 4", random_item.item_id[4])
      .AddItem("Item ID 5", random_item.item_id[5]);
 }
+#endif
 
 static void LoadWorldOverlayPage(MainApplication& app, void* args) {
   app.Folded();
@@ -616,7 +620,9 @@ void LoadMapObjectsPage(MainApplication& app, void* args) {
      .Add("Decorations", LoadDecorationPage)
      .Add("Props", LoadPropModelPage)
      .Add("Hidden Items", LoadHiddenItemPage)
+#ifdef GAME_ORAS
      .Add("Random Hidden Items", LoadRandomHiddenItemPage)
+#endif
      .Add("World Overlay", LoadWorldOverlayPage)
      .Add("World Layout", LoadWorldLayoutPage);
 }

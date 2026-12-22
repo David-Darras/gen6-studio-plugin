@@ -23,6 +23,7 @@
 #pragma once
 #include <3ds/types.h>
 
+#include "core/game.h"
 #include "core/memory.h"
 #include "core/types.h"
 #include "overworld/address.h"
@@ -30,9 +31,11 @@
 #include "pokemon/constant/item.h"
 
 namespace overworld {
-/// One hidden item of the game: an item, a map and a position.
+/// One hidden item of the game: an item, a map and a position. X and Y do not
+/// keep the item here: item_id is the place of the entry in the table, and the
+/// item comes from a script of the game.
 struct HiddenItem {
-  static constexpr uptr kCount = 171;
+  static constexpr uptr kCount = GAME_CONSTANT(151, 171);
 
   STATIC_INLINE HiddenItem& GetInstance(u32 index) {
     auto* table = (HiddenItem*)READ32(address::kHiddenItemPointer);
@@ -57,7 +60,7 @@ struct HiddenItem {
 };
 
 
-/// One random hidden item: one of six items, at a position.
+/// One random hidden item: one of six items, at a position. ORAS only.
 struct RandomHiddenItem {
   static constexpr uptr kCount = 33;
 
