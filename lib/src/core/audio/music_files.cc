@@ -91,7 +91,13 @@ bool Exists(const char* path) {
 // a sound effect. It has the size and the layout of the archive of the game, so
 // the places that the game reads in it (the sequences, the banks and the waves)
 // are the same.
-constexpr const char* kArchiveName = "gen6_sound.bcsar";
+// The sound archive of the game: a file of the romfs, its name does not follow
+// the name of this project.
+#ifdef GAME_ORAS
+constexpr const char* kArchiveName = "sango_sound.bcsar";
+#else
+constexpr const char* kArchiveName = "xy_sound.bcsar";
+#endif
 constexpr const char* kArchiveCopy = GEN6_STUDIO_TEXT "/music/gen6_sound.bcsar";
 
 // Returns true when the SD card has the copy of the sound archive. The SD card
