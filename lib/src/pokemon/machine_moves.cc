@@ -34,15 +34,17 @@
 namespace pokemon {
 
 namespace {
-/// The TMs and the HMs of ORAS.
-constexpr s32 kMachineCount = 107;
+/// The TMs and the HMs of the game: TM01 to TM100 and HM01 to HM07 in ORAS.
+/// X and Y have 100 TMs and 5 HMs, and the HMs are between TM92 and TM93.
+constexpr s32 kMachineCount = GAME_CONSTANT(105, 107);
 /// The four tables of the moves of the Battle Point tutors. Each one ends with
 /// the number 622. The numbers 108 to 170 of the file are their moves, one
 /// table after the other.
 constexpr u32 kTutorTableCount = 4;
 constexpr uptr kTutorTables[kTutorTableCount] = {0x5961E0, 0x596200, 0x596224, 0x596246};
 constexpr u32 kTutorLengths[kTutorTableCount] = {15, 17, 16, 15};
-constexpr s32 kTutorCount = 63;
+/// X and Y have no tutor of Battle Points.
+constexpr s32 kTutorCount = GAME_CONSTANT(0, 63);
 
 void SetTutorMove(s32 index, u16 move) {
   for (u32 table = 0; table < kTutorTableCount; table++) {
@@ -62,7 +64,6 @@ bool is_loaded = false;
 bool MachineMoves::IsLoaded() { return is_loaded; }
 
 void MachineMoves::Update() {
-#ifdef GAME_ORAS
   static bool is_done = false;
   if (is_done) return;
   is_done = true;
@@ -92,7 +93,6 @@ void MachineMoves::Update() {
       SetTutorMove(number - kMachineCount - 1, static_cast<u16>(move));
     }
   }
-#endif
 }
 
 } // namespace pokemon
