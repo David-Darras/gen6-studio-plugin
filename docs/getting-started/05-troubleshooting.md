@@ -60,7 +60,8 @@ or touch the screen, to close the list. The log of the plugin (**Settings > Log*
 ### The menu does not open
 
 1. Make sure that the plugin loader is enabled (Azahar: **Emulation > Configure > System**; console: Rosalina menu).
-2. Make sure that the plugin is in `luma/plugins/000400000011C500/`.
+2. Make sure that the plugin is in the folder of your game, for example `luma/plugins/000400000011C500/`.
+   Make sure that you built it for this game (`make GAME=X` for Pokémon X). See the [table of the games](../../README.md#what-is-it).
 3. Make sure that there is only one `.3gx` file in this folder.
 4. Press **Start**. If you changed the menu buttons, press your buttons.
 
