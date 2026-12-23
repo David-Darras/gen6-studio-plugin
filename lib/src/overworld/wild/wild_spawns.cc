@@ -171,10 +171,6 @@ bool WildSpawns::TrySpawn(Slot& slot) {
     slot.nature = static_cast<Nature>(
         core::Utils::GetRandomValue(static_cast<u32>(Nature::kCount)));
     slot.behavior = GetBehavior(slot.nature);
-    // TEST ONLY: half aggressive, half timid, whatever the nature. Remove these
-    // lines to use the character of the nature again.
-    slot.behavior = core::Utils::GetRandomValue(2) == 0 ? Behavior::kAggressive
-                                                        : Behavior::kTimid;
     // The battle place: the grass, or the water. The numbers of the tile are
     // not the numbers of the battle places (a wrong number froze the game).
     slot.background = static_cast<s32>(is_water ? battle::BackgroundId::kWater

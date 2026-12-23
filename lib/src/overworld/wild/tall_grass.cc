@@ -258,13 +258,6 @@ u32 TallGrass::GetFrontTiles(s32* tiles_x, s32* tiles_z) {
   const s32 depth = static_cast<s32>(
       ctx.placed_depth < 1 ? 1 : (ctx.placed_depth > kMaxSide
                                       ? kMaxSide : ctx.placed_depth));
-  // For the test: the numbers of the facing, in thousandths.
-  const Vec3& draw = player.GetDrawModel().position;
-  ui::Log::Print(u"grass: look %d %d, tile %d %d, draw %d %d",
-                 static_cast<int>(look.x * 1000),
-                 static_cast<int>(look.z * 1000), static_cast<int>(player_x),
-                 static_cast<int>(player_z), static_cast<int>(draw.x),
-                 static_cast<int>(draw.z));
   u32 count = 0;
   for (s32 d = 0; d < depth; d++) {
     for (s32 w = 0; w < width; w++) {
