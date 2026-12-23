@@ -33,7 +33,6 @@
 #define USE_GEN6_PLUGIN
 #endif
 
-// Base tools of the library.
 #include "core/bitmask.h"
 #include "core/color.h"
 #include "core/game_function.h"
@@ -45,13 +44,11 @@
 
 #include <functional>
 
-// The ids that most files use.
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/gender.h"
 #include "pokemon/constant/species.h"
 #include "system/constant/language.h"
 
-// The game structures that all the domains use.
 #include "core/native/bundle.h"
 #include "pokemon/native/poke_info.h"
 #include "system/native/message.h"

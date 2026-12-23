@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file hack.cc
- * @brief The default entry point: it calls the functions of hack.h.
- */
-
 #include "hack.h"
 
 #include "plugin.h"

@@ -14,12 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file species_packs.cc
- * @brief Reads the species and the forms that Gen6 Studio installs.
- *
- * The declarations are in pokemon/patch/species_packs.h.
- */
 
 #include "pokemon/patch/species_packs.h"
 #include "core/game.h"
@@ -191,7 +185,6 @@ u32 GetFormHook(uptr data) {
   return gender_form != 0 ? gender_form : form;
 }
 
-// One entry of the table of the icons: the species, the form and the file.
 struct IconEntry {
   u16 species;
   u16 form;

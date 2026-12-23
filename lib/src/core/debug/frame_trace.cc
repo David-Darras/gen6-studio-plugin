@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file frame_trace.cc
- * @brief The black box of the plugin. See core/debug/frame_trace.h.
- */
-
 #include "core/data_folder.h"
 #include "core/debug/frame_trace.h"
 
@@ -48,14 +43,14 @@ constexpr u32 kWriteInterval = 20;
 struct State {
   u32 frame;
   u32 command_bytes[2]; ///< The command list after the top / bottom screen.
-  u32 texts_at[2]; ///< Texts of the frame after each screen.
+  u32 texts_at[2];
   u32 rects_at[2];
   u32 peak_command_bytes[2];
   u32 peak_texts;
   u32 peak_rects;
   u32 min_linear_kb;
   u32 min_heap_kb[2];
-  u32 opened_frames; ///< The frames with the menu open.
+  u32 opened_frames;
 };
 State state = {0, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0, 0, 0xFFFFFFFF,
                {0xFFFFFFFF, 0xFFFFFFFF}, 0};
@@ -88,7 +83,6 @@ void FrameTrace::EndFrame() {
   state.opened_frames++;
   if (state.opened_frames % kWriteInterval != 1) return;
 
-  // The free memory: the system call and the two heaps of the game.
   const u32 linear_kb = osGetMemRegionFree(MEMREGION_APPLICATION) / 1024;
   const u32 heap_kb = GameFile::GetFreeHeapMemory(0) / 1024;
   const u32 device_kb = GameFile::GetFreeHeapMemory(1) / 1024;

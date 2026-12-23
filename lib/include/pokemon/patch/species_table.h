@@ -42,20 +42,16 @@ namespace pokemon {
 struct PokeInfo;
 struct EvolutionData;
 
-/// Makes a bigger species table that contains the new species and the extra forms.
 class SpeciesTable {
   MAKE_SINGLETON(SpeciesTable)
 
 public:
-  /// The number of species of the game.
   static constexpr u16 kSpeciesCount = 721;
   /// The number of entries of the table of the game, and the size of one. X and
   /// Y have fewer forms and shorter entries: the first bytes are the same.
   static constexpr u32 kEntries = GAME_CONSTANT(799, 826);
   static constexpr u32 kEntrySize = GAME_CONSTANT(0x40, 0x50);
-  /// The entries of the table of the game before the first form of a species.
   static constexpr u32 kGameSpeciesEntries = GAME_CONSTANT(722, 724);
-  /// The number of species that the packs can add.
   static constexpr u32 kMaxPackSpecies = SpeciesPacks::kMaxSpecies;
   /// The number of entries for the forms of the packs. A form of a species
   /// that has forms also copies them, so this is more than the forms.
@@ -66,9 +62,7 @@ public:
   static constexpr u32 kAddedCount = kMaxPackSpecies + kMaxNewSpecies;
   /// The number of the first species of a pack: its place in the table.
   static constexpr u32 kFirstPackEntry = kSpeciesCount + 3;
-  /// The number of entries of the forms of the game.
   static constexpr u32 kGameFormEntries = kEntries - kGameSpeciesEntries;
-  /// The place of the first form of the game in the bigger table.
   static constexpr u32 kFirstFormEntry = kFirstPackEntry + kAddedCount;
   static constexpr u32 kTotalEntries =
       kFirstFormEntry + kGameFormEntries + kFormSlots;
@@ -76,7 +70,6 @@ public:
   static void Initialize();
   /// Puts the bigger table in place. The library calls it at each frame.
   static void Update();
-  /// Returns true when the bigger table is in place.
   static bool IsBuilt() { return GetInstance().is_built_; }
   /// Returns the file of the game for an entry of the table, in the archives
   /// that have one file for each entry (learnsets, evolutions, Mega
@@ -91,7 +84,6 @@ public:
   /// Gen6 Studio: the next request reads the file again. Call it after a change
   /// of the files.
   static void ForgetNames();
-  /// Changes the model of a new species into the model of its carrier.
   static void PatchModelRequest(PokeInfo* info);
   /// Returns true for a species that a pack or the product adds (the ids
   /// after 723).
@@ -108,15 +100,11 @@ public:
    */
   static SpeciesId AddSpecies(const c16* name, SpeciesId data_from,
                               SpeciesId model, FormId model_form);
-  /// Writes the evolutions of a new species.
   static bool PatchEvolutionTable(u16 species, EvolutionData* table);
-  /// The id of the first species of the packs.
   static constexpr u16 kFirstPackSpecies = SpeciesPacks::kFirstSpecies;
-  /// The id of the first species of the product.
   static constexpr u16 kFirstNewSpecies = kFirstPackSpecies + kMaxPackSpecies;
 
 private:
-  /// A species of the product.
   struct NewSpeciesEntry {
     const c16* name;
     SpeciesId data_from;
@@ -124,7 +112,6 @@ private:
     FormId model_form;
   };
 
-  /// Returns the entry of a species of the product, or null.
   static const NewSpeciesEntry* FindNewSpecies(u16 species);
   static void BuildTable(u8* game_table);
   /// Puts a form of a pack after the forms of its species, at the end of the
@@ -151,7 +138,6 @@ private:
   u16* origin_ = nullptr;
   /// The first free entry for the forms, at the end of the table.
   u32 next_entry_ = 0;
-  /// The number of forms of the packs that the table has.
   u32 forms_in_table_ = 0;
 };
 

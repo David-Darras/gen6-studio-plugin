@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file footer.h
- * @brief The checksums of the save data.
- */
-
 #pragma once
 
 #include "savedata/native/savedata.h"

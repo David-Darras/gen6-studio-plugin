@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_reaction_kind.h
- * @brief The changes that make a held item react.
- */
-
 #pragma once
 #include <types.h>
 

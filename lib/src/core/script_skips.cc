@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file script_skips.cc
- * @brief The cheats that skip parts of the game scripts.
- *
- * The declarations are in core/patch/script_skips.h.
- */
-
 #include "core/patch/script_skips.h"
 #include "core/module.h"
 #include "core/address.h"

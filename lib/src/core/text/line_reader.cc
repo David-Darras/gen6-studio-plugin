@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file line_reader.cc
- * @brief Reads a text file of the SD card line by line.
- *
- * The declarations are in core/text/line_reader.h.
- */
-
 #include "core/text/line_reader.h"
 
 namespace core {

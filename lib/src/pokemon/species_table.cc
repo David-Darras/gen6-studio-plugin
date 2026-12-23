@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file species_table.cc
- * @brief Adds the species of generations VII, VIII and IX to the game.
- *
- * The declarations are in pokemon/patch/species_table.h.
- */
-
 #include "pokemon/patch/species_table.h"
 #include "core/game.h"
 #include "pokemon/patch/pack_forms.h"
@@ -76,8 +69,6 @@ bool text_file_there = false;
 sys::Language text_file_language = sys::Language::kNone;
 c16 text_file_path[64];
 
-// A name that was read: the species, and the name (empty when the studio has
-// no name for it).
 struct CachedName {
   u16 species;
   c16 name[kNameCharacters + 1];
@@ -126,7 +117,6 @@ void FindNameFile() {
   text_file_there = file.IsOpen();
 }
 
-// Reads some bytes of the file of the studio, at a place of the file.
 bool ReadNameFile(u32 place, void* buffer, u32 size) {
   sys::File file;
   file.Open(text_file_path, sys::File::kRead);
@@ -434,7 +424,6 @@ void SpeciesTable::ReloadPackData() {
   }
   for (u32 i = 0; i < SpeciesPacks::FormCount(); i++) {
     const PackForm& form = SpeciesPacks::GetForm(i);
-    // An added form.
     if (i >= feat.forms_in_table_) {
       if (!AddForm(form)) break;
       feat.forms_in_table_ = i + 1;
@@ -471,7 +460,6 @@ void SpeciesTable::Update() {
   BuildTable(game_table);
   if (feat.table_ == nullptr) return;
   db.species = (SpeciesData*)feat.table_;
-  // The new species and forms exist now: apply the changes of the product.
   SpeciesChanges::ApplyPending();
 }
 

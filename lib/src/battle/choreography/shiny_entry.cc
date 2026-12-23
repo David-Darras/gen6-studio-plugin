@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shiny_entry.cc
- * @brief A bigger star effect when a shiny Pokémon comes out of its Poke Ball.
- *
- * The declarations are in battle/patch/choreography/shiny_entry.h.
- */
-
 #include "battle/patch/choreography/shiny_entry.h"
 
 #include "battle/patch/choreography/move_choreography.h"
@@ -49,7 +42,6 @@ constexpr s32 kFlashFrame = 8;
 constexpr s32 kFlashStep = 2;
 constexpr u32 kFlashColorCount = 18;
 
-// Converts a hue (0 to 1) into a bright color.
 Vec3 HueToColor(f32 hue) {
   const f32 h = hue * 6.0f;
   const f32 rise = h - (f32)(s32)h;

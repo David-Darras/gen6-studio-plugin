@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shop_type.h
- * @brief The types of shops.
- */
-
 #pragma once
 
 #include <types.h>
@@ -33,9 +28,9 @@ namespace pokemon {
 enum class ShopType : u32 {
   kNormal = 0, ///< A normal Poké Mart. The player pays with money.
   kBattlePoint = 1, ///< Pays with Battle Points (BP).
-  kBattlePointMove = GAME_CONSTANT(0xFFFF, 2), ///< A move tutor that takes Battle Points.
+  kBattlePointMove = GAME_CONSTANT(0xFFFF, 2),
   kPokeMiles = GAME_CONSTANT(2, 3), ///< Pays with Poké Miles.
-  kSecretBaseGoods = GAME_CONSTANT(0xFFFE, 4), ///< Sells Secret Base decorations.
+  kSecretBaseGoods = GAME_CONSTANT(0xFFFE, 4),
 };
 
 } // namespace pokemon

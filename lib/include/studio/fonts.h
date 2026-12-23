@@ -15,31 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file fonts.h
- * @brief Puts the fonts of Gen6 Studio in the fonts that the game already loaded.
- *
- * The page "Font" of Gen6 Studio writes `sdmc:/gen6-studio/font/[n].bin`.
- * The game loads the fonts of the archive of the fonts (core::Archive replaces
- * the file when the game reads it). The two system fonts (files 0 and 1) are
- * loaded when the game starts, before the plugin starts, so the replacement
- * of the archive comes too late for them.
- *
- * This feature finds the font in memory and writes the new pictures and the
- * new widths in it. It works only when the file of the studio has the size and
- * the layout of the font of the game: the page of the studio always makes such
- * a file. The pointers that the game wrote in the font are not changed.
- *
- * ORAS and XY: the feature looks at the memory only, it has no address.
- */
-
 #pragma once
 
 #include "common.h"
 
 namespace core {
 
-/// Writes the fonts of the studio in the fonts that are in memory.
 class StudioFonts {
 public:
   /// Does the work for the files 0 to 4 that exist on the SD card.
@@ -48,7 +29,6 @@ public:
   /// Does the work again for a file of reload.bin, for example "font/0.bin".
   static void Apply(const c8* path);
 
-  /// Returns true when the path is a font of the studio.
   static bool Owns(const c8* path);
 };
 

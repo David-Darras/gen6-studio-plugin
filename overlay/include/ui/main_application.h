@@ -100,16 +100,13 @@ public:
 
   STATIC_INLINE MainApplication& GetInstance() { return instance_; }
 
-  /// Draws the entries of the page on the top screen.
   void DrawTop(sys::Graphics& graphics) override;
 
-  /// Draws the numpad or the keyboard on the bottom screen.
   void DrawBottom(sys::Graphics& graphics) override;
 
   /// Reads the buttons and updates the menu. Call it one time for each frame.
   void Update(sys::Controller& controller) override;
 
-  /// Returns true when the menu is open.
   bool IsOpened() const { return is_opened_; };
 
   /// Returns true in walk mode: the menu stays on the top screen, and the
@@ -124,7 +121,6 @@ public:
    */
   void DescribeState(c8* out, u32 size) const;
 
-  /// Closes the menu.
   void ForceClose();
 
   /**
@@ -140,13 +136,11 @@ public:
   }
   /// Walk mode: the game gets the buttons. L + R go back to the menu.
   void StartWalking() { SetWalking(true); }
-  /// Opens the search page.
   void OpenSearch() { Open(LoadSearchPage, nullptr, "Search"); }
 
   void Open(menu_callback_t load_menu, void* args = nullptr,
             const c8* title = nullptr);
 
-  /// Closes the current page and goes back to the previous page.
   void Close();
 
   /**
@@ -173,26 +167,22 @@ public:
     return *this;
   }
 
-  /// Sets the minimum value of the last entry.
   MainApplication& WithMin(s32 min) {
     entries_[entries_count_ - 1].WithMin(min);
     return *this;
   }
 
-  /// Sets the maximum value of the last entry.
   MainApplication& WithMax(s32 max) {
     entries_[entries_count_ - 1].WithMax(max);
     return *this;
   }
 
-  /// Sets the minimum and the maximum value of the last entry.
   MainApplication& WithBounds(u32 min, u32 max) {
     entries_[entries_count_ - 1].WithMin(min);
     entries_[entries_count_ - 1].WithMax(max);
     return *this;
   }
 
-  /// Sets the step of a decimal value.
   MainApplication& WithFactor(f32 factor) {
     entries_[entries_count_ - 1].WithFactor(factor);
     return *this;
@@ -207,7 +197,6 @@ public:
     return *this;
   }
 
-  /// The player can see the value of the last entry, but cannot change it.
   MainApplication& WithReadOnly() {
     if (entries_count_ > 0) entries_[entries_count_ - 1].WithReadOnly();
     return *this;
@@ -258,7 +247,6 @@ public:
      */
   bool CheckProcess(uptr vtable);
 
-  /// Builds the current page again. The page stays open.
   void Refresh();
 
   /// The type of a function that the menu calls when a page closes.
@@ -280,7 +268,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that runs a function when the player presses A.
   MainApplication& Add(const c8* name, callback_t callback = nullptr) {
     if (entries_count_ < kMaxEntries) {
       entries_[entries_count_].Initialize(name, nullptr, kTypeIdle);
@@ -296,7 +283,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that opens a page.
   MainApplication& Add(const c8* name, menu_callback_t menu,
                        void* args = nullptr) {
     if (entries_count_ < kMaxEntries) {
@@ -313,7 +299,6 @@ public:
     return *this;
   }
 
-  /// Adds an On/Off entry.
   MainApplication& Add(const c8* name, bool& addr) {
     if (entries_count_ < kMaxEntries)
       entries_[entries_count_++].Initialize(name, &addr, kTypeBoolean);
@@ -341,7 +326,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that shows the name of a species.
   MainApplication& AddSpecies(const c8* name, u16& var) {
     if (entries_count_ < kMaxEntries) {
       entries_[entries_count_++].Initialize(name, (void*)&var, kTypeSpecies);
@@ -351,7 +335,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that shows the name of a type.
   MainApplication& AddType(const c8* name, u8& var) {
     u32 type_count = 0;
     const c8** types = GetTypeNames(&type_count);
@@ -363,7 +346,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that shows the name of an ability.
   MainApplication& AddAbility(const c8* name, u8& var) {
     if (entries_count_ < kMaxEntries) {
       entries_[entries_count_++].Initialize(name, (void*)&var, kTypeAbility);
@@ -372,7 +354,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that shows the name of a move.
   MainApplication& AddMove(const c8* name, u16& var) {
     if (entries_count_ < kMaxEntries) {
       entries_[entries_count_++].Initialize(name, (void*)&var, kTypeMove);
@@ -381,7 +362,6 @@ public:
     return *this;
   }
 
-  /// Adds an entry that shows the name of an item.
   MainApplication& AddItem(const c8* name, u16& var) {
     if (entries_count_ < kMaxEntries) {
       entries_[entries_count_++].Initialize(name, (void*)&var, kTypeItem);
@@ -399,7 +379,6 @@ public:
     return *this;
   }
 
-  /// Adds a section title. L and R jump from one section to the next.
   MainApplication& AddSection(const c8* name) {
     if (entries_count_ < kMaxEntries) {
       entries_[entries_count_++].Initialize(name, nullptr, kTypeSeparator);
@@ -535,7 +514,6 @@ private:
     bool is_available; ///< false: the page needs a different process.
   };
 
-  /// One result of the search.
   struct SearchResult {
     Frame frames[8]; ///< The pages from the first page (kMaxContexts).
     u8 depth; ///< The number of pages after the first page.
@@ -546,10 +524,10 @@ private:
 
   /// A change, to cancel it.
   struct UndoState {
-    PageItem item; ///< The entry that changed.
+    PageItem item;
     u8 index; ///< Its index in the page.
     u8 size; ///< The size of the old value, in bytes.
-    u8 bytes[128]; ///< The old value.
+    u8 bytes[128];
   };
 
   /// The touch buttons of the bottom screen.
@@ -605,10 +583,10 @@ private:
   enum class Editor : u8 {
     kNone,
     kRun, ///< A page or an action.
-    kSwitch, ///< On / Off.
+    kSwitch,
     kChoices, ///< A short list of texts.
     kNumber, ///< The numpad and the step buttons.
-    kText, ///< The keyboard.
+    kText,
     kPicker, ///< The grid of the values, with icons or names.
     kColor, ///< The color picker (a page of LoadColorPage()).
   };
@@ -616,7 +594,7 @@ private:
   /// The views of the grid of values.
   enum PickerView : u8 {
     kViewQuick, ///< The recent values, then the suggested values.
-    kViewAll, ///< All the values.
+    kViewAll,
     kViewCategory, ///< The first category of items (+ ItemCategory).
     kViewCount = kViewCategory + (u8)ItemCategory::kCount,
   };
@@ -667,9 +645,7 @@ private:
 
   bool AreKeysReleased(sys::Controller& ctrl);
 
-  /// Selects the entry at `index` and scrolls to show it.
   void Select(u32 index);
-  /// Moves the cursor by `delta` selectable entries.
   void MoveCursor(s32 delta, bool wrap);
   /// Moves the cursor to the next (1) or previous (-1) section.
   void JumpSection(s32 direction);
@@ -693,20 +669,16 @@ private:
 
   // The quick access (menu_shortcuts.cc).
 
-  /// Pins or unpins the entry at `index`.
   void TogglePin(u32 index);
   /// Returns the pin with this way, or -1.
   s32 FindPin(const c8* path) const;
   /// Opens the page of a pinned page, with the pages before it.
   void OpenPageShortcut(const Shortcut& shortcut);
-  /// Adds the entries of a shortcut list to the page.
   void AddShortcuts(Shortcut* list, u32 count);
   /// Writes the way to the entry at `index`. Returns false when a page has
   /// no name.
   bool BuildPath(u32 index, c8* path, u32 size);
-  /// Returns the shortcut at `index` of the quick access, or null.
   Shortcut* GetShortcut(u32 index);
-  /// Removes a shortcut from a list.
   static void Remove(Shortcut* list, u8& count, u32 index);
   /// Reads the section (kSectionLength) and the name (kNameLength) of the
   /// entry at the end of a way.
@@ -729,23 +701,19 @@ private:
   /// Opens the pages of a way, then selects the entry.
   void NavigateTo(const Frame* frames, u32 depth, const c8* section,
                   const c8* name);
-  /// Opens the page of a shortcut and selects its entry.
   void OpenShortcut(const Shortcut& shortcut);
 
   // The search (menu_shortcuts.cc).
 
-  /// The page of the search: the text, then the results.
   static void LoadSearchPage(MainApplication& app, void* args);
   /// Looks for the text of the search in all the pages.
   void RunSearch();
-  /// Opens the page of a result.
   void OpenSearchResult(u32 index);
 
   // The radial menu of the pins (menu_shortcuts.cc).
 
   /// Reads the buttons while the radial menu is open.
   void UpdateRadial(sys::Controller& controller);
-  /// Draws the radial menu on the bottom screen.
   void DrawRadial();
 
   // The settings file (menu_settings.cc).
@@ -782,11 +750,8 @@ private:
                       bool& is_byte) const;
   /// Reads the color that GetColorTarget() found.
   static Color ReadColor(const void* color, bool is_byte);
-  /// Writes a color to the address that GetColorTarget() found.
   static void WriteColor(void* color, bool is_byte, const Color& value);
-  /// Keeps the color of the page for Undo.
   void SaveColorUndo(const PageItem& entry, u32 index);
-  /// Puts the old value of the last change back.
   void Undo();
   /**
    * @brief Changes the value of an entry, like the player: keeps the old
@@ -815,7 +780,6 @@ private:
   bool CanPaste(const PageItem& entry) const;
   /// Writes the copied value into the entry at `index` (Paste).
   void PasteValue(u32 index);
-  /// Opens the menu of the selected entry.
   void OpenContext();
   /// Returns true when the action of the menu of the entry can run.
   bool IsContextActionEnabled(u32 action);
@@ -827,7 +791,6 @@ private:
   void DrawContext(const PageItem& entry);
   /// Draws the help of the controls on the bottom screen.
   void DrawHelp(Editor editor);
-  /// Returns true when the bar of the numpad is a slider for the entry.
   static bool HasSlider(const PageItem& entry);
 
   // The changes since the page opened (main_application.cc).
@@ -851,11 +814,9 @@ private:
   bool IsPickerViewAvailable(const PageItem& entry, u8 view) const;
   /// Returns the number of values of the current view.
   u32 GetViewCount(const PageItem& entry) const;
-  /// Returns a value of the current view.
   u32 GetViewValue(u32 position) const;
   /// Returns the value under a cell of the grid, or -1.
   s32 GetCellValue(const PageItem& entry, s32 cell) const;
-  /// Draws the list of the views of the grid.
   void DrawPickerViews(const PageItem& entry) const;
   /// Returns true when the value is in the suggestions of the entry.
   bool IsSuggested(u32 value) const;
@@ -863,25 +824,16 @@ private:
   ValueKind GetValueKind(const PageItem& entry) const;
   /// Adds a value to the recent values of its set.
   void AddValueRecent(const PageItem& entry, u32 value);
-  /// Opens the filter for the selected entry.
   void OpenFilter(const PageItem& entry);
-  /// Finds the values for the text of the filter.
   void RunFilter(const PageItem& entry);
-  /// Reads the buttons while the filter is open.
   void UpdateFilter(sys::Controller& controller);
-  /// Draws the results of the filter on the top screen.
   void DrawFilterResults();
-  /// Draws the background of the page on the top screen.
   void DrawPageBackground();
-  /// Draws the entries of the page on the top screen.
   void DrawPageItems();
-  /// Draws the keyboard of the filter on the bottom screen.
   void DrawFilterKeyboard(const PageItem& entry);
-  /// Runs the OnChange() function of the entry at `index`, when there is one.
   void RunOnChange(u32 index);
   /// Shows the value of the selected entry in the numpad or the keyboard.
   void PrepareEditor(const PageItem& entry);
-  /// Returns the editor of the bottom screen for an entry.
   Editor GetEditor(const PageItem& entry) const;
   /// Places the touch buttons of the bottom screen.
   void InitializeTouch();
@@ -943,9 +895,7 @@ private:
   u32 PieCount() const;
   /// The entry of the n-th button of a circle, or -1.
   s32 PieEntry(u32 n) const;
-  /// Draws the lines of the list on the bottom screen.
   void DrawList(u32 selected) const;
-  /// Scrolls the list so that the selected entry shows.
   void ShowSelectedInList();
   /// The actions that the buttons and the touch screen ask for in one frame.
   struct Input {
@@ -993,23 +943,17 @@ private:
   /// Starts or stops the walk mode (see IsWalking()).
   void SetWalking(bool is_walking);
 
-  /// Reads the touch buttons of the bottom screen into `input`.
   void ReadTouch(const PageItem& entry, Input& input);
   /// Reads Min, Max, Hex and the slider of the numpad.
   void ReadNumberTouch(const PageItem& entry, Input& input);
-  /// Draws the bottom screen of the menu (without the message).
   void DrawBottomPage();
   /// Draws the message of ShowToast() over the page: a box that is easy to see.
   void DrawToast() const;
   /// Draws the state of the game at the bottom of the bottom screen.
   void DrawFooter() const;
-  /// Draws the navigation bar.
   void DrawNavigation(bool is_pinned) const;
-  /// Reads the grid: the cells, the pages, the views and the filter.
   void ReadPickerTouch(const PageItem& entry, Input& input);
-  /// Returns the name of a view of the grid.
   static const c8* GetViewName(u8 view);
-  /// Draws one touch button.
   void DrawTouch(TouchId id, const c16* label, bool is_active,
                  bool is_enabled = true) const;
   /**
@@ -1018,7 +962,6 @@ private:
    * @param value The current value of the entry.
    */
   void DrawPicker(const PageItem& entry, s32 value) const;
-  /// Draws a text of the menu, faded with the page.
   void DrawLabel(s32 x, s32 y, const c16* text, Color color) const;
 
   static constexpr u32 kMaxEntries = 64;
@@ -1027,11 +970,8 @@ private:
   static constexpr u32 kLineHeight = 16;
   static constexpr u32 kMaxPins = 8;
   static constexpr u32 kMaxChoices = 12;
-  /// The changes that Undo can cancel.
   static constexpr u32 kMaxUndo = 8;
-  /// The recent values of each ValueKind.
   static constexpr u32 kMaxValueRecents = 6;
-  /// The suggested values of an entry.
   static constexpr u32 kMaxSuggestions = 160;
   /// The lines of the results of the filter on the top screen.
   static constexpr u32 kFilterLines = 14;
@@ -1064,7 +1004,7 @@ private:
   u32 is_pie_ : 1; ///< The page is a circle of at most 8 buttons.
   u32 is_indexing_ : 1; ///< The page loads into the second list.
   u32 index_failed_ : 1; ///< CheckProcess failed while indexing.
-  u32 is_search_page_ : 1; ///< The page is the search page.
+  u32 is_search_page_ : 1;
   u32 are_settings_loaded_ : 1;
   u32 is_radial_open_ : 1;
   u32 is_radial_held_ : 1; ///< X stays pressed since it opened the menu.
@@ -1072,15 +1012,15 @@ private:
 
   uptr process_vtable_;
 
-  PageItem page_entries_[kMaxEntries]; ///< The entries of the page.
+  PageItem page_entries_[kMaxEntries];
   PageItem scratch_entries_[kMaxEntries]; ///< See LoadScratch().
-  PageItem* entries_; ///< page_entries_, or scratch_entries_ while indexing.
+  PageItem* entries_;
   u8 scratch_count_ = 0;
   u8 pie_layout_ = 8; ///< The number of buttons that the places fit.
   bool right_wait_release_ = false; ///< Right opened a folder and is held.
   bool fold_requested_ = false; ///< The page called Folded().
   s8 fold_section_ = -1; ///< The section that a folder page shows.
-  callback_t scratch_on_change_; ///< The OnChange() of the scratch page.
+  callback_t scratch_on_change_;
 
   MenuContext contexts_[kMaxContexts];
   Numpad numpad_;
@@ -1131,7 +1071,7 @@ private:
   s16 list_scroll_ = 0; ///< The pixels of a drag that did not scroll a line.
   s16 list_touch_start_ = 0; ///< Where the stylus touched the list.
   s16 list_touch_last_ = 0;
-  bool is_list_touch_ = false; ///< A touch started in the list.
+  bool is_list_touch_ = false;
   bool is_list_dragged_ = false; ///< The touch moved: it is not a tap.
   bool is_thumb_touch_ = false; ///< The stylus holds the bar of the list.
   u8 stick_hold_ = 0; ///< Frames that the Circle Pad has pointed the same way.
@@ -1190,7 +1130,7 @@ private:
   u8 clip_type_ = 0; ///< The type of the copied entry (PageItemType).
   s64 clip_number_ = 0; ///< A whole number (ReadNumber()).
   u64 clip_raw_ = 0; ///< A decimal number (ReadValue()).
-  c16 clip_text_[64] = {}; ///< A text.
+  c16 clip_text_[64] = {};
   c16 clip_label_[48] = {}; ///< The copied value, as the menu shows it.
   c16 toast_[kToastLength] = {};
   u8 toast_frames_ = 0;

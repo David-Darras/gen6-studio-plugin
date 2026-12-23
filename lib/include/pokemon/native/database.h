@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file database.h
- * @brief The tables of the Pokémon data of the game.
- */
-
 #pragma once
 
 #include <cstddef>
@@ -39,16 +34,16 @@ struct Database {
     return *(Database*)address::Database();
   }
 
-  SpeciesData* species; ///< The data of all the species and forms.
+  SpeciesData* species;
   void* _0[GAME_CONSTANT(6, 2)];
-  Message* ability_names; ///< The names of the abilities.
-  Message* ability_descriptions; ///< The descriptions of the abilities.
+  Message* ability_names;
+  Message* ability_descriptions;
   void* _1[GAME_CONSTANT(7, 9)];
-  EvolutionTable* evolution; ///< The evolutions of the current species.
+  EvolutionTable* evolution;
   void* _2[2];
   MegaEvolutionTable* mega_evolution; ///< The Mega Evolutions of the current species.
   void* _3[GAME_CONSTANT(47, 9)];
-  Message* move_names; ///< The names of the moves.
+  Message* move_names;
 };
 
 static_assert(offsetof(Database, ability_names) == GAME_CONSTANT(0x1C, 0x0C) &&

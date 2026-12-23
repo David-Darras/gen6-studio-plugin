@@ -15,7 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 /**
  * @file menu_state.h
  * @brief What the library knows of the menu: if it is open, and how to close it.
@@ -50,17 +49,13 @@ public:
   /// Gives the functions of the menu. Call it one time, at the start.
   static void Register(const MenuHooks& hooks);
 
-  /// Returns true when the menu is open.
   static bool IsOpened();
   /// Returns true when the menu is open and the player plays (game mode).
   static bool IsWalking();
-  /// Returns true when the menu hides the top screen.
   static bool CoversTopScreen();
-  /// Closes the menu now.
   static void ForceClose();
   /// Returns true when the process is not `vtable` (see MenuHooks).
   static bool CheckProcess(uptr vtable);
-  /// Tells the menu that the texts of the game changed.
   static void ForgetNames();
   /// Writes a short text about the pages that are open. Writes an empty text
   /// when there is no menu.

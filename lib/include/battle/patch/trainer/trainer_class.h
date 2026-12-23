@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_class.h
- * @brief Changes the class of a trainer.
- */
-
 #pragma once
 
 #include "battle/constant/trainer.h"
@@ -58,10 +53,8 @@ public:
   /// Returns false when the list is full.
   static bool Set(TrainerId trainer, TrainerClassId trainer_class);
 
-  /// Gives the trainer the class of the game again.
   static void Remove(TrainerId trainer);
 
-  /// Gives all the trainers the class of the game again.
   static void Clear();
 
   /// Changes the class in the data of the trainer that the game just read.
@@ -87,7 +80,6 @@ public:
   static void CopyIntroduction(TrainerClassId id, TrainerClassId from);
   static void CopyMusic(TrainerClassId id, TrainerClassId from);
 
-  /// Removes all the new classes.
   static void ClearDefinitions();
 
   /// Changes the data of a class that the game just read. The archive layer

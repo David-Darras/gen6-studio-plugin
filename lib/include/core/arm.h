@@ -33,10 +33,8 @@
 namespace core {
 namespace arm {
 
-/// The condition of an instruction.
 enum Condition : u32 { kEqual = 0x0, kNotEqual = 0x1, kAlways = 0xE };
 
-/// "nop"
 constexpr u32 kNop = 0xE1A00000;
 /// "bx lr"
 constexpr u32 kReturn = 0xE12FFF1E;
@@ -47,54 +45,44 @@ constexpr u32 WithCondition(Condition condition, u32 word) {
   return (word & 0x0FFFFFFF) | (static_cast<u32>(condition) << 28);
 }
 
-/// The field of an immediate number.
 constexpr u32 Immediate(u32 value, u32 rotation = 0) {
   return value <= 0xFF || rotation == 15
              ? (rotation << 8) | (value & 0xFF)
              : Immediate((value << 2) | (value >> 30), rotation + 1);
 }
 
-/// "mov rd, #value"
 constexpr u32 Mov(u32 rd, u32 value) {
   return 0xE3A00000 | (rd << 12) | Immediate(value);
 }
 
-/// "add rd, rn, #value"
 constexpr u32 Add(u32 rd, u32 rn, u32 value) {
   return 0xE2800000 | (rn << 16) | (rd << 12) | Immediate(value);
 }
 
-/// "cmp rn, #value"
 constexpr u32 Cmp(u32 rn, u32 value) {
   return 0xE3500000 | (rn << 16) | Immediate(value);
 }
 
-/// "cmp rn, rm"
 constexpr u32 CmpRegister(u32 rn, u32 rm) {
   return 0xE1500000 | (rn << 16) | rm;
 }
 
-/// "cmn rn, #value"
 constexpr u32 Cmn(u32 rn, u32 value) {
   return 0xE3700000 | (rn << 16) | Immediate(value);
 }
 
-/// "mul rd, rm, rs"
 constexpr u32 Mul(u32 rd, u32 rm, u32 rs) {
   return 0xE0000090 | (rd << 16) | (rs << 8) | rm;
 }
 
-/// "ldr rd, [rn, #offset]"
 constexpr u32 Ldr(u32 rd, u32 rn, u32 offset) {
   return 0xE5900000 | (rn << 16) | (rd << 12) | offset;
 }
 
-/// "str rd, [rn, #offset]"
 constexpr u32 Str(u32 rd, u32 rn, u32 offset) {
   return 0xE5800000 | (rn << 16) | (rd << 12) | offset;
 }
 
-/// "strb rd, [rn, #offset]"
 constexpr u32 Strb(u32 rd, u32 rn, u32 offset) {
   return 0xE5C00000 | (rn << 16) | (rd << 12) | offset;
 }

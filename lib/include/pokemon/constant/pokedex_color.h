@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file color.h
- * @brief The pokedex color of a species.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace pokemon {
 
-/// Pokedex Color.
 enum class PokedexColor : u8 {
   kRed = 0,
   kBlue = 1,

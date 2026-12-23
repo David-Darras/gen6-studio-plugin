@@ -33,7 +33,6 @@ namespace boot {
 /// the heap and the static objects of the plugin.
 void InitializeRuntime();
 
-/// Runs the destructors of the static objects and closes the runtime.
 void ShutDownRuntime();
 
 } // namespace boot

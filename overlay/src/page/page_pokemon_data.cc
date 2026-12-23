@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_pokemon_data.cc
- * @brief The menu pages of the species data, the move data and the TMs.
- */
-
 #include <cstddef>
 #include <cstring>
 
@@ -39,7 +34,6 @@
 namespace ui {
 
 namespace {
-/// Writes a number in a path. Returns the place after it.
 u32 PutNumber(c8* out, u32 at, u32 number) {
   c8 digits[6];
   u32 count = 0;
@@ -308,7 +302,6 @@ u32* Word(ItemData& data, u32 byte) {
   return reinterpret_cast<u32*>(reinterpret_cast<u8*>(&data) + (byte & ~3u));
 }
 
-// Adds an entry for `width` bits of a byte of the data.
 #define ITEM_BITS(name, byte, bit, width) \
   Add(name, Word(data, byte), ((byte) % 4) * 8 + (bit), width)
 
@@ -345,7 +338,6 @@ void LoadItemDataPage(MainApplication& app, void* args) {
   app.Folded();
   app.AddItem("Item", item_id).WithRefresh();
 
-  // Load the data of the item: the changed copy, or the data of the game.
   if (item_id != loaded_item_id) {
     const ItemData* changed = pokemon::ItemCustomizer::GetOverride(item_id);
     if (changed != nullptr) {

@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_category.h
- * @brief The categories of the items (the pockets of the Bag), for the tabs
- *        of the grid of items.
- */
-
 #pragma once
 
 #include "common.h"
@@ -30,11 +24,11 @@ namespace ui {
 enum class ItemCategory : u8 {
   kOther, ///< The Items pocket, without a held effect.
   kBall, ///< The Poké Balls.
-  kMedicine, ///< The Medicine pocket.
+  kMedicine,
   kHeld, ///< The Items pocket, with an effect when a Pokémon holds it.
   kBerry, ///< The Berries pocket.
   kMachine, ///< The TMs and HMs pocket.
-  kKey, ///< The Key Items pocket.
+  kKey,
   kCount,
 };
 
@@ -46,20 +40,16 @@ enum class ItemCategory : u8 {
  */
 class ItemCategories {
 public:
-  /// The number of items.
   static constexpr u32 kItemCount = 776;
 
   /// Starts to read the items (one time only).
   static void Request();
   /// Reads the next items. Call it one time for each frame.
   static void Step();
-  /// Returns true when the index knows all the items.
   static bool IsReady();
-  /// Returns the number of items that the index knows.
   static u32 GetProgress();
   /// Returns the category of an item. Call it only when IsReady().
   static ItemCategory Get(u32 item);
-  /// Returns the name of a category, for the tabs.
   static const c8* GetName(ItemCategory category);
 };
 } // namespace ui

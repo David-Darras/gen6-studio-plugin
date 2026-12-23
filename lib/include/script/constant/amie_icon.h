@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file amie_icon.h
- * @brief The values that the scripts use for the pokémon-Amie icon.
- */
 
 #pragma once
 
@@ -25,19 +21,18 @@
 
 namespace script {
 
-/// The pokémon-Amie icon, as a script writes it.
 enum class AmieIcon : u8 {
   kTap = 0,
   kHit = 1,
-  kPointingFingerStill = 2, ///< Pointing finger (still).
-  kPointingFingerAnimated = 3, ///< Pointing finger (animated).
-  kOpenHandStill = 4, ///< Open hand (still).
-  kOpenHandAnimated = 5, ///< Open hand (animated).
+  kPointingFingerStill = 2,
+  kPointingFingerAnimated = 3,
+  kOpenHandStill = 4,
+  kOpenHandAnimated = 5,
   kElectricShock = 6,
-  kBeckoningHandStill = 7, ///< Beckoning hand (still).
-  kBeckoningHandAnimated = 8, ///< Beckoning hand (animated).
-  kBeckoningHandFade30Frames = 9, ///< Beckoning hand (fade of 30 frames).
-  kBeckoningHandFade15Frames = 10, ///< Beckoning hand (fade of 15 frames).
+  kBeckoningHandStill = 7,
+  kBeckoningHandAnimated = 8,
+  kBeckoningHandFade30Frames = 9,
+  kBeckoningHandFade15Frames = 10,
   kWaveringIcon = 11,
   kIceIcon = 12,
   kScribbleIcon = 13,

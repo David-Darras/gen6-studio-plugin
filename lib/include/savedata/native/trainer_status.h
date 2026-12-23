@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_status.h
- * @brief The trainer data of the player: name, id, gender, outfit.
- */
-
 #pragma once
 
 #include "common.h"
 #include "savedata/native/savedata.h"
 
 namespace savedata {
-/// The trainer data of the player.
 struct TrainerStatus {
   SINGLETON(TrainerStatus)
 
@@ -44,7 +38,7 @@ struct TrainerStatus {
 
   /// @name The identity of the trainer
   /// @{
-  u16 trainer_id; ///< The Trainer ID (TID) of the Trainer Card.
+  u16 trainer_id;
   u16 secret_id; ///< The secret ID (SID). The shiny calculation uses it.
   /// The game version (24: X, 25: Y, 26: Alpha Sapphire, 27: Omega Ruby).
   u8 game_version;
@@ -68,7 +62,7 @@ struct TrainerStatus {
   u16 latitude; ///< The latitude for the Poké Miles.
   u16 longitude; ///< The longitude for the Poké Miles.
   u8 region; ///< The region of the console (0: Japan, 1: America, 2: Europe...).
-  Language language; ///< The language of the game.
+  Language language;
   /// @}
 
   /// @name The parental controls
@@ -86,7 +80,7 @@ struct TrainerStatus {
   u32 reserved;
   c16 name[kPlayerNameLen];
   c16 nickname[kPlayerNameLen];
-  c16 pss_messages[6][kPssMessageLen]; ///< The six PSS messages.
+  c16 pss_messages[6][kPssMessageLen];
   /// @}
 
   /// @name The progress

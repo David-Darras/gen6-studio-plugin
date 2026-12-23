@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file cheat_code_manager.h
- * @brief The list of the cheat codes of the plugin.
- */
-
 #pragma once
 
 #include "core/cheat_code.h"
@@ -40,7 +35,6 @@ public:
            cheat_code_callback_t on_disable,
            bool do_each_frame);
 
-  /// Returns the cheat code with this id, or null.
   CheatCode* Get(CheatCodeId id);
   /// Runs the cheat codes that run at each frame. plugin::UpdateFrame() calls it.
   void Update() const;

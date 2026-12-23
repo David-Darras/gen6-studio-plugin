@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_loader.h
- * @brief Loads 3D models (Pokémon, characters, decorations) and shows them in the overworld.
- */
-
 #pragma once
 
 #include "common.h"
@@ -37,7 +32,6 @@ struct H3dShaderModel;
 
 namespace pokemon {
 
-/// A model that ModelLoader loaded.
 struct LoadedModel {
   void* model_pack = nullptr;
   void* texture_pack = nullptr;
@@ -53,12 +47,11 @@ struct LoadedModel {
   renderer::H3dResource* texture_resource = nullptr;
   renderer::H3dShaderModel* model = nullptr;
   bool is_resource_shared = false;
-  SpeciesId species = SpeciesId::kNone; ///< The species of a Pokémon model.
+  SpeciesId species = SpeciesId::kNone;
   FormId form = FormId::kNormal;
   bool is_walking = false; ///< true: the legs of the model swing.
-  ModelWalk walk; ///< The legs of the model, and the state of the walk.
+  ModelWalk walk;
 
-  /// Returns true when the model exists.
   INLINE bool IsLoaded() const { return model != nullptr; }
 };
 
@@ -69,14 +62,11 @@ class ModelLoader {
 public:
   static constexpr u32 kMaxLoaded = 160;
 
-  /// Loads an overworld model at a position.
   static bool LoadOverworldModel(LoadedModel* out, ModelId model_id,
                                  const Vec3& position);
-  /// Loads a Pokémon model at a position.
   static bool LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
                           bool is_shiny, const Vec3& position,
                           Gender gender = Gender::kMale);
-  /// Loads a Secret Base decoration at a position.
   static bool LoadDecoration(LoadedModel* out, u32 decoration_index,
                              const Vec3& position);
   /// Forgets the memory that the loader kept in the heaps of the game: the
@@ -112,10 +102,8 @@ public:
    */
   static void* ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
                         u32* out_size = nullptr);
-  /// Removes a model.
   static void Drop(LoadedModel* entry);
   static void Untrack(LoadedModel* entry);
-  /// Removes all the models.
   static void DropAll();
 
 private:

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file map_data_loader.cc
- * @brief Changes the map data when the game loads it.
- *
- * The declarations are in overworld/patch/map/map_data_loader.h.
- */
-
 #include "overworld/patch/map/map_data_loader.h"
 #include "core/hook.h"
 #include "overworld/patch/map/map_graft.h"

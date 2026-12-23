@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tile_editor_application.cc
- * @brief The application of the tile editor.
- *
- * The declarations are in ui/tile_editor_application.h.
- */
-
 #ifdef GEN6_INGAME_EDITORS
 
 #include "ui/tile_editor_application.h"

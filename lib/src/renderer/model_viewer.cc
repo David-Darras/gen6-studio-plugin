@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_viewer.cc
- * @brief Lists the 3D models of the screen, and changes their parts and their
- *        materials.
- *
- * The declarations are in renderer/patch/model_viewer.h.
- */
-
 #include "renderer/patch/model_viewer.h"
 
 #include "core/hook.h"

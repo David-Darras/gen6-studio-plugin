@@ -29,7 +29,6 @@
 namespace sys {
 namespace address {
 
-// The files.
 constexpr uptr kFileOpen =
     GAME_ADDRESS(0x001237E8, 0x001237E8, 0x00123FA8, 0x00123FA8);
 constexpr uptr kFileClose =
@@ -53,8 +52,6 @@ constexpr uptr kArchiveReadFileAsync =
     GAME_ADDRESS(0x003560B4, 0x003560B4, 0x0036DC68, 0x0036DC68);
 constexpr uptr kArchiveReadFileAsync2 =
     GAME_ADDRESS(0x0035715C, 0x0035715C, 0x0036ED10, 0x0036ED10);
-constexpr uptr kArchiveLoadData =
-    GAME_ADDRESS(0x0035747C, 0x0035747C, 0x0036F030, 0x0036F030);
 constexpr uptr kArchiveLoadData2 =
     GAME_ADDRESS(0x00138510, 0x00138510, 0x00128E4C, 0x00128E4C);
 constexpr uptr kArchiveInitialize =
@@ -80,7 +77,6 @@ constexpr uptr kArchiveLoadFile =
 constexpr uptr kArchiveLoadCompressedFile =
     GAME_ADDRESS(0x001283D8, 0x001283D8, 0x00137A30, 0x00137A30);
 
-// The buttons and the touch screen.
 constexpr uptr kDeviceGetController =
     GAME_ADDRESS(0x001174D0, 0x001174D0, 0x00117550, 0x00117550);
 /// The Circle Pad: the device of a number (0 is the Circle Pad of the console),
@@ -134,7 +130,6 @@ constexpr uptr kTouchscreenGetX =
 constexpr uptr kTouchscreenGetY =
     GAME_ADDRESS(0x00497C48, 0x00497C48, 0x004C797C, 0x004C7974);
 
-// The sounds.
 constexpr uptr kSoundPlayPokemonCry =
     GAME_ADDRESS(0x00427988, 0x00427988, 0x004500C8, 0x004500C0);
 constexpr uptr kSoundChangePokemonCryVolume =
@@ -182,7 +177,6 @@ constexpr uptr kSaveFileSave = GAME_ADDRESS(0x004321E0, 0x004321E0, 0x0045DE3C, 
 constexpr uptr kSoundOpenStreamFile =
     GAME_ADDRESS(0x0031B3B4, 0x0031B3B4, 0x0032FCE8, 0x0032FCE8);
 
-// The system.
 constexpr uptr kMessageGetString =
     GAME_ADDRESS(0x0013A498, 0x0013A498, 0x00139A34, 0x00139A34);
 /// Reads a text of a text file that the game loads when it needs it (the
@@ -218,15 +212,10 @@ constexpr uptr kTextSkipTag =
     GAME_ADDRESS(0x0014EB64, 0x0014EB64, 0x0014E040, 0x0014E040);
 constexpr uptr kEntrypoint =
     GAME_ADDRESS(0x001220D0, 0x001220D0, 0x00122938, 0x00122938); // The function of each frame that plugin::Start() hooks
-/// The constructor of the GameManager (the object, two parameters).
 constexpr uptr kCreateGameManager =
     GAME_ADDRESS(0x00106EA8, 0x00106EA8, 0x00106EE8, 0x00106EE8);
 constexpr uptr kCallApp =
     GAME_ADDRESS(0x003B389C, 0x003B389C, 0x003CFBA8, 0x003CFBA8);
-constexpr uptr kOsReadOnlyKernelInfo =
-    GAME_ADDRESS(0x1FF80000, 0x1FF80000, 0x1FF80000, 0x1FF80000);
-constexpr uptr kHeapTable =
-    GAME_ADDRESS(0x08000000, 0x08000000, 0x08000000, 0x08000000);
 constexpr uptr kStdWcslen =
     GAME_ADDRESS(0x001003E4 | 1, 0x001003E4 | 1, 0x001003E8 | 1, 0x001003E8 | 1);
 constexpr uptr kStdVswprintf =
@@ -250,8 +239,6 @@ constexpr uptr kMainProcessLoop =
     GAME_ADDRESS(0x00394E88, 0x00394E88, 0x003AB62C, 0x003AB62C);
 constexpr uptr kMainEventLoop =
     GAME_ADDRESS(0x00117D7C, 0x00117D7C, 0x00117E4C, 0x00117E4C);
-constexpr uptr kGameTextManagerGetText =
-    GAME_ADDRESS(0x0013A498, 0x0013A498, 0x00139A34, 0x00139A34);
 
 constexpr uptr kHeapAlloc =
     GAME_ADDRESS(0x0012B4C0, 0x0012B4C0, 0x0011ED58, 0x0011ED58);

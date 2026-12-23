@@ -58,7 +58,6 @@ public:
   /// The size of the text of a date, with the end character.
   static constexpr u32 kDateSize = 20;
 
-  /// Installs the hooks.
   static void Initialize();
 
   /// Returns the slot that the game uses (0: the save file of the game). The

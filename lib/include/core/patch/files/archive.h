@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file archive.h
- * @brief Lets a product change the files that the game reads from its archives.
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -95,9 +89,7 @@ public:
   static bool ReplaceFile(ArchiveId archive_id, Id from, Id to) {
     return ReplaceFile(archive_id, static_cast<u32>(from), static_cast<u32>(to));
   }
-  /// Removes all the replacements of ReplaceFile().
   static void ClearReplacements();
-  /// Removes the replacement of the file `from` of an archive.
   static void RemoveReplacement(ArchiveId archive_id, u32 from);
 
   /// Makes the game read a BCLIM file of the SD card as the file `file_id` of
@@ -121,9 +113,7 @@ public:
   /// file of the archive back. core::StudioFiles calls it.
   static void SetPokedexDataFile(u32 size);
 
-  /// Returns true when the archive of a stream is `archive_id`.
   static bool IsArchive(const u32* archive_data, const ArchiveId archive_id);
-  /// Returns true when the archive of a queued read is `archive_id`.
   static bool IsArchive(const ArchiveInput* input, const ArchiveId archive_id);
 
   /// Returns the size of a file, without the changes of the plugin.
@@ -139,9 +129,7 @@ private:
     u32 to;
   };
 
-  /// Returns the file of ReplaceFile() for a stream, or `file_id`.
   static u32 ReplacedStreamFile(const u32* archive, u32 file_id);
-  /// Returns the file of ReplaceFile() for a queued read, or `file_id`.
   static u32 ReplacedQueuedFile(const ArchiveInput* input, u32 file_id);
 
   static void* LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
@@ -149,7 +137,6 @@ private:
   static u32 GetFileSizeHook(u32* archive, u32 file_id);
   /// The game moves to a place in a file, to read it piece by piece.
   static void SeekHook(u32* archive, u32 file_id, u32 offset);
-  /// The game reads the next bytes of an archive.
   static u32 ReadNextHook(u32* archive, u32 size, void* buffer);
   static u32 GetFileSizeHook2(u32* archive, u32 file_id);
   static void GetInfoHook(u32* archive, u32 file_id, u32* info);

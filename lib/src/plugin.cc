@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file plugin.cc
- * @brief Starts the plugin: installs the features, opens the menu, runs each frame. See plugin.h.
- */
-
 #include "pokemon/patch/model/following_model.h"
 #include "plugin.h"
 
@@ -133,7 +128,6 @@ c16 sys::String::s_buffer[128];
 namespace plugin {
 namespace {
 core::Hook<void()> entrypoint_hook;
-// The functions of AddFrameListener().
 core::Event<void()> frame_listeners;
 } // namespace
 
@@ -206,9 +200,7 @@ void InitializeEngine() {
   pokemon::ModelReplacement::Initialize();
   ui::TitleScreen::Initialize();
   ui::PartySelect::Initialize();
-  // The hooks of HOOK(), in the library and in the product.
   core::HookBase::InstallAll();
-  // The files of Gen6 Studio, and the other players.
   core::StudioFiles::Load();
   core::StudioSave::Load();
   pokemon::SmoothIcons::Load();

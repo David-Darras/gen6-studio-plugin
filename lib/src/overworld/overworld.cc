@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file overworld.cc
- * @brief The overworld: a callback when it loads, and the background music.
- *
- * The declarations are in overworld/patch/overworld.h.
- */
-
 #include "overworld/patch/overworld.h"
 #include "core/module.h"
 #include "battle/patch/battle.h"

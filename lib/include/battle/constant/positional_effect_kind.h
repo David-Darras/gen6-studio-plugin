@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file positional_effect_kind.h
- * @brief The effects that stay on one position of the battlefield.
- */
-
 #pragma once
 #include <types.h>
 

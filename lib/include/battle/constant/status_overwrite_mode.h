@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file status_overwrite_mode.h
- * @brief How a new status condition replaces an old one.
- */
-
 #pragma once
 #include <types.h>
 

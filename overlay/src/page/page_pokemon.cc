@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_pokemon.cc
- * @brief The menu pages of the Pokemon family.
- */
-
 #include "overworld/patch/wild/gift_pokemon.h"
 #include <cstring>
 #include "ui/log.h"
@@ -72,7 +67,6 @@ void LoadRandomizerPage(MainApplication& app, void* args) {
           ui::StarterChoice::GetInstance().show_real_pokemon);
 }
 
-// The rules of the game for the Pokemon.
 void LoadRulesPage(MainApplication& app, void* args) {
   app.OnChange(AppStatus::Apply)
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)

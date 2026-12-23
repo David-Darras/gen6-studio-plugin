@@ -57,7 +57,6 @@
 
 namespace core {
 
-/// Makes the data folder of the product, and the folders before it.
 INLINE void MakeDataFolder() {
   sys::File::CreateDirectory(u"sdmc:/gen6-studio");
   sys::File::CreateDirectory(u"sdmc:/gen6-studio/plugin");

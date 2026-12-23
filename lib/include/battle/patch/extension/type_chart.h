@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_chart.h
- * @brief Reads and changes the type chart.
- */
-
 #pragma once
 
 #include "common.h"
@@ -28,7 +23,6 @@
 
 namespace battle {
 
-/// Reads and changes the type chart of the battles.
 class TypeChart {
   MAKE_SINGLETON(TypeChart)
 
@@ -40,7 +34,6 @@ public:
   /// Installs the hook of the new types. ORAS only.
   static void Initialize();
   static void PatchLoad();
-  /// Returns the type chart.
   static Row* GetTable();
   /// Changes one cell of the type chart. The cells of a new type are kept by
   /// the plugin: the game reads them through a hook. A cell with TypeId::kCount

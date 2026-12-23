@@ -34,7 +34,6 @@ uptr game_manager = 0;
 
 Hook<uptr(uptr, uptr, uptr)> create_game_manager_hook;
 
-// The constructor of the GameManager.
 uptr CreateGameManagerHook(uptr manager, uptr p0, uptr p1) {
   game_manager = manager;
   return create_game_manager_hook(manager, p0, p1);

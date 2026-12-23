@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file rules.cc
- * @brief The rules of the new abilities, moves and items of Gen6 Studio.
- *
- * The declarations are in studio/rules.h.
- */
-
 #include "studio/rules.h"
 #include "core/module.h"
 #include "battle/address.h"
@@ -46,7 +39,6 @@ namespace battle {
 namespace studio {
 namespace {
 
-// The kinds of condition and of action in the files.
 enum ConditionKind : u8 {
   kPokemonIsOwner = 1,
   kMoveUserIsOwner = 2,
@@ -274,7 +266,6 @@ SituationKey MultiplierKey(u16 moment) {
                                     : SituationKey::kMultiplier;
 }
 
-/// Returns the data of the move of the moment, or null.
 const pokemon::MoveData* CurrentMove() {
   s32 id = 0;
   if (!Has(SituationKey::kMoveId, &id) || id <= 0 || id >= 1000) {
@@ -345,7 +336,6 @@ bool InList(const u16 (&list)[kCount], s32 move) {
   return false;
 }
 
-/// True when the move of the moment is in a group of moves of the game.
 bool MoveInGroup(s32 group) {
   s32 move = 0;
   if (!Has(SituationKey::kMoveId, &move)) return false;
@@ -607,7 +597,6 @@ T* Make(Controller* controller, MutationKind kind, UID owner,
   return mutation;
 }
 
-/// Shows or hides the banner of the ability of the owner.
 void Banner(Controller* controller, UID owner, bool show) {
   controller->Apply(controller->Create(
       show ? MutationKind::kShowAbilityBanner : MutationKind::kHideAbilityBanner,
@@ -625,7 +614,6 @@ ItemId WeatherRock(s32 weather) {
   }
 }
 
-/// Runs the action on one target.
 void RunOn(const Action& action, Controller* controller, UID owner,
            UID target) {
   switch (action.kind) {
@@ -887,7 +875,6 @@ bool Run(const Action& action, u16 moment, Controller* controller, UID owner,
   return true;
 }
 
-/// True when the rule has the action "Change the type of the move".
 bool ChangesMoveType(const Rule& rule) {
   for (u32 i = 0; i < rule.action_count; i++) {
     if (rule.actions[i].kind == kChangeMoveType) return true;

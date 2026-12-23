@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file h3d_shader_model.h
- * @brief A 3D model with its shaders.
- */
-
 #pragma once
 
 #include "common.h"

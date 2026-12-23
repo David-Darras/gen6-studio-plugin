@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_model_content.h
- * @brief The content of a Pokémon model file.
- */
-
 #pragma once
 
 #include "core/types.h"

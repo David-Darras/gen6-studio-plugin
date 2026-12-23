@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_mode.h
- * @brief The game modes that a trainer battle can have.
- */
-
 #pragma once
 
 #include "common.h"
@@ -29,11 +24,11 @@ namespace battle {
 /// A rule of a trainer battle. A trainer can have several of them: the values
 /// are the bits of the file of Gen6 Studio (trainer/extra).
 enum class TrainerMode : u16 {
-  kSwapTeams = 1 << 0,      ///< The player and the trainer exchange their teams.
+  kSwapTeams = 1 << 0,
   kMetronomeOnly = 1 << 1,  ///< All the moves are Metronome.
   kFaintTogether = 1 << 2,  ///< When one Pokémon of the player faints, they all faint.
   kInverse = 1 << 3,        ///< An Inverse Battle: the type chart is reversed.
-  kNoBagItems = 1 << 4,     ///< The player cannot use the items of the Bag.
+  kNoBagItems = 1 << 4,
 };
 
 } // namespace battle

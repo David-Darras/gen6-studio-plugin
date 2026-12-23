@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file status_reaction.h
- * @brief The numbers of the reactions of the status conditions in a battle.
- */
-
 #pragma once
 
 #include "common.h"

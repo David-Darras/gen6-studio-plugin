@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_model_loader.cc
- * @brief The menu page that loads 3D models in the overworld.
- */
-
 #include "core/native/event_manager.h"
 #include "core/module.h"
 #include "core/native/process_manager.h"
@@ -58,8 +53,6 @@ Settings& GetSettings() {
   static Settings settings;
   return settings;
 }
-
-
 
 void SpawnOverworldModel(void*) {
   // A new model replaces the model that is there.

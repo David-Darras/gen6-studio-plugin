@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_overworld.cc
- * @brief The menu pages of the Overworld family.
- */
-
 #include <cmath>
 
 #include "core/native/data_manager.h"

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_loader.cc
- * @brief Loads 3D models (Pokémon, characters, decorations) and shows them in the overworld.
- *
- * The declarations are in pokemon/patch/model/model_loader.h.
- */
-
 #include "core/data_folder.h"
 #include "core/module.h"
 #include "pokemon/patch/model/model_loader.h"
@@ -302,7 +295,6 @@ void ModelLoader::Discard(LoadedModel* entry) {
   if (entry == nullptr) return;
   Untrack(entry);
   *entry = LoadedModel{};
-  // A new scene needs a new light.
   g_light_scene = nullptr;
 }
 
@@ -596,7 +588,6 @@ void* ModelLoader::ActiveMotion(const LoadedModel& entry) {
   return entry.is_amie && entry.amie_motion != nullptr ? entry.amie_motion
                                                       : entry.motion;
 }
-
 
 void ModelLoader::BackToIdle(LoadedModel* entry) {
   entry->is_amie = false;

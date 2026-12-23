@@ -41,9 +41,7 @@ namespace core {
  */
 class Module {
 public:
-  /// The battle module.
   static Module& Battle();
-  /// The overworld module.
   static Module& Field();
 
   /// Looks for the modules in the process that the game just loaded. Call it

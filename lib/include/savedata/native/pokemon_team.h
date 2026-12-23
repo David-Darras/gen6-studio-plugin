@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_team.h
- * @brief The party of the player.
- */
-
 #pragma once
 #include "common.h"
 #include "core/native/data_manager.h"
@@ -52,7 +47,6 @@ struct PokemonTeam {
     return slot < count ? pokemons[slot] : nullptr;
   }
 
-  /// Returns the highest level of the party.
   u8 GetMaxLevel() const {
     u8 max_level = 1;
     for (u32 i = 0; i < count; i++) {
@@ -66,13 +60,11 @@ struct PokemonTeam {
     return max_level;
   }
 
-  /// Heals all the Pokémon of the party.
   INLINE void HealAllPokemons() {
     core::GameFunction<void(PokemonTeam*)>::Call(
         pokemon::address::kHealTeam, this);
   }
 
-  /// Removes the fainted Pokémon from the party.
   void ThrowAllDeadPokemons() {
     bool is_dead[6] = {0, 0, 0, 0, 0, 0};
     for (u32 i = 0; i < count; i++) {
@@ -93,7 +85,7 @@ struct PokemonTeam {
   static constexpr u32 kMaxSlots = 6;
 
   PokemonParam* pokemons[kMaxSlots];
-  u8 count; ///< The number of Pokémon in the party.
+  u8 count;
   u8 _0[3];
 };
 

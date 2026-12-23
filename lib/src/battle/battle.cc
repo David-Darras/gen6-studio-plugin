@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file battle.cc
- * @brief Changes the battles: animations, health bars, capture rules, Mega Evolutions.
- *
- * The declarations are in battle/patch/battle.h.
- */
-
 #include "battle/patch/choreography/move_choreography.h"
 #include "core/module.h"
 #include "battle/patch/battle.h"
@@ -65,9 +58,8 @@ core::Hook<bool(uptr, const Vec3*, f32)> model_hits_camera_hook;
 core::Hook<bool(uptr)> model_in_front_of_camera_hook;
 core::Hook<void(uptr, uptr, uptr)> pokemon_model_settings_hook;
 core::Hook<bool(f32*, uptr, f32, bool)> pokemon_model_frame_box_hook;
-// The update of the model of one Pokémon (sub_47748C, Alpha Sapphire): it reads the model at +0x1D0
-// too, and it runs for each Pokémon of the list that the game keeps (the PC box has them).
-/// The offset of the 3D model of a Pokémon model (PokeModel) in the game (Alpha Sapphire).
+// The offset of the 3D model in a Pokémon model (Alpha Sapphire). The update of a model reads it
+// for each Pokémon of the list that the game keeps (the PC box has them).
 constexpr uptr kModelPointerOffset = 0x1D0;
 #ifdef GAME_ORAS
 constexpr uptr kPokemonModelUpdate = GAME_ADDRESS(0, 0, 0x00477494, 0x0047748C);
@@ -139,14 +131,11 @@ bool HasNewFaint(const Team& team) {
   return has_new_faint;
 }
 
-/// The offset of the camera of the game in the battle view.
 constexpr u32 kViewCameraOffset = 0x1F4;
 
 uptr kept_angle_view = 0; ///< The view that has the kept angle (0: none).
 f32 kept_angle = 0.0f;    ///< The field of view that stays.
 
-/// Returns true when a camera mode of the plugin replaces the camera of the
-/// game in battle.
 bool HasPluginCamera() {
   return overworld::Camera::GetInstance().battle_state !=
          overworld::CameraState::kIdle;

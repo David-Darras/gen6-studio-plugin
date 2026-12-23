@@ -50,7 +50,6 @@ struct Pokemon;
 
 class StudioStatus {
 public:
-  /// The most rules.
   static constexpr u32 kMaxRules = 8;
 
   /// Reads the file. Call it one time after the SD card is ready.
@@ -59,7 +58,6 @@ public:
   /// Reads the file again when `path` is "status/custom_rules.bin".
   static void Apply(const c8* path);
 
-  /// True for the path of the file of the rules.
   static bool Owns(const c8* path);
 
   /// Gives the Pokémon of a battle the listener that runs the rules. Call it

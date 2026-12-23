@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file status_data.h
- * @brief The duration data of a status condition.
- */
-
 #pragma once
 #include <types.h>
 

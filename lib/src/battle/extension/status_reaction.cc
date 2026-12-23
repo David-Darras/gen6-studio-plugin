@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file status_reaction.cc
- * @brief Changes how the status conditions act in a battle.
- *
- * The declarations are in battle/patch/extension/status_reaction.h.
- */
-
 #include "battle/patch/extension/status_reaction.h"
 #include "core/game.h"
 #include "core/module.h"
@@ -161,7 +154,6 @@ void GaugeSetSickHook(uptr gauge, u32 sick) {
 bool stops_healing = false;
 bool cancels_boosts = false;
 
-/// True when the Pokémon (the native structure) has the added condition.
 bool HasCustom(uptr pokemon) {
   return custom_slot != 0 && pokemon != 0 &&
          (READ32(pokemon + kStatusOffset + 4 * custom_slot) & kKindMask) != 0;

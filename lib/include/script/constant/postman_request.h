@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file postman_request.h
- * @brief The values that the scripts use for the postman request.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The postman request, as a script writes it.
 enum class PostmanRequest : u8 {
   kIsThereGift = 0,
   kCanGiftBeReceived = 1,

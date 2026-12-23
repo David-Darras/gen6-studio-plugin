@@ -116,7 +116,6 @@ private:
   static bool ReadCounter(u32* counter);
   /// Looks at reload.bin, and loads the files when the counter changed.
   static void Update();
-  /// Loads all the files that reload.bin lists.
   static void LoadAll();
   /// Loads one file from its path in reload.bin.
   static void Apply(const c8* path);

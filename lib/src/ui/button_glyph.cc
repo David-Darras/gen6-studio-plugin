@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file button_glyph.cc
- * @brief The symbols of the buttons in the texts of the menu.
- *
- * The declarations are in ui/button_glyph.h.
- */
-
 #include "ui/button_glyph.h"
 
 #include "system/native/font_manager.h"

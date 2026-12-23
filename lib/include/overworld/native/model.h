@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model.h
- * @brief A character of the overworld.
- */
-
 #pragma once
 
 #include "common.h"
@@ -32,28 +27,23 @@
 
 namespace overworld {
 
-/// A character of the overworld: the player, a person or a Pokémon.
 struct Model {
   static constexpr u32 kSize = GAME_CONSTANT(0xAA8, 0xAB0);
 
-  /// Returns the drawn part of the model.
   INLINE DrawModel& GetDrawModel() {
     return *core::GameFunction<DrawModel *(Model*)>::Call(
         address::kGetDrawModel, this);
   }
 
-  /// Returns the drawn part of the model, or null.
   INLINE DrawModel* GetDrawModelOrNull() {
     return core::GameFunction<DrawModel *(Model*)>::Call(
         address::kGetDrawModel, this);
   }
 
-  /// Returns the description of the model.
   INLINE ModelResource& GetModelResource() {
     return *(ModelResource*)((uptr)this + GAME_CONSTANT(0x87C, 0x884));
   }
 
-  /// Returns true when this slot contains a character.
   INLINE bool IsUsed() const { return (flags[0] & 1) == 1; }
 
   void* vtable;

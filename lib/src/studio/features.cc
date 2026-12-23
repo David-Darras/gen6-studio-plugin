@@ -206,7 +206,6 @@ constexpr u32 kMaxValueSize = 16;
   }
 
 const Setting kSettings[] = {
-    // Graphics.
     GEN6_FEATURE("graphics.no_outlines",
                   renderer::Lighting::GetInstance().no_outline),
     GEN6_FEATURE("graphics.outline_width",
@@ -233,7 +232,6 @@ const Setting kSettings[] = {
                   renderer::ModelFilter::GetInstance().map_filter),
     GEN6_FEATURE("graphics.character_filter",
                   renderer::ModelFilter::GetInstance().character_filter),
-    // Title screen.
     GEN6_FEATURE("title.top_video",
                   ui::TitleScreen::GetInstance().top_video),
     GEN6_FEATURE("title.bottom_video",
@@ -248,7 +246,6 @@ const Setting kSettings[] = {
                   ui::TitleScreen::GetInstance().skip_to_frame),
     GEN6_FEATURE("title.skip_screen",
                   ui::TitleScreen::GetInstance().skip_screen),
-    // New game.
     GEN6_FEATURE("new_game.skip_intro",
                   ui::NewGame::GetInstance().skip_intro),
     GEN6_FEATURE("new_game.player_gender",
@@ -262,7 +259,6 @@ const Setting kSettings[] = {
                   ui::NewGame::GetInstance().start_height),
     GEN6_FEATURE("new_game.start_facing",
                   ui::NewGame::GetInstance().start_facing),
-    // Battle.
     GEN6_FEATURE("battle.exp_multiplier",
                   battle::Battle::GetInstance().exp_multiplier),
     GEN6_FEATURE("battle.catch_multiplier",
@@ -319,14 +315,12 @@ const Setting kSettings[] = {
                   battle::TrainerModelExtension::GetInstance().is_enabled),
     GEN6_FEATURE("battle.player_model",
                   battle::TrainerModelExtension::GetInstance().player_model),
-    // Pokémon.
     GEN6_FEATURE("pokemon.shiny_custom", pokemon::Shiny::GetInstance().is_enabled),
     GEN6_FEATURE("pokemon.shiny_percent", pokemon::Shiny::GetInstance().percent),
     GEN6_FEATURE("pokemon.summary_editor",
                   ui::AppStatus::GetInstance().is_enabled),
     GEN6_FEATURE("pokemon.instant_egg_hatch",
                   overworld::DayCare::GetInstance().instant_egg_hatch),
-    // Overworld.
     GEN6_FEATURE("overworld.fishing_instant_bite",
                   overworld::FishingHelp::GetInstance().instant_bite),
     GEN6_FEATURE("overworld.fishing_no_escape",
@@ -341,7 +335,6 @@ const Setting kSettings[] = {
     GEN6_FEATURE("weather.ignore_zone",
                   overworld::WeatherOverride::GetInstance()
                       .ignore_zone_weather),
-    // Randomizer.
     GEN6_FEATURE("random.seed", randomizer::Randomizer::GetInstance().seed),
     GEN6_FEATURE("random.stats", randomizer::Randomizer::GetInstance().stats),
     GEN6_FEATURE("random.stats_method",
@@ -391,7 +384,6 @@ const Setting kSettings[] = {
     GEN6_FEATURE("time.enabled", TimeOverride::GetInstance().is_enabled),
     GEN6_FEATURE("time.hour", TimeOverride::GetInstance().hour),
     GEN6_FEATURE("time.minute", TimeOverride::GetInstance().minute),
-    // System.
     GEN6_FEATURE("system.game_speed", GameSpeed::GetInstance().game_speed),
     GEN6_FEATURE("system.frame_rate", GameSpeed::GetInstance().frame_rate),
     GEN6_FEATURE("system.no_music_files",
@@ -566,7 +558,6 @@ const CheatKey kCheatKeys[] = {{"overworld.noclip", CheatCodeId::kNoclip},
 
 // 8 KB: out of the stack. Apply() and Save() read the file with it.
 Ini ini;
-// The output of Save().
 Ini output;
 
 // The values that the plugin has without a line in the file: the file
@@ -574,7 +565,6 @@ Ini output;
 u8 defaults[kSettingCount][kMaxValueSize];
 bool is_default_known = false;
 
-// A number that changes when any setting changes.
 u32 GetChecksum() {
   u32 hash = 2166136261u;
   const auto add = [&hash](const void* bytes, u32 size) {

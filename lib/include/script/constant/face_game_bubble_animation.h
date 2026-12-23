@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file face_game_bubble_animation.h
- * @brief The values that the scripts use for the face game bubble animation.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The face game bubble animation, as a script writes it.
 enum class FaceGameBubbleAnimation : u8 {
   kAppears = 0,
   kWaits = 1,

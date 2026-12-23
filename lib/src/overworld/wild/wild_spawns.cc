@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file wild_spawns.cc
- * @brief Wild Pokémon that walk in the overworld, and start a battle on contact.
- *
- * The declarations are in overworld/patch/wild/wild_spawns.h.
- */
-
 #include "overworld/patch/wild/wild_spawns.h"
 
 #include <cmath>
@@ -89,7 +82,6 @@ s32 ReadBattleResult() {
 }
 } // namespace
 
-
 void WildSpawns::DropModels() {
   auto& ctx = GetInstance();
   for (Slot& slot : ctx.slots_) pokemon::ModelLoader::Drop(&slot.model);
@@ -111,7 +103,6 @@ void WildSpawns::Release(Slot& slot) {
   pokemon::ModelLoader::Drop(&slot.model);
   const u32 frame = GetInstance().frame_;
   slot = Slot{};
-  // A new Pokémon comes after some seconds.
   slot.next_frame = frame + 180 + core::Utils::GetRandomValue(420);
 }
 
@@ -124,7 +115,6 @@ bool WildSpawns::IsTileTaken(s32 tile_x, s32 tile_z) {
   return false;
 }
 
-// Chooses a Pokémon of the table of the zone and a free tile near the player.
 bool WildSpawns::TrySpawn(Slot& slot) {
   auto& ctx = GetInstance();
   PokeInfoOnAction grass_places[12];
@@ -211,7 +201,6 @@ bool WildSpawns::TrySpawn(Slot& slot) {
   return false;
 }
 
-// Loads the model of a slot at its place.
 bool WildSpawns::ShowModel(Slot& slot) {
   const Vec3 position(slot.x, slot.y, slot.z);
   if (!pokemon::ModelLoader::LoadPokemon(&slot.model, slot.species,
@@ -367,7 +356,6 @@ void WildSpawns::Move(Slot& slot, s32 player_x, s32 player_z, f32 player_wx,
   slot.model.model->SetScale(kModelScale, kModelScale, kModelScale);
   slot.is_fast = slot.state == State::kFlee || slot.state == State::kChase;
 
-  // The direction that the Pokémon wants.
   bool wants_move = true;
   f32 desired = slot.heading;
   if (slot.state == State::kChase) {

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ground.h
- * @brief Brings a Pokémon that flies down to the ground in a battle.
- */
-
 #pragma once
 
 #include "common.h"

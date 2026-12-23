@@ -89,17 +89,13 @@ public:
     return removed;
   }
 
-  /// Removes all the values.
   void Clear() { count_ = 0; }
 
-  /// Returns the number of values.
   u32 Count() const { return count_; }
-  /// Returns the maximum number of values.
   static constexpr u32 Capacity() { return N; }
   bool IsEmpty() const { return count_ == 0; }
   bool IsFull() const { return count_ >= N; }
 
-  /// Returns the value number `index` (0 to Count() - 1).
   T& operator[](u32 index) { return items_[index]; }
   const T& operator[](u32 index) const { return items_[index]; }
 

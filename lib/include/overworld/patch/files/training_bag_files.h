@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file training_bag_files.h
- * @brief Gives the training bags of Super Training the values that the user chose.
- */
-
 #pragma once
 
 #include "common.h"

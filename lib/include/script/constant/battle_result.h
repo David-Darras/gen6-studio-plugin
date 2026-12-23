@@ -15,26 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file battle_result.h
- * @brief How a battle of a script ends.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace script {
 
-/// How a battle ends. script::Context::TrainerBattle() and WildBattle()
-/// return it.
 enum class BattleResult : u8 {
-  kLost = 0, ///< The player lost, or the battle was a draw.
-  kWon = 1, ///< The player won.
-  kRan = 2, ///< The player ran away (wild battle).
-  kFoeRan = 3, ///< The wild Pokémon ran away.
-  kCaught = 4, ///< The player caught the wild Pokémon.
-  kNotStarted = 0xFF, ///< The battle did not start (see the log).
+  kLost = 0,
+  kWon = 1,
+  kRan = 2,
+  kFoeRan = 3,
+  kCaught = 4,
+  kNotStarted = 0xFF,
 };
 
 } // namespace script

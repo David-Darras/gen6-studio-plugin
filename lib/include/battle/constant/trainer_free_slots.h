@@ -43,7 +43,6 @@ constexpr u16 kFreeTrainerSlots[] = {
     666, 748, 749, 761, 762, 773, 797, 805, 825, 826,
 };
 
-/// The number of the empty trainers.
 constexpr u32 kFreeTrainerSlotCount =
     sizeof(kFreeTrainerSlots) / sizeof(kFreeTrainerSlots[0]);
 

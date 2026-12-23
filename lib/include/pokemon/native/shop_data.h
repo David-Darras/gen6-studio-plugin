@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shop_data.h
- * @brief The items of the shop that is open.
- */
-
 #pragma once
 
 #include "common.h"
@@ -35,7 +30,7 @@ struct ShopData {
   void* heap;
   ShopItem items[kMaxItems];
   ShopType type;
-  u32 count; ///< The number of entries in `items`.
+  u32 count;
   void* item_manager;
   String* name_buffer; ///< The text that the name function returns.
   String* info_buffer; ///< The text that the description function returns.

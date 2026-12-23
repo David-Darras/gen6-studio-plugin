@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file setup.h
- * @brief Changes the battles before they start.
- *
- */
-
 #pragma once
 
 #include <type_traits>
@@ -73,7 +67,6 @@ struct SetupSettings {
 static_assert(std::is_standard_layout<SetupSettings>::value,
               "SetupSettings must have standard layout");
 
-/// Changes the battles before they start.
 struct Setup : public SetupSettings {
   MAKE_SINGLETON(Setup)
   /// true: the teams of battle::TrainerTeams replace the teams of the game,

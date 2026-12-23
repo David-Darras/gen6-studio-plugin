@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file leveling_rate.h
- * @brief The leveling rate of a species.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace pokemon {
 
-/// Leveling rate.
 enum class LevelingRate : u8 {
   kMediumFast = 0,
   kErratic = 1,

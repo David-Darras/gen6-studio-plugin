@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file keyboard.h
- * @brief The keyboard of the menu on the bottom screen.
- */
-
 #pragma once
 
 #include "ui/widget/button.h"
@@ -40,13 +35,11 @@ public:
   /// Places the keyboard: (x, y) is the top-left corner of the text bar.
   void Initialize(s32 x, s32 y);
 
-  /// Draws the keyboard on the bottom screen.
   void Draw() const;
 
   /// Reads the touch screen. Call it one time for each frame.
   void Update();
 
-  /// Returns true at the frame when the player releases the OK button.
   bool IsButtonOkReleased() const;
 
   /**
@@ -89,22 +82,18 @@ private:
   /// Adds a character at the end of the text, when there is space.
   void AddChar(c16 character);
 
-  /// Removes the last character.
   void RemoveLastChar();
 
   /// Shows the page of characters that starts at `first` (or after it).
   void ShowPage(u32 first);
 
-  /// Shows the page before the current page.
   void ShowPreviousPage();
 
   /// Jumps to the next (1) or previous (-1) group of characters.
   void JumpGroup(s32 direction);
 
-  /// Returns the index of the group of a character.
   static u32 FindGroup(u32 character);
 
-  /// Draws one key with its border.
   void DrawKey(u32 id, const c16* label, u32 offset_x) const;
 
   Button buttons_[kButtonMax];

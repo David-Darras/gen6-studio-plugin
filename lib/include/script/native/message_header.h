@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file message_header.h
- * @brief The header of a message file.
- */
-
 #pragma once
 
 #include "core/types.h"
 
 namespace script {
 
-/// The header of a message file (a text file of the game).
 struct MessageHeader {
   u16 language_count;
   u16 string_count;

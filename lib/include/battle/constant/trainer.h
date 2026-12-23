@@ -30,7 +30,6 @@
 
 namespace battle {
 
-/// The id of a trainer of the game.
 enum class TrainerId : u16 {
   kNone = 0,
 
@@ -39,7 +38,6 @@ enum class TrainerId : u16 {
 
   // The names below were made from the texts of the game.
 
-  // Route 103
   kRoute103PokemonTrainerBrendan = 1,
   kRoute103PokemonTrainerBrendan2 = 2,
   kRoute103PokemonTrainerBrendan3 = 3,
@@ -59,7 +57,6 @@ enum class TrainerId : u16 {
   kRoute103PokeFanMiguelRematch3 = 653,
   kRoute103PokeFanMiguelRematch4 = 654,
 
-  // Route 102
   kRoute102YoungsterCalvin = 7,
   kRoute102BugCatcherRick = 8,
   kRoute102LassTiana = 10,
@@ -69,7 +66,6 @@ enum class TrainerId : u16 {
   kRoute102YoungsterCalvinRematch4 = 198,
   kRoute102YoungsterAllen = 301,
 
-  // Petalburg Woods
   kPetalburgWoodsBugCatcherLyle = 9,
   kPetalburgWoodsBugCatcherJames = 302,
   kPetalburgWoodsBugCatcherJamesRematch = 477,
@@ -77,7 +73,6 @@ enum class TrainerId : u16 {
   kPetalburgWoodsBugCatcherJamesRematch3 = 479,
   kPetalburgWoodsBugCatcherJamesRematch4 = 480,
 
-  // Route 104 North
   kRoute104NorthFishermanIvan = 14,
   kRoute104NorthLassHaley = 17,
   kRoute104NorthLassHaleyRematch = 199,
@@ -91,7 +86,6 @@ enum class TrainerId : u16 {
   kRoute104NorthLadyCindyRematch2 = 656,
   kRoute104NorthLadyCindyRematch3 = 657,
 
-  // Route 114
   kRoute114FishermanClaude = 15,
   kRoute114HikerLenny = 90,
   kRoute114HikerLucas = 91,
@@ -109,7 +103,6 @@ enum class TrainerId : u16 {
   kRoute114KindlerBernieRematch4 = 408,
   kRoute114TeammatesTyraIvy = 632,
 
-  // Route 104 South
   kRoute104SouthYoungsterBilly = 16,
   kRoute104SouthRichBoyWinstonRematch4 = 560,
   kRoute104SouthRichBoyWinston = 639,
@@ -117,7 +110,6 @@ enum class TrainerId : u16 {
   kRoute104SouthRichBoyWinstonRematch2 = 659,
   kRoute104SouthRichBoyWinstonRematch3 = 660,
 
-  // Route 116
   kRoute116SchoolkidJerry = 18,
   kRoute116SchoolkidKaren = 19,
   kRoute116YoungsterJoey = 23,
@@ -133,19 +125,16 @@ enum class TrainerId : u16 {
   kRoute116SchoolkidKarenRematch3 = 419,
   kRoute116SchoolkidKarenRematch4 = 420,
 
-  // Aqua Hideout
   kAquaHideoutTeamAquaGrunt = 21,
   kAquaHideoutTeamAquaGrunt2 = 179,
   kAquaHideoutTeamAquaGrunt3 = 180,
   kAquaHideoutTeamAquaGrunt4 = 206,
 
-  // Rustboro City Gym
   kRustboroCityGymYoungsterTommy = 22,
   kRustboroCityGymLeaderRoxanne = 561,
   kRustboroCityGymYoungsterJosh = 562,
   kRustboroCityGymSchoolkidGeorgia = 667,
 
-  // Route 105
   kRoute105SwimmerLuis = 26,
   kRoute105SwimmerAustin = 27,
   kRoute105SwimmerBeverly = 28,
@@ -153,7 +142,6 @@ enum class TrainerId : u16 {
   kRoute105RuinManiacFoster = 595,
   kRoute105TriathleteVin = 716,
 
-  // Route 106
   kRoute106SwimmerDouglas = 30,
   kRoute106SwimmerNicole = 31,
   kRoute106FishermanElliot = 32,
@@ -169,14 +157,12 @@ enum class TrainerId : u16 {
   kRoute106BackpackerGraemeRematch3 = 727,
   kRoute106BackpackerGraemeRematch4 = 728,
 
-  // Mauville City Gym
   kMauvilleCityGymGuitaristKirk = 34,
   kMauvilleCityGymGuitaristShawn = 35,
   kMauvilleCityGymLeaderWattson = 567,
   kMauvilleCityGymYoungsterBen = 568,
   kMauvilleCityGymBattleGirlVivian = 614,
 
-  // Route 107
   kRoute107SwimmerDarrin = 36,
   kRoute107SwimmerTony = 37,
   kRoute107SwimmerDenise = 38,
@@ -187,7 +173,6 @@ enum class TrainerId : u16 {
   kRoute107SwimmerTonyRematch4 = 514,
   kRoute107SisBroLisaRay = 550,
 
-  // Route 108
   kRoute108SwimmerJerome = 40,
   kRoute108SwimmerMatthew = 41,
   kRoute108SwimmerTara = 42,
@@ -199,7 +184,6 @@ enum class TrainerId : u16 {
   kRoute108AceTrainerNevilleRematch4 = 813,
   kRoute108AceTrainerConstance = 814,
 
-  // Route 109
   kRoute109SwimmerDavid = 44,
   kRoute109SwimmerAlice = 45,
   kRoute109SailorHuey = 46,
@@ -224,7 +208,6 @@ enum class TrainerId : u16 {
   kRoute109AceTrainerPortiaRematch3 = 821,
   kRoute109AceTrainerPortiaRematch4 = 822,
 
-  // Route 110 B
   kRoute110BTriathleteJacob = 49,
   kRoute110BTriathleteAnthony = 50,
   kRoute110BBeautyMelissa = 74,
@@ -236,7 +219,6 @@ enum class TrainerId : u16 {
   kRoute110BTriathleteSloan = 714,
   kRoute110BTriathleteDolph = 715,
 
-  // Route 110 A
   kRoute110ACollectorEdwin = 53,
   kRoute110AFishermanDale = 54,
   kRoute110AYoungsterTimmy = 305,
@@ -251,13 +233,11 @@ enum class TrainerId : u16 {
   kRoute110APokeFanIsabelRematch3 = 663,
   kRoute110APokeFanIsabelRematch4 = 664,
 
-  // Dewford Town Gym
   kDewfordTownGymBlackBeltHideki = 56,
   kDewfordTownGymBattleGirlTessa = 59,
   kDewfordTownGymBattleGirlLaura = 60,
   kDewfordTownGymLeaderBrawly = 563,
 
-  // Route 134
   kRoute134BlackBeltHitoshi = 57,
   kRoute134SwimmerJack = 141,
   kRoute134SwimmerLaurel = 156,
@@ -265,33 +245,24 @@ enum class TrainerId : u16 {
   kRoute134BirdKeeperAlex = 504,
   kRoute134DragonTamerAaron = 505,
 
-  // Route 132
   kRoute132BlackBeltKiyo = 58,
   kRoute132SwimmerGilbert = 139,
   kRoute132FishermanRonald = 502,
 
-  // Petalburg Gym Room 1
   kPetalburgGymRoom1AceTrainerRandall = 63,
 
-  // Petalburg Gym Room 3
   kPetalburgGymRoom3AceTrainerParker = 64,
 
-  // Petalburg Gym Room 5
   kPetalburgGymRoom5AceTrainerGeorge = 65,
 
-  // Petalburg Gym Room 7
   kPetalburgGymRoom7AceTrainerBerke = 66,
 
-  // Petalburg Gym Room 2
   kPetalburgGymRoom2AceTrainerMary = 67,
 
-  // Petalburg Gym Room 4
   kPetalburgGymRoom4AceTrainerLori = 68,
 
-  // Petalburg Gym Room 6
   kPetalburgGymRoom6AceTrainerJody = 69,
 
-  // Route 111 C
   kRoute111CTheWinstratesVivi = 76,
   kRoute111CPicnickerIrene = 308,
   kRoute111CCamperTravis = 309,
@@ -300,7 +271,6 @@ enum class TrainerId : u16 {
   kRoute111CTheWinstratesVictoria = 642,
   kRoute111CBackpackerEmory = 721,
 
-  // Route 112 B
   kRoute112BHikerBrice = 77,
   kRoute112BHikerTrent = 78,
   kRoute112BCamperLarry = 79,
@@ -310,7 +280,6 @@ enum class TrainerId : u16 {
   kRoute112BHikerTrentRematch3 = 399,
   kRoute112BHikerTrentRematch4 = 400,
 
-  // Lavaridge Town Gym
   kLavaridgeTownGymKindlerCole = 81,
   kLavaridgeTownGymKindlerAxle = 83,
   kLavaridgeTownGymKindlerAndy = 85,
@@ -320,7 +289,6 @@ enum class TrainerId : u16 {
   kLavaridgeTownGymNinjaBoyShoji = 823,
   kLavaridgeTownGymNinjaBoyHiromichi = 824,
 
-  // Route 113
   kRoute113YoungsterNeal = 86,
   kRoute113YoungsterDillion = 87,
   kRoute113NinjaBoyLung = 314,
@@ -336,7 +304,6 @@ enum class TrainerId : u16 {
   kRoute113NinjaBoyLaoRematch3 = 916,
   kRoute113NinjaBoyLaoRematch4 = 917,
 
-  // Route 117
   kRoute117PokemonBreederLydia = 89,
   kRoute117PokemonBreederIsaac = 126,
   kRoute117BugManiacDerek = 306,
@@ -359,7 +326,6 @@ enum class TrainerId : u16 {
   kRoute117TeammatesAnnaMegRematch3 = 625,
   kRoute117TeammatesAnnaMegRematch4 = 626,
 
-  // Route 115
   kRoute115ExpertTimothy = 95,
   kRoute115BlackBeltKoichi = 96,
   kRoute115BlackBeltNob = 97,
@@ -380,7 +346,6 @@ enum class TrainerId : u16 {
   kRoute115BlackBeltNobRematch4 = 643,
   kRoute115RuinManiacHayes = 786,
 
-  // Route 118
   kRoute118AromaLadyRose = 100,
   kRoute118BirdKeeperPerry = 102,
   kRoute118FishermanBarny = 316,
@@ -397,7 +362,6 @@ enum class TrainerId : u16 {
   kRoute118GuitaristDaltonRematch4 = 428,
   kRoute118DelinquentMiley = 799,
 
-  // Route 119 B
   kRoute119BBugManiacBrent = 103,
   kRoute119BBugManiacDonald = 104,
   kRoute119BBugManiacTaylor = 105,
@@ -416,7 +380,6 @@ enum class TrainerId : u16 {
   kRoute119BBrainsBrawnJaelKaelRematch3 = 735,
   kRoute119BBrainsBrawnJaelKaelRematch4 = 736,
 
-  // Route 119 A
   kRoute119APokemonRangerJackson = 109,
   kRoute119ABirdKeeperHugh = 111,
   kRoute119ABirdKeeperPhil = 112,
@@ -428,7 +391,6 @@ enum class TrainerId : u16 {
   kRoute119APokemonRangerJacksonRematch4 = 432,
   kRoute119ANinjaBoyHideo = 616,
 
-  // Fortree City Gym
   kFortreeCityGymBirdKeeperJared = 115,
   kFortreeCityGymBirdKeeperWill = 118,
   kFortreeCityGymCamperTerrell = 516,
@@ -436,7 +398,6 @@ enum class TrainerId : u16 {
   kFortreeCityGymLeaderWinona = 571,
   kFortreeCityGymBirdKeeperBran = 730,
 
-  // Route 120 A
   kRoute120ABirdKeeperColin = 119,
   kRoute120ABirdKeeperRobert = 120,
   kRoute120APokemonRangerCarlos = 123,
@@ -453,13 +414,11 @@ enum class TrainerId : u16 {
   kRoute120ABugManiacBrandonRematch3 = 443,
   kRoute120ANinjaBoyTsunao = 618,
 
-  // Meteor Falls Room 1 F 2
   kMeteorFallsRoom1F2DragonTamerNicolas = 129,
   kMeteorFallsRoom1F2DragonTamerNicolasRematch = 481,
   kMeteorFallsRoom1F2OldCoupleJohnJay = 634,
   kMeteorFallsRoom1F2OldCoupleJohnJayRematch = 635,
 
-  // Route 124
   kRoute124SwimmerSpencer = 130,
   kRoute124SwimmerRoland = 131,
   kRoute124SwimmerJenny = 143,
@@ -472,7 +431,6 @@ enum class TrainerId : u16 {
   kRoute124SisBroRitaSamRematch2 = 547,
   kRoute124SisBroRitaSamRematch3 = 548,
 
-  // Route 125
   kRoute125SwimmerCody = 132,
   kRoute125SwimmerStan = 133,
   kRoute125SwimmerTanya = 145,
@@ -482,7 +440,6 @@ enum class TrainerId : u16 {
   kRoute125SailorErnestRematch2 = 454,
   kRoute125TeammatesKimIris = 631,
 
-  // Route 126
   kRoute126SwimmerBarry = 134,
   kRoute126SwimmerDean = 135,
   kRoute126SwimmerNikki = 147,
@@ -491,12 +448,10 @@ enum class TrainerId : u16 {
   kRoute126AceTrainerLeopold = 809,
   kRoute126AceTrainerHarriet = 817,
 
-  // Route 130
   kRoute130SwimmerRodney = 136,
   kRoute130SwimmerKatie = 149,
   kRoute130TriathleteKarsen = 719,
 
-  // Route 131
   kRoute131SwimmerRichard = 137,
   kRoute131SwimmerHerman = 138,
   kRoute131SwimmerSusie = 150,
@@ -504,7 +459,6 @@ enum class TrainerId : u16 {
   kRoute131SisBroRellIan = 544,
   kRoute131SootopolitanWallace = 943,
 
-  // Route 133
   kRoute133SwimmerFranklin = 140,
   kRoute133SwimmerSheryl = 152,
   kRoute133SwimmerDebra = 153,
@@ -514,7 +468,6 @@ enum class TrainerId : u16 {
   kRoute133BackpackerGrayson = 724,
   kRoute133FishermanRiver = 779,
 
-  // Mossdeep City Gym
   kMossdeepCityGymPsychicPreston = 157,
   kMossdeepCityGymPsychicVirgil = 158,
   kMossdeepCityGymPsychicFritz = 159,
@@ -523,7 +476,6 @@ enum class TrainerId : u16 {
   kMossdeepCityGymHexManiacKindra = 320,
   kMossdeepCityGymLeadersLizaTate = 552,
 
-  // Route 128
   kRoute128TriathleteIsaiah = 165,
   kRoute128TriathleteIsaiahRematch = 484,
   kRoute128TriathleteIsaiahRematch2 = 485,
@@ -533,7 +485,6 @@ enum class TrainerId : u16 {
   kRoute128TuberDelmar = 827,
   kRoute128TuberMarlene = 828,
 
-  // Route 129
   kRoute129TriathleteChase = 167,
   kRoute129SwimmerReed = 541,
   kRoute129SwimmerTisha = 542,
@@ -541,7 +492,6 @@ enum class TrainerId : u16 {
   kRoute129FishermanFisk = 778,
   kRoute129AceTrainerHonor = 818,
 
-  // Team Aqua Hideout Room 1 F 3
   kTeamAquaHideoutRoom1F3TeamAquaGrunt = 181,
   kTeamAquaHideoutRoom1F3TeamAquaGrunt2 = 207,
   kTeamAquaHideoutRoom1F3TeamAquaGrunt3 = 334,
@@ -549,29 +499,24 @@ enum class TrainerId : u16 {
   kTeamAquaHideoutRoom1F3TeamAquaGrunt5 = 861,
   kTeamAquaHideoutRoom1F3TeamAquaGrunt6 = 948,
 
-  // Petalburg Poke Center
   kPetalburgPokeCenterTeamAquaGrunt = 182,
   kPetalburgPokeCenterTeamAquaGrunt2 = 234,
   kPetalburgPokeCenterTeamAquaGrunts = 672,
   kPetalburgPokeCenterAquaAdminMatt = 685,
 
-  // Slateport City Room 6
   kSlateportCityRoom6TeamAquaGrunt = 184,
   kSlateportCityRoom6TeamMagmaGrunt = 241,
   kSlateportCityRoom6TeamAquaGrunt2 = 328,
   kSlateportCityRoom6TeamMagmaGrunt2 = 329,
 
-  // Seafloor Cavern Room 1 F 3
   kSeafloorCavernRoom1F3TeamAquaGrunt = 185,
   kSeafloorCavernRoom1F3TeamAquaGrunt2 = 186,
   kSeafloorCavernRoom1F3TeamMagmaGrunt = 242,
   kSeafloorCavernRoom1F3TeamMagmaGrunt2 = 243,
 
-  // Seafloor Cavern Room 1 F 7
   kSeafloorCavernRoom1F7TeamAquaGrunt = 187,
   kSeafloorCavernRoom1F7TeamMagmaGrunt = 244,
 
-  // Mt Pyre Room 1
   kMtPyreRoom1PsychicWilliam = 189,
   kMtPyreRoom1PokeManiacMark = 191,
   kMtPyreRoom1HexManiacValerie = 330,
@@ -579,30 +524,25 @@ enum class TrainerId : u16 {
   kMtPyreRoom1HexManiacValerieRematch2 = 462,
   kMtPyreRoom1HexManiacValerieRematch3 = 463,
 
-  // Route 109 Room 1
   kRoute109Room1SailorDwayne = 208,
   kRoute109Room1TuberSimon = 209,
   kRoute109Room1BeautyJohanna = 515,
   kRoute109Room1StreetThugBlair = 789,
   kRoute109Room1DelinquentDestinee = 798,
 
-  // Route 110 Room 1 F 3
   kRoute110Room1F3YoungsterEddie = 210,
   kRoute110Room1F3LassSally = 211,
   kRoute110Room1F3BattleGirlCora = 213,
 
-  // Route 110 Room 1 F 5
   kRoute110Room1F5LassRobin = 212,
   kRoute110Room1F5SchoolkidTed = 215,
   kRoute110Room1F5AceDuoPikeShiel = 829,
 
-  // Route 110 Room 1 F 4
   kRoute110Room1F4SchoolkidGeorgie = 217,
   kRoute110Room1F4BlackBeltYuji = 221,
   kRoute110Room1F4PokemonRangerSebastian = 222,
   kRoute110Room1F4PokemonRangerSophia = 223,
 
-  // Route 123
   kRoute123PicnickerMartha = 219,
   kRoute123TwinsMiuYuki = 276,
   kRoute123AromaLadyViolet = 319,
@@ -619,17 +559,14 @@ enum class TrainerId : u16 {
   kRoute123StreetThugHannibal = 792,
   kRoute123DelinquentKylie = 801,
 
-  // Mt Chimney Room 1
   kMtChimneyRoom1TeamAquaGrunt = 233,
   kMtChimneyRoom1TeamMagmaGrunt = 252,
 
-  // Team Magma Hideout Room 1 F 2
   kTeamMagmaHideoutRoom1F2TeamMagmaGrunt = 237,
   kTeamMagmaHideoutRoom1F2TeamMagmaGrunt2 = 248,
   kTeamMagmaHideoutRoom1F2TeamMagmaGrunt3 = 336,
   kTeamMagmaHideoutRoom1F2TeamMagmaGrunt4 = 859,
 
-  // Team Magma Hideout Room 1 F 3
   kTeamMagmaHideoutRoom1F3TeamMagmaGrunt = 238,
   kTeamMagmaHideoutRoom1F3TeamMagmaGrunt2 = 239,
   kTeamMagmaHideoutRoom1F3TeamMagmaGrunt3 = 249,
@@ -637,25 +574,21 @@ enum class TrainerId : u16 {
   kTeamMagmaHideoutRoom1F3TeamMagmaGrunt5 = 337,
   kTeamMagmaHideoutRoom1F3TeamMagmaGrunt6 = 949,
 
-  // Team Magma Hideout Room 1 F 4
   kTeamMagmaHideoutRoom1F4TeamMagmaGrunt = 240,
   kTeamMagmaHideoutRoom1F4TeamMagmaGrunt2 = 253,
   kTeamMagmaHideoutRoom1F4TeamMagmaGrunts = 669,
   kTeamMagmaHideoutRoom1F4MagmaAdminCourtney = 696,
 
-  // Route 119 Room 1
   kRoute119Room1TeamAquaGrunt = 256,
   kRoute119Room1TeamAquaGrunt2 = 257,
   kRoute119Room1TeamMagmaGrunt = 261,
   kRoute119Room1TeamMagmaGrunt2 = 262,
 
-  // Route 119 Room 1 F 2
   kRoute119Room1F2TeamAquaGrunt = 258,
   kRoute119Room1F2TeamAquaGrunt2 = 259,
   kRoute119Room1F2TeamMagmaGrunt = 263,
   kRoute119Room1F2TeamMagmaGrunt2 = 264,
 
-  // Jagged Pass Room 1 F 2
   kJaggedPassRoom1F2HikerEric = 279,
   kJaggedPassRoom1F2CamperEthan = 280,
   kJaggedPassRoom1F2PicnickerDiana = 281,
@@ -674,7 +607,6 @@ enum class TrainerId : u16 {
   kJaggedPassRoom1F2PicnickerDianaRematch4 = 476,
   kJaggedPassRoom1F2FairyTaleGirlNellie = 769,
 
-  // Mt Pyre Room 1 F 6
   kMtPyreRoom1F6TeamAquaGrunt = 283,
   kMtPyreRoom1F6TeamAquaGrunt2 = 284,
   kMtPyreRoom1F6TeamAquaGrunt3 = 285,
@@ -682,10 +614,8 @@ enum class TrainerId : u16 {
   kMtPyreRoom1F6TeamMagmaGrunt2 = 287,
   kMtPyreRoom1F6TeamMagmaGrunt3 = 288,
 
-  // Rusturf Tunnel Room 1
   kRusturfTunnelRoom1HikerMike = 307,
 
-  // Route 111 B
   kRoute111BAceTrainerWilton = 310,
   kRoute111BAceTrainerBrooke = 311,
   kRoute111BAceTrainerWiltonRematch = 389,
@@ -699,7 +629,6 @@ enum class TrainerId : u16 {
   kRoute111BBackpackerDeon = 722,
   kRoute111BFairyTaleGirlCece = 766,
 
-  // Route 111 A
   kRoute111ABlackBeltDaisuke = 312,
   kRoute111ACamperDrew = 573,
   kRoute111APicnickerHeidi = 574,
@@ -711,7 +640,6 @@ enum class TrainerId : u16 {
   kRoute111ARuinManiacDustyRematch3 = 604,
   kRoute111ARuinManiacDustyRematch4 = 605,
 
-  // Route 121
   kRoute121HexManiacTammy = 326,
   kRoute121GentlemanWalter = 327,
   kRoute121GentlemanWalterRematch = 444,
@@ -724,12 +652,10 @@ enum class TrainerId : u16 {
   kRoute121BeautyJessicaRematch3 = 629,
   kRoute121PokeFanVanessa = 645,
 
-  // Mt Pyre Room 1 F 3
   kMtPyreRoom1F3HexManiacTasha = 331,
   kMtPyreRoom1F3BackpackerDarnell = 723,
   kMtPyreRoom1F3MysteriousSistersElleAya = 781,
 
-  // Mt Pyre Room 1 F 2
   kMtPyreRoom1F2YoungCoupleDezLuke = 332,
   kMtPyreRoom1F2BlackBeltAtsushi = 333,
   kMtPyreRoom1F2FairyTaleGirlMomo = 768,
@@ -737,7 +663,6 @@ enum class TrainerId : u16 {
   kMtPyreRoom1F2FairyTaleGirlMomoRematch2 = 771,
   kMtPyreRoom1F2FairyTaleGirlMomoRematch3 = 772,
 
-  // Sootopolis City Gym
   kSootopolisCityGymBeautyConnie = 338,
   kSootopolisCityGymBeautyBridget = 339,
   kSootopolisCityGymBeautyTiffany = 340,
@@ -748,14 +673,12 @@ enum class TrainerId : u16 {
   kSootopolisCityGymLadyBrianna = 646,
   kSootopolisCityGymPokeFanMarissa = 647,
 
-  // Victory Road Room 1 F 2
   kVictoryRoadRoom1F2AceTrainerEdgar = 343,
   kVictoryRoadRoom1F2AceTrainerAlbert = 344,
   kVictoryRoadRoom1F2AceTrainerHope = 348,
   kVictoryRoadRoom1F2BrainsBrawnAdenFinn = 732,
   kVictoryRoadRoom1F2StreetThugRegan = 793,
 
-  // Victory Road Room 1 F 3
   kVictoryRoadRoom1F3AceTrainerVito = 346,
   kVictoryRoadRoom1F3DragonTamerEgon = 764,
   kVictoryRoadRoom1F3ExpertTheodore = 765,
@@ -763,11 +686,9 @@ enum class TrainerId : u16 {
   kVictoryRoadRoom1F3AceDuoJudeRoryRematch = 831,
   kVictoryRoadRoom1F3ExpertBryn = 835,
 
-  // Seafloor Cavern Room 1 F 10
   kSeafloorCavernRoom1F10TeamAquaGrunt = 353,
   kSeafloorCavernRoom1F10TeamMagmaGrunt = 862,
 
-  // SS Tidal Pokemon Center 3
   kSSTidalPokemonCenter_3GentlemanTucker = 354,
   kSSTidalPokemonCenter_3GentlemanThomas = 355,
   kSSTidalPokemonCenter_3YoungCoupleLeaJed = 356,
@@ -775,15 +696,12 @@ enum class TrainerId : u16 {
   kSSTidalPokemonCenter_3LadyAnette = 648,
   kSSTidalPokemonCenter_3RichBoyGarret = 649,
 
-  // SS Tidal Pokemon Center 2
   kSSTidalPokemonCenter_2SailorPhillip = 357,
   kSSTidalPokemonCenter_2SailorLeonard = 358,
 
-  // Sea Mauville Room 1
   kSeaMauvilleRoom1TuberCharlie = 362,
   kSeaMauvilleRoom1SailorDuncan = 363,
 
-  // Sea Mauville Room 1 F 3
   kSeaMauvilleRoom1F3YoungCoupleLoisHal = 364,
   kSeaMauvilleRoom1F3YoungCoupleLoisHalRematch = 465,
   kSeaMauvilleRoom1F3YoungCoupleLoisHalRematch2 = 466,
@@ -795,7 +713,6 @@ enum class TrainerId : u16 {
   kSeaMauvilleRoom1F3MysteriousSistersScallIonRematch3 = 784,
   kSeaMauvilleRoom1F3MysteriousSistersScallIonRematch4 = 785,
 
-  // Route 127
   kRoute127FishermanJonah = 533,
   kRoute127FishermanHenry = 534,
   kRoute127FishermanRoger = 535,
@@ -805,33 +722,25 @@ enum class TrainerId : u16 {
   kRoute127AceTrainerHisato = 807,
   kRoute127AceTrainerClaudia = 816,
 
-  // Pokemon League Room 1
   kPokemonLeagueRoom1EliteFourSidney = 553,
   kPokemonLeagueRoom1EliteFourSidneyRematch = 909,
 
-  // Pokemon League Room 1 F 2
   kPokemonLeagueRoom1F2EliteFourPhoebe = 554,
   kPokemonLeagueRoom1F2EliteFourPhoebeRematch = 910,
 
-  // Pokemon League Room 1 F 3
   kPokemonLeagueRoom1F3EliteFourGlacia = 555,
   kPokemonLeagueRoom1F3EliteFourGlaciaRematch = 911,
 
-  // Pokemon League Room 1 F 4
   kPokemonLeagueRoom1F4EliteFourDrake = 556,
   kPokemonLeagueRoom1F4EliteFourDrakeRematch = 912,
 
-  // Pokemon League Room 1 F 5
   kPokemonLeagueRoom1F5ChampionSteven = 557,
   kPokemonLeagueRoom1F5ChampionStevenRematch = 913,
 
-  // Petalburg Gym Final Room
   kPetalburgGymFinalRoomLeaderNorman = 570,
 
-  // Victory Road Room 1 F 5
   kVictoryRoadRoom1F5PokemonTrainerWally = 583,
 
-  // Route 120 B
   kRoute120BRuinManiacChip = 592,
   kRoute120BNinjaBoyKeigo = 617,
   kRoute120BStreetThugGomez = 791,
@@ -843,14 +752,11 @@ enum class TrainerId : u16 {
   kRoute120BDelinquentSharleneRematch2 = 803,
   kRoute120BDelinquentSharleneRematch3 = 804,
 
-  // Mauville City Room 3
   kMauvilleCityRoom3RotationGirlCircie = 682,
 
-  // Meteor Falls Room 1 F 3
   kMeteorFallsRoom1F3BattleGirlTess = 729,
   kMeteorFallsRoom1F3DragonTamerDray = 763,
 
-  // Route 124 2
   kRoute124_2ScubaDiverKylan = 737,
   kRoute124_2ScubaDiverDmitry = 738,
   kRoute124_2ScubaDiverKylanRematch = 746,
@@ -860,47 +766,36 @@ enum class TrainerId : u16 {
   kRoute124_2FreeDiverArzuRematch = 759,
   kRoute124_2FreeDiverArzuRematch2 = 760,
 
-  // Route 107 2
   kRoute107_2ScubaDiverKeaton = 739,
   kRoute107_2FreeDiverHollie = 752,
 
-  // Route 126 2
   kRoute126_2ScubaDiverYutaka = 740,
   kRoute126_2ScubaDiverTristan = 741,
   kRoute126_2FreeDiverJillian = 753,
 
-  // Route 130 2
   kRoute130_2ScubaDiverSilas = 742,
   kRoute130_2FreeDiverCordura = 755,
 
-  // Route 129 2
   kRoute129_2ScubaDiverJason = 743,
   kRoute129_2ScubaDiverColten = 744,
   kRoute129_2FreeDiverCoral = 756,
 
-  // Route 127 2
   kRoute127_2ScubaDiverJavier = 745,
   kRoute127_2FreeDiverKailyn = 757,
   kRoute127_2FreeDiverAileen = 758,
 
-  // Route 128 2
   kRoute128_2FreeDiverMayu = 754,
 
-  // Granite Cave Room 1 F 3
   kGraniteCaveRoom1F3RuinManiacOmari = 787,
   kGraniteCaveRoom1F3HikerDavian = 788,
 
-  // Route 112 A
   kRoute112AStreetThugJaylin = 790,
 
-  // Seafloor Cavern Room 1 F 9
   kSeafloorCavernRoom1F9TeamMagmaGrunt = 858,
   kSeafloorCavernRoom1F9TeamAquaGrunt = 860,
 
-  // Granite Cave Room 1 F 4
   kGraniteCaveRoom1F4PokemonTrainerZinnia = 898,
 
-  // Battle Resort Room 10
   kBattleResortRoom10PokemonTrainerWally = 944,
   kBattleResortRoom10PokemonTrainerWallyRematch = 946,
 

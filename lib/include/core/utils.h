@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file utils.h
- * @brief Text, random and time functions of the game.
- */
-
 #pragma once
 
 #include <cstdarg>
@@ -28,10 +23,8 @@
 #include "common.h"
 #include "system/address.h"
 
-
 namespace core {
 
-/// Helper functions that call the functions of the game.
 class Utils {
 public:
   /**
@@ -58,7 +51,6 @@ public:
     return String::GetTmpStr();
   }
 
-  /// Returns the number of characters of a UTF-16 text.
   STATIC_INLINE u32 GetLength(const c16* pIn) {
     return core::GameFunction<u32(const c16*)>::Call(
         sys::address::kStdWcslen, pIn);
@@ -104,7 +96,6 @@ public:
         sys::address::kGetElapsedTime, time);
   }
 
-  /// Converts a time of GetElapsedTime() into seconds.
   STATIC_INLINE s32 ConvertTimeToSeconds(s64* time) {
     return core::GameFunction<s32(s64*)>::Call(
         sys::address::kConvertTimeToSeconds, time);

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file message_option.h
- * @brief The options of the message windows of the scripts.
- */
-
 #pragma once
 
 #include <types.h>
@@ -28,7 +23,6 @@
 
 namespace script {
 
-/// The options of a message window (the TalkMdlMsg_Seq native).
 enum class MessageOption : u32 {
   kNone = 0,
   kCenter = 1 << 0,

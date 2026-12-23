@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file module.cc
- * @brief Finds the real place of the modules of the game. See core/module.h.
- */
-
 #include "core/module.h"
 
 #include <3ds.h>
@@ -32,9 +27,7 @@
 namespace core {
 namespace {
 
-/// The class of the process of the battle module, in its type information.
 constexpr char kBattleClassName[] = "N3btl14BattleMainProcE";
-/// The class of the process of the overworld module.
 constexpr char kFieldClassName[] = "N5field12FieldmapProcE";
 
 /// The modules of the game are in this part of the memory.

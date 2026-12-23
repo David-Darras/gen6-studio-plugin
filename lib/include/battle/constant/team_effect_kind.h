@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file team_effect_kind.h
- * @brief The effects on one side of the battlefield.
- */
-
 #pragma once
 #include <types.h>
 

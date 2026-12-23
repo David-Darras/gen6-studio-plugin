@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file evolution.cc
- * @brief Adds the evolutions of the new species to the evolution table.
- *
- * The declarations are in pokemon/patch/evolution.h.
- */
-
 #include "pokemon/patch/evolution.h"
 #include "core/game.h"
 #include "battle/patch/extension/item_extension.h"
@@ -42,12 +35,10 @@ namespace {
 core::Hook<void(SpeciesId, u32, u32, u32)> load_evolve_table_hook;
 core::Hook<void(void*, u32, u32)> evolve_hook;
 
-/// The number of places in the evolution table of a species.
 constexpr u32 kEvolutionPlaces = 8;
 /// The value of a place that keeps the form of the Pokémon.
 constexpr u8 kKeepForm = 0xFF;
 
-/// Writes a number in a path. Returns the place after it.
 u32 PutNumber(c16* out, u32 at, u32 number) {
   c16 digits[6];
   u32 count = 0;
@@ -59,7 +50,6 @@ u32 PutNumber(c16* out, u32 at, u32 number) {
   return at;
 }
 
-/// The species and the form of a Pokémon.
 void SpeciesAndForm(void* pokemon, u32* species, u32* form) {
   const uptr data = READ32(reinterpret_cast<uptr>(pokemon) + 12);
   *species = core::GameFunction<u32(uptr)>::Call(address::kAccessorGetSpecies, data) & 0xFFFF;

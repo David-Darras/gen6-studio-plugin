@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file sound_mode.h
- * @brief The values that the scripts use for the sound mode.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The sound mode, as a script writes it.
 enum class SoundMode : u8 {
   kPlayOnce = 0,
   kStartLoopingSound = 1,

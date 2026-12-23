@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file listener_source.h
- * @brief The sources of the listeners of the battle engine.
- */
-
 #pragma once
 
 #include <types.h>
@@ -35,8 +30,8 @@ enum class ListenerSource : u8 {
   kTeamSide,
   /// An effect on the full battlefield registered it (Trick Room, Gravity...).
   kField,
-  kAbility, ///< An ability registered it.
-  kHeldItem, ///< A held item registered it.
+  kAbility,
+  kHeldItem,
 
   /// A listener that does not depend on its Pokémon or its item any more.
   /// It continues when the Pokémon faints. The engine removes it at the end

@@ -50,10 +50,9 @@ class GameManager;
 
 namespace overworld {
 
-/// A character to add to a map.
 struct MapCharacterRequest {
-  MapId map_id = MapId::kNone; ///< The map.
-  ModelId model_id = ModelId::kNone; ///< The model of the character.
+  MapId map_id = MapId::kNone;
+  ModelId model_id = ModelId::kNone;
   ScriptId script_id = ScriptId::kNone; ///< The script when the player talks to the character.
   u16 tile_x = 0; ///< The X position in tiles.
   u16 tile_z = 0; ///< The Z position in tiles.
@@ -61,7 +60,7 @@ struct MapCharacterRequest {
   Facing facing = Facing::kDown; ///< The direction.
   u16 movement_id = 0; ///< The movement code. 0 is the default value.
   u16 hide_when_flag_set = 0; ///< An event flag. When it is set, the character is not there. 0: always there.
-  bool is_everywhere = false; ///< true: the character is on all the maps.
+  bool is_everywhere = false;
   u16 local_id = 0xFFFF; ///< The id on the map. 0xFFFF: the library selects it.
   /// A switch of the product. When it is false, the character is not on the
   /// maps. The change shows at the next map load. Null: always there.
@@ -88,12 +87,10 @@ struct MapCharacterRequest {
  */
 class Character {
 public:
-  /// A character on one map, with a model.
   Character(MapId map_id, ModelId model_id) {
     request_.map_id = map_id;
     request_.model_id = model_id;
   }
-  /// A character on all the maps, with a model.
   explicit Character(ModelId model_id) {
     request_.model_id = model_id;
     request_.is_everywhere = true;
@@ -107,7 +104,6 @@ public:
     request_.height = height;
     return *this;
   }
-  /// The direction.
   Character& WithFacing(Facing facing) {
     request_.facing = facing;
     return *this;
@@ -129,7 +125,6 @@ public:
     request_.movement_id = movement_id;
     return *this;
   }
-  /// The character is not there when this event flag is set.
   Character& HiddenWhenFlagSet(u16 event_flag) {
     request_.hide_when_flag_set = event_flag;
     return *this;
@@ -140,7 +135,6 @@ public:
     return *this;
   }
 
-  /// Gives the description.
   const MapCharacterRequest& GetRequest() const { return request_; }
 
 private:
@@ -160,11 +154,9 @@ public:
   static void Initialize();
   /// Adds a character. Returns false when the list is full.
   static bool Add(const MapCharacterRequest& request);
-  /// Adds a character of overworld::Character.
   static bool Add(const Character& character) {
     return Add(character.GetRequest());
   }
-  /// Removes all the added characters.
   static void Clear();
   /// Removes the characters that `owner` added (MapCharacterRequest::owner).
   /// The map shows the change at its next load.
@@ -175,18 +167,14 @@ public:
   static void ReloadMapWhenPlayerMoves();
   /// Removes the characters of the game from a map (64 maps at most).
   static bool Empty(MapId map_id);
-  /// Returns the number of added characters.
   static u32 GetCount();
-  /// Returns an added character (index from 0 to GetCount() - 1).
   static const MapCharacterRequest& GetRequest(u32 index) {
     return GetInstance().requests_[index < kMaxRequests ? index : 0];
   }
   /// Returns the placement (script, movement...) of the character with this
   /// id on the current map, or null (the player has none).
   static CharacterPlacement* FindPlacement(u16 local_id);
-  /// Returns the id on the map of the character with this script.
   static u16 GetLocalId(ScriptId script_id);
-  /// Loads the map again after a battle with this trainer.
   static void ReloadMapAfterBattleWith(u16 trainer_id);
   /// Called at each frame by plugin::UpdateFrame().
   static void Update();
@@ -220,14 +208,13 @@ private:
   void AddMissingModels(CharacterManager* manager,
                         const CharacterPlacement* placements,
                         u32 placement_count);
-  // Returns true when the map is in the current region of the game.
   static bool IsInRegion(MapId map_id);
   static bool Contains(const ModelAppearance* models, u32 count,
                        ModelId model_id);
   static bool LoadAppearance(const CharacterManager* manager,
                              ModelId model_id, ModelAppearance* out);
 
-  MapEventData* loaded_events_ = nullptr; ///< The events of the last map.
+  MapEventData* loaded_events_ = nullptr;
   core::FixedList<MapCharacterRequest, kMaxRequests> requests_;
   bool is_reload_armed_ = false;
   MapId arrival_map_ = MapId::kNone;

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file remote_avatars.cc
- * @brief Shows the other players as characters in the overworld.
- *
- * The declarations are in net/remote_avatars.h.
- */
-
 #include "net/remote_avatars.h"
 
 #include "core/game.h"

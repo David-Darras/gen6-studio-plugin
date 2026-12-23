@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file field_move.h
- * @brief The field moves.
- */
-
 #pragma once
 
 #include "core/types.h"

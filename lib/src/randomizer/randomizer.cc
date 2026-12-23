@@ -47,7 +47,6 @@ using pokemon::SpeciesData;
 /// The most entries of the table that the feature changes: the species, and
 /// the forms where the table of the game has them.
 constexpr u32 kTableLimit = GAME_CONSTANT(722, 826);
-/// The number of the species.
 constexpr u32 kSpeciesLimit = 722;
 /// The most stat points of a species.
 constexpr u32 kMinStat = 5;
@@ -68,10 +67,8 @@ public:
     return state_;
   }
 
-  /// A number from 0 to `count - 1`.
   u32 Below(u32 count) { return count == 0 ? 0 : Next() % count; }
 
-  /// A number from `low` to `high`.
   s32 Between(s32 low, s32 high) {
     return low + static_cast<s32>(Below(static_cast<u32>(high - low + 1)));
   }
@@ -138,7 +135,6 @@ bool IsFixedHp(const Backup& entry) { return entry.stats[0] == 1; }
 
 u8* Stats(SpeciesData& data) { return &data.base_hp; }
 
-/// Gives `total` points to six stats, each one from 5 to 255.
 void Distribute(Rng& rng, u32 total, u8* out) {
   if (total < 6 * kMinStat) total = 6 * kMinStat;
   if (total > 6 * kMaxStat) total = 6 * kMaxStat;
@@ -230,8 +226,6 @@ bool IsLegendary(u32 species) {
          (species >= 716 && species <= 721);
 }
 
-
-/// Total of the six base stats of a species of the table.
 u32 StatTotal(const SpeciesData* table, u32 species) {
   u32 total = 0;
   for (u32 s = 0; s < 6; s++) total += (&table[species].base_hp)[s];
@@ -399,7 +393,6 @@ void Randomizer::Update() {
         const u32 first = rng.Below(kTypeCount);
         u32 second = first;
         if (entry.type_1 != entry.type_2) {
-          // A second type that is not the first one.
           second = rng.Below(kTypeCount - 1);
           if (second >= first) second++;
         }
@@ -423,7 +416,6 @@ void Randomizer::Update() {
           }
           data.ability[1] = second;
         }
-        // A hidden ability stays a hidden ability.
         data.ability[2] = entry.ability[2] == static_cast<AbilityId>(0)
                               ? static_cast<AbilityId>(0)
                               : PickAbility(rng);
@@ -633,7 +625,6 @@ void Randomizer::PatchShop(pokemon::ShopData* data) {
     for (u32 guard = 0; guard < 80; guard++) {
       const ItemId item = static_cast<ItemId>(1 + rng.Below(static_cast<u32>(ItemId::kCount) - 1));
       pokemon::ItemData item_data(item);
-      // An item with a price, and that is not a key item.
       if (item_data.price == 0 || item_data.is_key_item) continue;
       bool is_known = false;
       for (u32 k = 0; k < i; k++) {

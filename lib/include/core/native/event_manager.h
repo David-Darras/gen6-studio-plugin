@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file event_manager.h
- * @brief The object of the game that runs the game events.
- */
-
 #pragma once
 
 #include "core/native/game_event.h"
@@ -37,7 +32,6 @@ public:
     return GameManager::GetInstance().GetGameEventManager();
   }
 
-  /// Returns the current event, or null.
   GameEvent* GetGameEvent() const { return current_game_event_; }
 
   /// Returns the class name of the current event, and writes its vtable.

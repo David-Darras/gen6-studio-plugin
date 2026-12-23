@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file utf8.h
- * @brief Changes a UTF-8 text (the text files) into a UTF-16 text (the texts
- * of the game).
- */
-
 #pragma once
 
 #include "core/types.h"

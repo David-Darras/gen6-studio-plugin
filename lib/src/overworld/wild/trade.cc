@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trade.cc
- * @brief Changes the in-game trades.
- *
- * The declarations are in overworld/patch/wild/trade.h.
- */
-
 #include "overworld/patch/wild/trade.h"
 #include "core/hook.h"
 #include "pokemon/native/trade_pokemon_data.h"

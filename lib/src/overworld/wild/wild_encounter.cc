@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file wild_encounter.cc
- * @brief Lets a product change the wild Pokémon.
- *
- * The declarations are in overworld/patch/wild/wild_encounter.h.
- */
-
 #include "overworld/patch/wild/wild_encounter.h"
 #include "core/module.h"
 #include "overworld/native/common_resource.h"

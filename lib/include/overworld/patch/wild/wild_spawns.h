@@ -51,7 +51,6 @@ class WildSpawns {
 public:
   static constexpr u32 kMaxSlots = 6;
 
-  /// The switch of the menu.
   bool is_enabled = false;
   /// The number of Pokémon in the overworld (1 to kMaxSlots).
   u32 count = 3;

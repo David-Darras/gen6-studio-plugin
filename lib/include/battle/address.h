@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file address.h
- * @brief The addresses of the battle domain. Most of them are in the battle CRO.
- */
-
 #pragma once
 
 #include "core/game.h"
@@ -65,10 +60,8 @@ constexpr uptr kPlayAnimation =
     GAME_ADDRESS(0x007027AC, 0x007027AC, 0x007510A8, 0x007510A8);
 constexpr uptr kUpdateView =
     GAME_ADDRESS(0x006EE0AC, 0x006EE0AC, 0x0073B60C, 0x0073B60C);
-/// Tells if the camera is inside the box of a Pokemon model. ORAS only.
 constexpr uptr kPokemonModelHitsCamera =
-    GAME_ADDRESS(0, 0, 0x0071FCD0, 0x0071FCD0);
-/// Tells if a Pokemon model is far enough in front of the camera. ORAS only.
+    GAME_ADDRESS(0x006D5DB4, 0x006D5DB4, 0x0071FCD0, 0x0071FCD0);
 constexpr uptr kPokemonModelInFrontOfCamera =
     GAME_ADDRESS(0x006D6704, 0x006D6704, 0x00720B6C, 0x00720B6C);
 constexpr uptr kUpdateGauge =
@@ -155,8 +148,6 @@ constexpr uptr kBroadcasterFindListener =
     GAME_ADDRESS(0x006F6708, 0x006F6708, 0x007442FC, 0x007442FC);
 constexpr uptr kBroadcasterUnregister =
     GAME_ADDRESS(0x006F6514, 0x006F6514, 0x00744108, 0x00744108);
-constexpr uptr kAddTerrain =
-    GAME_ADDRESS(0x006CE120, 0x006CE120, 0x00718B10, 0x00718B10);
 
 constexpr uptr kRegisterAbilityListener =
     GAME_ADDRESS(0x00710DB0, 0x00710DB0, 0x0076063C, 0x0076063C);
@@ -197,13 +188,10 @@ constexpr uptr kLoadAnimation =
 /// Pokémon (the scene, true for the player, true for the fade). Returns true
 /// when the step is finished. ORAS only.
 constexpr uptr kStartSideEntry = GAME_ADDRESS(0x0070225C, 0x0070225C, 0x00750BB8, 0x00750BB8);
-/// Adds the 3D model of a trainer to the battle scene. ORAS only.
 constexpr uptr kAddTrainerModelToScene =
     GAME_ADDRESS(0x006FF238, 0x006FF238, 0x0074E05C, 0x0074E05C);
-/// Adds the parts of a trainer to the scene, one by one with the scene
-/// functions. ORAS only.
 constexpr uptr kTrainerPartsToScene =
-    GAME_ADDRESS(0, 0, 0x00456088, 0x00456080);
+    GAME_ADDRESS(0x0042BBEC, 0x0042BBEC, 0x00456088, 0x00456080);
 /// Loads a sequence of the battle scene and starts it (the scene, the file),
 /// and the function that returns true when the sequence is finished (the scene,
 /// true to keep the resources).
@@ -212,7 +200,7 @@ constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0x00702000, 0x00702000, 0x0075
 /// The function of a trainer model that starts one of its motions (the model,
 /// the number of the motion). It is in the main code. ORAS only.
 constexpr uptr kChangeTrainerMotion =
-    GAME_ADDRESS(0, 0, 0x004559BC, 0x004559B4);
+    GAME_ADDRESS(0x0042B5B8, 0x0042B5B8, 0x004559BC, 0x004559B4);
 constexpr uptr kLoadEffect =
     GAME_ADDRESS(0x00717488, 0x00717488, 0x0076728C, 0x0076728C);
 /// Makes an effect that the battle shows (the list of effects, a description
@@ -237,8 +225,6 @@ constexpr uptr kGetHpGaugePane =
 
 constexpr uptr kMenuEntryHpPp =
     GAME_ADDRESS(0x00777084, 0x00777084, 0x007CB09C, 0x007CB09C);
-constexpr uptr kMenuEntryBall =
-    GAME_ADDRESS(0x0077709C, 0x0077709C, 0x007CB0B4, 0x007CB0B4);
 constexpr uptr kMenuEntryStatus =
     GAME_ADDRESS(0x007770B4, 0x007770B4, 0x007CB0CC, 0x007CB0CC);
 constexpr uptr kMenuEntryBattle =

@@ -49,7 +49,6 @@
 #include "core/types.h"
 #include "system/address.h"
 
-/// The function of the product. It installs the hooks and the patches.
 extern void Initialize();
 
 extern "C" int __entrypoint(int argument, void* temporary_stack);
@@ -66,7 +65,6 @@ constexpr u32 kMainStackSize = 0x4000;
 /// The priority of the keep thread at the start, then after the start.
 constexpr s32 kKeepStartPriority = 0x1A;
 constexpr s32 kKeepPriority = 0x2F;
-/// The priority of the main thread.
 constexpr s32 kMainPriority = 0x30;
 /// The time that the game needs to finish its own start, in nanoseconds.
 /// Before it, the memory of the game is not ready for the hooks.
@@ -88,8 +86,8 @@ Handle continue_event = 0;
 Handle keep_thread = 0;
 
 core::Hook<void()> gate_hook;
-volatile bool gate_reached = false; ///< The game thread is in the gate.
-volatile bool gate_open = false; ///< The plugin is ready.
+volatile bool gate_reached = false;
+volatile bool gate_open = false;
 
 // Replaces the function of each frame of the game until the plugin is ready.
 // The game thread waits here, before its first frame, so all the hooks and
@@ -145,7 +143,6 @@ bool IsSupportedGame() {
   return true;
 }
 
-// Calls the function of the product.
 void MainThread(void* /*argument*/) { Initialize(); }
 
 // Answers the events of the plugin loader until the game ends. Returns the
@@ -215,7 +212,6 @@ void KeepThread(void* /*argument*/) {
 
   const PluginEvent event = RunEventLoop();
 
-  // The game ends.
   ShutDownRuntime();
   Reply(event); // This call does not return.
   for (;;) {

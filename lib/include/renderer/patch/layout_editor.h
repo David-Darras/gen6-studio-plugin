@@ -29,7 +29,6 @@
 
 namespace renderer {
 
-/// The kind of a pane (the class of its object).
 enum class PaneKind : u8 {
   kPane, ///< A pane without a picture: a group.
   kTextBox,
@@ -39,7 +38,6 @@ enum class PaneKind : u8 {
   kUnknown,
 };
 
-/// The values of a pane that the menu changes.
 struct PaneState {
   f32 translate[3] = {0, 0, 0};
   f32 rotate[3] = {0, 0, 0};
@@ -83,7 +81,6 @@ public:
   /// and reads the name of the current screen.
   static void Update();
 
-  /// Returns the kind of a pane.
   static PaneKind GetKind(const Pane* pane);
 
   /// Writes the root panes of the screen. Returns their number.
@@ -96,16 +93,13 @@ public:
   /// Returns the number of panes in the tree of a pane (this pane included).
   static u32 CountPanes(const Pane* pane);
 
-  /// Returns the n-th child of a pane, or null.
   static Pane* GetChild(const Pane* pane, u32 index);
 
-  /// Returns the number of children of a pane.
   static u32 GetChildCount(const Pane* pane);
 
   /// Writes the path of a pane: the names from the root, with a slash.
   static void GetPath(const Pane* pane, c8* out, u32 size);
 
-  /// Reads the values of a pane.
   static PaneState Read(const Pane* pane);
 
   /// Writes the values to a pane. The game calculates its matrix again.
@@ -127,7 +121,6 @@ public:
   /// the list of changes is full.
   static bool SetText(const Pane* pane, const c16* original, const c16* text);
 
-  /// Returns the kept text of a pane, or null.
   static const c16* GetTextEdit(const Pane* pane);
 
   /// Returns the text of a pane before its first change, or null.
@@ -148,10 +141,8 @@ public:
   /// Removes the change of a pane, and writes its original values.
   static void RemoveEdit(Pane* pane);
 
-  /// Removes all the changes of the current screen.
   static void RemoveAllEdits();
 
-  /// The number of changes of all the screens.
   static u32 GetEditCount();
 
   /// Writes the changes to sdmc:/gen6-studio/plugin/layouts.ini. Returns true on success.
@@ -183,7 +174,7 @@ private:
     c8 path[kMaxPathLength];
     PaneState original;
     PaneState state;
-    bool has_text; ///< true: the change has a text for a text box.
+    bool has_text;
     c16 text[kMaxTextLength + 1];
     c16 original_text[kMaxTextLength + 1];
   };

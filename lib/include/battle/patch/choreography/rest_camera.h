@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file rest_camera.h
- * @brief The camera of a battle at rest, from the sizes of the two Pokémon.
- */
-
 #pragma once
 
 #include "common.h"

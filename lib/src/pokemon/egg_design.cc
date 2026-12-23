@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file egg_design.cc
- * @brief Gives the Egg of a species the look of another model.
- *
- * The declarations are in pokemon/patch/egg_design.h.
- */
-
 #include "pokemon/patch/egg_design.h"
 #include "core/game.h"
 

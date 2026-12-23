@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file situation.h
- * @brief The values of the current moment of the battle engine.
- */
-
 #pragma once
 #include "common.h"
 #include "core/module.h"
@@ -27,26 +22,21 @@
 #include "battle/address.h"
 
 namespace battle {
-/// The values of the current moment: the Pokémon, the move, the targets...
 class Situation {
 public:
-  /// Starts a nested situation.
   STATIC_INLINE void Begin() {
     core::GameFunction<void()>::Call(core::Module::Battle().Real(battle::address::kSituationBegin));
   }
 
-  /// Ends a nested situation.
   STATIC_INLINE void End() {
     core::GameFunction<void()>::Call(core::Module::Battle().Real(battle::address::kSituationEnd));
   }
 
-  /// Sets a value of the current moment.
   STATIC_INLINE void Set(SituationKey key, s32 value) {
     core::GameFunction<void(SituationKey, s32)>::Call(
         core::Module::Battle().Real(battle::address::kSituationSet), key, value);
   }
 
-  /// Returns a value of the current moment.
   STATIC_INLINE s32 Get(SituationKey key) {
     return core::GameFunction<s32(SituationKey)>::Call(
         core::Module::Battle().Real(battle::address::kSituationGet), key);

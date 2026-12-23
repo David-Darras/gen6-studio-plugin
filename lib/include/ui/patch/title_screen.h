@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file title_screen.h
- * @brief Changes the title screen.
- */
-
 #pragma once
 
 #include "common.h"
@@ -43,7 +38,6 @@ struct TitleScreenSettings {
 static_assert(std::is_standard_layout<TitleScreenSettings>::value,
               "TitleScreenSettings must have standard layout");
 
-/// Changes the title screen: video, cry, delay.
 class TitleScreen : public TitleScreenSettings {
   MAKE_SINGLETON(TitleScreen)
 

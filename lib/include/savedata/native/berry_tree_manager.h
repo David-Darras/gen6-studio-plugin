@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file berry_tree_manager.h
- * @brief The Berry trees.
- */
-
 #pragma once
 
 #include "common.h"
@@ -28,25 +23,23 @@
 #include "overworld/address.h"
 
 namespace savedata {
-/// The growth state of a Berry tree.
 enum class BerryTreeState {
-  kNone = 0, ///< No Berry is planted.
-  kSeeded, ///< A seed is planted.
-  kSprout, ///< A sprout is visible.
-  kTall, ///< The stem is tall.
-  kFlowering, ///< The plant has flowers.
-  kBerries, ///< The Berries are ready.
-  kWithered, ///< The plant is dead.
+  kNone = 0,
+  kSeeded,
+  kSprout,
+  kTall,
+  kFlowering,
+  kBerries,
+  kWithered,
   kCount
 };
 
 static const ItemId BerryIdToItemId(u16 berry_id) {
   auto* table = (ItemId*)(overworld::address::kBerryIdTable);
-  if (berry_id >= 67) return ItemId::kNone; ///< No Berry is planted.
+  if (berry_id >= 67) return ItemId::kNone;
   return table[berry_id];
 }
 
-/// The state of one Berry tree.
 struct BerryTree {
   BerryTreeState state;
   u16 elapsed_minutes;
@@ -56,8 +49,6 @@ struct BerryTree {
   bool use_default_berry;
 };
 
-
-/// The Berry trees of the overworld.
 struct BerryTreeManager {
   SINGLETON(BerryTreeManager)
   STATIC_INLINE BerryTreeManager& GetInstance() {

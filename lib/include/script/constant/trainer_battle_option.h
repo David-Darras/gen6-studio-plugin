@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_battle_option.h
- * @brief The options of a trainer battle that a script starts.
- */
-
 #pragma once
 
 #include <types.h>
@@ -28,19 +23,16 @@
 
 namespace script {
 
-/// The options of script::Context::TrainerBattle(). Use | to give more than
-/// one option.
 enum class TrainerBattleOption : u32 {
   kNone = 0,
-  kSkyBattle = 1 << 0, ///< A Sky Battle.
-  kInverse = 1 << 1, ///< An Inverse Battle: the type chart is reversed.
-  /// The player cannot lose: after a loss, the script continues.
+  kSkyBattle = 1 << 0,
+  kInverse = 1 << 1,
   kCannotLose = 1 << 2,
-  kMoreMoney = 1 << 3, ///< The player gets 1.5 times the prize money.
-  kLevelUp5 = 1 << 4, ///< The Pokémon of the trainer get 5 levels more.
-  kLevelUp10 = 1 << 5, ///< The Pokémon of the trainer get 10 levels more.
-  kLevelUp20 = 1 << 6, ///< The Pokémon of the trainer get 20 levels more.
-  kLevelDown10 = 1 << 7, ///< The Pokémon of the trainer get 10 levels less.
+  kMoreMoney = 1 << 3,
+  kLevelUp5 = 1 << 4,
+  kLevelUp10 = 1 << 5,
+  kLevelUp20 = 1 << 6,
+  kLevelDown10 = 1 << 7,
 };
 ENABLE_BITMASK_OPERATORS(TrainerBattleOption)
 

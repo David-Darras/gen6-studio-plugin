@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file encounter_data.h
- * @brief The encounter table of a map.
- */
-
 #pragma once
 
 #include "core/game.h"
@@ -103,7 +98,6 @@ struct EncounterData {
     };
   };
 
-  /// Returns the encounter rate of a method.
   INLINE u8& GetRate(EncounterMethod action) {
     return rate[static_cast<u8>(action)];
   }

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file hidden_item.h
- * @brief The hidden items of the overworld.
- */
-
 #pragma once
 #include <3ds/types.h>
 
@@ -58,7 +53,6 @@ struct HiddenItem {
     };
   };
 };
-
 
 /// One random hidden item: one of six items, at a position. ORAS only.
 struct RandomHiddenItem {

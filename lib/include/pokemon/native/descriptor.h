@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file descriptor.h
- * @brief The description of a new Pokémon for the game.
- */
-
 #pragma once
 
 #include "common.h"

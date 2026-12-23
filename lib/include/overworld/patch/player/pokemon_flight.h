@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_flight.h
- * @brief The player flies on the back of a flying Pokémon.
- */
-
 #pragma once
 
 #include "common.h"
@@ -45,13 +40,13 @@ class PokemonFlight {
   MAKE_SINGLETON(PokemonFlight)
 
 public:
-  bool is_enabled = false; ///< The switch of the page Cheats.
+  bool is_enabled = false;
   SpeciesId species = SpeciesId::kStaraptor; ///< The Pokémon that carries the player.
   f32 scale = 0.5f; ///< The size of the model.
   f32 speed = 1.0f; ///< The speed of the flight: 1 is a little faster than the run.
   f32 climb_speed = 2.5f; ///< The speed of the climb, in units for each frame.
 
-  bool is_ride_enabled = false; ///< The switch of the ride (Cheats).
+  bool is_ride_enabled = false;
   SpeciesId ride_species = SpeciesId::kRaikou; ///< The Pokémon with four legs that carries the player.
   f32 ride_height = -16.0f; ///< The height of the seat above the back bone of the Pokémon, for a model with the scale 1.
   f32 ride_spread = 2.0f; ///< How far the thighs of the player go to the sides (0 is none, 2 is a lot).
@@ -77,7 +72,6 @@ public:
   /// Returns true when the player rides the Pokémon on the ground: the game
   /// moves the player, and the sit pose replaces the walk pose.
   static bool IsRiding();
-
 
   /// The direction of the flight as a Facing number: the sit order uses it.
   static u32 GetSitDirection();
@@ -112,7 +106,6 @@ private:
   bool Spawn();
   void SitDown();
   void MoveModel(f32 player_x, f32 player_y, f32 player_z);
-  /// The height of the seat above the back bone of the model.
   f32 SeatLift() const { return (is_riding_ ? GetRideHeight() : kSeatLift) * Scale(); }
   /// The height and the back of the seat for the species (the table of
   /// overworld/constant/ride_offset.h, else the menu).
@@ -121,8 +114,8 @@ private:
 
   pokemon::LoadedModel model_;
   bool is_mounted_ = false; ///< true: the player asked for the mount (L + R).
-  u32 l_frame_ = 0; ///< The frame when L went down.
-  u32 r_frame_ = 0; ///< The frame when R went down.
+  u32 l_frame_ = 0;
+  u32 r_frame_ = 0;
   bool was_combo_ = false;
   bool is_riding_ = false; ///< true: the ride is active, false: the flight.
   bool is_active_ = false; ///< true: the switches of the game are changed.

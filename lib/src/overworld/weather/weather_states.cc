@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file weather_states.cc
- * @brief Makes the weather of the overworld change by itself.
- *
- * The declarations are in overworld/patch/weather/weather_states.h.
- */
-
 #include "overworld/patch/weather/weather_states.h"
 
 #include "core/native/process_manager.h"

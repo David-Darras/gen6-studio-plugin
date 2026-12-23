@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_model.h
- * @brief A Pokémon model of the game.
- */
-
 #pragma once
 
 #include "common.h"

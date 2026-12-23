@@ -35,9 +35,7 @@ namespace {
 constexpr uptr kPluginHeaderAddress = 0x07000000;
 /// The error code of the service when the loader is Citra.
 constexpr Result kNotImplemented = 0xE0E01BF4;
-/// The number of the command that gives the arbiter of the loader.
 constexpr u32 kGetArbiterCommand = 9;
-/// The number of the command that shows an error.
 constexpr u32 kShowErrorCommand = 7;
 
 Handle loader_handle = 0;

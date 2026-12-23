@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tall_grass.cc
- * @brief Shows 3D tall grass around the player.
- *
- * The declarations are in overworld/patch/wild/tall_grass.h.
- */
-
 #include "core/game_roots.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "core/module.h"
@@ -61,7 +54,6 @@ constexpr u32 kGrassModelIndex[3] = {42, 56, 69};
 // resources of the field, and this object keeps the models of the effects.
 constexpr u32 kResidentResourcesOffset = 0x1A0;
 constexpr u32 kEffectModelsOffset = 0x8C;
-// true when the game does not have the models: the grass cannot work.
 bool are_models_missing = false;
 
 // Returns the object that keeps the models of the effects, or null when the

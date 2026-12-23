@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file color_picker.h
- * @brief A color picker for the bottom screen, like the one of a paint
- *        program.
- */
-
 #pragma once
 
 #include "common.h"
@@ -79,10 +73,8 @@ public:
   /// The menu keeps the old color for Undo then.
   bool IsStarted() const { return is_started_; }
 
-  /// Returns the current color.
   Color GetColor() const;
 
-  /// Draws the picker.
   void Draw();
 
 private:
@@ -97,13 +89,9 @@ private:
   static constexpr s32 kBarWidth = 16;
   static constexpr u32 kPaletteCount = 12;
 
-  /// Reads the position of the stylus in a bar or in the square.
   void ApplyTouch(s32 x, s32 y);
-  /// Returns the rectangle of a palette color.
   void GetPaletteCell(u32 index, s32& x, s32& y) const;
-  /// Draws the textures again when they are not up to date.
   void UpdateTextures();
-  /// Sets the three values of the color from the red, green and blue values.
   void SetRgb(f32 r, f32 g, f32 b);
 
   f32 hue_ = 0.0f; ///< 0 to 360.

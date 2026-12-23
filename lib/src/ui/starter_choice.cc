@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file starter_choice.cc
- * @brief Changes the starter Pokémon.
- *
- * The declarations are in ui/patch/starter_choice.h.
- */
-
 #include "ui/patch/starter_choice.h"
 #include "core/address.h"
 #include "overworld/patch/wild/gift_pokemon.h"

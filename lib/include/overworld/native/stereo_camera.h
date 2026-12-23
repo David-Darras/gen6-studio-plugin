@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file stereo_camera.h
- * @brief The 3D camera of the game.
- */
-
 #pragma once
 
 #include "core/math.h"

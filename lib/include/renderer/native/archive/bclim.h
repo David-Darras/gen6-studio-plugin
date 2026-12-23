@@ -59,19 +59,10 @@ struct BclimFooter {
   /// only.
   static constexpr u32 kBytesPerPixel = 2;
 
-  /// Returns the address of the pixel data.
   INLINE uptr GetPixelData() const {
     return (uptr)this - pixel_data_size;
   }
 
-  /**
-   * @brief Returns the byte offset of the pixel (x, y).
-   *
-   * The GPU of the 3DS (PICA200) does not store the pixels row by row. It
-   * groups them in tiles of 8 x 8 pixels. In a tile, the order mixes the bits
-   * of x and y (Z-order, or Morton order). This function does the
-   * conversion.
-   */
   INLINE u32 GetPixelOffset(u32 x, u32 y) const {
     u32 tiles_per_row = width / 8;
     u32 tile_x = x / 8, tile_y = y / 8;
@@ -87,12 +78,10 @@ struct BclimFooter {
     return (tile_index * 64 + morton) * kBytesPerPixel;
   }
 
-  /// Returns the raw value of the pixel (x, y).
   INLINE u16 GetPixel(u32 x, u32 y) const {
     return *(u16*)(GetPixelData() + GetPixelOffset(x, y));
   }
 
-  /// Sets the raw value of the pixel (x, y).
   INLINE void SetPixel(u32 x, u32 y, u16 raw_color) const {
     *(u16*)(GetPixelData() + GetPixelOffset(x, y)) = raw_color;
   }

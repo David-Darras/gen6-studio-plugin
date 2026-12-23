@@ -30,7 +30,6 @@
 
 namespace net {
 
-/// Another player that the relay server sends.
 struct RemotePlayer {
   bool is_active;
   u16 slot;

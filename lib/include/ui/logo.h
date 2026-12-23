@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file logo.h
- * @brief The logo of Gen6 Studio, drawn by the plugin.
- */
-
 #pragma once
 
 #include "common.h"

@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file move_tutor_kind.h
- * @brief The values that the scripts use for the move tutor mode.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The move tutor mode, as a script writes it.
 enum class MoveTutorKind : u8 {
   kDragonMoves = 0,
   kUltimateMoves = 1,

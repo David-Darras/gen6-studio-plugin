@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file run_animation.h
- * @brief Uses the run animation when the player runs.
- */
-
 #pragma once
 
 #include "common.h"

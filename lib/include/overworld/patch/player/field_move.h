@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file field_move.h
- * @brief Uses the field moves from the menu.
- */
-
 #pragma once
 
 #include "common.h"

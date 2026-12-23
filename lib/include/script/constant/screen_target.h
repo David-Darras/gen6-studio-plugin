@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file screen_target.h
- * @brief The values that the scripts use for the screen.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The screen, as a script writes it.
 enum class ScreenTarget : u8 {
   kUpperScreen = 0,
   kLowerScreen = 1,

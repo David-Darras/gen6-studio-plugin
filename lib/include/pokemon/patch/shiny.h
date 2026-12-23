@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shiny.h
- * @brief Changes the shiny rate.
- */
-
 #pragma once
 
 #include <type_traits>
@@ -28,7 +23,6 @@
 
 namespace pokemon {
 
-/// The settings of pokemon::Shiny.
 struct ShinySettings {
   bool is_enabled = false; ///< True: the chance is `percent`. False: the chance of the game.
   /// The chance of a shiny Pokémon, in percent: 100 is always, 0.002 is 2 out of 100000. The

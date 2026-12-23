@@ -29,7 +29,6 @@ namespace overworld {
 /// A value of the table that means: use the value of the menu.
 constexpr f32 kRideMenu = 1000.0f;
 
-/// The seat of the player on one species.
 struct RideOffset {
   SpeciesId species;
   f32 height;

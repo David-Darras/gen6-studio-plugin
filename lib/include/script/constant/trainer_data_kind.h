@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file trainer_data_kind.h
- * @brief The values that the scripts use for the trainer data.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The trainer data, as a script writes it.
 enum class TrainerDataKind : u8 {
   kTrainerClass = 0,
   kGender = 1,

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file rom_info.cc
- * @brief What the maker of a ROM chooses (the file rom.ini).
- *
- * The declarations are in ui/rom_info.h.
- */
-
 #include "ui/rom_info.h"
 #include "core/game.h"
 

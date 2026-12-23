@@ -15,47 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file species_editor.h
- * @brief Changes the data of a species: stats, types, abilities, TMs,
- * learnset and evolutions.
- *
- * @code
- * const pokemon::LevelMove kPikachuMoves[] = {
- *     {1, MoveId::kThunderShock},
- *     {5, MoveId::kQuickAttack},
- *     {20, MoveId::kThunderbolt},
- * };
- * const pokemon::EvolutionStep kPikachuEvolutions[] = {
- *     {EvolutionMethod::kLevelUp, 30, SpeciesId::kRaichu},
- * };
- *
- * pokemon::Species(SpeciesId::kPikachu)
- *     .WithStats(45, 70, 40, 60, 50, 100)
- *     .WithTypes(TypeId::kElectric, TypeId::kFairy)
- *     .WithAbilities(AbilityId::kStatic, AbilityId::kStatic,
- *                    AbilityId::kLightningRod)
- *     .WithTm(24)
- *     .WithLearnset(kPikachuMoves)
- *     .WithEvolutions(kPikachuEvolutions);
- * @endcode
- *
- * Call it in SetUpHack(). The library applies the changes when the data of
- * the species is ready: the new species and the new forms of the library
- * exist only after the start.
- *
- * pokemon::NewSpecies() adds a species to the game (Alpha Sapphire only):
- *
- * @code
- * const SpeciesId kNewgoat =
- *     pokemon::NewSpecies(u"Newgoat", SpeciesId::kSkiddo, SpeciesId::kGogoat)
- *         .WithStats(80, 95, 70, 60, 75, 85)
- *         .WithTypes(TypeId::kGrass, TypeId::kRock)
- *         .GetSpecies();
- * @endcode
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -79,15 +38,12 @@ struct EvolutionData;
  */
 class Species {
 public:
-  /// The number of moves of a learnset.
   static constexpr u32 kMaxLearnsetMoves = 24;
-  /// The number of evolutions of a species.
   static constexpr u32 kMaxEvolutions = 8;
 
   explicit Species(SpeciesId species, FormId form = FormId::kNormal)
     : species_(species), form_(form) {}
 
-  /// Returns the species that this object changes.
   SpeciesId GetSpecies() const { return species_; }
 
   /// Sets the base stats, in the order of the summary: HP, Attack, Defense,
@@ -96,9 +52,7 @@ public:
                      u8 sp_defense, u8 speed);
   /// Sets the types. Give the same type two times for one type.
   Species& WithTypes(TypeId first, TypeId second);
-  /// Sets one type.
   Species& WithType(TypeId type) { return WithTypes(type, type); }
-  /// Sets the two abilities and the hidden ability.
   Species& WithAbilities(AbilityId first, AbilityId second, AbilityId hidden);
   /// Sets the catch rate (3 for a legendary Pokémon, 255 for the easiest).
   Species& WithCatchRate(u8 rate);
@@ -152,7 +106,6 @@ Species NewSpecies(const c16* name, SpeciesId data_from,
                    SpeciesId model = SpeciesId::kNone,
                    FormId model_form = FormId::kNormal);
 
-/// The id of the first species of NewSpecies().
 constexpr u16 kFirstNewSpeciesId = 1108;
 
 /// Returns the id that the call number @a number of NewSpecies() gives (0 for
@@ -161,15 +114,12 @@ constexpr SpeciesId NewSpeciesId(u32 number) {
   return static_cast<SpeciesId>(kFirstNewSpeciesId + number);
 }
 
-/// The changes of pokemon::Species. The library uses this class.
 class SpeciesChanges {
   MAKE_SINGLETON(SpeciesChanges)
 
 public:
-  /// The kinds of changes of the species data.
   enum class Kind : u8 { kStats, kTypes, kAbilities, kCatchRate, kTm };
 
-  /// One change of the species data.
   struct Change {
     SpeciesId species;
     FormId form;
@@ -186,7 +136,6 @@ public:
   /// Applies the changes that wait. pokemon::SpeciesTable calls it when the
   /// data of the species is ready.
   static void ApplyPending();
-  /// Returns true when the data of the species is ready.
   static bool IsReady();
 
   static bool AddLearnset(SpeciesId species, FormId form,
@@ -199,7 +148,6 @@ public:
   /// EvolutionStep table). A loader uses it to read its files again.
   static void RemoveLists(bool (*is_removed)(const void* table));
 
-  /// Returns the number of evolution lists of the product.
   static u32 GetEvolutionListCount() { return GetInstance().evolution_count_; }
   /// Gives the evolution list number @a index of the product. Returns false
   /// when @a index is too big.

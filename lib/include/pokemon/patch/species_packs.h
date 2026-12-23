@@ -14,24 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file species_packs.h
- * @brief The species and the forms that Gen6 Studio installs from packs.
- *
- * Gen6 Studio owns the data of the species that the game does not have. It
- * writes the file `sdmc:/gen6-studio/species/table.bin`. This class reads it
- * at the start, and Reload() reads it again while the game runs. The plugin
- * has no data about these species.
- *
- * The file has a header of 16 bytes (the signature "SSPT", the version 1, the
- * number of species, the number of forms, 4 bytes of zero), then the species
- * (256 bytes each, with the numbers 724, 725...) and then the forms (88 bytes
- * each). The layout is in the structures PackSpecies and PackForm. The
- * writer is `module/pack/src/table.rs` in Gen6 Studio.
- *
- * A species or a form that was removed in Studio has an empty name and zero
- * data: it keeps its place, so the numbers of the other species stay the same.
- */
 
 #pragma once
 
@@ -93,7 +75,6 @@ static_assert(sizeof(PackForm) == 88,
 /// Reads the table of the packs and gives its species and forms.
 class SpeciesPacks {
 public:
-  /// The number of the first species of a pack.
   static constexpr u16 kFirstSpecies = 724;
   /// The most species and forms that the plugin keeps. Gen6 Studio refuses a
   /// pack that does not fit (the same numbers are in module/pack/src/library.rs).
@@ -115,11 +96,8 @@ public:
   /// or forms than before.
   static bool Reload();
 
-  /// Returns the number of species (the places, with the empty ones).
   static u32 SpeciesCount();
-  /// Returns the species with this number, or null.
   static const PackSpecies* FindSpecies(u16 species);
-  /// Returns the species at this place (0 to SpeciesCount() - 1).
   static const PackSpecies& GetSpecies(u32 index);
   /// Returns true for an empty place: a species that was removed.
   static bool IsEmpty(const PackSpecies& species);
@@ -178,9 +156,7 @@ public:
   /// without such a form.
   static void InstallGenderHook();
 
-  /// Returns the number of forms.
   static u32 FormCount();
-  /// Returns the form at this place (0 to FormCount() - 1).
   static const PackForm& GetForm(u32 index);
 };
 

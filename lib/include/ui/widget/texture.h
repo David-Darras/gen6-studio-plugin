@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file texture.h
- * @brief A texture of the plugin, for sys::Graphics::DrawRectWithTexture().
- */
-
 #pragma once
 
 #include "common.h"
@@ -50,7 +45,6 @@ namespace ui {
  * @endcode
  */
 struct Texture {
-  /// The format value of RGBA8 pixels in the native format of the GPU.
   static constexpr u32 kFormatRgba8 = 0x6752;
 
   f32 _0;
@@ -70,7 +64,6 @@ struct Texture {
    */
   static Texture* Create(u32 width, u32 height);
 
-  /// Returns the size of the pixels, in bytes.
   u32 GetSize() const { return width * height * 4; }
 
   /// Writes one pixel, in the native format. (0, 0) is the top-left pixel.

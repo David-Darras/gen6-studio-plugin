@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file berry_tree_files.h
- * @brief Gives the Berry trees of the game the values that the user chose.
- */
-
 #pragma once
 
 #include "common.h"

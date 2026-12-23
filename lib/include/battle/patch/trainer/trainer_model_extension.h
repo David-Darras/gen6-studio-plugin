@@ -73,7 +73,6 @@ public:
   static constexpr u16 kFirstFile = 75;
   /// The number of files of a model: the model, the base and 3 motions.
   static constexpr u16 kFilesPerModel = 5;
-  /// The number of trainers that can have a model.
   static constexpr u32 kMaxAssignments = 64;
 
   /// false: no trainer gets a model of X and Y. The model and the picture of
@@ -126,13 +125,10 @@ public:
   /// A second call for the same trainer changes its model.
   bool Assign(TrainerId trainer, XyTrainerModelId model);
 
-  /// Removes the model of the trainer.
   void Remove(TrainerId trainer);
 
-  /// Removes the models of all the trainers.
   void Clear();
 
-  /// Returns the files of a model of X and Y in the archive.
   static TrainerModelFiles GetFiles(XyTrainerModelId model);
 
   /// The number of the first new file of the sequences, in the archive of the
@@ -182,13 +178,10 @@ private:
   // when the model has none (the model of the game).
   bool GetPlayerSequence(u32* sequence) const;
 
-  // Chooses the model of the battle that starts.
   void Select(TrainerId trainer);
   // Shows the model of player_model for the player.
   void ApplyPlayerModel();
-  // Puts the models of the player back, as the game has them.
   void RestorePlayerModel();
-  // Shows a model of the game for the trainer of the battle.
   void SelectGameModel(u32 model);
   // The number of the introduction that the game has for a model of the game
   // (a number of TrainerModelId), or 0.
@@ -196,7 +189,6 @@ private:
   // Gives the files of the model player_model. Returns false when a file of
   // X and Y is not on the SD card.
   bool GetPlayerFiles(TrainerModelFiles* files) const;
-  // Puts the files of the carrier back, as the game has them.
   void Restore();
 
   core::FixedList<Assignment, kMaxAssignments> assignments_;
@@ -226,7 +218,6 @@ private:
   /// The files of the places of May and Brendan before the change.
   TrainerModelFiles player_original_[2] = {};
   bool is_player_changed_ = false;
-  /// true between BeginPlayerEntry() and EndPlayerEntry().
   bool is_player_entry_ = false;
 };
 } // namespace battle

@@ -69,7 +69,6 @@ void LoadCharactersPage(MainApplication& app, void* args);
 /// Adds the model entries of a character (its model, and its outfit in X and Y).
 void AddModelEntries(MainApplication& app, overworld::Model& model);
 
-// The player: its model, its motions and its effects.
 void LoadPlayerPage(MainApplication& app, void* args);
 
 void LoadOverworldCameraPage(MainApplication& app, void* args);
@@ -150,13 +149,11 @@ void LoadNewGamePage(MainApplication& app, void* args);
 /// Adds the folders of the plugin to its page: the info on the screen, the
 /// diagnostics, the game time, the log and the utils.
 void AddPluginFolders(MainApplication& app);
-/// The last messages of the log of the plugin.
 void LoadLogPage(MainApplication& app, void* args);
 /// The problems that the library found at the start (core::Problems).
 void LoadProblemsPage(MainApplication& app, void* args);
 void LoadSoundPage(MainApplication& app, void* args);
 void LoadGameTimePage(MainApplication& app, void* args);
 
-// The plugin.
 void LoadThemePage(MainApplication& app, void* args);
 } // namespace ui

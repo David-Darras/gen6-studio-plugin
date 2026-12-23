@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file splash.cc
- * @brief The splash screen of the plugin.
- *
- * The declarations are in ui/splash.h.
- */
-
 #include "ui/splash.h"
 
 #include <cstring>
@@ -123,7 +116,6 @@ void Splash::DrawTop() {
     DrawCentered(RomInfo::HasName() ? 214 : 208, 0.6f, line, text);
   }
   if (RomInfo::HasName()) {
-    // The ROM is made with Gen6 Studio and runs with the plugin.
     core::Utils::Format(line, u"Made with Gen6 Studio");
     DrawCentered(226, 0.45f, line, text);
     core::Utils::Format(line, u"Runs on %s Plugin %s by %s", PLUGIN_NAME,

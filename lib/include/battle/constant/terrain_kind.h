@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file terrain_kind.h
- * @brief The terrains.
- */
-
 #pragma once
 #include <types.h>
 

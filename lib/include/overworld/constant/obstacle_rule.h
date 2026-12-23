@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file obstacle_rule.h
- * @brief The values that the scripts use for the obstacle rule.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace overworld {
 
-/// The obstacle rule, as a script writes it.
 enum class ObstacleRule : u8 {
   kDoNotIgnoreObstacles = 0,
   kIgnoreCharactersOnly = 1,

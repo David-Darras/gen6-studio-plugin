@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file data_accessor.h
- * @brief Encrypts and decrypts the data of a Pokémon.
- */
-
 #pragma once
 #include <cstring>
 
@@ -51,7 +46,6 @@ public:
       is_encrypted_(true) {
   }
 
-  /// Links the accessor to the data of a Pokémon.
   void Initialize(CoreData* pkm_core_data,
                   RuntimeData* pkm_runtime_data) {
     core::GameFunction<void(DataAccessor*, CoreData*, RuntimeData*)>::Call(
@@ -73,13 +67,10 @@ public:
     UnshuffleBlocks();
   }
 
-  /// Returns the saved data.
   CoreData* GetCoreData() const { return pkm_core_data_; }
 
-  /// Returns the calculated data (level, HP, stats).
   RuntimeData* GetRuntimeData() const { return pkm_runtime_data_; }
 
-  /// Returns true when the data is encrypted.
   bool IsEncrypted() const { return is_encrypted_; }
 
 private:

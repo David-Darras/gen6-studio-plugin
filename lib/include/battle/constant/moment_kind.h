@@ -27,46 +27,39 @@
 #include <types.h>
 
 namespace battle {
-/// A moment of the battle engine.
 enum class MomentKind : u16 {
   kNone = 0,
   kActionStart = 1,
   kActionEnd = 2,
   kMoveSequenceStart = 3,
   kMoveSequenceEnd = 4,
-  kSubstitutePierceCheck = 5, ///< Checks if the move goes through a substitute.
+  kSubstitutePierceCheck = 5,
   /// Checks if a delayed move (like Future Sight) is ready.
   kCheckDelayedMoveReady = 6,
   kDelayedMoveReadyConfirmed = 7,
-  kMoveStealConfirmed = 8, ///< A move steal (like Snatch) is confirmed.
+  kMoveStealConfirmed = 8,
   /// A move reflection (like Magic Coat) is confirmed.
   kMoveReflectConfirmed = 9,
-  /// Checks if the escape chance calculation is skipped.
   kSkipEscapeOddsCheck = 11,
   kEscapeForbiddenCheck = 12,
-  /// Gives a special message when the escape fails.
   kEscapeSpecialMessage = 13,
   /// Checks if a drowsiness effect (like Yawn) succeeds.
   kDrowsinessCheck = 14,
-  kSpecialPriorityCheck = 15, ///< Checks for a special priority increase.
-  kSpecialPriorityApplied = 16, ///< A special priority effect occurs.
+  kSpecialPriorityCheck = 15,
+  kSpecialPriorityApplied = 16,
   kGetMovePriority = 17,
   /// Checks for an immunity to Ground moves (like Levitate).
   kLevitationCheck = 18,
   kCalculateSpeed = 19,
-  kBeforeFirstMoveOfTurn = 21, ///< Before the first move of the turn.
+  kBeforeFirstMoveOfTurn = 21,
   /// Asks for a different move to calculate the turn order.
   kRequestMoveForTurnOrder = 22,
-  /// The parameters of a move that replaces the selected move.
   kRequestedMoveParams = 24,
-  /// The message of a move that replaces the selected move.
   kRequestedMoveMessage = 25,
   kMoveStealCheck = 26,
-  /// A Ground move has no effect because of a levitation.
   kGroundMoveBlockedByLevitation = 27,
   /// Checks if the hit or miss calculation is skipped.
   kSkipAccuracyCheck = 28,
-  /// Decides if the move ignores a cause of failure.
   kIgnoreMoveFailureCause = 29,
   /// Checks the move before its message and before the confusion check.
   kMoveExecutionCheckEarly = 30,
@@ -91,19 +84,16 @@ enum class MomentKind : u16 {
   kImmunityCheckTier1 = 45,
   /// Immunity check, tier 2. It wins over a sure-hit effect.
   kImmunityCheckTier2 = 46,
-  kProtectCheck = 47, ///< Immunity check of Protect.
+  kProtectCheck = 47,
   /// Immunity check, tier 3: after Protect, before the type immunity.
   kImmunityCheckTier3 = 48,
   /// Immunity check, tier 4: after Protect, after the type immunity.
   kImmunityCheckTier4 = 49,
   kImmunityCheckEnd = 50,
   kProtectBypassCheck = 51,
-  /// Checks if the damage of the move heals instead.
   kDamageToHealConversionCheck = 53,
-  kDamageToHealConversionConfirmed = 54, ///< The damage heals instead.
-  /// Checks if the accuracy calculation is skipped.
+  kDamageToHealConversionConfirmed = 54,
   kSkipAccuracyCalculation = 55,
-  /// Decides the accuracy stage and the evasion stage.
   kAccuracyEvasionStageDecision = 56,
   kAccuracyModifier = 57,
   kMultiHitCountDecision = 58,
@@ -118,21 +108,16 @@ enum class MomentKind : u16 {
   kDefenderDefenseStatModifier = 65,
   /// Decides if the move continues when no target remains.
   kContinueDespiteNoTargetsLeft = 66,
-  /// Decides if the type effectiveness check runs.
   kTypeEffectivenessCheckEnabled = 67,
   kCalculateTypeEffectiveness = 68,
-  /// Replaces the calculated type effectiveness.
   kOverrideTypeEffectiveness = 69,
-  /// Skips the levitation check in the type calculation.
   kSkipLevitationInTypeCheck = 70,
   kStabCheck = 72,
   kStabMultiplier = 73,
   kRightAfterDamageAnimation = 76,
   /// A damaging move hits, before the damage calculation.
   kDamageWillLandConfirmed = 77,
-  /// Changes the damage before the type multiplier.
   kDamageModifierBeforeTypeCalc = 78,
-  /// Changes the damage after the type multiplier.
   kDamageModifierAfterTypeCalc = 79,
   kDamageCalculationFinal = 80,
   kBeforeDamageReactions = 82,
@@ -141,39 +126,32 @@ enum class MomentKind : u16 {
   kDamageReactionSecondPass = 84,
   /// After the damage to all the targets (one time).
   kAfterDamagingAllTargets = 85,
-  kGetPpCostForThisUse = 86, ///< Gives the PP cost of this use of the move.
+  kGetPpCostForThisUse = 86,
   kAfterPpDeducted = 87,
   kRecoilCalculation = 88,
-  /// The secondary stat change of the move on its target.
   kAdditionalStatEffectOnTarget = 89,
   kSwitchInterrupt = 91, ///< A switch stops the current action.
   kAfterPokemonWithdrawn = 92, ///< After a Pokémon leaves the battle.
   /// A Pokémon enters with Baton Pass and gets the stat stages.
   kBatonTouchHandoff = 93,
   kPokemonEntered = 94,
-  kBeforeAllPokemonEnter = 95, ///< Before all the Pokémon enter the battle.
-  kAfterAllPokemonEnter = 96, ///< After all the Pokémon enter the battle.
+  kBeforeAllPokemonEnter = 95,
+  kAfterAllPokemonEnter = 96,
   /// After the rotation of the two sides (Rotation Battle).
   kAfterRotationForBothSides = 97,
-  kStatStageDeltaFromMove = 98, ///< Checks the stat stage change of a move.
-  kFinalStatStageDeltaCheck = 99, ///< The last check of the stat stage change.
-  /// Checks if the stat stage change succeeds.
+  kStatStageDeltaFromMove = 98,
+  kFinalStatStageDeltaCheck = 99,
   kStatStageChangeOutcomeCheck = 100,
   kStatStageChangeFailed = 101,
-  kAfterStatStageChange = 102, ///< After a stat stage change.
+  kAfterStatStageChange = 102,
   kMoveStatStageEffectSucceeded = 103,
-  /// Decides the id of a special status condition.
   kSpecialStatusIdDecision = 105,
-  /// The message of a standard status condition from a move.
   kStandardStatusMessage = 106,
-  /// Checks the parameters of a status condition from a move.
   kMoveInflictedStatusParamCheck = 107,
-  /// Checks if the secondary status condition of a move occurs.
   kMoveSecondaryStatusCheck = 109,
-  kInflictStatusFailureCheck = 110, ///< Checks if the status condition fails.
-  kInflictStatusFailed = 112, ///< The status condition fails.
+  kInflictStatusFailureCheck = 110,
+  kInflictStatusFailed = 112,
   kMajorStatusConfirmed = 113,
-  /// A status condition from a move is confirmed.
   kMoveInflictedStatusConfirmed = 114,
   kAbilitySuppressionConfirmed = 115, ///< Gastro Acid: an ability stops.
   kStatusConditionDamage = 116,
@@ -193,14 +171,13 @@ enum class MomentKind : u16 {
   kAirLockActivated = 130,
   kWeatherCheck = 131,
   kWeightMultiplierCheck = 132,
-  /// Checks the number of turns of a weather from a move.
   kMoveWeatherDurationCheck = 133,
   kBeforeWeatherChanges = 134,
   kAfterWeatherChanges = 135,
   kWeatherDamageReaction = 136,
   kNonMoveDamageEnabled = 137, ///< Checks if damage without a move can occur.
   kDamageSequenceStart = 138,
-  kBeforeDamageSequenceEnd = 139, ///< Before the end of a damaging move.
+  kBeforeDamageSequenceEnd = 139,
   /// End of a damaging move: a Pokémon (not a substitute) took damage.
   kDamageSequenceEndRealHit = 140,
   /// End of a damaging move, tier 1: a Pokémon or a substitute took damage.
@@ -223,13 +200,11 @@ enum class MomentKind : u16 {
   kLifestealAmountCalculation = 150,
   kLifestealAmountFinal = 151,
   kHealMovePercentage = 153,
-  /// Checks if the use of the held item fails.
   kHeldItemUsageFailureCheck = 154,
   kAfterHeldItemUsed = 155,
-  kItemReactionCheck = 156, ///< Checks if a held item reacts to the situation.
-  /// Checks for a failure during the charge turn of a move.
+  kItemReactionCheck = 156,
   kChargingTurnFailureCheck = 158,
-  kChargingTurnSkipCheck = 159, ///< Checks if the charge turn is skipped.
+  kChargingTurnSkipCheck = 159,
   kChargingStart = 160,
   kChargingStartConfirmed = 161,
   kChargingSkipConfirmed = 162,
@@ -237,15 +212,14 @@ enum class MomentKind : u16 {
   kChargeReleaseConfirmed = 164,
   /// Checks a hit on a Pokémon that is in the sky or underground.
   kSemiInvulnerableHitCheck = 165,
-  /// Checks if the change of the held item fails.
   kItemOverwriteFailureCheck = 166,
-  kItemOverwriteFailed = 167, ///< The change of the held item fails.
+  kItemOverwriteFailed = 167,
   kItemOverwriteConfirmed = 168,
   kAfterItemOverwrite = 169,
   /// A battlefield effect (Trick Room, Gravity...) starts.
   kFieldEffectTrigger = 170,
   kTeamEffectParamAdjustment = 171,
-  kUncategorizedMoveEffect = 172, ///< The effect of a move without a category.
+  kUncategorizedMoveEffect = 172,
   /// The same, for a move without a target.
   kUncategorizedMoveEffectNoTarget = 173,
   /// Checks if a combination move (like a Pledge combination) occurs.
@@ -256,11 +230,9 @@ enum class MomentKind : u16 {
   kProtectSucceeded = 177,
   /// Checks the protection during the charge turn of Sky Drop.
   kFreeFallChargeGuardCheck = 178,
-  /// Decides the visual effect of a move that forces a switch.
   kForceSwitchVisualEffectId = 179,
   /// Decides if the attacker faints before its target.
   kCheckAttackerFaintsBeforeTarget = 180,
-  /// Checks the secondary effect chance of a special move.
   kSpecialSecondaryEffectChance = 181,
   kChargeReleaseFailed = 182,
   kForcedFaintTriggered = 183,

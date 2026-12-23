@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file static_encounter.h
- * @brief The rows of the static encounter table.
- */
-
 #pragma once
 
 #include <types.h>

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_battle.cc
- * @brief The menu pages of the Battle family.
- */
-
 #include <math.h>
 
 #include <cstring>
@@ -55,13 +50,9 @@ namespace ui {
 #include "battle/data/trainer.inc"
 #endif
 
-// The choices of battle::AnimationLength.
 static const c8* ANIMATION_LENGTHS[] = {"Game", "Long", "Short"};
 
-// The battle options.
-
 #ifdef GAME_ORAS
-// The choices of TrainerModelExtension::player_model.
 static const c8* kPlayerModelNames[] = {
     "Game Model", "Serena", "Calem", "Malva", "Holocaster", "May", "Brendan",
     "Wally", "Wally Awake", "Steven", "Maxie", "Archie", "Zinnia", "Shauna",
@@ -381,8 +372,6 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
 #endif
 }
 
-// The current battle.
-
 static battle::Pokemon* pkm_server = nullptr;
 static battle::Pokemon* pkm_client = nullptr;
 static u8 team_idx = 0;
@@ -592,8 +581,6 @@ void LoadBattleLivePage(MainApplication& app, void* args) {
   app.AddSection("View")
      .Add("Camera", LoadBattleCameraPage);
 }
-
-// The top page of the battle pages.
 
 namespace {
 u32 trainer_battle_id = 1;

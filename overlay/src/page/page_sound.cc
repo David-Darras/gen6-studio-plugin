@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_sound.cc
- * @brief The menu page of the sounds and the music.
- */
-
 #include "core/patch/audio/mixer.h"
 #include "core/patch/audio/music_files.h"
 #include "core/patch/audio/music_lock.h"

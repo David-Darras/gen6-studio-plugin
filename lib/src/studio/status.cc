@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file status.cc
- * @brief The rules of the status condition that Gen6 Studio adds.
- *
- * The declarations and the layout of the file are in
- * studio/status.h.
- */
-
 #include "studio/status.h"
 #include "core/game.h"
 
@@ -58,7 +50,6 @@ ReactionTable table[StudioStatus::kMaxRules];
 constexpr u32 kOwnerCount = 32;
 const Listener* registered[kOwnerCount];
 
-/// The reaction of the rule number kRule.
 template <u32 kRule>
 void RunRule(Listener*, Controller* controller, UID owner, s32* local_state) {
   if (kRule >= rule_count) return;

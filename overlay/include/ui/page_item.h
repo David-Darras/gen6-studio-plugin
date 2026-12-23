@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_item.h
- * @brief One entry of a menu page.
- */
-
 #pragma once
 
 #include "common.h"
@@ -118,11 +113,9 @@ public:
 
   u8 GetType() const;
 
-  /// Returns the name of the entry.
   const c8* GetName() const { return name_; }
   /// Changes the name of the entry. The text must stay in memory.
   void SetName(const c8* name) { name_ = name; }
-  /// Returns the address of the value of the entry.
   void* GetAddress() const { return address_; }
   /// Changes the address of the value. The menu uses it on a copy of an
   /// entry, to show an other value.
@@ -131,33 +124,25 @@ public:
   bool NeedsConfirm() const { return needs_confirm_ != 0; }
   /// Returns the description of the entry, or null.
   const c8* GetDescription() const { return description_; }
-  /// Returns true when A runs a function.
   bool HasCallback() const { return callback_ != nullptr; }
   /// Returns the texts of WithArray(), or null.
   const c8** GetArray() const { return array_; }
-  /// Returns the number of texts of WithArray().
   u32 GetArraySize() const { return array_size_; }
   /// Returns false for a separator and a section title.
   bool IsSelectable() const { return type_ != kTypeSeparator; }
   /// Returns true when the entry shows a value that the player changes.
   bool HasValue() const;
-  /// Returns true when the player cannot change the value.
   bool IsReadOnly() const { return is_read_only_ != 0; }
-  /// Returns the icons of WithIcons(), or IconKind::kNone.
   IconKind GetIconKind() const { return icon_kind_; }
-  /// Returns true when WithIcons() received an icon for each value.
   bool HasIconIds() const { return icon_ids_ != nullptr; }
   /// Returns the function of WithSuggestions(), or null.
   suggest_t GetSuggest() const { return suggest_; }
-  /// Returns the icon of a value (see WithIcons()).
   u32 GetIconId(u32 value) const {
     return icon_ids_ != nullptr ? icon_ids_[value] : value;
   }
   /// Returns true when the page must be built again after a change.
   bool NeedsRefresh() const { return refresh_ != 0; }
-  /// Returns true for a value that can be less than 0.
   bool IsSigned() const;
-  /// Returns true for a decimal value (f32, f64).
   bool IsDecimal() const;
   /// Returns the maximum number of characters of a text entry.
   u32 GetTextCapacity() const { return bit_offset_; }
@@ -179,7 +164,6 @@ public:
   /// Returns the value of a whole number, with its sign.
   s64 ReadNumber() const;
 
-  /// Writes the name and the value of the entry into `buffer` (UTF-16).
   void GetDisplayValue(c16* buffer) const;
 
   /// Writes the name of the entry (UTF-16), with the A icon for an action.
@@ -223,7 +207,6 @@ public:
   /// Writes the current value as a number that the numpad can show.
   void GetNumberText(c16* buffer) const;
 
-  /// Runs the entry (A button).
   void Execute(MainApplication& application);
 
 private:
@@ -247,9 +230,9 @@ private:
 
   f32 factor_;
   u8 is_read_only_;
-  u8 needs_confirm_; ///< See WithConfirm().
-  IconKind icon_kind_; ///< See WithIcons().
-  const u16* icon_ids_; ///< See WithIcons().
+  u8 needs_confirm_;
+  IconKind icon_kind_;
+  const u16* icon_ids_;
   suggest_t suggest_; ///< See WithSuggestions().
 };
 } // namespace ui

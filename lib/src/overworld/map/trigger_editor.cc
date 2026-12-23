@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trigger_editor.cc
- * @brief Adds and changes the signs, the triggers, the warps and the
- *        characters of the map.
- *
- * The declarations are in overworld/patch/map/trigger_editor.h.
- */
-
 #include "overworld/patch/map/trigger_editor.h"
 #include "core/data_folder.h"
 #include "core/heap_buffer.h"
@@ -43,7 +35,6 @@ namespace overworld {
 
 namespace {
 const c16 kPath[] = GEN6_DATA_PATH(u"map_events.txt");
-// The talk direction "all sides" of a sign.
 constexpr u8 kTalkAllSides = 4;
 constexpr u32 kLineSize = 160;
 

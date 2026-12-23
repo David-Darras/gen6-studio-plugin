@@ -57,7 +57,6 @@ struct Pokemon;
  * AbilityId::kCount and 255.
  */
 struct AbilitySpec {
-  /// The id of the new ability.
   AbilityId id;
   /// The name that the game shows. Use u"..." text.
   const c16* name;
@@ -65,7 +64,6 @@ struct AbilitySpec {
   const c16* description;
   /// The reactions of the ability: what it does, and when.
   const ReactionTable* reactions;
-  /// The number of entries in @ref reactions.
   u32 reaction_count;
 };
 
@@ -77,7 +75,6 @@ struct AbilitySpec {
  * @ref patch_data changes this data.
  */
 struct MoveSpec {
-  /// The id of the new move.
   MoveId id;
   /// The name that the game shows. Use u"..." text.
   const c16* name;
@@ -92,7 +89,6 @@ struct MoveSpec {
   void (*patch_animation)(u32& id, bool& is_move);
   /// The reactions of the move: what it does in battle, and when.
   const ReactionTable* reactions;
-  /// The number of entries in @ref reactions.
   u32 reaction_count;
 };
 
@@ -105,7 +101,6 @@ struct MoveSpec {
  * the description changes a type of the game: its name and its icon.
  */
 struct TypeSpec {
-  /// The number of the type.
   TypeId id;
   /// The name that the game shows. Use u"..." text. Null keeps the name (and
   /// the icon) of the type of the game.
@@ -155,7 +150,6 @@ struct TypeSpec {
 class GameExtension {
   MAKE_SINGLETON(GameExtension)
 public:
-  /// The maximum number of new moves.
   static constexpr u32 kMaxMoves = 128;
   /// The maximum number of new abilities.
   /// The ids of the abilities stop at 255: about 64 ids are free.
@@ -169,7 +163,6 @@ public:
   /// AddMove() has the data of its `patch_data` before this event.
   core::Event<void(MoveId, pokemon::MoveData*)> on_move_data;
 
-  /// Installs the hooks. The library calls this function at start-up.
   static void Initialize();
 
   /**
@@ -285,10 +278,8 @@ public:
   /// the game, "no type" and the new types that are registered.
   static u32 GetTypeListSize();
 
-  /// Returns the new move with this id, or null.
   static const MoveSpec* FindMove(MoveId id);
 
-  /// Returns the new ability with this id, or null.
   static const AbilitySpec* FindAbility(AbilityId id);
 
 private:

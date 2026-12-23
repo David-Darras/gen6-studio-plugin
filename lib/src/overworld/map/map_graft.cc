@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file map_graft.cc
- * @brief Joins maps together and adds warps between them.
- *
- * The declarations are in overworld/patch/map/map_graft.h.
- */
-
 #include "overworld/patch/map/map_graft.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"

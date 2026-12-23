@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file fade_color.h
- * @brief The color of the screens after a fade out.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace script {
 
-/// The color of the screens after script::Context::FadeOut().
 enum class FadeColor : u8 {
   kBlack = 0,
   kWhite = 1,

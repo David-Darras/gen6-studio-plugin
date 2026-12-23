@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file evolution.h
- * @brief Adds the evolutions of the new species to the evolution table.
- */
-
 #pragma once
 
 #include "common.h"

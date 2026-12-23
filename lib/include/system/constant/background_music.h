@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file background_music.h
- * @brief The ids of the background music of the game.
- */
-
 #pragma once
 
 #include <types.h>
@@ -27,7 +22,6 @@
 #ifdef GAME_XY
 #include "system/constant/background_music_xy.h"
 #else
-
 
 namespace sys {
 

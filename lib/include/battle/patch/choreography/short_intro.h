@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file short_intro.h
- * @brief A short start of the battles against a trainer.
- */
-
 #pragma once
 
 #include "common.h"
@@ -46,7 +41,6 @@ public:
   /// trainer battle.
   static bool Owns(u32 file_id);
 
-  /// Makes the choreography short.
   static void Apply(MoveChoreography& choreography);
 };
 } // namespace battle

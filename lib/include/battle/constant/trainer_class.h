@@ -32,7 +32,6 @@
 
 namespace battle {
 
-/// The id of a trainer class of the game.
 enum class TrainerClassId : u16 {
   kPokemonTrainer0 = 0,
   kPokemonTrainer1 = 1,

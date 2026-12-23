@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file game_file.h
- * @brief Reads the files of the archives of the game into the memory of the
- *        plugin, in all the parts of the game (overworld, battle...).
- */
-
 #pragma once
 
 #include "common.h"

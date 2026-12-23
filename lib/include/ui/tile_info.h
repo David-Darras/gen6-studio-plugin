@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tile_info.h
- * @brief Shows what is under the player on the top screen: the zone, the
- *        tile, the event and the weather.
- */
-
 #pragma once
 
 #include "common.h"

@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file machine_moves.cc
- * @brief Gives the TMs and HMs the moves that the user chose.
- *
- * The declarations are in pokemon/patch/machine_moves.h.
- */
-
 #include "pokemon/patch/machine_moves.h"
 #include "core/game.h"
 

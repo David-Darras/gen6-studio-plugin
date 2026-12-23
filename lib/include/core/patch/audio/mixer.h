@@ -51,21 +51,16 @@ namespace core {
 class Mixer {
   MAKE_SINGLETON(Mixer)
 public:
-  /// The factor of the music.
   f32 music = 1.0f;
-  /// The factor of the sound effects.
   f32 effects = 1.0f;
-  /// The factor of the Pokémon cries.
   f32 cries = 1.0f;
 
-  /// Installs the two hooks.
   static void Initialize();
 
   /// Gives the new factors to the groups of sounds when they changed. The
   /// plugin calls it each frame.
   static void Update();
 
-  /// Gives the factors to the groups of sounds now (the menu calls it).
   static void Apply();
 
 private:
@@ -83,7 +78,6 @@ private:
   /// Returns the place of the group of sounds, or -1 when the mixer does not
   /// follow it.
   s32 FindSlot(u32 id) const;
-  /// Returns the factor of a group of sounds.
   f32 GetFactor(u32 slot) const;
 
   u32 ids_[kSlotCount] = {};

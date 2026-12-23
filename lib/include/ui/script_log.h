@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file script_log.h
- * @brief Shows the overworld scripts that start, on the top screen.
- */
-
 #pragma once
 
 #include "common.h"

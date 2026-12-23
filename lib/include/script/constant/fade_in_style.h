@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file fade_in_style.h
- * @brief The values that the scripts use for the fade-in.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The fade-in, as a script writes it.
 enum class FadeInStyle : u8 {
   kBlack = 0,
   kWhite = 1,

@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file flag_watcher.h
- * @brief Shows the event flags and the script variables that change, on the
- *        top screen.
- */
-
 #pragma once
 
 #include "common.h"

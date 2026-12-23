@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file types.cc
- * @brief The new types and the type chart that Gen6 Studio makes.
- *
- * The declarations and the layout of the files are in
- * studio/types.h.
- */
-
 #include "studio/types.h"
 #include "core/game.h"
 
@@ -44,7 +36,6 @@ constexpr u32 kGameTypeCount = 18;
 constexpr u32 kNoType = 18;
 constexpr u32 kTypeCount = StudioTypes::kLastId - StudioTypes::kFirstId + 1;
 constexpr u32 kPathSize = 56;
-/// The columns of types.csv with all the languages.
 constexpr u32 kColumnCount = 10;
 constexpr u32 kEnglishColumn = 1;
 constexpr u32 kMaxFields = kColumnCount;
@@ -66,7 +57,6 @@ struct Entry {
 };
 
 Entry entries[kTypeCount];
-/// The icons that the studio gives to the types of the game.
 c16 game_icon_paths[kGameTypeCount][kPathSize];
 bool is_game_icon_set[kGameTypeCount];
 
@@ -74,7 +64,6 @@ u8 list_buffer[kMaxListSize + 1];
 u8 chart_buffer[kChartSize];
 sys::Language loaded_language = sys::Language::kNone;
 
-/// Returns the column of types.csv for the language of the game.
 u32 LanguageColumn(sys::Language language) {
   switch (language) {
   case sys::Language::kJapanese: return 3;
@@ -140,7 +129,6 @@ bool FileExists(const c16* path) {
   return true;
 }
 
-/// Reads a number at the start of a field (`length` characters).
 bool ReadNumber(const c8* text, u32 length, u32* value) {
   if (length == 0 || length > 5) return false;
   u32 out = 0;
@@ -225,7 +213,6 @@ void Publish(u32 id, Entry* entry) {
   }
 }
 
-/// Reads one line of the list. Gives false for a wrong line.
 void ReadLine(const c8* line, u32 length, u32 columns, u32 language_column) {
   const Fields fields = Split(line, length);
   if (fields.count != columns) {
@@ -256,7 +243,6 @@ void ReadLine(const c8* line, u32 length, u32 columns, u32 language_column) {
   Publish(id, &entry);
 }
 
-/// Reads types.csv.
 void LoadList() {
   c16 path[kPathSize];
   MakeFilePath(u"types.csv", path);
@@ -295,7 +281,6 @@ void LoadList() {
   }
 }
 
-/// Reads chart.bin and gives its cells to the type chart.
 void LoadChart() {
   c16 path[kPathSize];
   MakeFilePath(u"chart.bin", path);
@@ -323,7 +308,6 @@ void LoadChart() {
   }
 }
 
-/// Looks for the icons that the studio gives to the types of the game.
 void LoadGameIcons() {
   for (u32 id = 0; id < kGameTypeCount; id++) {
     if (is_game_icon_set[id]) continue;

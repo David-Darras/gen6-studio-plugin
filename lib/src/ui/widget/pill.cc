@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pill.cc
- * @brief A rounded button.
- *
- * The declarations are in ui/widget/pill.h.
- */
-
 #include "ui/widget/pill.h"
 
 #include <cmath>

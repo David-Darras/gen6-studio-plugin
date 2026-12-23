@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file theme.h
- * @brief The colors, the sounds and the buttons of the menu.
- */
-
 #pragma once
 
 #include "common.h"
@@ -102,7 +97,6 @@ inline const c8** GetKeyNames() {
   return names;
 }
 
-/// Draws a text of the menu.
 inline void DrawMenuText(s32 x, s32 y, const c16* text, Color color) {
   // {A}, {B}, {X}, {Y}, {L} and {R} become the symbols of the buttons.
   c16 expanded[160];

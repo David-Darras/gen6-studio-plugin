@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_replacement.h
- * @brief Lets a product change the look of a Pokémon model.
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -28,7 +22,6 @@
 
 namespace pokemon {
 
-/// Calls a callback of the product before the game makes a Pokémon model.
 class ModelReplacement {
   MAKE_SINGLETON(ModelReplacement)
 

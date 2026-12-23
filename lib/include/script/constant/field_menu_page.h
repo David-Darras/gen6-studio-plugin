@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file field_menu_page.h
- * @brief The values that the scripts use for the field menu page.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The field menu page, as a script writes it.
 enum class FieldMenuPage : u8 {
   kNoPage = 0,
   kTraining = 1,

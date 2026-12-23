@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file player_show.h
- * @brief Makes the player play a motion or an effect, from the menu.
- */
-
 #pragma once
 
 #include "common.h"

@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file icon.cc
- * @brief The icons of the game (items, Pokémon, types...), drawn by the
- *        menu.
- *
- * The declarations are in ui/widget/icon.h.
- */
-
 #include "ui/widget/icon.h"
 #include "renderer/patch/type_icon.h"
 
@@ -71,7 +63,6 @@ const s16 kEtc1Modifiers[8][2] = {{2, 8},   {5, 17},  {9, 29},  {13, 42},
 const c8* const kLanguageIcons[] = {nullptr, "jpn", "eng", "fra", "ita",
                                     "ger",   nullptr, "spa", "kor"};
 
-// The item of each Poké Ball (pokemon::Ball): 0 for kNone.
 const u16 kBallItems[] = {0,   1,   2,   3,   4,   5,   6,   7,   8,
                           9,   10,  11,  12,  13,  14,  15,  16,  492,
                           493, 494, 495, 496, 497, 498, 499, 576};
@@ -271,7 +262,6 @@ u8 Clamp(s32 value) {
   return value < 0 ? 0 : (value > 255 ? 255 : (u8)value);
 }
 
-// Writes one pixel into g_pixels.
 void WritePixel(u32 x, u32 y, u8 r, u8 g, u8 b, u8 a) {
   const u32 tile = (y / 8) * (IconPool::kWidth / 8) + x / 8;
   u8* target = g_pixels + (tile * 64 + GetTileOffset(x % 8, y % 8)) * 4;
@@ -491,7 +481,6 @@ void IconPool::LoadFileIcon(Slot& slot) {
         slot.SetEmpty();
         return;
       }
-      // A ball shows the icon of its item.
       item = kBallItems[item];
       // fall through
     case IconKind::kItem:

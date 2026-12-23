@@ -26,7 +26,6 @@
 
 namespace boot {
 
-/// The operations of svcControlProcess().
 enum class ProcessOperation : u32 {
   /// Gives an event. The kernel signals it each time the memory layout of the
   /// process changes.

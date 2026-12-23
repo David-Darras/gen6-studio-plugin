@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_icon.h
- * @brief The icons of the new types in the layouts of the game.
- */
-
 #pragma once
 
 #include "common.h"

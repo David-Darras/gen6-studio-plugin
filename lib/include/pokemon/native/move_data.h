@@ -79,15 +79,15 @@ struct MoveData {
     }
   }
 
-  TypeId type; ///< The type.
+  TypeId type;
   MoveCategory category; ///< What the move does: damage, status, stat change...
   DamageCategory damage_category; ///< Status, physical or special.
   u8 power; ///< The power. 0 for a status move.
 
   u8 accuracy; ///< The accuracy in percent. 101: the move never misses.
-  u8 base_pp; ///< The PP.
+  u8 base_pp;
   s8 priority; ///< The priority, from -7 to +5.
-  u8 hit_count; ///< The number of hits.
+  u8 hit_count;
 
   StatusCondition effect_id; ///< The status condition that the move gives.
   u8 _1;
@@ -104,10 +104,10 @@ struct MoveData {
   s8 drain; ///< The HP drain in percent of the damage.
 
   MoveTarget target; ///< The Pokémon that the move hits.
-  MoveStat stat_id[3]; ///< The stats that the move changes.
-  s8 stat_stages[3]; ///< The number of stages for each stat.
+  MoveStat stat_id[3];
+  s8 stat_stages[3];
   u8 stat_rate[3]; ///< The chance of each stat change, in percent.
 
-  u32 flags; ///< The flags: contact, sound, punch...
+  u32 flags;
 };
 } // namespace pokemon

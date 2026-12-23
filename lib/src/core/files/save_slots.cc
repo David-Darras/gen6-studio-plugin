@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file save_slots.cc
- * @brief Eight save slots on the SD card.
- *
- * The declarations are in core/patch/files/save_slots.h.
- */
-
 #include "core/patch/files/save_slots.h"
 #include "core/game.h"
 
@@ -114,7 +107,6 @@ bool OpenForRead(sys::File* file, const c16* path) {
   return file->IsOpen();
 }
 
-/// Makes the folders of a slot.
 void MakeFolders(u32 slot) {
   sys::File::CreateDirectory(kFolder);
   sys::File::CreateDirectory(kSlotFolders[slot]);

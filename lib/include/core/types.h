@@ -46,18 +46,14 @@ TYPEDEF_FLOAT(64, double)
 
 /// One character of a UTF-16 text. Write a UTF-16 text as u"text".
 typedef char16_t c16;
-/// One character of an ASCII text.
 typedef char c8;
 
-/// An address in memory.
 typedef uintptr_t uptr;
 
 /// Asks the compiler to always copy the function into the caller.
 #define INLINE inline __attribute__((always_inline))
-/// Same as INLINE, for a static function.
 #define STATIC_INLINE static inline __attribute__((always_inline))
 /// Marks a symbol as weak: a different definition can replace it.
 #define WEAK __attribute__((weak))
 
-/// Returns the number of elements of a C array.
 #define SIZE(x) ((sizeof(x)) / (sizeof((x)[0])))

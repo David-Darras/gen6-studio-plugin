@@ -30,15 +30,11 @@
 namespace ui {
 namespace address {
 
-constexpr uptr kAppStatusGetStatTrampoline =
-    GAME_ADDRESS(0, 0, 0x0070BA2C, 0x0070BA2C);
 constexpr uptr kLanguageIdWord =
     GAME_ADDRESS(0x0010B4B8, 0x0010B4B8, 0x0010B5D4, 0x0010B5D4);
 INLINE uptr LanguageId() { return core::GameVariable(kLanguageIdWord, 1); }
 constexpr uptr kAppStatusVtable =
     GAME_ADDRESS(0x006CCE54, 0x006CCE54, 0x0071C3BC, 0x0071C3BC);
-constexpr uptr kAppPokeListVtable =
-    GAME_ADDRESS(0x006BBAD8, 0x006BBAD8, 0x00705B08, 0x00705B08);
 constexpr uptr kCallPokemonList = GAME_ADDRESS(0x0035238C, 0x0035238C, 0x00369D60, 0x00369D60);
 constexpr uptr kKeyboardVtable =
     GAME_ADDRESS(sys::address::kMemoryRegionKeyboard + 0x9608, sys::address::kMemoryRegionKeyboard + 0x9608, 0x0074B628, 0x0074B628);
@@ -54,8 +50,6 @@ constexpr uptr kAppLayoutManagerShowAnimation =
     GAME_ADDRESS(0x00348F78, 0x00348F78, 0x00361410, 0x00361410);
 constexpr uptr kAppLayoutManagerHideAnimation =
     GAME_ADDRESS(0x0034ADE0, 0x0034ADE0, 0x00363334, 0x00363334);
-constexpr uptr kAppLayoutManagerGetToken =
-    GAME_ADDRESS(0x00496BD0, 0x00496BD0, 0x004C659C, 0x004C6594);
 constexpr uptr kAppLayoutManagerSetTextBoxString =
     GAME_ADDRESS(0x003F6BC4, 0x003F6BC4, 0x004195FC, 0x004195F4);
 constexpr uptr kAppLayoutManagerGetTextBox =

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file battle.h
- * @brief Changes the battles: animations, health bars, capture rules, Mega Evolutions.
- */
-
 #pragma once
 
 #include <type_traits>
@@ -61,7 +56,7 @@ struct BattleSettings {
 
   f32 exp_multiplier = 1.0f; ///< Multiplies the experience after a battle.
   f32 catch_multiplier = 1.0f; ///< Multiplies the catch rate of the Poke Balls.
-  f32 money_multiplier = 1.0f; ///< Multiplies the money after a battle.
+  f32 money_multiplier = 1.0f;
 
   bool short_trainer_intro = false; ///< A trainer battle starts without the VS screen and the camera (ShortTrainerIntro). ORAS only.
   bool always_escape_wild = false; ///< A wild battle always lets the player run away: no odds, no trapping ability or move. The battles of the story that forbid it still forbid it. ORAS only.
@@ -93,7 +88,6 @@ public:
   u16 next_modes = 0;
   u16 modes = 0;
 
-  /// true when the battle that runs has this mode.
   bool HasMode(TrainerMode mode) const {
     return (modes & static_cast<u16>(mode)) != 0;
   }
@@ -111,7 +105,6 @@ public:
   static void PatchLoad();
 
 private:
-  /// The animation of a shiny Pokémon that enters the battle.
   static constexpr u16 kShinyAnimationId = 621;
   static constexpr u32 kCameraOffset = GAME_CONSTANT(0, 408);
   static constexpr u32 kModelRealHeightOffset = 0x274;

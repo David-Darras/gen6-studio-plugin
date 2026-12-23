@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file h3d_model.h
- * @brief A 3D model of the game (H3D format).
- */
-
 #pragma once
 
 #include "common.h"
@@ -74,7 +69,6 @@ enum BlendEquation : u8 { EQUATION_ADD = 0, EQUATION_SUBTRACT = 1 };
 
 using namespace TevCombine;
 
-/// A 3D model of the game. The functions change its meshes and its materials.
 struct H3dModel {
   uptr vtable;
 
@@ -325,7 +319,6 @@ struct H3dModel {
     this->ConfigureStage(5, REPLACE, FRAGMENT_PRIMARY_COLOR, COLOR);
   }
 
-  /// Only the shiny parts.
   INLINE void ApplySpecularOnly() {
     this->ConfigureStage(5, REPLACE, FRAGMENT_SECONDARY_COLOR, COLOR);
   }
@@ -342,7 +335,6 @@ struct H3dModel {
   static constexpr s32 kFilterConstant = 4;
   static constexpr s32 kFilterColorCount = 3;
 
-  /// Gives a color of a filter to a combiner stage.
   void SetFilterColor(s32 step, const Color& color, s32 n = 0) {
     s32 matCnt = this->GetMaterialCount();
     for (s32 i = 0; i < matCnt; ++i) {

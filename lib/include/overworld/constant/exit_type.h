@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file exit_type.h
- * @brief The values that the scripts use for the exit type.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace overworld {
 
-/// The exit type, as a script writes it.
 enum class ExitType : u8 {
   kNone = 0,
   kFadeOnly = 1,

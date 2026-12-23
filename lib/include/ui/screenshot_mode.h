@@ -15,21 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file screenshot_mode.h
- * @brief Hides the menu, the overlays and the 2D menus of the game, so that
- *        the player can take a clean screenshot.
- */
-
 #pragma once
 
 #include "common.h"
 
 namespace ui {
-/// The settings of ui::ScreenshotMode.
 struct ScreenshotSettings {
   bool hide_game_ui = true; ///< Hides the 2D menus of the game (the HUD).
-  bool hide_overlays = true; ///< Hides the overlays of the plugin.
+  bool hide_overlays = true;
   bool freeze_game = false; ///< Stops the game.
 };
 
@@ -46,14 +39,12 @@ public:
   /// Closes the menu and starts the mode.
   static void Start();
 
-  /// Stops the mode and shows everything again.
   static void Stop();
 
   /// Call it one time for each frame, after the menu: the mode stops when
   /// the menu opens.
   static void Update();
 
-  /// true while the mode is on.
   static bool IsActive() { return GetInstance().is_active_; }
 
   /// true when the overlays of the plugin must not draw.

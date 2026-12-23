@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file skeleton_editor.h
- * @brief Moves, turns and scales the bones of the 3D models.
- */
-
 #pragma once
 
 #include "common.h"
@@ -65,7 +60,6 @@ public:
   /// Installs the hook and reads the saved changes.
   static void Initialize();
 
-  /// Tells the editor that the game destroys a model.
   static void OnModelRemoved(const H3dModel* model);
 
   static u32 GetBoneCount(const H3dModel* model);
@@ -78,17 +72,13 @@ public:
   static f32* GetWorldMatrices(const H3dModel* model, u32* count,
                                const u16** parents);
 
-  /// Returns the change of a bone, or null.
   static const BoneChange* GetChange(const H3dModel* model, u32 bone);
 
-  /// Keeps the change of a bone. Returns false when the list is full.
   static bool SetChange(const H3dModel* model, u32 bone,
                         const BoneChange& change);
 
-  /// Removes the change of a bone.
   static void RemoveChange(const H3dModel* model, u32 bone);
 
-  /// Removes all the changes of the skeleton of a model.
   static void RemoveAll(const H3dModel* model);
 
   /// The number of changes of all the skeletons.
@@ -163,7 +153,6 @@ private:
     /// Makes room for `bones` bones. Returns false when the heap has no room:
     /// the model then keeps the matrices of the game.
     bool Reserve(u32 bones);
-    /// Frees the buffers and forgets the model.
     void Release();
   };
 

@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file time_manager.h
- * @brief The object of the game that counts the play time.
- */
-
 #pragma once
 
 #include "core/native/game_manager.h"
 #include "common.h"
 
 namespace core {
-/// Counts the play time.
 struct TimeManager {
   SINGLETON(TimeManager)
 public:

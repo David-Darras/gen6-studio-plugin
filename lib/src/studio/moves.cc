@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file moves.cc
- * @brief The new moves and the changed moves of Gen6 Studio.
- *
- * The declarations and the layout of the files are in
- * studio/moves.h.
- */
-
 #include "studio/moves.h"
 #include "core/game.h"
 
@@ -114,7 +106,6 @@ GameRules* FindGameRules(u32 id) {
   return nullptr;
 }
 
-/// The reaction of the rule number kRule of a move of the game.
 template <u32 kRule>
 void RunGameRule(Listener* self, Controller* controller, UID owner,
                  s32* local_state) {

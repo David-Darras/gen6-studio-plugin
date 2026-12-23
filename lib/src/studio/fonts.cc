@@ -76,7 +76,6 @@ u32 FindFonts(const u8* header, u32** places) {
   return count;
 }
 
-/// Copies a part of the file in the font in memory.
 bool CopyPart(Source* source, u32 at, u32 size, u32 live) {
   static u8 chunk[kChunk];
   for (u32 done = 0; done < size;) {

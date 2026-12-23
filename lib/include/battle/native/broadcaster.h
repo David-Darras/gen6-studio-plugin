@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file broadcaster.h
- * @brief Registers the listeners of the battle engine.
- */
-
 #pragma once
 
 #include "common.h"
@@ -29,7 +24,6 @@
 #include "battle/address.h"
 
 namespace battle {
-/// Registers and removes the listeners of the battle engine.
 class Broadcaster {
 public:
   /**
@@ -72,7 +66,6 @@ public:
         core::Module::Battle().Real(address::kBroadcasterFindListener), source, owner_id);
   }
 
-  /// Removes a listener.
   STATIC_INLINE void Unregister(Listener* listener) {
     core::GameFunction<void(Listener*)>::Call(
         core::Module::Battle().Real(address::kBroadcasterUnregister), listener);

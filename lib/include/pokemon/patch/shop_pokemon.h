@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shop_pokemon.h
- * @brief One Pokémon that a shop sells (see pokemon::CustomShop).
- */
-
 #pragma once
 
 #include "core/types.h"
@@ -28,7 +23,6 @@
 
 namespace pokemon {
 
-/// One Pokémon that a shop sells.
 struct ShopPokemon {
   SpeciesId species;
   FormId form;

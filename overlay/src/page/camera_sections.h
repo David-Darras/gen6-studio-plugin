@@ -29,7 +29,6 @@
 
 namespace ui {
 
-/// The names of overworld::CameraState, for WithArray().
 extern const c8* kCameraStateNames[6];
 
 /// Adds the "Free Camera" button, then the entry of the state of the camera.

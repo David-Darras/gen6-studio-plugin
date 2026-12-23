@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_category.cc
- * @brief The categories of the items (the pockets of the Bag).
- *
- * The declarations are in ui/item_category.h.
- */
-
 #include "ui/item_category.h"
 
 #include "pokemon/native/item_data.h"
@@ -38,7 +31,6 @@ constexpr u8 kPocketKeyItems = 4;
 // The items that the index reads in one frame (one file each).
 constexpr u32 kItemsPerFrame = 4;
 
-// The Poké Balls (ItemId).
 const u16 kBalls[] = {1,   2,   3,   4,   5,   6,   7,   8,   9,
                       10,  11,  12,  13,  14,  15,  16,  492, 493,
                       494, 495, 496, 497, 498, 499, 500, 576};

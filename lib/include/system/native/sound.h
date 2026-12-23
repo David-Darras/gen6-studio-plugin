@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file sound.h
- * @brief Plays the music, the sound effects and the Pokémon cries.
- */
-
 #pragma once
 
 #include "common.h"
@@ -29,33 +24,27 @@
 
 namespace sys {
 
-/// Plays the music, the sound effects and the Pokémon cries.
 class Sound {
   SINGLETON(Sound)
 public:
-  /// A sound id contains its bank in the 16 high bits.
   static constexpr u32 kBankBackgroundMusic = 1 << 16;
   static constexpr u32 kBankSoundEffect = 6 << 16;
 
-  /// Plays the cry of a species.
   STATIC_INLINE void PlayPokemonCry(SpeciesId species) {
     core::GameFunction<void(u8, SpeciesId, u16, u8, u8)>::Call(
         address::kSoundPlayPokemonCry, 0, species, 0, 0, 0);
   }
 
-  /// Changes the volume of the cries.
   STATIC_INLINE void ChangePokemonCryVolume(f32 volume) {
     core::GameFunction<void(u8, f32, u32)>::Call(
         address::kSoundChangePokemonCryVolume, 0, volume, 0);
   }
 
-  /// Plays a sound effect of the sound effect bank.
   STATIC_INLINE void PlaySoundEffect(u32 index) {
     core::GameFunction<void(u32, u32, s32, u32)>::Call(
         address::kSoundPlaySoundEffect, kBankSoundEffect + index, 0, 0, 0);
   }
 
-  /// Plays a background music.
   STATIC_INLINE void PlayBackgroundMusic(BackgroundMusicId music) {
     core::GameFunction<void(u32, u32, u32, u32)>::Call(
         address::kSoundPlayBackgroundMusic,

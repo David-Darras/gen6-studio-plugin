@@ -57,12 +57,10 @@ namespace battle {
 /// Reads the move files of Gen6 Studio and runs their rules in battle.
 class StudioMoves {
 public:
-  /// The first id and the last id of a move of the studio.
   static constexpr u32 kFirstId = 900;
   static constexpr u32 kLastId = 931;
   /// The most new moves that the studio can add at the same time.
   static constexpr u32 kMaxMoves = 32;
-  /// The most changed moves of the game.
   static constexpr u32 kMaxChanges = 96;
   /// The most moves of the game whose code the rules of the studio replace.
   static constexpr u32 kMaxGameRules = 16;

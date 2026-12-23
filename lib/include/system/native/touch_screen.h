@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file touch_screen.h
- * @brief The touch screen of the console.
- */
-
 #pragma once
 
 #include "common.h"
@@ -55,7 +50,6 @@ public:
         address::kTouchscreenIsReleased, this, Device::kCustomChannel);
   }
 
-  /// Returns true while the screen is touched.
   INLINE bool IsDown() {
     return core::GameFunction<bool(TouchScreen*, u8)>::Call(
         address::kTouchscreenIsDown, this, Device::kCustomChannel);

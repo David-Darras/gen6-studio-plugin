@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file movepool.h
- * @brief The learnset of one species: the moves that it learns when its level increases.
- */
-
 #pragma once
 
 #include "common.h"
@@ -33,14 +28,12 @@ namespace pokemon {
 /// The learnset of one species and form.
 class Movepool {
   SINGLETON(Movepool)
-  /// Loads the learnset of a species and form, and returns it.
   STATIC_INLINE Movepool& GetInstance(SpeciesId species, FormId form) {
     core::GameFunction<void(SpeciesId, FormId)>::Call(
         address::kLoadMovepool, species, form);
     return Object();
   }
 
-  /// Returns the learnset that the game loaded last.
   STATIC_INLINE Movepool& Object() {
     return *(Movepool*)READ32(address::MovepoolPointer());
   }
@@ -65,7 +58,6 @@ class Movepool {
     }
   }
 
-  /// Returns true when the learnset contains the move.
   INLINE bool Contains(MoveId move) const {
     for (u32 i = 0; i < count; i++) {
       if (entry[i].move == move) {

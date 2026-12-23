@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file mixer.cc
- * @brief A mixing desk: one volume for the music, one for the sound effects
- *        and one for the Pokémon cries.
- *
- * The declarations are in core/patch/audio/mixer.h.
- */
-
 #include "core/patch/audio/mixer.h"
 
 #include "core/hook.h"
@@ -34,7 +26,6 @@ namespace {
 core::Hook<void(uptr, u32, f32)> set_volume_hook;
 core::Hook<f32(uptr, u32)> get_volume_hook;
 
-/// The kinds of sound of a group.
 enum Kind : u8 { kMusic, kEffects, kCries };
 
 /// The sound ids of the groups, in the order of the slots of the mixer: two

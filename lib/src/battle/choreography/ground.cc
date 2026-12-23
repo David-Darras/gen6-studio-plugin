@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ground.cc
- * @brief Brings a Pokémon that flies down to the ground in a battle.
- *
- * The declarations are in battle/patch/choreography/ground.h.
- */
-
 #include "battle/patch/choreography/ground.h"
 
 #include <cstring>
@@ -80,8 +73,6 @@ f32 ReadFloat(uptr address) {
   return value;
 }
 
-/// The record of a battle model: it points to the inner model or to its 3D
-/// model.
 const Record* FindRecord(uptr model) {
   const uptr h3d = reinterpret_cast<uptr>(
       reinterpret_cast<BaseModel*>(model)->h3d_model);

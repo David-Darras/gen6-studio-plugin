@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainers.cc
- * @brief What Gen6 Studio adds to the teams of the trainers.
- *
- * The declarations are in studio/trainers.h.
- */
-
 #include "studio/trainers.h"
 #include "core/game.h"
 

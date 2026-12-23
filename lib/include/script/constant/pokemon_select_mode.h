@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file pokemon_select_mode.h
- * @brief The values that the scripts use for the pokémon select mode.
- */
 
 #pragma once
 
@@ -25,14 +21,13 @@
 
 namespace script {
 
-/// The pokémon select mode, as a script writes it.
 enum class PokemonSelectMode : u8 {
   kNormal = 0,
   kChooseTarget = 1,
   kChooseMove = 2,
   kPokemonDayCare = 3,
   kContest = 4,
-  kChooseMoveBattlePointsShop = 5, ///< Choose a move (Battle Points shop).
+  kChooseMoveBattlePointsShop = 5,
 };
 
 } // namespace script

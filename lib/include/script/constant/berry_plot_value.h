@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file berry_plot_value.h
- * @brief The values that the scripts use for the berry plot value.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The berry plot value, as a script writes it.
 enum class BerryPlotValue : u8 {
   kState = 0,
   kMinutesSinceBerryWasPlanted = 1,

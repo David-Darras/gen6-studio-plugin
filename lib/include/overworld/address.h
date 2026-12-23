@@ -37,11 +37,6 @@ constexpr uptr kMapBlockVtable =
 // XY: not verified (found near another vtable).
 constexpr uptr kGetMapTile =
     GAME_ADDRESS(0x003E28D8, 0x003E28D8, 0x00403DB4, 0x00403DAC);
-/// The table of the flags of the tiles: 256 numbers of 16 bits, indexed by the
-/// ground number (the top byte of the attribute of a tile). The game gives a
-/// tile the flags `(attribute & ~7) | table[ground]`: the bits 0 to 2 (wall,
-/// water, wild Pokemon) come only from the table. ORAS only.
-constexpr uptr kTileFlagTable = GAME_ADDRESS(0, 0, 0x005860E4, 0x005860E4);
 constexpr uptr kGetPlayerMovement =
     GAME_ADDRESS(0x007338E4, 0x007338E4, 0x00782A8C, 0x00782A8C);
 /// Checks if the player can walk to the next tile with the D-pad.
@@ -86,22 +81,17 @@ constexpr uptr kZoneScriptTableRef2 =
 /// block has less than 7 files (6 in X and Y) at the time the game starts to build it.
 constexpr uptr kMapBlockFileCountCheck =
     GAME_ADDRESS(0x006D11D4, 0x006D11D4, 0x00711964, 0x00711964);
-constexpr uptr kGetDexNavTable = GAME_ADDRESS(0, 0, 0x004013AC, 0x004013A4);
-constexpr uptr kGetEncounterContactAction =
-    GAME_ADDRESS(0, 0, 0x0076E10C, 0x0076E10C);
+constexpr uptr kGetDexNavTable = ORAS_ADDRESS(0x004013AC, 0x004013A4);
 constexpr uptr kGetOverworldBackgroundMusic =
     GAME_ADDRESS(0x003B0B10, 0x003B0B10, 0x003C79F8, 0x003C79F8);
-constexpr uptr kUpdateZone =
-    GAME_ADDRESS(0x0071DC34, 0x0071DC34, 0x0076D6F4, 0x0076D6F4);
 constexpr uptr kVtable =
     GAME_ADDRESS(0x007AE4BC, 0x007AE4BC, 0x007FA2DC, 0x007FA2DC);
 constexpr uptr kCallScriptVtable =
     GAME_ADDRESS(0x0059C630, 0x0059C630, 0x005DF018, 0x005DF018);
 // XY: not verified (found near other vtables).
-constexpr uptr kUpdateZoneWeather = GAME_ADDRESS(0, 0, 0x00491A64, 0x00491A5C);
-constexpr uptr kUpdateAreaWeather = GAME_ADDRESS(0, 0, 0x00491A7C, 0x00491A74);
+constexpr uptr kUpdateZoneWeather = ORAS_ADDRESS(0x00491A64, 0x00491A5C);
+constexpr uptr kUpdateAreaWeather = ORAS_ADDRESS(0x00491A7C, 0x00491A74);
 constexpr uptr kWeatherSetZone = GAME_ADDRESS(0x00462AA4, 0x00462AA4, 0, 0);
-constexpr uptr kCreateModels = GAME_ADDRESS(0, 0, 0x003F8360, 0x003F8358);
 constexpr uptr kLoadWorldLayout =
     GAME_ADDRESS(0x003E4E2C, 0x003E4E2C, 0x004072AC, 0x004072A4);
 constexpr uptr kMapSettingsTableWord =
@@ -146,18 +136,18 @@ constexpr uptr kPartyGetMember =
     GAME_ADDRESS(0x006AA8C0, 0x006AA8C0, 0x006F3B30, 0x006F3B30);
 
 constexpr uptr kBerryTreeLocationTable =
-    GAME_ADDRESS(0, 0, 0x007E4458, 0x007E4458);
+    ORAS_ADDRESS(0x007E4458, 0x007E4458);
 constexpr uptr kBerryIdTable = GAME_ADDRESS(0x0056797C, 0x0056797C, 0x005A695C, 0x005A695C);
-constexpr uptr kBerryDefaultTable = GAME_ADDRESS(0, 0, 0x0058C84C, 0x0058C84C);
+constexpr uptr kBerryDefaultTable = ORAS_ADDRESS(0x0058C84C, 0x0058C84C);
 /// The training bags of Super Training: 27 records of 12 bytes (the first one is empty).
 constexpr uptr kTrainingBagTable = GAME_ADDRESS(0x007A1BD8, 0x007A1BD8, 0x007ED088, 0x007ED088);
 
 constexpr uptr kHiddenItemPointer =
     GAME_ADDRESS(0x0011363C, 0x0011363C, 0x001135E0, 0x001135E0);
 constexpr uptr kRandomHiddenItemPointer =
-    GAME_ADDRESS(0, 0, 0x003E85E8, 0x003E85E4);
+    ORAS_ADDRESS(0x003E85E8, 0x003E85E4);
 
-constexpr uptr kDecorationTable = GAME_ADDRESS(0, 0, 0x005837DC, 0x005837DC);
+constexpr uptr kDecorationTable = ORAS_ADDRESS(0x005837DC, 0x005837DC);
 constexpr u32 kDecorationCount = 174;
 constexpr u32 kDecorationEntrySize = 40;
 } // namespace address

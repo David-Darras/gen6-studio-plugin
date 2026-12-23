@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file overworld.h
- * @brief The overworld: a callback when it loads, and the background music.
- */
-
 #pragma once
 
 #include <type_traits>
@@ -30,10 +25,9 @@
 
 namespace overworld {
 
-/// The settings of overworld::Overworld.
 struct OverworldSettings {
   bool freeze_background_music = false; ///< true: always play `background_music`.
-  BackgroundMusicId background_music = BackgroundMusicId::kDefault; ///< The music when freeze_background_music is true.
+  BackgroundMusicId background_music = BackgroundMusicId::kDefault;
 };
 static_assert(std::is_standard_layout<OverworldSettings>::value,
               "OverworldSettings must have standard layout");
@@ -48,9 +42,7 @@ struct Overworld : public OverworldSettings {
   core::Event<void()> on_overworld_load;
 
   static void Initialize();
-  /// Called when the overworld loads.
   static void PatchLoad();
-  /// The hook that selects the music of a map.
   static u32 GetBackgroundMusic(u32 sound_manager, u32 map_id, u32 player_form);
 };
 } // namespace overworld

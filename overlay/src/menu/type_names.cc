@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_names.cc
- * @brief The names of the types in the lists of the menu.
- */
-
 #include <cstdio>
 
 #include "battle/patch/extension/game_extension.h"

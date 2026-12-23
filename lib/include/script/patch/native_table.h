@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file native_table.h
- * @brief Finds the natives of the game by their names.
- */
-
 #pragma once
 
 #include <cstring>
@@ -36,7 +31,6 @@ typedef PawnNativeFunction NativeFunction;
 /// Finds the natives of the game by their names, and calls them.
 class NativeTable {
 public:
-  /// Returns the native with this name, or null.
   static NativeFunction Find(const c8* name) {
     static const uptr kTables[] = {
         core::Module::Field().Real(core::address::kScriptNativesCommon),

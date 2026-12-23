@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file species_editor.cc
- * @brief Changes the data of a species.
- *
- * The declarations are in pokemon/patch/species_editor.h.
- */
-
 #include "pokemon/patch/species_editor.h"
 
 #include "core/debug/problems.h"
@@ -63,8 +56,6 @@ SpeciesChanges::Change MakeChange(SpeciesId species, FormId form,
   return change;
 }
 } // namespace
-
-// Species.
 
 Species& Species::WithStats(u8 hp, u8 attack, u8 defense, u8 sp_attack,
                             u8 sp_defense, u8 speed) {
@@ -145,8 +136,6 @@ Species NewSpecies(const c16* name, SpeciesId data_from, SpeciesId model,
                    FormId model_form) {
   return Species(SpeciesTable::AddSpecies(name, data_from, model, model_form));
 }
-
-// SpeciesChanges.
 
 bool SpeciesChanges::IsReady() {
   // The new species and the new forms exist after the start, in the bigger

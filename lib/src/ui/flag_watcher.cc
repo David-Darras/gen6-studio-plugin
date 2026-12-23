@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file flag_watcher.cc
- * @brief Shows the event flags and the script variables that change, on the
- *        top screen.
- *
- * The declarations are in ui/flag_watcher.h.
- */
-
 #include "ui/flag_watcher.h"
 
 #include <cstring>
@@ -47,7 +39,6 @@ constexpr u32 kLineHeight = 13;
 
 void FlagWatcher::Report(bool is_flag, u16 number, u16 old_value,
                          u16 new_value) {
-  // The same flag or variable: update its line.
   for (u32 i = 0; i < line_count_; i++) {
     if (lines_[i].is_flag == is_flag && lines_[i].number == number) {
       // Keep the first value of the line: it shows from where it came.
@@ -57,7 +48,6 @@ void FlagWatcher::Report(bool is_flag, u16 number, u16 old_value,
     }
   }
   if (line_count_ == kMaxLines) {
-    // The oldest line goes away.
     for (u32 i = 1; i < kMaxLines; i++) lines_[i - 1] = lines_[i];
     line_count_--;
   }
@@ -126,7 +116,6 @@ void FlagWatcher::DrawTop() {
   }
   watcher.frame_++;
   watcher.Compare();
-  // The old lines go away.
   u32 kept = 0;
   for (u32 i = 0; i < watcher.line_count_; i++) {
     if (watcher.frame_ - watcher.lines_[i].frame < kLifeFrames) {

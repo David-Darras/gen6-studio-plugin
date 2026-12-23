@@ -62,7 +62,6 @@ namespace script {
 class StudioEvents {
   MAKE_SINGLETON(StudioEvents)
 public:
-  /// The number of events, and the script number of the first one.
   static constexpr u32 kMaxEvents = 256;
   static constexpr u32 kFirstScript = 32100;
   /// The most steps of one event, and the most steps that one run executes.
@@ -78,23 +77,23 @@ public:
    * the next step when it is true.
    */
   enum Action : u16 {
-    kStop = 0,         ///< Ends the event.
+    kStop = 0,
     kSay = 1,          ///< Shows the text. a: 0 sign window, 1 talk window.
     kGiveItem = 2,     ///< Gives the item a, b times (0 is 1).
-    kTakeItem = 3,     ///< Takes the item a, b times (0 is 1).
+    kTakeItem = 3,
     kMoney = 4,        ///< a: the amount. b: 0 gives it, 1 takes it.
     kSetFlag = 5,      ///< Sets the flag a. b: 0 flag of the game, 1 flag of Gen6.
     kResetFlag = 6,    ///< Clears the flag a. b: as kSetFlag.
     kSetVariable = 7,  ///< Gives the value b to the variable a of Gen6.
-    kSound = 8,        ///< Plays the sound effect a.
-    kJingle = 9,       ///< Plays the short music a, then the music of the map.
+    kSound = 8,
+    kJingle = 9,
     kWait = 10,        ///< Waits a frames.
     kRunScript = 11,   ///< Starts the script a of the game.
     kGivePokemon = 12, ///< Gives a Pokémon. a: species, b: level, c: form.
     kWildBattle = 13,  ///< Starts a wild battle. a: species, b: level, c: form.
     kTrainerBattle = 14, ///< Starts a battle against the trainer a. A defeat ends the event.
     kWarp = 15,        ///< Sends the player to the map a, at the tile b (x) and c (z).
-    kHeal = 16,        ///< Heals the Pokémon of the party.
+    kHeal = 16,
     kFade = 17,        ///< a: 0 makes the screens black, 1 shows them again.
     kJump = 18,        ///< Goes to the jump.
     kIfFlag = 19,      ///< Tests the flag a (b: as kSetFlag).

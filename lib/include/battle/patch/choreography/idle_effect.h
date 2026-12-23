@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file idle_effect.h
- * @brief An effect that stays on a species while it waits in a battle.
- */
-
 #pragma once
 
 #include "common.h"
@@ -60,7 +55,6 @@ public:
   /// Called at each frame of a battle, before the game updates the view.
   static void Update(uptr view);
 
-  /// Called when the game starts a choreography.
   static void OnChoreographyStart();
 
   /// True while a choreography plays (ORAS only).

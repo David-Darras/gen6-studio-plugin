@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file log.h
- * @brief The log of the plugin.
- */
-
 #pragma once
 
 #include <3ds.h>
@@ -71,7 +66,6 @@ public:
     return GetInstance().log_entries_[index < kMaxEntries ? index : 0];
   }
 
-  /// Removes all the messages.
   static void Clear() {
     std::memset(GetInstance().log_entries_, 0,
                 sizeof(GetInstance().log_entries_));

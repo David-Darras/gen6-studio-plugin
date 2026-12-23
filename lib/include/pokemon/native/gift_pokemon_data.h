@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file gift_pokemon_data.h
- * @brief The table of the gift Pokémon.
- */
-
 #pragma once
 
 #include "common.h"
@@ -50,8 +45,8 @@ struct GiftPokemonData {
   SpeciesId species;
   u16 _0;
   FormId form;
-  u8 level; ///< The level.
-  ShinyRoll shiny; ///< Shiny, not shiny or random.
+  u8 level;
+  ShinyRoll shiny;
   s8 ability_slot; ///< The ability slot (0, 1, 2), or kRandomAbility.
   s8 nature; ///< The nature, or kRandomNature.
   s32 item; ///< The held item, or kRandomItem.

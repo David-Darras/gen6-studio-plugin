@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file mega_evolution.h
- * @brief Adds Mega Evolutions to species.
- */
-
 #pragma once
 
 #include "common.h"
@@ -28,7 +23,6 @@
 
 namespace pokemon {
 
-/// Changes the Mega Evolution data when the game loads it.
 class MegaEvolution {
   MAKE_SINGLETON(MegaEvolution)
 

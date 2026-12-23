@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file time_override.h
- * @brief Sets the time of the game.
- */
-
 #pragma once
 
 #include "common.h"
 
 namespace core {
 
-/// Replaces the time of the console with a fixed time.
 struct TimeOverride {
   MAKE_SINGLETON(TimeOverride)
 

@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file hidden_item_files.h
- * @brief Gives the hidden items the values that the user chose.
- */
-
 #pragma once
 
 #include "common.h"

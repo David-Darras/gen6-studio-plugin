@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ai.h
- * @brief The AI flags of the trainers.
- */
-
 #pragma once
 
 #include "core/bitmask.h"
@@ -34,7 +29,7 @@ enum class AiFlags : u32 {
   kCompetitive = 1u << 1, ///< Better move choices.
   kStrategist = 1u << 2, ///< Uses the status moves and switches the Pokémon.
   kMulti = 1u << 7, ///< For a battle with several trainers.
-  kHorde = 1u << 14, ///< For a horde battle.
+  kHorde = 1u << 14,
 };
 ENABLE_BITMASK_OPERATORS(AiFlags)
 

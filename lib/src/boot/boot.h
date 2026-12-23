@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file boot.h
- * @brief The control of the start of the game by the boot of the plugin.
- */
-
 #pragma once
 
 namespace boot {

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file loaded_tables.h
- * @brief The tables of the species that the game keeps after a load.
- */
-
 #pragma once
 
 #include "common.h"
@@ -30,13 +25,6 @@
 
 namespace pokemon {
 
-/**
- * @brief The evolution, Mega Evolution and experience tables that the game
- *        keeps in memory.
- *
- * The game does not read a table again when it already has it. So a file that
- * changes while the game runs shows only after Forget().
- */
 class LoadedTables {
 public:
   /// Forgets the tables: the next request of a table reads its file again. Call
@@ -71,7 +59,6 @@ private:
     u8 number;
   };
 
-  /// The object that the pointer at `address` gives, or null.
   template <typename T>
   STATIC_INLINE T* At(uptr address) {
     return address != 0 ? reinterpret_cast<T*>(READ32(address)) : nullptr;

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_chart_application.cc
- * @brief The table of the type chart.
- *
- * The declarations are in ui/type_chart_application.h.
- */
-
 #ifdef GEN6_INGAME_EDITORS
 
 #include "ui/type_chart_application.h"
@@ -110,7 +103,6 @@ void MakeInitials(const u8* types, u32 index, const c8* const* names,
 // The table shows at most 11 rows and 11 columns: the drawings of one frame
 // are limited, and a cell of 19 pixels or more is easy to touch.
 constexpr s32 kMaxVisible = 11;
-// The size of the side of a cell.
 s32 GetCellSize(s32 visible) {
   return visible <= 0 ? 8 : (kScreenSize - kHeader) / visible;
 }

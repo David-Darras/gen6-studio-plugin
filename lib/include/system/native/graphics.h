@@ -32,7 +32,6 @@
 
 namespace sys {
 
-/// The graphics system of the game.
 class Graphics {
   SINGLETON(Graphics)
   static constexpr f32 kScalePrimitiveX = 25.0f;
@@ -46,25 +45,21 @@ public:
     return Core::GetInstance().GetGraphics();
   }
 
-  /// Returns the image buffer of a screen.
   INLINE void* GetFramebuffer(Screen screen) {
     return core::GameFunction<void*(Graphics*, Screen)>::Call(
         renderer::address::kGraphicsGetFramebuffer, this, screen);
   }
 
-  /// Selects the image buffer for the next drawings.
   INLINE bool BindFramebuffer(void* framebuffer) {
     return core::GameFunction<bool(Graphics*, void*)>::Call(
         renderer::address::kGraphicsBindFramebuffer, this, framebuffer);
   }
 
-  /// Limits the next drawings to a rectangle.
   STATIC_INLINE void EnableScissor(u32 x, u32 y, u32 width, u32 height) {
     core::GameFunction<void(u32, u32, u32, u32)>::Call(
         renderer::address::kGraphicsEnableScissor, x, y, width, height);
   }
 
-  /// Removes the limit of EnableScissor().
   STATIC_INLINE void DisableScissor() {
     core::GameFunction<void()>::Call(
         renderer::address::kGraphicsDisableScissor);
@@ -89,7 +84,6 @@ public:
            cursor - start < kMaxListSize && (cursor & 3) == 0;
   }
 
-  /// Starts the drawings on an image buffer.
   STATIC_INLINE void BeginRender(void* framebuffer) {
     core::GameFunction<void(void*)>::Call(
         renderer::address::kGraphicsBeginRender, framebuffer);
@@ -137,8 +131,8 @@ public:
   /// last frame.
   struct TextBudget {
     u32 texts; ///< The texts of this frame.
-    u32 last_texts; ///< The texts of the last frame.
-    u32 rects; ///< The rectangles of this frame (core::FrameTrace shows it).
+    u32 last_texts;
+    u32 rects;
   };
 
   STATIC_INLINE TextBudget& GetTextBudget() {
@@ -146,14 +140,6 @@ public:
     return budget;
   }
 
-  /**
-   * @brief Returns the number of bytes in the command list of the GPU.
-   *
-   * Each drawing adds commands to the list, and the list has a fixed size.
-   * core::FrameTrace writes the value to the SD card: it shows how near the
-   * list is to its end. The function returns 0 when the address is not known
-   * (XY) or when the game does not draw with the list (see CanDraw()).
-   */
   STATIC_INLINE u32 GetCommandBytes() {
     if (renderer::address::GraphicsState() == 0 || !CanDraw()) return 0;
     const uptr list =
@@ -163,8 +149,6 @@ public:
     return (u32)(cursor - start);
   }
 
-  /// Starts the count of the texts of a new frame. plugin::DrawFrame()
-  /// calls it before the drawings.
   STATIC_INLINE void StartFrame() {
     TextBudget& budget = GetTextBudget();
     budget.last_texts = budget.texts;
@@ -172,7 +156,6 @@ public:
     budget.rects = 0;
   }
 
-  /// Draws a UTF-16 text. (x, y) is the top-left corner in pixels.
   STATIC_INLINE void DrawText(s32 x, s32 y, const c16* str,
                               const Color color = {1.0f, 1.0f, 1.0f, 1.0f},
                               void* pFont = nullptr) {
@@ -185,19 +168,11 @@ public:
         renderer::address::kGraphicsDrawText, x, y, str, &clr, pFont);
   }
 
-  /// Sets the size of the next texts. The menu uses 0.6.
   STATIC_INLINE void SetTextScale(f32 x, f32 y) {
     core::GameFunction<void(f32, f32)>::Call(
         renderer::address::kGraphicsSetTextScale, x, y);
   }
 
-  /**
-   * @brief Returns the width of a text with the current text scale.
-   *
-   * The width is in the units of DrawText(): pixels on the bottom screen,
-   * and a space of 512 x 256 on the top screen. The function draws nothing.
-   * When the address is not known, it returns an estimate.
-   */
   STATIC_INLINE s32 GetTextWidth(const c16* str) {
     if (renderer::address::kGraphicsGetTextWidth == 0) {
       s32 length = 0;
@@ -208,18 +183,7 @@ public:
         renderer::address::kGraphicsGetTextWidth, str, nullptr);
   }
 
-  /**
-   * @brief Adds spaces at the end of a text, until the text reaches a
-   *        width.
-   *
-   * With it, one text can show several columns (for example the name and
-   * the value of an entry): one text costs less than several texts.
-   * @param text The text (UTF-16). It changes.
-   * @param capacity The size of `text`, in characters.
-   * @param width The width to reach, with the current text scale.
-   */
   STATIC_INLINE void AppendSpaces(c16* text, u32 capacity, s32 width) {
-    // The width of one space: the font can trim a space at the end.
     const s32 space = GetTextWidth(u"| |") - GetTextWidth(u"||");
     if (space <= 0) return;
     u32 length = 0;
@@ -227,14 +191,12 @@ public:
     s32 count = (width - GetTextWidth(text) + space / 2) / space;
     while (count-- > 0 && length + 1 < capacity) text[length++] = u' ';
     text[length] = 0;
-    // Measure again: remove the spaces that go past the width.
     while (length > 0 && text[length - 1] == u' ' &&
            GetTextWidth(text) > width + space / 2) {
       text[--length] = 0;
     }
   }
 
-  /// Adds a text at the end of `text`, when there is space.
   STATIC_INLINE void AppendText(c16* text, u32 capacity, const c16* add) {
     u32 length = 0;
     while (text[length] != 0) length++;
@@ -242,18 +204,15 @@ public:
     text[length] = 0;
   }
 
-  /// Fills the screen with a color.
   STATIC_INLINE void FillScreen(f32 r, f32 g, f32 b, f32 a) {
     const Color color{r, g, b, a};
     DrawRect(0, 0, 400, 240, color);
   }
 
-  /// Fills the screen with a color.
   STATIC_INLINE void FillScreen(Color color) {
     DrawRect(0, 0, 400, 240, color);
   }
 
-  /// The drawing settings of the game. DrawRect() fills it.
   struct Material {
     u32 _0;
     u8 _1;
@@ -270,23 +229,16 @@ public:
   };
 
   STATIC_INLINE void
-  /// Draws a filled rectangle.
   DrawRect(s32 x, s32 y, s32 width, s32 height, Color color) {
     DrawRectWithTexture(x, y, width, height, color, nullptr);
   }
 
-  /**
-   * @brief Draws a rectangle with a color, or with a texture.
-   * @param color The color. With a texture, it multiplies the texture.
-   * @param texture A texture (ui::Texture), or null for a color only. The
-   *        texture fills the rectangle.
-   */
   STATIC_INLINE void DrawRectWithTexture(s32 x, s32 y, s32 width, s32 height,
                                          Color color, void* texture) {
     if (GetCommandBytes() > kRectBytesLimit) return;
     GetTextBudget().rects++;
     Material mat = {};
-    mat._0 = texture != nullptr ? 1 : 0; // 1: the texture shader.
+    mat._0 = texture != nullptr ? 1 : 0;
     mat._9 = texture;
     mat._1 = 1;
     mat._3 = 0x8006;
@@ -310,7 +262,6 @@ public:
   }
 
   STATIC_INLINE void
-  /// Draws the border of a rectangle. `thickness` is in pixels.
   DrawRectStroke(s32 x, s32 y, s32 width, s32 height, s32 thickness,
                  Color color) {
     DrawRect(x, y, width, thickness, color);

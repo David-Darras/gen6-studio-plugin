@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file gift_pokemon.cc
- * @brief Changes the gift Pokémon.
- *
- * The declarations are in overworld/patch/wild/gift_pokemon.h.
- */
-
 #include "overworld/patch/wild/gift_pokemon.h"
 #include "core/module.h"
 #include "core/hook.h"

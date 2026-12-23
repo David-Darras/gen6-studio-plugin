@@ -15,23 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file line_reader.h
- * @brief Reads a text file of the SD card line by line, and reads the numbers
- * of a line.
- *
- * @code
- * core::LineReader reader;
- * if (!reader.Open(GEN6_DATA_PATH(u"map_events.txt"))) return;
- * c8 line[96];
- * while (reader.Next(line, sizeof(line))) {
- *   const c8* p = line;
- *   s32 map = 0;
- *   if (!core::ParseInt(p, map)) continue;
- * }
- * @endcode
- */
-
 #pragma once
 
 #include "common.h"
@@ -68,7 +51,6 @@ public:
   u32 GetLineNumber() const { return line_number_; }
 
 private:
-  /// Gives the next byte of the file. Returns false at the end.
   bool NextByte(c8* c);
 
   sys::File file_;

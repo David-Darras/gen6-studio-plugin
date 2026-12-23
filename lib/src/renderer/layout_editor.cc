@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file layout_editor.cc
- * @brief Finds the panes of the 2D layouts of the screen, and keeps the
- *        changes that the player makes to them.
- *
- * The declarations are in renderer/patch/layout_editor.h.
- */
-
 #include "renderer/patch/layout_editor.h"
 #include "core/data_folder.h"
 
@@ -88,7 +80,6 @@ Pane* FirstChild(const Pane* parent) {
   return FromNode(node);
 }
 
-// The next child, or null at the end of the list.
 Pane* NextChild(const Pane* parent, const Pane* child) {
   const uptr node = reinterpret_cast<uptr>(child->next_pane);
   if (IsEndOfList(parent, node) || !IsPointer(FromNode(node))) return nullptr;

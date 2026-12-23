@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file setup.cc
- * @brief Changes the battles before they start.
- *
- * The declarations are in battle/patch/setup.h.
- */
-
 #include "pokemon/patch/model/following_model.h"
 #include "battle/patch/setup.h"
 #include "pokemon/edit_pokemon.h"

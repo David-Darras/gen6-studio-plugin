@@ -37,7 +37,6 @@ extern "C" s32 svcInvalidateEntireInstructionCache();
 
 namespace core {
 
-/// Changes the access rights of the memory of the game.
 class MemoryManager {
   MAKE_SINGLETON(MemoryManager);
 
@@ -83,7 +82,6 @@ public:
     return ToggleProtection(address, true);
   }
 
-  /// Makes the zone of `address` read-only again.
   static bool Protect(u32 address, u32 size) {
     return ToggleProtection(address, false);
   }
@@ -112,13 +110,11 @@ private:
   u32 size_;
 };
 
-/// Reads a value of type T at an address.
 template <typename T>
 INLINE T Read(u32 address) {
   return *reinterpret_cast<volatile T*>(address);
 }
 
-/// Writes a value of type T at an address.
 template <typename T>
 INLINE void Write(u32 address, T value) {
   *reinterpret_cast<volatile T*>(address) = value;
@@ -141,7 +137,6 @@ INLINE T SafeRead(u32 address) {
   return val;
 }
 
-/// Replaces the ARM instruction at `address` with "do nothing" (nop).
 INLINE void ArmNop(u32 address) {
   Write<u32>(address, arm::kNop);
 }
@@ -182,9 +177,7 @@ using MemoryRange = core::MemoryRange;
  */
 #define MEMORY_SCOPE(addr, size) ::core::MemoryRange CONCAT(mem_scope_, __COUNTER__)(addr, size)
 
-/// Makes the zone of an address writable.
 #define UNPROTECT(address) ::core::MemoryManager::ToggleProtection((address), true)
-/// Makes the zone of an address read-only again.
 #define PROTECT(address)   ::core::MemoryManager::ToggleProtection((address), false)
 
 /// @name Write a value at an address
@@ -235,16 +228,12 @@ using MemoryRange = core::MemoryRange;
 #define SAFE_ARM_NOP(address)    ::core::SafeWrite<u32>(address, ::core::arm::kNop)
 #define ARM_RET(address)         ::core::ArmReturn(address)
 #define ARM_NO_COND(address)     ::core::ArmNoCond(address)
-/// "mov rd, #value"
 #define ARM_MOV(address, rd, value) \
   ::core::Write<u32>(address, ::core::arm::Mov(rd, value))
-/// "cmp rn, #value"
 #define ARM_CMP(address, rn, value) \
   ::core::Write<u32>(address, ::core::arm::Cmp(rn, value))
-/// "cmp rn, rm"
 #define ARM_CMP_REG(address, rn, rm) \
   ::core::Write<u32>(address, ::core::arm::CmpRegister(rn, rm))
-/// "cmn rn, #value"
 #define ARM_CMN(address, rn, value) \
   ::core::Write<u32>(address, ::core::arm::Cmn(rn, value))
 /// "beq": see core::arm::B() for `words`.

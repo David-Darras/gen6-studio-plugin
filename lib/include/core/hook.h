@@ -75,7 +75,6 @@ protected:
   /// Registers a hook of HOOK(). InstallAll() installs it.
   HookBase(u32 address, u32 function, bool has_process, uptr process);
 
-  /// Installs the hook now, or at each load of the process.
   void Install(u32 address, u32 function, bool has_process, uptr process);
 
   /// The two original instructions, then a jump back to the game function.
@@ -85,9 +84,9 @@ private:
   /// Adds the hook to the list of InstallAll() and OnProcessLoad().
   void Link();
 
-  u32 address_ = 0; ///< The address of the game function.
+  u32 address_ = 0;
   u32 usual_address_ = 0; ///< The address when the module is at its usual place.
-  u32 function_ = 0; ///< The address of the plugin function.
+  u32 function_ = 0;
   uptr process_ = 0; ///< The vtable of the process of the code.
   u32 original_code_[2] = {};
   bool has_process_ = false; ///< true: the code is in a CRO.
@@ -135,7 +134,6 @@ class Hook;
 template <typename R, typename... Args>
 class Hook<R(Args...)> : public HookBase {
 public:
-  /// The type of the plugin function: the type of the game function.
   typedef R (*Function)(Args...);
 
   /// Makes a hook that the code installs later with Install().
@@ -171,7 +169,6 @@ public:
     HookBase::Install(address, ToAddress(function), true, process);
   }
 
-  /// Runs the original function of the game.
   R operator()(Args... args) const {
     return reinterpret_cast<Function>(reinterpret_cast<uptr>(gateway_))(
         args...);

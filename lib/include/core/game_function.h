@@ -37,13 +37,10 @@ namespace core {
 template <typename Signature>
 struct GameFunction;
 
-/// The function of the game with the type `R(Args...)`.
 template <typename R, typename... Args>
 struct GameFunction<R(Args...)> {
-  /// The type of a pointer to the function.
   typedef R (*Pointer)(Args...);
 
-  /// Calls the function of the game at `address`.
   static inline __attribute__((always_inline)) R Call(uptr address,
                                                       Args... args) {
     return reinterpret_cast<Pointer>(address)(args...);

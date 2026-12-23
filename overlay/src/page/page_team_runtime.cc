@@ -15,7 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 /**
  * @file page_team_runtime.cc
  * @brief The battle values of the team: changes the HP, the stats and the
@@ -190,7 +189,6 @@ void SetAllToOneHp(void*) {
 
 } // namespace
 
-// The tools of the whole team: the page "Whole Team" adds them.
 void AddTeamRuntimeTools(MainApplication& app) {
   app.AddSection("Battle Values Of The Team")
      .Add("Refresh Team", RefreshTeam)
@@ -209,7 +207,6 @@ void LoadTeamRuntimePage(MainApplication& app, void* args) {
   slot = static_cast<u8>(reinterpret_cast<uptr>(args));
   ReadValues();
 
-  // Each change goes to the slot at once.
   app.OnChange(ApplyToSlot)
      .AddSection("Values")
      .Add("HP", hp)

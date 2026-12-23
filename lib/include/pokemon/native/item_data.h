@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_data.h
- * @brief The data of one item.
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -29,16 +23,13 @@
 #include "pokemon/address.h"
 
 namespace pokemon {
-/// The data of one item: price, effects, pockets...
 struct ItemData {
-  /// Loads the data of an item.
   INLINE ItemData(const ItemId id) {
     core::GameFunction<void(ItemData*, ItemId, void*)>::Call(
         address::kItemDataInitialize, this, id,
         core::GameManager::GetInstance().GetSystemHeap());
   }
 
-  /// Writes the name of the item.
   INLINE void GetName(String* str) {
     core::GameFunction<void(ItemData*, String*, void*)>::Call(
         address::kItemDataGetName, this, str,
@@ -46,19 +37,19 @@ struct ItemData {
   }
 
   u16 price; ///< The price in a Poké Mart.
-  u8 hold_effect; ///< The effect when a Pokémon holds the item.
+  u8 hold_effect;
   u8 power;
 
   u8 pluck_effect;
   u8 fling_effect;
-  u8 fling_power; ///< The power of Fling with this item.
+  u8 fling_power;
   u8 natural_gift_power;
 
   u16 natural_gift_type : 5;
   u16 is_key_item : 1;
   u16 registered_button : 1;
-  u16 overworld_pocket : 4; ///< The pocket of the Bag.
-  u16 battle_pocket : 5; ///< The pocket of the Bag in battle.
+  u16 overworld_pocket : 4;
+  u16 battle_pocket : 5;
   u8 overworld_function; ///< The effect when the player uses the item outside of a battle.
   u8 battle_function; ///< The effect when the player uses the item in battle.
 

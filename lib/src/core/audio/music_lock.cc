@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file music_lock.cc
- * @brief A music lock: when it is on, the music of the game does not change.
- *
- * The declarations are in core/patch/audio/music_lock.h.
- */
-
 #include "core/patch/audio/music_lock.h"
 
 #include "core/hook.h"
@@ -38,9 +31,7 @@ core::Hook<void(uptr, u32, u8)> start_battle_music_hook;
 core::Hook<void(u32)> end_battle_music_hook;
 
 constexpr u32 kFade = 10;
-// The frames of the fade in after a battle.
 constexpr u32 kFadeInFrames = 30;
-// The offset, in the music player, of the id of the playing music.
 constexpr u32 kPlayingIdOffset = 0x20;
 } // namespace
 

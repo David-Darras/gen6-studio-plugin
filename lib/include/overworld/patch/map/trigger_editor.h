@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trigger_editor.h
- * @brief Adds and changes the signs, the triggers, the warps and the
- *        characters of the map.
- */
-
 #pragma once
 
 #include "common.h"
@@ -99,7 +93,6 @@ public:
   /// the same map until you change its destination.
   static WarpEvent* AddWarp();
 
-  /// Puts the zone of an event on the tile of the player.
   static void MoveToPlayer(SignEvent* sign);
   static void MoveToPlayer(TriggerEvent* trigger);
   static void MoveToPlayer(WarpEvent* warp);
@@ -149,7 +142,6 @@ private:
   static bool LoadLine(const c8* line);
   /// Puts a decoration of a line "map D+ index x z height facing decoration".
   static bool LoadDecorationLine(s32 map, const c8* p);
-  /// Copies the fields of a character that the editor changes.
   static void CopyCharacterFields(CharacterPlacement& to,
                                   const CharacterPlacement& from);
   void ApplyRecords();

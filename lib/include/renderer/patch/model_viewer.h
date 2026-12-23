@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_viewer.h
- * @brief Lists the 3D models of the screen, and changes their parts and their
- *        materials.
- */
-
 #pragma once
 
 #include "common.h"
@@ -71,7 +65,6 @@ public:
   /// Installs the hook that removes the models that the game destroys.
   static void Initialize();
 
-  /// Adds a model that the game puts in a scene.
   static void OnModelAdded(H3dModel* model);
 
   /// Writes the models of the screen. Returns their number.
@@ -84,7 +77,6 @@ public:
   /// The kind of a model, for a title: "Pokémon Model", "Model"...
   static const c8* GetKindName(const H3dModel* model);
 
-  /// Reads the position of a model in the world.
   static void GetPosition(const H3dModel* model, f32 out[3]);
 
   static bool IsVisible(const H3dModel* model);
@@ -107,10 +99,8 @@ public:
   static void WriteMaterial(H3dModel* model, u32 index,
                             const MaterialState& state);
 
-  /// Reads the UV transform of a unit (0 to 2) of a material.
   static UvTransform ReadUv(const H3dModel* model, u32 material, u32 unit);
 
-  /// Writes the UV transform of a unit of a material.
   static void WriteUv(H3dModel* model, u32 material, u32 unit,
                       const UvTransform& uv);
 

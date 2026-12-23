@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_customizer.h
- * @brief Lets a product change the data of the items.
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -57,13 +51,10 @@ public:
   static bool SetOverride(const ItemData& data);
   /// Gives the data of the item back to the game.
   static void ClearOverride(ItemId id);
-  /// Returns the changed copy of an item, or null.
   static const ItemData* GetOverride(ItemId id);
 
-  /// The number of game instructions that the EV limit patch changes.
   static constexpr u32 kLimitPatchCount = 9;
 
-  /// Writes or removes the EV limit patch to match `remove_limit`.
   static void UpdateLimitPatch();
 
 private:

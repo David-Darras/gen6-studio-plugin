@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file button_glyph.h
- * @brief The symbols of the buttons in the texts of the menu.
- */
-
 #pragma once
 
 #include "common.h"

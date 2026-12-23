@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file special_character.h
- * @brief The values that the scripts use for the special character.
- */
 
 #pragma once
 
@@ -25,13 +21,12 @@
 
 namespace overworld {
 
-/// The special character, as a script writes it.
 enum class SpecialCharacter : s16 {
-  kTalkTarget = -1, ///< The character that the player talks to.
+  kTalkTarget = -1,
   kPlayer = 255,
-  kScriptCharacter1 = 254, ///< Character added by the script (first).
-  kScriptCharacter2 = 253, ///< Character added by the script (second).
-  kScriptCharacter3 = 252, ///< Character added by the script (third).
+  kScriptCharacter1 = 254,
+  kScriptCharacter2 = 253,
+  kScriptCharacter3 = 252,
   kNoCharacter = 240,
 };
 

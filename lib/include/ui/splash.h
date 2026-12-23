@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file splash.h
- * @brief The splash screen of the plugin.
- */
-
 #pragma once
 
 #include "common.h"

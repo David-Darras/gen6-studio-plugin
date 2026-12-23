@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file free_camera_application.h
- * @brief The application of the free camera.
- */
-
 #pragma once
 
 #include "common.h"
@@ -32,7 +27,6 @@ class FreeCameraApplication : public Application {
   MAKE_SINGLETON(FreeCameraApplication)
 
 public:
-  /// Opens the free camera.
   static void Open();
 
   void Update(sys::Controller& controller) override;

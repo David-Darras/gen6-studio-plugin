@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file idle_effect.cc
- * @brief Shows an effect on a Pokémon while it waits in a battle.
- *
- * The declarations are in battle/patch/choreography/idle_effect.h.
- */
-
 #include "battle/patch/choreography/idle_effect.h"
 #include "core/game.h"
 #include "core/module.h"
@@ -57,7 +50,6 @@ constexpr u32 kModelFormOffset = GAME_CONSTANT(0x13A, 0x172);
 constexpr u32 kModelPointFunction = 0xF4;
 #endif
 constexpr u32 kModelSizeFunction = 0x3C;
-// The point in the middle of the Pokémon.
 constexpr s32 kMiddlePoint = 15;
 
 // An effect: the place, the flag that tells the view to draw it again, the
@@ -80,7 +72,6 @@ struct EffectDescription {
 };
 static_assert(sizeof(EffectDescription) == 20, "layout of the game");
 
-/// The effect of a species.
 struct Entry {
   u16 species;
   s16 form; ///< -1 for all the forms.
@@ -94,7 +85,7 @@ struct Entry {
 
 /// The effect that shows now on the Pokémon of a place.
 struct Slot {
-  uptr model;  ///< The model that the effect follows.
+  uptr model;
   uptr effect; ///< The effect, or 0.
   u16 file;
   u16 frames;  ///< The time after which the effect starts again, or 0.
@@ -229,7 +220,6 @@ void Follow(uptr model, uptr effect, const Entry& entry) {
   WRITE8(effect + kEffectChangedOffset, 1);
 }
 
-/// Makes the effect of a file for a model.
 uptr Make(uptr view, uptr model, const Entry& entry) {
   EffectDescription description = {};
   description.archive = READ32(view + kEffectArchiveOffset);

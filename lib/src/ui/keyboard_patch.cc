@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file keyboard_patch.cc
- * @brief More characters on the name keyboard of the game.
- *
- * The declarations are in ui/patch/keyboard_patch.h.
- */
-
 #include "ui/patch/keyboard_patch.h"
 #include <cstring>
 #include "ui/log.h"
@@ -45,7 +38,6 @@ core::Hook<void(uptr, u32, bool, u32)> update_keys_hook;
 /// the module.
 constexpr char kKeyboardClassName[] = "N3app8strinput4ProcE";
 
-// Returns true when the vtable belongs to the class of the keyboard.
 bool HasKeyboardClassName(uptr vtable) {
   return core::Module::HasClassName(vtable, kKeyboardClassName,
                                     sizeof(kKeyboardClassName));
@@ -57,7 +49,6 @@ bool IsKeyCharacter(u16 c) {
   return sys::FontManager::IsPrintable(c) || core::text_tags::IsOffered(c);
 }
 
-// Gives the number of pages for a number of keys on a page.
 u32 CountPages(u32 key_count) {
   static u32 cached_key_count = 0;
   static u32 cached_pages = 0;

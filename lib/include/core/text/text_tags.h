@@ -57,23 +57,19 @@ constexpr u16 kSizeCount = 16; ///< The normal size, then 15 other sizes.
 constexpr u16 kRepeatFirst = 0xDD81;
 constexpr u16 kRepeatLast = 0xDD9F;
 
-/// Returns true when the character is a color.
 constexpr bool IsColor(u16 c) {
   return (c >= kNormalColor && c < kNamedColorFirst + kNamedColorCount) ||
          (c >= kRgbFirst && c < kRgbFirst + kRgbCount);
 }
 
-/// Returns true when the character is a color or a size.
 constexpr bool IsLook(u16 c) {
   return IsColor(c) || (c >= kNormalSize && c < kNormalSize + kSizeCount);
 }
 
-/// Returns true when the character is a repeat of the letter before it.
 constexpr bool IsRepeat(u16 c) {
   return c >= kRepeatFirst && c <= kRepeatLast;
 }
 
-/// Returns true when the character is one of the effects.
 constexpr bool IsDefined(u16 c) { return IsLook(c) || IsRepeat(c); }
 
 /// Returns true when the keyboard of the game offers the character. It offers

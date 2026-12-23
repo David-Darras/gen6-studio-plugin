@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file numpad.h
- * @brief The numpad of the menu on the bottom screen.
- */
-
 #pragma once
 
 #include "ui/widget/button.h"
@@ -47,13 +42,11 @@ public:
   /// bar has the width of the keys (kKeysWidth).
   void Initialize(s32 x, s32 y);
 
-  /// Draws the numpad on the bottom screen.
   void Draw() const;
 
   /// Reads the touch screen. Call it one time for each frame.
   void Update();
 
-  /// Returns true at the frame when the player releases the OK button.
   bool IsButtonOkReleased() const;
 
   /**
@@ -71,7 +64,6 @@ public:
   /// Shows the keys 0 to F (true) or the decimal keys (false). Call
   /// SetInput() after it: the text of the number does not change.
   void SetHex(bool is_hex);
-  /// Returns true in the hexadecimal mode.
   bool IsHex() const { return is_hex_; }
 
   /// Returns the bar that shows the number: the menu uses it as a slider.
@@ -84,27 +76,22 @@ private:
     kButtonDot, ///< ".": the decimal point.
     kButtonInput, ///< The bar that shows the number.
     kButtonDelete, ///< DEL: removes the last character.
-    kButtonClear, ///< CLR: clears the number.
-    kButtonOk, ///< OK: confirms the number.
+    kButtonClear,
+    kButtonOk,
     kButtonHexA, ///< The digit A of the hexadecimal mode. B to F follow.
     kButtonMax = kButtonHexA + 6
   };
 
   static constexpr u32 kMaxLength = 15;
 
-  /// Adds a character at the end of the number.
   void AddChar(c16 character);
 
-  /// Removes the last character.
   void RemoveLastChar();
 
-  /// Draws one key with its border.
   void DrawKey(ButtonId id, const c16* label, bool is_enabled) const;
 
-  /// Places the keys of the digits for the current mode.
   void PlaceKeys();
 
-  /// Draws the keys of the decimal mode.
   void DrawDecimalKeys() const;
 
   Button buttons_[kButtonMax];

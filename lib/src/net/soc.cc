@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file soc.cc
- * @brief The network service of the console, for the online mode.
- *
- * The declarations are in net/soc.h.
- */
-
 #include "net/soc.h"
 
 #include <3ds/result.h>

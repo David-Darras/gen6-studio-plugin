@@ -93,9 +93,7 @@ constexpr u32 kThreadVarsMagic = 0x21545624;
 /// The seconds from 1900 (the epoch of the 3DS) to 1970 (the epoch of
 /// newlib), in milliseconds.
 constexpr u64 kEpochDifference = 2208988800000ull;
-/// The number of threads of the game that have thread data.
 constexpr u32 kMaxGameThreads = 16;
-/// The size of the TLS of a thread of the game.
 constexpr u32 kGameTlsSize = 0x80;
 /// The size of the header that the ARM ELF ABI puts before the TLS.
 constexpr u32 kTlsHeaderSize = 8;
@@ -116,7 +114,6 @@ struct ThreadVars {
 
 static_assert(sizeof(ThreadVars) <= 0x80, "ThreadVars must stay under 0x80");
 
-// The data of a thread of the game.
 struct GameThreadData {
   u32 key; ///< The TLS address of the thread. 0: this entry is free.
   ThreadVars vars;
@@ -217,7 +214,6 @@ void ThreadBegin(void* argument) {
 void InitializeRuntime() {
   __sync_init();
 
-  // The thread data of the thread that starts the plugin.
   InitThreadVars(nullptr);
   main_thread_vars = GetThreadVars();
   const size_t tls_load_size = GetTlsLoadSize();

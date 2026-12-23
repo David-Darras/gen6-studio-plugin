@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file data_manager.h
- * @brief The object of the game that keeps the main game data.
- */
-
 #pragma once
 
 #include <cstddef>
@@ -43,7 +38,6 @@ struct WorldLayout;
 } // namespace overworld
 
 namespace core {
-/// Gives access to the save data, the party and the overworld data.
 class DataManager {
   SINGLETON(DataManager)
 public:
@@ -51,14 +45,11 @@ public:
     return GameManager::GetInstance().GetGameData();
   }
 
-  /// Returns the save data.
   INLINE savedata::SaveData& GetSavedata() const { return *savedata_; }
-  /// Returns the party of the player.
   INLINE savedata::PokemonTeam& GetPokemonTeam() const {
     return *pokemon_team_;
   }
 
-  /// Returns the play time.
   INLINE savedata::PlayTime& GetPlayTime() const { return *play_time_; }
 
   /// Returns the models of the overworld. Only in the overworld.
@@ -71,7 +62,6 @@ public:
     return overworld_model_manager_;
   }
 
-  /// Returns the state of the wild encounters.
   INLINE overworld::EncounterState& GetEncounterState() const {
     // The members before this one have the sizes of the game.
     static_assert(offsetof(DataManager, player_zone_id_) == 0x124,
@@ -81,23 +71,17 @@ public:
     return *encounter_;
   }
 
-  /// Returns the data of the current map.
   INLINE overworld::MapData& GetMapData() const { return *map_data_; }
 
-  /// Returns the layout of the current world.
   INLINE overworld::WorldLayout& GetWorldLayout() const {
     return *world_layout_;
   }
 
-  /// Returns the shared resources of the overworld.
   INLINE overworld::CommonResource& GetCommonResource() const {
     return *common_resource_;
   }
-  /// Returns the map of the player.
   INLINE MapId GetPlayerZone() const { return player_zone_id_; }
-  /// Returns the season.
   INLINE u8 GetSeason() const { return static_cast<u8>(season_); }
-  /// Returns the direction of the player.
   INLINE overworld::Facing& GetPlayerDirection() { return player_direction_; }
 
 private:

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file game_extension.cc
- * @brief Adds new moves and new abilities to the game.
- *
- * The declarations are in battle/patch/extension/game_extension.h.
- */
-
 #include "battle/patch/extension/game_extension.h"
 #include "battle/patch/dynamax.h"
 #include "randomizer/randomizer.h"
@@ -137,7 +130,6 @@ void ReplaceText(String* text, const c16* from, const c16* to) {
 }
 } // namespace
 
-// Registration.
 bool GameExtension::AddMove(const MoveSpec& spec) {
   auto& self = GetInstance();
   const u32 id = static_cast<u32>(spec.id);
@@ -326,7 +318,6 @@ const AbilitySpec* GameExtension::FindAbility(AbilityId id) {
       [id](const AbilitySpec& spec) { return spec.id == id; });
 }
 
-// Hooks.
 void GameExtension::Initialize() {
   get_move_name_hook.Install(pokemon::address::kGetMoveName, GetMoveNameHook);
   get_ability_name_hook.Install(pokemon::address::kGetAbilityName,
@@ -484,9 +475,7 @@ bool GameExtension::PatchAbilityDescription(AbilityId ability, String* output) {
 // The game registers one listener for the ability of each Pokemon in battle.
 // For a new ability, the listener gets the reactions of the AbilitySpec.
 uptr GameExtension::GetBattleAbilityHandlerHook(Pokemon* pkm) {
-  // The rules of the status condition that Gen6 Studio adds.
   StudioStatus::RegisterFor(pkm);
-  // The reactions of Dynamax for the Pokémon of the player.
   Dynamax::RegisterFor(pkm);
   // The effects of the start of the battle that a trainer of Gen6 Studio
   // asks for: the first Pokémon that enters gets one more listener.

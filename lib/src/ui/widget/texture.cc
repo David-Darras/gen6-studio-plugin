@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file texture.cc
- * @brief A texture of the plugin, for sys::Graphics::DrawRectWithTexture().
- *
- * The declarations are in ui/widget/texture.h.
- */
-
 #include "ui/widget/texture.h"
 
 #include <3ds.h>

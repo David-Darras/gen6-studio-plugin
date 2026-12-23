@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tile_info.cc
- * @brief Shows what is under the player on the top screen.
- *
- * The declarations are in ui/tile_info.h.
- */
-
 #include "ui/tile_info.h"
 
 #include "core/cheat_code_manager.h"
@@ -49,7 +42,6 @@ bool Contains(s32 x, s32 z, s32 tile_x, s32 tile_z, s32 width, s32 depth) {
 
 f32 Abs(f32 value) { return value < 0 ? -value : value; }
 
-/// Writes the line of the event on the tile.
 void DescribeEvent(c16* text, s32 x, s32 z, f32 ground) {
   const MapEventData* events = TriggerEditor::GetEvents();
   if (events == nullptr) {

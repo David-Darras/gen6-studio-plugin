@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_class.cc
- * @brief Changes the class of a trainer.
- *
- * The declarations are in battle/patch/trainer/trainer_class.h.
- */
-
 #include "battle/patch/trainer/trainer_class.h"
 
 #include <cstring>
@@ -52,7 +45,6 @@ constexpr u32 kModelOffset = 3;
 constexpr u32 kPictureOffset = 4;
 constexpr u32 kOverworldOffset = 8;
 constexpr u32 kMusicOffset = 12;
-// The half of the byte of the sequence that is the model sequence.
 constexpr u8 kSequenceMask = 0x0F;
 
 void CopyBytes(u8* to, const u8* from, u32 offset, u32 count) {

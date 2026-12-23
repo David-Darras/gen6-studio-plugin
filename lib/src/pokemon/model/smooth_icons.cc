@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file smooth_icons.cc
- * @brief Pokémon icons with 16 levels of transparency.
- *
- * The declarations are in pokemon/patch/model/smooth_icons.h.
- */
-
 #include "pokemon/patch/model/smooth_icons.h"
 #include "core/game.h"
 
@@ -35,7 +28,6 @@ namespace pokemon {
 #ifdef GAME_ORAS
 namespace {
 
-/// The list of the icon files of Gen6 Studio.
 constexpr const c16* kIconList = GEN6_STUDIO_FOLDER u"/species/icon/index.bin";
 
 /// The footer of an image: its signature "CLIM", the offset of the number of

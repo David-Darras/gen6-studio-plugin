@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file mutation_message.h
- * @brief The ids of the battle messages of the mutations.
- */
-
 #pragma once
 
 #include <types.h>

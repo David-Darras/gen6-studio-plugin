@@ -46,7 +46,6 @@ class Event;
 template <u32 N, typename... Args>
 class Event<void(Args...), N> {
 public:
-  /// The type of the functions of the event.
   typedef void (*Listener)(Args...);
 
   // constexpr: a singleton with an event stays a constant of the program. A
@@ -78,7 +77,6 @@ public:
     return true;
   }
 
-  /// Removes a function of Subscribe().
   void Unsubscribe(Listener listener) {
     for (u32 i = 0; i < count_; i++) {
       if (listeners_[i] != listener) continue;
@@ -88,7 +86,6 @@ public:
     }
   }
 
-  /// Returns true when the event has no function.
   bool IsEmpty() const { return main_ == nullptr && count_ == 0; }
 
   /// Calls the main function, then the other functions in the order of

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokedex_form.inc
- * @brief The names of the forms in the Pokédex, for the menu pages.
- */
-
 static const char* FORMS[][30] =
 {
     {
@@ -63,7 +58,6 @@ static const char* FORMS[][30] =
     {"Shield", "Blade"}, // Aegislash
     {"Neutral", "Active"}, // Xerneas
 
-    // Mega Evolutions.
     {"Normal", "Mega"}, // Venusaur
     {"Normal", "Mega X", "Mega Y"}, // Charizard
     {"Normal", "Mega"}, // Blastoise

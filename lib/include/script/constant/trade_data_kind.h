@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file trade_data_kind.h
- * @brief The values that the scripts use for the trade data.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The trade data, as a script writes it.
 enum class TradeDataKind : u8 {
   kPokemonThatPlayerReceives = 0,
   kPokemonThatPlayerGives = 1,

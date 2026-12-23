@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_filter.h
- * @brief Applies color filters to the 3D Pokémon models.
- */
-
 #pragma once
 
 #include <type_traits>
@@ -32,10 +27,8 @@
 namespace renderer {
 struct H3dModel;
 
-/// The settings of renderer::ModelFilter.
 struct ModelFilterSettings {
-  TextureFilter filter = TextureFilter::kNormal; ///< The Pokémon.
-  /// The trainers of a battle.
+  TextureFilter filter = TextureFilter::kNormal;
   TextureFilter trainer_filter = TextureFilter::kNormal;
   /// The platforms and the environment of a battle.
   TextureFilter environment_filter = TextureFilter::kNormal;
@@ -58,7 +51,6 @@ struct ModelFilter : public ModelFilterSettings {
   /// would not show without it.
   static void Update();
   static void UpdateOverworld();
-  /// Called when the game removes a model from the scene.
   static void OnModelRemoved(const H3dModel* model);
   /// Gives the filter of a model, and returns false when the model has none:
   /// it is not one that the filters change.
@@ -75,7 +67,6 @@ struct ModelFilter : public ModelFilterSettings {
                                              uptr p_buff, uptr desc,
                                              u32 flag_a, u32 flag_b);
   static void UpdateH3dModel(H3dModel* h3d_model);
-  /// Hook: a color constant of a material of a model changes.
   static void OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
                                  const Color& color);
   static bool AddH3dModel(uptr scene, H3dModel* model, u32 idx);

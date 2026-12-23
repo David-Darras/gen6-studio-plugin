@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file field_move.cc
- * @brief Uses the field moves from the menu.
- *
- * The declarations are in overworld/patch/player/field_move.h.
- */
-
 #include "overworld/patch/player/field_move.h"
 #include "core/module.h"
 #include "overworld/native/map_manager.h"
@@ -32,7 +25,6 @@
 namespace overworld {
 
 namespace {
-/// The instruction of the game that checks if Fly works here.
 u32 fly_check = 0;
 } // namespace
 
@@ -42,7 +34,6 @@ void FieldMove::Initialize() {
 
 void FieldMove::PatchFlyCheck() {
   if (address::kFlyCheck == 0 || fly_check == 0) return;
-  // NOP in place of the check, or the instruction of the game again.
   const u32 wanted = GetInstance().fly_anywhere ? core::arm::kNop : fly_check;
   // Nothing is written as long as the setting stays off.
   if (READ32(address::kFlyCheck) == wanted) return;

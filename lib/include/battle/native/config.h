@@ -41,7 +41,7 @@ namespace battle {
 /// The settings of a battle: format, place, teams, trainers. The game fills it before the battle.
 struct Config {
   bool is_against_trainer; ///< true: a trainer battle. false: a wild battle.
-  Format format; ///< The format of the battle.
+  Format format;
   u16 _1;
   u16 _2;
   Weather weather;
@@ -91,9 +91,7 @@ struct Config {
       this->weather = weather;
   }
 
-  /// The team of the player (the first team).
   savedata::PokemonTeam& GetPlayerTeam() const { return *pokemon_teams[0]; }
-  /// The team of the opponent (the second team).
   savedata::PokemonTeam& GetOpponentTeam() const { return *pokemon_teams[1]; }
 
   /// Copies the first Pokémon of the opponent into its slots 1 to
@@ -107,7 +105,6 @@ struct Config {
     }
   }
 
-  /// Exchanges the team of the player and the team of the opponent.
   void InverseTeams() {
     savedata::PokemonTeam* team = pokemon_teams[0];
     pokemon_teams[0] = pokemon_teams[1];
@@ -119,7 +116,6 @@ struct Config {
     is_inverse_battle = true;
   }
 
-  /// Returns the data of a Pokémon of the opponent.
   pokemon::CoreData& GetOpponent(u8 index) const {
     return *GetOpponentTeam().pokemons[index]->core;
   }

@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file pokedex_count.h
- * @brief The values that the scripts use for the pokédex count.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The pokédex count, as a script writes it.
 enum class PokedexCount : u8 {
   kSeen = 0,
   kCaught = 1,

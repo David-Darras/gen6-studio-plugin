@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file app_layout_manager.h
- * @brief The 2D layouts of a game screen.
- */
-
 #pragma once
 
 #include "common.h"

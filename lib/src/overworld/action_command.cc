@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file action_command.cc
- * @brief The numbers of the character movements in each game.
- */
-
 #include "overworld/constant/action_command.h"
 #include "common.h"
 

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tile_editor_application.h
- * @brief The application of the tile editor.
- */
-
 #pragma once
 
 #include "common.h"
@@ -42,7 +37,6 @@ public:
   static constexpr s32 kColumns = 320 / kTileSize;
   static constexpr s32 kRows = 240 / kTileSize;
 
-  /// Opens the tile editor.
   static void Open();
 
   void Update(sys::Controller& controller) override;

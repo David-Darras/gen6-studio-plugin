@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file character_manager.h
- * @brief The characters of the overworld.
- */
-
 #pragma once
 
 #include <cstddef>

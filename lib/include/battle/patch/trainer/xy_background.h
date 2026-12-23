@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file xy_background.h
- * @brief Shows a battle background of Pokémon X and Y in a test battle.
- */
-
 #pragma once
 
 #include "common.h"

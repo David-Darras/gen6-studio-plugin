@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file hack_save.cc
- * @brief The flags and the variables of the ROM hack in the save data.
- *
- * The declarations are in savedata/patch/hack_save.h.
- */
-
 #include "savedata/patch/hack_save.h"
 
 #include "core/data_folder.h"

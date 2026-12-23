@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file decoration.h
- * @brief The ids of the Secret Base decorations.
- */
-
 #pragma once
 
 #include <types.h>

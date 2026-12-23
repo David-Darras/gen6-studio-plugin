@@ -73,9 +73,7 @@
 namespace core {
 namespace {
 
-/// The character that starts a tag.
 constexpr u16 kTagStart = 0x0010;
-/// The group of the general tags.
 constexpr u16 kGeneralGroup = 0xBD;
 constexpr u16 kRgb = 0x10;
 constexpr u16 kSize = 0x12;
@@ -130,7 +128,6 @@ constexpr u16 kMarkReset = 0x25A1;
 constexpr u16 kMarkRepeatFirst = 0x2460;
 constexpr u16 kMarkRepeatSecond = 0x3251;
 
-// The fields of a text writer.
 constexpr u32 kWriterTopColor = 0x18;    ///< u32: red, green, blue, alpha.
 constexpr u32 kWriterBottomColor = 0x1C; ///< u32: red, green, blue, alpha.
 constexpr u32 kWriterScaleX = 0x24;      ///< f32.
@@ -151,7 +148,6 @@ struct DrawState {
   const u16* text;
 };
 
-/// What the plugin changed in a text writer, to put it back.
 struct WriterChange {
   u8* writer = nullptr;
   float scale_x = 1.0f;
@@ -176,7 +172,6 @@ void UpdateColors(u8* writer) {
       writer);
 }
 
-/// Gives a color to the writer, like the color tags of the game do.
 void SetColor(u8* box, u8* writer, u32 color) {
   if (Field<u8>(box, kBoxColorChanged) == 0) {
     Field<u32>(box, kBoxSavedTop) = Field<u32>(writer, kWriterTopColor);
@@ -249,7 +244,7 @@ u32 repeat_left = 0;
 u16 queue[3];
 u32 queue_size = 0;
 u32 queue_next = 0;
-const u16* queue_at = nullptr; ///< The position of the text for the queue.
+const u16* queue_at = nullptr;
 
 /// Puts the characters that the next calls give. `at` is the position of the
 /// text after the character that started them.
@@ -272,7 +267,6 @@ void EnqueueRepeat(const u16* at, u32 count) {
   }
 }
 
-/// Returns true when a letter can be repeated.
 bool CanRepeat(u16 letter) {
   return letter >= 0x20 && !text_tags::IsDefined(letter) &&
          (letter & 0xFF00) != text_tags::kBlock;

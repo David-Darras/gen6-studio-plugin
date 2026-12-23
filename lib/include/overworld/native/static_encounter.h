@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file static_encounter.h
- * @brief The static encounter table.
- */
-
 #pragma once
 
 #include <cstddef>
@@ -41,8 +36,6 @@
 #include "pokemon/address.h"
 
 namespace overworld {
-/// One row of the static encounter table: the Pokémon and the place of the
-/// battle.
 struct StaticEncounter {
   SpeciesId species;
   FormId form;

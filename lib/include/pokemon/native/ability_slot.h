@@ -15,16 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ability_slot.h
- * @brief The slot of the ability of a Pokémon: first, second or hidden ability.
- *
- * A Pokémon has an ability and three flags in its data: one for each slot of its
- * species (first ability, second ability, hidden ability). The ability and the
- * flags must agree. When a product changes the species, the form or the
- * ability of a Pokémon, it calls one of these functions to keep them in agreement.
- */
-
 #pragma once
 
 #include "common.h"
@@ -33,7 +23,6 @@
 
 namespace pokemon {
 
-/// The bits of the three flags in `CoreData::ability_flags`.
 constexpr u8 kAbilityFlagsMask = 7;
 
 /// Returns the slot that the flags give: 0 (first ability), 1 (second ability) or

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file auto_surf.h
- * @brief The player surfs without the Surf menu.
- */
-
 #pragma once
 
 #include "common.h"

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file files.cc
- * @brief Loads the files that Gen6 Studio writes on the SD card.
- *
- * The declarations are in studio/files.h.
- */
-
 #include "studio/files.h"
 #include "core/game.h"
 
@@ -55,7 +48,6 @@
 namespace core {
 namespace {
 
-/// The folder of Gen6 Studio on the SD card.
 constexpr const c16* kReloadPath = GEN6_STUDIO_FOLDER u"/reload.bin";
 constexpr const c16* kPokedexPath =
     GEN6_STUDIO_FOLDER u"/species/pokedex_data.bin";
@@ -96,7 +88,6 @@ bool OpenStudio(sys::File* file, const c16* path) {
   return file->IsOpen();
 }
 
-/// Returns the size of a file of the SD card, or 0 when it is not there.
 u32 StudioFileSize(const c16* path) {
   sys::File file;
   if (!OpenStudio(&file, path)) return 0;

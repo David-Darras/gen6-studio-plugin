@@ -15,20 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file types.h
- * @brief The base integer types (u8, u16, u32, s32...) for the whole project.
- *
- * This file uses the types of libctru. Then it adds the macros that the
- * code of the project needs (for example NORETURN).
- */
-
 #pragma once
 
 #include <3ds/types.h>
 
 #ifndef ALIGN
-/// Aligns a type on m bytes.
 #define ALIGN(m) __attribute__((aligned(m)))
 #endif
 

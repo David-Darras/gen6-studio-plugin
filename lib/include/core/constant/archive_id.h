@@ -28,7 +28,6 @@
 #include <types.h>
 #include "core/game.h"
 
-
 namespace core {
 
 /// The number of archives of the game, and the place of the archives that
@@ -115,9 +114,9 @@ enum class ArchiveId : u32 {
   kBag = 63,
   kOverworldCameraAnimation = 64,
   kBattleShaders = 65, ///< The culling shaders.
-  kOverworldEffect = 66, ///< The effect pack of the overworld.
+  kOverworldEffect = 66,
   kBattleSpot = 67, ///< The Battle Spot layouts of the PSS.
-  kTownMapInfo = 68, ///< The places of the Town Map.
+  kTownMapInfo = 68,
   kTownMapLayout = 69,
   kTownMapNavLayout = kAbsent + 68,
   /// The menus of the title screen (Mystery Gift, Live Competition...).
@@ -149,7 +148,7 @@ enum class ArchiveId : u32 {
   kItemIcon = 94,
   /// The icons of the move categories (physical, special, status).
   kMoveCategoryIcon = 95,
-  kMessageWindow = 96, ///< The layouts of the message windows.
+  kMessageWindow = 96,
   kPartyMenuCommon = 97, ///< The Exp. bar, the HP bar and the held item icon.
   kSummaryCommon = 98, ///< The small icons of the summary screen (markings...).
   kTimeIcon = 99, ///< The layout of the loading wheel.
@@ -194,7 +193,7 @@ enum class ArchiveId : u32 {
   kCommonDisplay = 141,
   kTrainerMessageData = 142,
   kBattleBackground = 146,
-  kAreaObjectList = 149, ///< The lists of the characters of the areas.
+  kAreaObjectList = 149,
   kGts = 150,
   kHoloCasterMailData = 151,
   kHoloCasterMail = 152, ///< The layouts and the models of the Holo Caster.
@@ -242,14 +241,12 @@ enum class ArchiveId : u32 {
   kPokedexDistribution = 202,
   /// The Pokémon of the Battle Maison (normal level).
   kBattleMaisonMovesets = 203,
-  /// The trainers of the Battle Maison (normal level).
   kBattleMaisonTrainerData = 204,
   /// The Pokémon of the Battle Maison (super level).
   kSuperMaisonMovesets = 205,
-  /// The trainers of the Battle Maison (super level).
   kSuperMaisonTrainerData = 206,
   kInverseBattleMovesets = 207,
-  kHallOfFamePc = 208, ///< The Hall of Fame on the PC.
+  kHallOfFamePc = 208,
   kHomeButtonLock = 209,
   kMoveTable = 212, ///< The data of the moves.
   kEggMove = 213,
@@ -258,7 +255,7 @@ enum class ArchiveId : u32 {
   kMegaEvolutionTable = 216,
   kGrowthTable = 217, ///< The experience tables of the levels.
   kSpeciesData = 218,
-  kEggSpeciesTable = 219, ///< The species of the Eggs.
+  kEggSpeciesTable = 219,
   kItemData = 220,
   kItemBattlePocket = 221,
   kBattleVideoPlayer = 222,
@@ -268,7 +265,7 @@ enum class ArchiveId : u32 {
   kPhotoViewer = 227,
   kEshop = 228, ///< The layouts of the gift downloads.
   kTrialHouseResult = 229,
-  kWonderTrade = 231, ///< The layouts of Wonder Trade.
+  kWonderTrade = 231,
   kVsDemo = 232, ///< The layout before and after a link battle.
   /// The selection of a partner at the Battle Maison.
   kBattleMaisonSelect = 234,
@@ -444,9 +441,9 @@ enum class ArchiveId : u32 {
   kBag = 61,
   kOverworldCameraAnimation = 62,
   kBattleShaders = 63, ///< The culling shaders.
-  kOverworldEffect = 64, ///< The effect pack of the overworld.
+  kOverworldEffect = 64,
   kBattleSpot = 65, ///< The Battle Spot layouts of the PSS.
-  kTownMapInfo = 66, ///< The places of the Town Map.
+  kTownMapInfo = 66,
   kTownMapLayout = 67,
   kTownMapNavLayout = 68,
   /// The menus of the title screen (Mystery Gift, Live Competition...).
@@ -478,7 +475,7 @@ enum class ArchiveId : u32 {
   kItemIcon = 92,
   /// The icons of the move categories (physical, special, status).
   kMoveCategoryIcon = 93,
-  kMessageWindow = 94, ///< The layouts of the message windows.
+  kMessageWindow = 94,
   kPartyMenuCommon = 95, ///< The Exp. bar, the HP bar and the held item icon.
   kSummaryCommon = 96, ///< The small icons of the summary screen (markings...).
   kTimeIcon = 97, ///< The layout of the loading wheel.
@@ -523,7 +520,7 @@ enum class ArchiveId : u32 {
   kCommonDisplay = 134,
   kTrainerMessageData = 135,
   kBattleBackground = 136,
-  kAreaObjectList = 137, ///< The lists of the characters of the areas.
+  kAreaObjectList = 137,
   kGts = 138,
   kHoloCasterMailData = 139,
   kHoloCasterMail = 140, ///< The layouts and the models of the Holo Caster.
@@ -571,14 +568,12 @@ enum class ArchiveId : u32 {
   kPokedexDistribution = 181,
   /// The Pokémon of the Battle Maison (normal level).
   kBattleMaisonMovesets = 182,
-  /// The trainers of the Battle Maison (normal level).
   kBattleMaisonTrainerData = 183,
   /// The Pokémon of the Battle Maison (super level).
   kSuperMaisonMovesets = 184,
-  /// The trainers of the Battle Maison (super level).
   kSuperMaisonTrainerData = 185,
   kInverseBattleMovesets = 186,
-  kHallOfFamePc = 187, ///< The Hall of Fame on the PC.
+  kHallOfFamePc = 187,
   kHomeButtonLock = 188,
   kMoveTable = 189, ///< The data of the moves.
   kEggMove = 190,
@@ -587,7 +582,7 @@ enum class ArchiveId : u32 {
   kMegaEvolutionTable = 193,
   kGrowthTable = 194, ///< The experience tables of the levels.
   kSpeciesData = 195,
-  kEggSpeciesTable = 196, ///< The species of the Eggs.
+  kEggSpeciesTable = 196,
   kItemData = 197,
   kItemBattlePocket = 198,
   kBattleVideoPlayer = 199,
@@ -597,7 +592,7 @@ enum class ArchiveId : u32 {
   kPhotoViewer = 203,
   kEshop = 204, ///< The layouts of the gift downloads.
   kTrialHouseResult = 205,
-  kWonderTrade = 206, ///< The layouts of Wonder Trade.
+  kWonderTrade = 206,
   kVsDemo = 207, ///< The layout before and after a link battle.
   /// The selection of a partner at the Battle Maison.
   kBattleMaisonSelect = 208,

@@ -89,7 +89,6 @@ public:
     return GetInstance().Find(id) != nullptr;
   }
 
-  /// Returns the number of registered scripts.
   static u32 GetCount() { return GetInstance().entries_.Count(); }
 
   /// Returns the id of the C++ script that runs now, or ScriptId::kNone.
@@ -98,7 +97,6 @@ public:
     return current != nullptr ? current->id : ScriptId::kNone;
   }
 
-  /// Returns the id of a registered script (index from 0 to GetCount() - 1).
   static ScriptId GetId(u32 index) {
     return GetInstance().entries_[index < kMaxScripts ? index : 0].id;
   }

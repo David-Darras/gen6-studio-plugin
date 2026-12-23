@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file string.h
- * @brief A UTF-16 text object of the game.
- */
-
 #pragma once
 
 #include "core/types.h"
@@ -35,7 +30,6 @@ namespace sys {
 struct String {
   /// A shared temporary String. core::Utils::FormatString() uses it.
   static String s_tmp;
-  /// The buffer of the shared temporary String.
   static c16 s_buffer[128];
 
   static String* GetTmpStr() { return &s_tmp; }
@@ -50,7 +44,6 @@ struct String {
     is_initialized = true;
   }
 
-  /// Returns the characters.
   INLINE c16* GetBuffer() const {
     return buffer;
   }

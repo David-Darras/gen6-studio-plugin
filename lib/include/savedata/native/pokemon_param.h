@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_param.h
- * @brief A Pokémon of the party.
- */
-
 #pragma once
 
 #include "common.h"
@@ -54,7 +49,6 @@ struct PokemonParam {
         pokemon::address::kUpdateRuntimeData, this);
   }
 
-  /// Sets the name of the species as the nickname.
   INLINE void ResetNickname() {
     core::GameFunction<void(PokemonParam*)>::Call(
         pokemon::address::kResetNickname, this);

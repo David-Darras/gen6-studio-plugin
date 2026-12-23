@@ -15,20 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file bitmask.h
- * @brief Macros for bit fields and for enum classes of flags.
- */
-
 #pragma once
 
 #include <type_traits>
 #include "core/types.h"
 
-/// Writes the value `v` in the `n` bits of `b` that start at bit `p`.
 #define SET_BITS(b, p, n, v) \
   ((b) = ((b) & ~(((1u << (n)) - 1) << (p))) | ((v) << (p)))
-/// Reads the `n` bits of `b` that start at bit `p`.
 #define GET_BITS(b, p, n) (((b) >> (p)) & ((1u << (n)) - 1))
 
 /**

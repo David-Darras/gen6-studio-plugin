@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file run_animation.cc
- * @brief Uses the run animation when the player runs.
- *
- * The declarations are in overworld/patch/player/run_animation.h.
- */
-
 #include "overworld/patch/player/run_animation.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"

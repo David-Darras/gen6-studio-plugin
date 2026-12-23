@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_resource.h
- * @brief The description of an overworld model.
- */
-
 #pragma once
 
 #include "core/types.h"

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file writer.cc
- * @brief Keeps the changes of the menu on the SD card.
- *
- * The declarations are in studio/writer.h.
- */
-
 #include "studio/writer.h"
 #include "core/game.h"
 

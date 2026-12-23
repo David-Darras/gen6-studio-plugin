@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_player.cc
- * @brief The menu page of the player: its model, its motions and its effects.
- */
-
 #include "overworld/address.h"
 #include "core/module.h"
 #include "overworld/constant/action_command.h"

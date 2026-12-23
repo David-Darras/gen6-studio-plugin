@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file map_tile.h
- * @brief Replaces the attributes of the tiles.
- */
-
 #pragma once
 
 #include "common.h"

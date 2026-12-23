@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file event_patch.h
- * @brief Calls the patches of the game events when they start.
- */
-
 #pragma once
 
 #include "common.h"

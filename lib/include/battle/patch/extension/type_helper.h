@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_helper.h
- * @brief Shows the effectiveness of the moves during a battle.
- */
-
 #pragma once
 
 #include "common.h"

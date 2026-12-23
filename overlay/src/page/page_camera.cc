@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_camera.cc
- * @brief The menu page of the camera of the overworld, and the entries that
- * the camera page of the battle shares (see camera_sections.h).
- */
-
 #include "overworld/patch/player/camera.h"
 #include "core/module.h"
 #include "ui/free_camera_application.h"

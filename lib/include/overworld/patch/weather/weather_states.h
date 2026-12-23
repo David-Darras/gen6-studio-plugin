@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file weather_states.h
- * @brief Makes the weather of the overworld change by itself, from one state to the next.
- */
-
 #pragma once
 
 #include "common.h"

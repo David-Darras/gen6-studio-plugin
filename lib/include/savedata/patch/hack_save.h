@@ -51,7 +51,6 @@
 
 namespace savedata {
 
-/// The flags and the variables of the ROM hack in the save data.
 class HackSave {
 public:
   /// The number of flags: 0 to 4095.
@@ -64,16 +63,12 @@ public:
   /// Returns true when an other product wrote the save data.
   static bool IsFromOtherHack();
 
-  /// Returns a flag. False for a flag that is not set.
   static bool GetFlag(u16 flag);
-  /// Sets a flag (true) or clears it (false).
   static void SetFlag(u16 flag, bool value = true);
-  /// Clears a flag.
   static void ResetFlag(u16 flag) { SetFlag(flag, false); }
 
   /// Returns a variable. 0 for a variable that is not set.
   static u16 GetVariable(u16 variable);
-  /// Sets a variable.
   static void SetVariable(u16 variable, u16 value);
   /// Adds `amount` to a variable (for example a counter), and returns the
   /// new value. The value stops at 65535.

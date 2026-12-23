@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file berry_plot_state.h
- * @brief The values that the scripts use for the berry plot state.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The berry plot state, as a script writes it.
 enum class BerryPlotState : u8 {
   kEmpty = 0,
   kSeed = 1,

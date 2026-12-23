@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pawn_vm.h
- * @brief A Pawn virtual machine of the game.
- */
-
 #pragma once
 
 #include "core/types.h"
@@ -27,7 +22,6 @@
 
 namespace script {
 
-/// The Pawn virtual machine that runs a script.
 struct PawnVm {
   void* vtable; // 0x00
   AmxRuntime amx; // 0x04

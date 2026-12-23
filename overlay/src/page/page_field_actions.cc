@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_field_actions.cc
- * @brief The menu pages of the actions of the overworld: the field moves and
- *        the apps.
- */
-
 #include <utility>
 
 #include "pokemon/edit_pokemon.h"

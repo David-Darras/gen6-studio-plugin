@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file device_patch.h
- * @brief Hides the buttons from the game when the menu of the plugin is open.
- */
-
 #pragma once
 
 #include "common.h"

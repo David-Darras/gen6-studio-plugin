@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ini.h
- * @brief A small INI file on the SD card: the player can edit it in a text
- *        editor.
- */
-
 #pragma once
 
 #include "common.h"
@@ -47,7 +41,6 @@ class Ini {
 public:
   /// The maximum size of the file, in bytes.
   static constexpr u32 kMaxSize = 8192;
-  /// The maximum number of values.
   static constexpr u32 kMaxValues = 256;
 
   Ini() : size_(0), count_(0) { text_[0] = '\0'; }
@@ -55,7 +48,6 @@ public:
   /// Reads a file. Returns false when the file does not exist or is empty.
   bool Load(const c16* path);
 
-  /// Returns the value of a key, or `fallback` when the key does not exist.
   const c8* Get(const c8* section, const c8* key,
                 const c8* fallback = nullptr) const;
   /// Returns the value of a key as an integer (decimal, or hexadecimal with
@@ -66,7 +58,6 @@ public:
   /// Returns the value of a key as a hexadecimal number without 0x.
   u32 GetHex(const c8* section, const c8* key, u32 fallback) const;
 
-  /// Returns the number of values that Load() read.
   u32 GetCount() const { return count_; }
   /// Gives the section, the key and the value of a value that Load() read
   /// (`index` below GetCount()).
@@ -81,9 +72,7 @@ public:
   void Clear();
   /// Adds a comment line (without the `;`).
   void AddComment(const c8* text);
-  /// Adds a `[section]` line. The next values go into this section.
   void AddSection(const c8* name);
-  /// Adds a `key = value` line.
   void Set(const c8* key, const c8* value);
   /// Adds a `key = value` line with an integer.
   void SetInt(const c8* key, s32 value);
@@ -92,9 +81,7 @@ public:
   /// Writes the file. Returns false when the text is too long.
   bool Save(const c16* path) const;
 
-  /// Returns the text that Save() writes.
   const c8* GetText() const { return text_; }
-  /// Returns the size of the text, in bytes.
   u32 GetSize() const { return size_; }
 
 private:
@@ -104,7 +91,6 @@ private:
     const c8* value;
   };
 
-  /// Adds text at the end of the buffer.
   void Append(const c8* text);
 
   c8 text_[kMaxSize];

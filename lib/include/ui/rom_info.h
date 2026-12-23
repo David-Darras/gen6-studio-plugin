@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file rom_info.h
- * @brief What the maker of a ROM chooses: the credits of the splash screen
- *        and the entries of the menu that the player does not see.
- */
-
 #pragma once
 
 #include "common.h"
@@ -61,7 +55,6 @@ public:
   /// Reads the file, once. Call it before the first page is built.
   static void Load();
 
-  /// true when the file gives a name for the ROM.
   static bool HasName();
   static const c8* GetName();
   static const c8* GetVersion();

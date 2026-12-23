@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file formula.cc
- * @brief A small calculation that Gen6 Studio writes: a formula of integers.
- *
- * The declarations and the instructions are in core/formula.h.
- */
-
 #include "core/formula.h"
 
 namespace core {
@@ -80,7 +73,6 @@ bool StackEffect(u8 op, u32* pops, u32* pushes) {
   }
 }
 
-/// The size of an instruction in bytes.
 u32 InstructionSize(u8 op) {
   if (op == kConstant) return 5;
   if (op == kVariable) return 2;

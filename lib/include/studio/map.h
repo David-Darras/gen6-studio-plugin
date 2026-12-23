@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file map.h
- * @brief Loads the current map again when Gen6 Studio changes its file.
- */
-
 #pragma once
 
 #include "common.h"
@@ -79,7 +74,6 @@ public:
   static u32 ApplyNames(const c8** names, u32 capacity, u32 game_count);
 
 private:
-  /// True when the SD card has map blocks of Gen6 Studio.
   static bool HasStudioBlocks();
   /// Removes a check of the game that a map block of the SD card can fail: the
   /// game looks at the block before the end of its read, then stops. The game
@@ -87,7 +81,6 @@ private:
   /// when the field module is loaded.
   static void PatchBlockCheck();
 
-  /// No map.
   static constexpr u32 kNone = 0xFFFFFFFF;
 
   /// A value that changes with the content of the file of a map: 0 without a
@@ -100,15 +93,13 @@ private:
   /// reads a wrong number and stops for some seconds when the player comes in.
   static void PatchMapScripts();
 
-  u32 map_ = kNone; ///< The map that the plugin follows.
+  u32 map_ = kNone;
   u32 hash_ = 0;    ///< The value of its file at its load.
-  /// true: the SD card has map blocks of Gen6 Studio.
   bool has_blocks_ = false;
   /// true: the game has the table of the maps of Gen6 Studio, or there is none.
   bool has_table_ = false;
   /// true: the file changed. The map loads again when the player walks.
   bool is_waiting_ = false;
-  /// true when place_x_ and place_z_ have the place of the player.
   bool has_place_ = false;
   f32 place_x_ = 0;
   f32 place_z_ = 0;

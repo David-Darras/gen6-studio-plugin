@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file static_randomizer.cc
- * @brief Changes the static encounters.
- *
- * The declarations are in overworld/patch/wild/static_randomizer.h.
- */
-
 #include "overworld/patch/wild/static_randomizer.h"
 #include "core/hook.h"
 #include "core/native/game_manager.h"

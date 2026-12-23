@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_graphics.cc
- * @brief The menu pages of the Renderer family.
- */
-
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
 #include "core/patch/game_speed.h"
@@ -128,7 +123,6 @@ void LoadFiltersPage(MainApplication& app, void* args) {
                       "filters with a shine or edges only change the colors "
                       "here.");
 }
-
 
 // The graphics: a circle of five folders.
 void LoadGraphicsPage(MainApplication& app, void* args) {

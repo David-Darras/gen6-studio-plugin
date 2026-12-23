@@ -33,7 +33,6 @@ class GameManager;
 
 namespace overworld {
 
-/// The 3D scene of the overworld.
 class Renderer {
   SINGLETON(Renderer)
 

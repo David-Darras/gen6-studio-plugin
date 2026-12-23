@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file performance_overlay.h
- * @brief Shows the frames per second and the free memory on the top screen.
- */
-
 #pragma once
 
 #include "common.h"
@@ -37,13 +32,13 @@ namespace ui {
 class PerformanceOverlay {
   MAKE_SINGLETON(PerformanceOverlay)
 public:
-  bool is_enabled = false; ///< Shows the overlay.
+  bool is_enabled = false;
 
   /// Measures the frame and draws the overlay. plugin::DrawFrame() calls it.
   static void DrawTop();
 
 private:
-  u64 last_tick_ = 0; ///< The system tick of the last frame.
+  u64 last_tick_ = 0;
   f32 frame_ms_ = 0; ///< The time of one frame, as a moving average.
   u32 counter_ = 0; ///< Reads the memory again after some frames.
   u32 linear_kb_ = 0;

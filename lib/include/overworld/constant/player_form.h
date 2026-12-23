@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file player_form.h
- * @brief The values that the scripts use for the player form.
- */
 
 #pragma once
 
@@ -25,16 +21,15 @@
 
 namespace overworld {
 
-/// The player form, as a script writes it.
 enum class PlayerForm : u8 {
   kWalking = 0,
   kMachBike = 1,
   kAcroBike = 2,
   kRollerSkates = 3,
   kSurfing = 4,
-  kRhyhornOrMamoswineRideStartClimb = 5, ///< Rhyhorn or Mamoswine ride (start of the climb).
+  kRhyhornOrMamoswineRideStartClimb = 5,
   kGogoatRide = 6,
-  kRhyhornOrMamoswineRideFast = 7, ///< Rhyhorn or Mamoswine ride (fast).
+  kRhyhornOrMamoswineRideFast = 7,
   kBigGogoatRide = 8,
   kSitting = 9,
   kClimbing = 10,

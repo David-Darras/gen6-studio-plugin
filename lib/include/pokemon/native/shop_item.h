@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shop_item.h
- * @brief One item of a shop.
- */
-
 #pragma once
 
 #include "core/types.h"
@@ -27,7 +22,6 @@
 
 namespace pokemon {
 
-/// One item of a shop and its price.
 struct ShopItem {
   /// The game uses 32 bits for the item. The id is in the 16 low bits. The 16
   /// high bits are zero.

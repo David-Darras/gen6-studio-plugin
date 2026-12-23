@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file map.cc
- * @brief Loads the current map again when Gen6 Studio changes its file.
- *
- * The declarations are in studio/map.h.
- */
-
 #include "studio/map.h"
 #include "core/game.h"
 

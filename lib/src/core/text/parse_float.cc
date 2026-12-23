@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file parse_float.cc
- * @brief Reads a decimal number of a text file, like strtof().
- *
- * The declarations are in core/text/parse_float.h.
- */
-
 #include "core/text/parse_float.h"
 
 namespace core {

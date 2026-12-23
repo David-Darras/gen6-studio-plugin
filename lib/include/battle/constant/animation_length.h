@@ -15,20 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file animation_length.h
- * @brief The length of an animation of a battle that has two lengths.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace battle {
-/// The length of an animation that the game has in two lengths.
 enum class AnimationLength : u8 {
   kGame = 0,  ///< The game chooses.
-  kLong = 1,  ///< Always the long one.
-  kShort = 2, ///< Always the short one.
+  kLong = 1,
+  kShort = 2,
 };
 } // namespace battle

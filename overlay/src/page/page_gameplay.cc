@@ -169,7 +169,6 @@ static void LoadFavoritesPage(MainApplication& app, void* args) {
                       "the title menu. Restart the game to apply it.");
 }
 
-// The page Gameplay: a circle of folders.
 void LoadGameplayPage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Favorites", LoadFavoritesPage)

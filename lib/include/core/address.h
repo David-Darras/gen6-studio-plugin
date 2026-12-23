@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file address.h
- * @brief The addresses of the core domain: processes, engine, scripts and shops.
- */
-
 #pragma once
 
 #include "core/game_variable.h"
@@ -30,22 +25,12 @@
 namespace core {
 namespace address {
 
-// The processes and the title screen.
-constexpr uptr kTitle = GAME_ADDRESS(0, 0, 0x00740184, 0x00740184);
-constexpr uptr kIntroVtable =
-    GAME_ADDRESS(0x006B49F8, 0x006B49F8, 0x007203C8, 0x007203C8);
-constexpr uptr kIntroFsm = GAME_ADDRESS(0, 0, 0x0071DAE8, 0x0071DAE8);
-constexpr uptr kCinematicVtable =
-    GAME_ADDRESS(0x006D318C, 0x006D318C, 0x0072518C, 0x0072518C);
 constexpr uptr kTitleScreenVtable =
     GAME_ADDRESS(0x006C7354, 0x006C7354, 0x00747320, 0x00747320);
 constexpr uptr kIntroductionVtable =
     GAME_ADDRESS(0x006B49F8, 0x006B49F8, 0x007203C8, 0x007203C8);
 constexpr uptr kSelectStarterVtable =
     GAME_ADDRESS(0x006AF8C4, 0x006AF8C4, 0x006FA8DC, 0x006FA8DC);
-/// XY: not verified (found near other vtables).
-constexpr uptr kEventScriptVtable =
-    GAME_ADDRESS(0x0059C630, 0x0059C630, 0x005DF018, 0x005DF018);
 constexpr uptr kStarter = GAME_ADDRESS(0, 0, 0x0804F3F0, 0x0804F3F0);
 constexpr uptr kStarterModel = GAME_ADDRESS(0, 0, 0x08249898, 0x08249898);
 
@@ -62,17 +47,17 @@ constexpr uptr kTitleEventBackFlag =
     GAME_ADDRESS(0x003F8328, 0x003F8328, 0x0033B588, 0x0033B588);
 
 constexpr uptr kTitleScreenTopVideoId =
-    GAME_ADDRESS(0, 0, 0x00740378, 0x00740378);
+    ORAS_ADDRESS(0x00740378, 0x00740378);
 constexpr uptr kTitleScreenBottomVideoId =
-    GAME_ADDRESS(0, 0, 0x0074039C, 0x0074039C);
-constexpr uptr kTitleScreenDelay = GAME_ADDRESS(0, 0, 0x00740390, 0x00740390);
-constexpr uptr kTitleScreenShadow = GAME_ADDRESS(0, 0, 0x00740104, 0x00740104);
+    ORAS_ADDRESS(0x0074039C, 0x0074039C);
+constexpr uptr kTitleScreenDelay = ORAS_ADDRESS(0x00740390, 0x00740390);
+constexpr uptr kTitleScreenShadow = ORAS_ADDRESS(0x00740104, 0x00740104);
 constexpr uptr kTitleScreenSequenceSync =
-    GAME_ADDRESS(0, 0, 0x00739778, 0x00739778);
+    ORAS_ADDRESS(0x00739778, 0x00739778);
 constexpr uptr kTitleScreenPokemonCrySpecies =
-    GAME_ADDRESS(0, 0, 0x00740498, 0x00740498);
+    ORAS_ADDRESS(0x00740498, 0x00740498);
 constexpr uptr kTitleScreenPokemonCryVolume =
-    GAME_ADDRESS(0, 0, 0x0074049C, 0x0074049C);
+    ORAS_ADDRESS(0x0074049C, 0x0074049C);
 
 // The engine, the scripts and the shops.
 constexpr uptr kCoreWord =
@@ -86,29 +71,13 @@ constexpr uptr kEventTableResetFlag =
     GAME_ADDRESS(0x0011F370, 0x0011F370, 0x0011FB38, 0x0011FB38);
 constexpr uptr kEventTableSetFlag =
     GAME_ADDRESS(0x003E4A1C, 0x003E4A1C, 0x00406E9C, 0x00406E94);
-constexpr uptr kAlloc =
-    GAME_ADDRESS(0x00122C60, 0x00122C60, 0x001235A8, 0x001235A8);
 constexpr uptr kDoFieldMove =
     GAME_ADDRESS(0x003B7A8C, 0x003B7A8C, 0x003D40F0, 0x003D40EC);
-/// The maximum values of the records (999999999, 9999999...).
-constexpr uptr kRecordMaxValueTable =
-    GAME_ADDRESS(0x0054D290, 0x0054D290, 0x0058DE14, 0x0058DE14);
-/// The index of the maximum value of each record.
-constexpr uptr kRecordMaxValueIndexTable =
-    GAME_ADDRESS(0x0054D1C6, 0x0054D1C6, 0x0058DD4A, 0x0058DD4A);
-constexpr uptr kIsShiny =
-    GAME_ADDRESS(0x00168AC8, 0x00168AC8, 0x00168F48, 0x00168F48);
 /// XY: not verified (found by its content).
 constexpr uptr kTrainerModelTable =
     GAME_ADDRESS(0x005481C0, 0x005481C0, 0x00586B8A, 0x00586B8A);
-constexpr uptr kCheckRegulation =
-    GAME_ADDRESS(0x006AAF70, 0x006AAF70, 0x006F4F80, 0x006F4F80); // the static data of the party menu app
-constexpr uptr kLoadCroFile =
-    GAME_ADDRESS(0x00110EAC, 0x00110EAC, 0x00110E2C, 0x00110E2C);
 constexpr uptr kStartBackupThread =
     GAME_ADDRESS(0x00431A68, 0x00431A68, 0x0045D6C4, 0x0045D6BC);
-constexpr uptr kOnUpdateFrame =
-    GAME_ADDRESS(0x0011E9D0, 0x0011E9D0, 0x0011EEA4, 0x0011EEA4);
 constexpr uptr kKeyboardUpdateKeys =
     GAME_ADDRESS(sys::address::kMemoryRegionKeyboard + 0x22E8, sys::address::kMemoryRegionKeyboard + 0x22E8, 0x00744540, 0x00744540);
 
@@ -119,8 +88,6 @@ constexpr uptr kScriptDescriptorSetup =
     GAME_ADDRESS(0x003DB430, 0x003DB430, 0x003FB59C, 0x003FB594);
 constexpr uptr kScriptPawnBaseLoad =
     GAME_ADDRESS(0x00394924, 0x00394924, 0x003AB0C8, 0x003AB0C8);
-constexpr uptr kScriptInitializeVirtualMachine =
-    GAME_ADDRESS(0x004D01E4, 0x004D01E4, 0x00505DBC, 0x00505DB4);
 constexpr uptr kScriptRaiseError =
     GAME_ADDRESS(0x004D073C, 0x004D073C, 0x00506314, 0x0050630C);
 constexpr uptr kScriptNativesCommon =

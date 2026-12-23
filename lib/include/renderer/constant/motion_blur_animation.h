@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file motion_blur_animation.h
- * @brief The values that the scripts use for the motion blur animation.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace renderer {
 
-/// The motion blur animation, as a script writes it.
 enum class MotionBlurAnimation : u8 {
   kNone = 0,
   kZoom = 1,

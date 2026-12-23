@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file pre_evolution.cc
- * @brief Gives the species that a species evolves from. See
- * pokemon/patch/pre_evolution.h.
- */
-
 #include "pokemon/patch/pre_evolution.h"
 
 #include "pokemon/native/evolution_data.h"

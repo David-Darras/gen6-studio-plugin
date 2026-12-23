@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file paint_application.h
- * @brief A paint program for the textures of the 3D models.
- */
-
 #pragma once
 
 #include "common.h"
@@ -95,7 +90,6 @@ private:
   static constexpr u32 kPaletteSize = 16;
   static constexpr u32 kMaxBrush = 24;
 
-  /// Writes all the pixels of the texture to the canvas.
   void RedrawCanvas();
   /// Writes one pixel of the canvas, from the texture.
   void CopyPixelToCanvas(u32 x, u32 y);

@@ -55,14 +55,19 @@
 #endif
 /// Selects a constant of the target family: the first value for X and Y.
 #define GAME_CONSTANT(xy, oras) (xy)
+/// An address of a function or data that only the plugin of ORAS uses, because
+/// X and Y do not have it or do this work in another way. It is 0 for X and Y.
+#define ORAS_ADDRESS(omega_ruby, alpha_sapphire) (0)
 #elif defined(GAME_ORAS)
 #if defined(GAME_OMEGA_RUBY) == defined(GAME_ALPHA_SAPPHIRE)
 #error "Build with -DGAME_OMEGA_RUBY or -DGAME_ALPHA_SAPPHIRE (and not both)"
 #endif
 #if defined(GAME_OMEGA_RUBY)
 #define GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire) (omega_ruby)
+#define ORAS_ADDRESS(omega_ruby, alpha_sapphire) (omega_ruby)
 #else
 #define GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire) (alpha_sapphire)
+#define ORAS_ADDRESS(omega_ruby, alpha_sapphire) (alpha_sapphire)
 #endif
 /// Selects a constant of the target family: the second value for ORAS.
 #define GAME_CONSTANT(xy, oras) (oras)

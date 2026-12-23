@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file healer_follower.cc
- * @brief A nurse that follows the player and heals the party.
- *
- * The declarations are in overworld/patch/player/healer_follower.h.
- */
-
 #include "overworld/patch/player/healer_follower.h"
 
 #include <cmath>

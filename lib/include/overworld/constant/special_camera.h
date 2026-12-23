@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file special_camera.h
- * @brief The values that the scripts use for the special camera.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace overworld {
 
-/// The special camera, as a script writes it.
 enum class SpecialCamera : u8 {
   kShop = 0,
   kSecretBaseViewFromAbove = 1,

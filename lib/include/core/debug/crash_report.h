@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file crash_report.h
- * @brief Keeps a short report of the last state of the game on the SD card, to
- *        read after a crash or a freeze.
- */
-
 #pragma once
 
 #include "common.h"

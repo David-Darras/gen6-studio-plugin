@@ -15,29 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file edit_pokemon.h
- * @brief Changes and reads the data of a Pokémon without Decrypt() and
- * Encrypt().
- *
- * The data of a Pokémon is encrypted. pokemon::EditPokemon decrypts it while
- * the object lives. At the end of the block, it encrypts the data again and
- * calculates the stats (level, HP) again.
- *
- * @code
- * savedata::PokemonParam* first = savedata::PokemonTeam::GetInstance().Get(0);
- * if (first == nullptr) return;
- * {
- *   pokemon::EditPokemon edit(*first);
- *   edit->item = ItemId::kLeftovers;
- *   edit.SetMoves(MoveId::kSurf, MoveId::kIceBeam);
- * } // The data is encrypted here.
- *
- * // Read only: a decrypted copy. The Pokémon does not change.
- * const pokemon::CoreData copy = pokemon::ReadPokemon(*first->core);
- * @endcode
- */
-
 #pragma once
 
 #include <cstring>
@@ -109,9 +86,7 @@ public:
   EditPokemon(const EditPokemon&) = delete;
   EditPokemon& operator=(const EditPokemon&) = delete;
 
-  /// Gives the decrypted data.
   CoreData* operator->() const { return core_; }
-  /// Gives the decrypted data.
   CoreData& operator*() const { return *core_; }
   /// Gives the calculated data (level, HP, stats), or null for a Pokémon of a
   /// box. The game encrypts it with the data: read it here.
@@ -185,7 +160,6 @@ public:
   EditTeam(const EditTeam&) = delete;
   EditTeam& operator=(const EditTeam&) = delete;
 
-  /// Returns the number of Pokémon that the object decrypted.
   u32 Count() const { return count_; }
   /// Gives the decrypted data of the Pokémon number `index`.
   CoreData& operator[](u32 index) const { return *pokemons_[index]->core; }

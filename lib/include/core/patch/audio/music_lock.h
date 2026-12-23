@@ -56,7 +56,6 @@ public:
   bool IsHolding() const;
   /// Returns the id of the music that plays now, or 0.
   u32 GetPlaying() const;
-  /// Returns the id of the kept music, or 0.
   u32 GetKept() const { return kept_; }
 
   /// Called when the lock turns on or off (the menu calls it).
@@ -67,7 +66,7 @@ private:
   static void StartBattleMusicHook(uptr sound, u32 id, u8 fade);
   static void EndBattleMusicHook(u32 next_music);
 
-  u32 kept_ = 0; ///< The music that the lock keeps.
+  u32 kept_ = 0;
   u32 last_played_ = 0; ///< The last music that a change asked for.
   bool plugin_play_ = false; ///< true while Play() calls the game.
   bool battle_music_skipped_ = false;

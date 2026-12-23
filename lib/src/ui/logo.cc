@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file logo.cc
- * @brief The logo of Gen6 Studio, drawn by the plugin.
- *
- * The declarations are in ui/logo.h.
- */
-
 #include "ui/logo.h"
 
 #include "system/native/graphics.h"

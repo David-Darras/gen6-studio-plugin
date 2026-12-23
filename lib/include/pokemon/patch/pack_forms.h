@@ -39,22 +39,13 @@ class PackForms {
   MAKE_SINGLETON(PackForms)
 
 public:
-  /// Adds the extra forms of a species to its Mega Evolution table.
   static bool PatchMegaTable(SpeciesId species, MegaEvolutionData* table);
   static void Initialize();
-  /// Returns true when the species has an extra form.
   static bool HasForm(u16 species);
-  /// Returns the number of extra forms of the species.
   static u32 FormCount(u16 species);
-  /// Returns the form number of an extra form.
   static u32 GetForm(u16 species, u32 rank = 0);
-  /// Returns the form of the model of an extra form.
   static u32 GetModelForm(u16 species, u32 form);
-  /// Returns the extra form that the Pokémon can change into now, or 0. A
-  /// form has one condition: no condition, a held item, a known move or an
-  /// ability. `pokemon` is the data of the Pokémon.
   static u32 FindMegaForm(u16 species, void* pokemon);
-  /// Returns true when the Life Orb changes the species.
   static bool IsLifeOrbSpecies(u16 species);
 
 private:

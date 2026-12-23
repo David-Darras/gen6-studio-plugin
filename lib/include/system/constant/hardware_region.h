@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file hardware_region.h
- * @brief The values that the scripts use for the hardware region.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace system {
 
-/// The hardware region, as a script writes it.
 enum class HardwareRegion : u8 {
   kJapan = 0,
   kAmerica = 1,

@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file player_action.h
- * @brief The values that the scripts use for the player action.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace overworld {
 
-/// The player action, as a script writes it.
 enum class PlayerAction : u8 {
   kNone = 0,
   kSpinRight = 1,

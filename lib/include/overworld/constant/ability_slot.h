@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ability_slot.h
- * @brief The ability slots of the scripted encounters.
- */
-
 #pragma once
 
 #include <types.h>

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file world_overlay.cc
- * @brief Marks on the 3D world of the overworld.
- *
- * The declarations are in overworld/patch/map/world_overlay.h.
- */
-
 #include "overworld/patch/map/world_overlay.h"
 
 #include "core/hook.h"
@@ -188,7 +181,6 @@ bool WorldOverlay::TryUseCamera(void* camera) {
 }
 
 bool WorldOverlay::ProjectPoint(const Vec3& world, ScreenPoint& out) const {
-  // The point in the space of the camera, then in the space of the screen.
   f32 view[4];
   for (u32 i = 0; i < 3; i++) {
     view[i] = view_.m[i][0] * world.x + view_.m[i][1] * world.y +
@@ -371,7 +363,6 @@ void WorldOverlay::DrawEventLayer(s32 player_x, s32 player_z, f32 ground) {
   if (range > static_cast<s32>(kMaxRadius)) range = kMaxRadius;
   const f32 alpha = (opacity < 10 ? 10 : opacity > 100 ? 100 : opacity) / 100.0f;
 
-  // Adds the part of a zone that is near the player.
   auto add_zone = [&](s32 x, s32 z, s32 width, s32 depth, f32 height,
                       Color color) {
     if (Abs(height - ground) >= kHeightWindow) return;

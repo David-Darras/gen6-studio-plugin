@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file xy_background.cc
- * @brief Chooses the pieces of the background of a battle: pieces of ORAS or
- *        of Pokémon X and Y.
- *
- * The declarations are in battle/patch/trainer/xy_background.h.
- */
-
 #include "battle/patch/trainer/xy_background.h"
 #include "core/game.h"
 

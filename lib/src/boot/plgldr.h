@@ -62,13 +62,10 @@ enum class PluginEvent : s32 {
 /// Returns the header that the plugin loader wrote at the start of the plugin.
 const PluginHeader& GetPluginHeader();
 
-/// Connects to the plugin loader. Returns the result of the connection.
 Result ConnectToLoader();
 
-/// Closes the connection to the plugin loader.
 void DisconnectFromLoader();
 
-/// Shows an error message on the screen with the code `error`.
 Result ShowError(const c8* title, const c8* body, u32 error);
 
 /// Returns the event that the plugin loader waits for the plugin to handle.

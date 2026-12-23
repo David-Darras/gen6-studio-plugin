@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file menu_state.cc
- * @brief What the library knows of the menu (see menu_state.h).
- */
-
 #include "ui/menu_state.h"
 
 namespace ui {

@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file pre_evolution.h
- * @brief Gives the species that a species evolves from.
- */
-
 #pragma once
 
 #include "common.h"

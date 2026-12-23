@@ -39,7 +39,6 @@
 namespace overworld {
 struct WorldLayout;
 
-/// A map to join to another map.
 struct MapGraftRequest {
   MapId anchor = MapId::kNone;
   Facing side = Facing::kUp;
@@ -55,8 +54,6 @@ struct MapLinkRequest {
   u16 tile_x = 0;
   u16 tile_z = 0;
 };
-
-
 
 /// Joins maps together (8 at most) and adds warps (8 at most).
 class MapGraft {

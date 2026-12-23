@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file game_file.cc
- * @brief Reads the files of the archives of the game into the memory of the
- *        plugin.
- *
- * The declarations are in core/files/game_file.h.
- */
-
 #include "core/files/game_file.h"
 
 #include <3ds.h>
@@ -46,13 +38,11 @@ constexpr u32 kHeapGetAllocatableSize = 0x2C / 4;
 constexpr u32 kHeapReserve = 0x80000;
 // The memory that a block uses more than its size (a header, the alignment).
 constexpr u32 kHeapMargin = 0x100;
-// The heaps that LogHeaps() shows.
 constexpr s32 kLoggedHeaps = 24;
 // The memory that an archive keeps in a heap (its table of files), and the
 // memory that the plugin keeps free for the game in this heap.
 constexpr u32 kArchiveMemory = 0x8000;
 constexpr u32 kArchiveReserve = 0x8000;
-// The size of a page of memory of the system.
 constexpr u32 kPageSize = 0x1000;
 
 // An archive object of the game, and the number of archives that the
@@ -79,7 +69,6 @@ bool HasRoom(void* heap, u32 size, u32 reserve = kHeapReserve) {
          GetAllocatableSize(heap) >= size + kHeapMargin + reserve;
 }
 
-// Writes the free memory of the first heaps of the game in the log.
 void LogHeaps() {
   for (s32 id = 0; id < kLoggedHeaps; id++) {
     void* heap = GetHeap(id);

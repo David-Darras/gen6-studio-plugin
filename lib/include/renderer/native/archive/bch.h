@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file bch.h
- * @brief The BCH format: a compiled 3D model file.
- */
-
 #pragma once
 
 #include "common.h"
@@ -33,7 +28,6 @@ namespace renderer {
  * positions. (A GARC file uses named blocks instead.)
  */
 struct Bch {
-  /// A section of the file.
   enum SectionType : u32 {
     /// The models, materials, meshes, textures, skeletons and animations.
     kModelData = 0,
@@ -41,7 +35,6 @@ struct Bch {
     kNameTable = 1,
     /// The GPU command lists of the materials.
     kGpuCommandList = 2,
-    /// The vertex buffers and the index buffers of the meshes.
     kVertexIndexData = 3,
     /// More buffers, when kVertexIndexData is not sufficient.
     kExtraBufferData = 4,
@@ -55,7 +48,6 @@ struct Bch {
     kRuntimeVertexBuffer = 6,
     /// A section without data in the file. See kRuntimeVertexBuffer.
     kRuntimeCommandBuffer = 7,
-    /// The number of section sizes.
     kSectionSizeCount = 8,
   };
 
@@ -65,18 +57,15 @@ struct Bch {
   u16 revision;
   /// The offset of each section in bytes, from the start of this header.
   u32 section_offset[kSectionCount];
-  u32 section_size[kSectionSizeCount]; ///< The size of each section in bytes.
+  u32 section_size[kSectionSizeCount];
   u8 flags;
   u8 _0;
-  /// The number of entries in kPointerFixupTable.
   u16 pointer_fixup_count;
 
-  /// Returns the address of a section.
   INLINE uptr GetSection(SectionType type) const {
     return (uptr)this + section_offset[type];
   }
 
-  /// Returns the size of a section in bytes.
   INLINE u32 GetSectionSize(SectionType type) const {
     return section_size[type];
   }

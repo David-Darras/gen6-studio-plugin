@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file healer_follower.h
- * @brief A character that follows the player and heals the party.
- */
-
 #pragma once
 
 #include "common.h"

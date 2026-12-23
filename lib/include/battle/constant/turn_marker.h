@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file turn_marker.h
- * @brief The markers of a Pokémon that the engine clears at the end of each turn.
- */
-
 #pragma once
 #include <types.h>
 
@@ -41,7 +36,7 @@ enum class TurnMarker : u8 {
   /// The Pokémon must come back from the sky or from underground.
   kNeedsToExitHiddenState,
   kMovedOrSwitchedThisTurn,
-  kTurnCheckStatusPassed, ///< The end-of-turn status check is done.
+  kTurnCheckStatusPassed,
   /// The accuracy of the Pokémon is higher (like Micle Berry).
   kAccuracyBoostedByBerry,
   kUsingFling,

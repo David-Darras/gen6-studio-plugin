@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file h3d_resource.h
- * @brief A 3D resource of the game: the data of models and textures.
- */
-
 #pragma once
 
 #include "common.h"
@@ -28,7 +23,6 @@
 
 namespace renderer {
 
-/// A 3D resource: the loaded data of models and textures.
 struct H3dResource {
   static constexpr u32 kSize = 76;
   static constexpr u32 kIsSetup = 1 << 2;
@@ -42,7 +36,6 @@ struct H3dResource {
 
   INLINE bool IsSetup() const { return (GetFlags() & kIsSetup) != 0; }
 
-  /// Returns true when the resource has data and is set up.
   INLINE bool IsValid() const {
     if (((uptr)this & 3) != 0) return false;
     return GetBuffer() != nullptr && GetResource() != nullptr && IsSetup();
@@ -66,7 +59,6 @@ struct H3dResource {
         address::kH3dResourceRemoveData, this, uninitialize);
   }
 
-  /// Makes an empty resource in a heap.
   STATIC_INLINE H3dResource* Create(void* heap) {
     auto* resource = (H3dResource*)core::GameFunction<void*(void*, u32,
                                                             u32)>::Call(

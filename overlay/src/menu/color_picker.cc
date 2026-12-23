@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file color_picker.cc
- * @brief A color picker for the bottom screen.
- *
- * The declarations are in ui/widget/color_picker.h.
- */
-
 #include "ui/widget/color_picker.h"
 
 #include "core/utils.h"
@@ -50,7 +43,6 @@ constexpr s32 kPaletteCellWidth = 19;
 constexpr s32 kPaletteCellHeight = 16;
 constexpr s32 kPaletteGap = 2;
 
-// The colors of the palette: red, green, blue.
 const u8 kPalette[12][3] = {
     {255, 255, 255}, {192, 192, 192}, {128, 128, 128}, {0, 0, 0},
     {255, 0, 0},     {255, 128, 0},   {255, 255, 0},   {0, 255, 0},
@@ -81,12 +73,10 @@ void HsvToRgb(f32 hue, f32 saturation, f32 value, f32& r, f32& g, f32& b) {
 
 u8 ToByte(f32 value) { return (u8)(Clamp(value) * 255.0f + 0.5f); }
 
-// Returns true when a point is inside a rectangle.
 bool IsInside(s32 x, s32 y, s32 left, s32 top, s32 width, s32 height) {
   return x >= left && x < left + width && y >= top && y < top + height;
 }
 
-// Writes the character of a digit of a hexadecimal number.
 c16 GetHexDigit(u32 value) {
   return value < 10 ? (c16)(u'0' + value) : (c16)(u'A' + value - 10);
 }
@@ -267,7 +257,6 @@ void ColorPicker::UpdateTextures() {
     square_ = Texture::Create(kSquareTexture, kSquareTexture);
     hue_bar_ = Texture::Create(kBarTextureWidth, kBarTextureHeight);
     alpha_bar_ = Texture::Create(kBarTextureWidth, kBarTextureHeight);
-    // The hue bar does not change.
     if (hue_bar_ != nullptr) {
       for (u32 y = 0; y < kBarTextureHeight; y++) {
         f32 r;
@@ -390,7 +379,6 @@ void ColorPicker::Draw() {
   sys::Graphics::SetTextScale(0.42f, 0.42f);
   DrawMenuText(kPanelX, kRgbLineY, values, theme.unselected_text_color);
 
-  // The palette.
   for (u32 i = 0; i < kPaletteCount; i++) {
     s32 cell_x;
     s32 cell_y;

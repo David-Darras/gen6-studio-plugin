@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_extension.h
- * @brief Adds new items to the game: a name, a description, an icon and the
- *        reactions of a held item in battle.
- *
- * @see docs/tutorials/08-add-an-item.md
- */
-
 #pragma once
 
 #include "core/game.h"
@@ -53,7 +45,6 @@ struct Pokemon;
  * the game.
  */
 struct ItemSpec {
-  /// The id of the new item.
   ItemId id;
   /// The name that the game shows. Use u"..." text. Null keeps the name of
   /// an item of the game.
@@ -76,7 +67,6 @@ struct ItemSpec {
   /// does, and when. Can be null. For an item of the game, null keeps the
   /// reactions of the game, and a table replaces all of them.
   const ReactionTable* reactions;
-  /// The number of entries in @ref reactions.
   u32 reaction_count;
   /// Makes the item usable in the Bag on a Pokémon. The player chooses "Use"
   /// and a Pokémon, and the plugin calls this function to know if the item can
@@ -132,9 +122,7 @@ public:
   /// The number of items of the game: the ids 1 to 775 are items of the game
   /// (1 to 717 in X and Y).
   static constexpr u32 kGameItemCount = GAME_CONSTANT(718, 776);
-  /// The first id for a new item.
   static constexpr u32 kFirstId = 800;
-  /// The last id for a new item.
   static constexpr u32 kLastId = 1023;
   /// The file of the item data that the game reads for a new item: the data
   /// of the template item (a Heart Scale).
@@ -146,7 +134,6 @@ public:
   /// The maximum number of new items.
   static constexpr u32 kMaxItems = 128;
 
-  /// Installs the hooks. The library calls this function at start-up.
   static void Initialize();
 
   /**
@@ -158,7 +145,6 @@ public:
    */
   static bool AddItem(const ItemSpec& spec);
 
-  /// Returns the new item with this id, or null.
   static const ItemSpec* FindItem(ItemId id);
 
   /// Replaces the description of an item that was added (the same id). Returns
@@ -183,9 +169,7 @@ public:
   static bool ReplaceGameItem(ItemId item, const ReactionTable* reactions,
                               u32 count);
 
-  /// Returns the number of added items.
   static u32 GetCount() { return GetInstance().items_.Count(); }
-  /// Returns an added item (index from 0 to GetCount() - 1).
   static const ItemSpec& GetItem(u32 index) {
     return GetInstance().items_[index < kMaxItems ? index : 0];
   }
@@ -230,7 +214,6 @@ private:
 
   static void MakeIconTable();
   struct GameItemReactions;
-  /// The reactions that replace the code of an item of the game, or null.
   static const GameItemReactions* FindGameItem(ItemId item);
   static bool RecoverCheckHook(void* pokemon, u16 item, u16 move, void* heap);
   static bool RecoverHook(void* pokemon, u16 item, u16 move, u16 place,

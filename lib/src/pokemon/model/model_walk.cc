@@ -15,18 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_walk.cc
- * @brief Moves the legs and the body of a Pokémon model while it walks.
- *
- * The Pokémon of the game have no walk animation. The code reads the names of
- * the bones and their places, and it finds the kind of walk (two legs, four
- * legs, many legs, no leg). Each frame, it finds the line from one side of the
- * body to the other (it is at a right angle to the face), then it turns the top
- * of each leg around this line with a wave. The body leans and rolls a little
- * around the feet. The declarations are in pokemon/patch/model/model_walk.h.
- */
-
 #include "pokemon/patch/model/model_walk.h"
 
 #include <cmath>
@@ -112,7 +100,6 @@ bool IsBody(const c8* name) {
          Contains(name, "head");
 }
 
-// Marks a bone and the bones under it.
 void MarkTree(const u16* parents, u32 count, u32 bone, bool* is_in_tree) {
   for (u32 i = 0; i < count; i++) is_in_tree[i] = false;
   is_in_tree[bone] = true;
@@ -159,7 +146,6 @@ void Rotate(f32* worlds, u32 count, const bool* is_marked, const f32 pivot[3],
   }
 }
 
-// Moves the marked bones.
 void Translate(f32* worlds, u32 count, const bool* is_marked, f32 dx, f32 dy,
                f32 dz) {
   for (u32 i = 0; i < count; i++) {
@@ -335,7 +321,6 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
     return;
   }
 
-  // The feet and the hands of the skeleton.
   Candidate feet[kMaxLegs];
   Candidate hands[kMaxLegs];
   u32 foot_count = 0;
@@ -396,7 +381,6 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
                    advance > kQuadrupedMinHandAdvance;
   }
 
-  // The legs of this skeleton.
   Candidate legs[kMaxLegs];
   u32 leg_total = 0;
   if (foot_count >= 2) {

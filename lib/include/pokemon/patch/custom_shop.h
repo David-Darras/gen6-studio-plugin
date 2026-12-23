@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file custom_shop.h
- * @brief Changes the items of the shops, and sells Pokémon in the shops.
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -84,7 +78,6 @@ public:
    */
   static bool SetItems(const ShopItem* items, u32 count,
                        u32 shop_id = kAnyShop);
-  /// Removes the item lists for which `is_removed(items)` is true.
   static void RemoveItems(bool (*is_removed)(const ShopItem* items));
   /// Returns the Pokémon of the Pokémon shop (see SetPokemons()).
   static const ShopPokemon* GetPokemons() { return GetInstance().pokemons; }
@@ -102,7 +95,6 @@ public:
   static bool GiveMega(SpeciesId species, ItemId item = ItemId::kLifeOrb);
   /// Gives a Pokémon of the list.
   static bool GivePokemon(const ShopPokemon& entry);
-  /// Writes the name of a species.
   static void GetSpeciesName(SpeciesId species, String* output);
 
 private:
@@ -135,7 +127,6 @@ private:
   /// page of the studio). Returns true when the shop sells Pokémon.
   static bool LoadShopFile(ShopData* data, ShopType type, u32 id);
 
-  // The item lists of SetItems().
   struct ItemList {
     const ShopItem* items;
     u32 count;

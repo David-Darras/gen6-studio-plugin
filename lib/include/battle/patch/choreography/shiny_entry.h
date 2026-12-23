@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shiny_entry.h
- * @brief A bigger star effect when a shiny Pokémon comes out of its Poke Ball.
- */
-
 #pragma once
 
 #include "common.h"

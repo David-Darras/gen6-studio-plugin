@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_model_viewer.cc
- * @brief The menu pages of the 3D models of the screen: the list of the
- *        models, the parts and the materials of one model.
- */
-
 #include <cstdio>
 
 #include "renderer/patch/model_viewer.h"
@@ -56,7 +50,6 @@ bool part_visible[kMaxParts];
 c8 part_labels[kMaxParts][kLabelLength];
 c8 material_labels[kMaxMaterials][kLabelLength];
 
-// The material of the page of a material.
 const void* opened_material = nullptr;
 u32 selected_material = 0;
 MaterialState material;
@@ -93,7 +86,6 @@ void HideAllParts(void*) {
   MainApplication::GetInstance().Refresh();
 }
 
-// A change on the page of a material.
 void ApplyMaterial(void*) {
   if (!IsSelectedAlive()) return;
   ModelViewer::WriteMaterial(selected_model, selected_material, material);

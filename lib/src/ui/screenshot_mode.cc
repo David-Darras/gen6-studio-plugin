@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file screenshot_mode.cc
- * @brief Hides the menu, the overlays and the 2D menus of the game.
- *
- * The declarations are in ui/screenshot_mode.h.
- */
-
 #include "ui/screenshot_mode.h"
 
 #include "renderer/patch/layout_editor.h"

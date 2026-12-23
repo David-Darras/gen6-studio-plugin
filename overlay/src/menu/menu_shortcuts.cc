@@ -44,7 +44,6 @@ namespace {
 const c8* const kSeparator = " > ";
 constexpr u32 kSeparatorLength = 3;
 
-// Adds `text` at the end of `out`. Returns false when there is no space.
 bool Append(c8* out, u32 size, const c8* text) {
   const u32 length = strlen(out);
   const u32 add = strlen(text);
@@ -87,7 +86,6 @@ void ToQuery(const c16* text, c8* out, u32 size) {
   out[length] = '\0';
 }
 
-// Copies a text, and cuts it when it is too long.
 void Copy(c8* out, u32 size, const c8* text) {
   strncpy(out, text != nullptr ? text : "", size - 1);
   out[size - 1] = '\0';
@@ -100,8 +98,6 @@ struct Child {
   const c8* name;
 };
 } // namespace
-
-// The quick access.
 
 MainApplication& MainApplication::AddQuickAccess() {
   // The search and the shortcuts do not read the quick access.
@@ -496,8 +492,6 @@ void MainApplication::OpenShortcut(const Shortcut& shortcut) {
   NavigateTo(frames, depth, section, name);
 }
 
-// The search.
-
 void MainApplication::LoadSearchPage(MainApplication& app, void* args) {
   app.is_search_page_ = 1;
   app.Add("Search", app.search_query_, kQueryLength);
@@ -616,8 +610,6 @@ void MainApplication::OpenSearchResult(u32 index) {
   const SearchResult result = results_[index];
   NavigateTo(result.frames, result.depth, result.section, result.name);
 }
-
-// The radial menu of the pins.
 
 void MainApplication::UpdateRadial(sys::Controller& controller) {
   LayoutPie(8);

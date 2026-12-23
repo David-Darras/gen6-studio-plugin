@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file graphics.h
- * @brief The 3D models of a battle.
- */
-
 #pragma once
 
 #include "common.h"
@@ -33,7 +28,6 @@ struct StereoCamera;
 
 namespace battle {
 
-/// The 3D models of a battle: Pokémon, trainers, platforms.
 class Graphics {
   SINGLETON(Graphics)
 public:
@@ -51,7 +45,6 @@ public:
     return *pokemon_model[index];
   }
 
-  /// Returns the model of a trainer (0 to 3).
   BaseModel& GetTrainerModel(u32 index) const {
     if (index >= 4) index = 3;
     return *trainer_model[index];

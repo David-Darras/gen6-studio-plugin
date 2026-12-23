@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file ini.cc
- * @brief A small INI file on the SD card.
- *
- * The declarations are in core/text/ini.h.
- */
-
 #include "core/text/ini.h"
 
 #include <cstdio>
@@ -34,7 +27,6 @@ namespace core {
 namespace {
 bool IsSpace(c8 c) { return c == ' ' || c == '\t' || c == '\r'; }
 
-// Removes the spaces at the start and at the end of a text.
 c8* Trim(c8* text) {
   while (IsSpace(*text)) text++;
   c8* end = text + strlen(text);
@@ -45,7 +37,6 @@ c8* Trim(c8* text) {
 
 c8 ToLower(c8 c) { return (c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c; }
 
-// Compares two texts without the case of the letters.
 bool IsSame(const c8* a, const c8* b) {
   if (a == nullptr || b == nullptr) return a == b;
   while (*a != '\0' && ToLower(*a) == ToLower(*b)) {

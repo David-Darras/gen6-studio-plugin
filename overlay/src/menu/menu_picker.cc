@@ -161,7 +161,6 @@ void MainApplication::PreparePicker(const PageItem& entry, u32 index) {
     picker_page_ = 0;
   }
   if (!IsPickerViewAvailable(entry, picker_view_)) picker_view_ = kViewAll;
-  // The view of all the values shows the page of the value.
   if (picker_view_ == kViewAll) {
     picker_page_ = ((u32)entry.GetIndex() % count) / kPickerCells;
   }

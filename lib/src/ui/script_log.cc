@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file script_log.cc
- * @brief Shows the overworld scripts that start, on the top screen.
- *
- * The declarations are in ui/script_log.h.
- */
-
 #include "ui/script_log.h"
 
 #include "core/utils.h"

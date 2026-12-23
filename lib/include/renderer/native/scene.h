@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file scene.h
- * @brief The 3D scene of the game.
- */
-
 #pragma once
 
 #include "common.h"
@@ -27,7 +22,6 @@
 #include "renderer/address.h"
 
 namespace renderer {
-/// Adds models to the 3D scene and removes them.
 struct Scene {
   /// Adds a model to the scene, without the changes of
   /// renderer::ModelFilter.

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file game_event.h
- * @brief A game event.
- */
-
 #pragma once
 
 #include "core/constant/event_state.h"

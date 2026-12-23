@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_model_table.h
- * @brief The table of the files of the Pokémon models.
- */
-
 #pragma once
 
 #include "core/game.h"

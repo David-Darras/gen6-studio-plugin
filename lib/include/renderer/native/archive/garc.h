@@ -45,7 +45,6 @@ struct Fato {
     return (const u32*)((uptr)this + sizeof(Fato));
   }
 
-  /// Returns the offset of a file id into the data of Fatb.
   INLINE u32 GetOffset(u32 file_id) const {
     return GetOffsets()[file_id];
   }
@@ -57,7 +56,6 @@ struct FatbFileRange {
   u32 start_offset; ///< The offset of the first byte of the file.
   u32 end_offset; ///< The offset after the last byte of the file.
 
-  /// Returns the size of the file in bytes.
   INLINE u32 Size() const { return end_offset - start_offset; }
 };
 
@@ -67,7 +65,6 @@ struct FatbEntry {
   /// id. One FatbFileRange follows for each bit that is set.
   u32 language_bitmask;
 
-  /// Returns the ranges after this header.
   INLINE const FatbFileRange* GetRanges() const {
     return (const FatbFileRange*)((uptr)this + sizeof(u32));
   }
@@ -94,7 +91,6 @@ struct Fatb {
   /// The number of files. Each language of a file counts as one file.
   u32 file_count;
 
-  /// Returns the entry at a Fato offset.
   INLINE const FatbEntry* GetEntry(u32 fato_offset) const {
     return (const FatbEntry*)((uptr)this + sizeof(Fatb) + fato_offset);
   }
@@ -107,7 +103,6 @@ struct Fimb {
   u32 block_size; ///< The size of this block, not of the full archive.
   u32 data_size; ///< The size of the file data after this header.
 
-  /// Returns the address of the file data.
   INLINE uptr GetData() const {
     return (uptr)this + sizeof(Fimb);
   }
@@ -124,43 +119,36 @@ struct Garc {
   /// The size of the header, Fato and Fatb: the offset of the data of Fimb.
   u32 blocks_before_fimb_size;
   u32 archive_size; ///< The size of the full .garc file.
-  u32 largest_file_size; ///< The size of the biggest file of the archive.
+  u32 largest_file_size;
 
-  /// Returns the Fato block.
   INLINE const Fato* GetFato() const {
     return (const Fato*)((uptr)this + sizeof(Garc));
   }
 
-  /// Returns the Fatb block.
   INLINE const Fatb* GetFatb() const {
     const Fato* fato = GetFato();
     return (const Fatb*)((uptr)fato + sizeof(Fato) +
                          fato->file_id_count * sizeof(u32));
   }
 
-  /// Returns the Fimb block.
   INLINE const Fimb* GetFimb() const {
     return (const Fimb*)((uptr)this + blocks_before_fimb_size);
   }
 
-  /// Returns the number of file ids.
   INLINE u32 GetFileCount() const {
     return GetFato()->file_id_count;
   }
 
-  /// Returns the byte range of a file for a language.
   INLINE const FatbFileRange* GetFileRange(u32 file_id,
                                            u32 lang_index = 0) const {
     u32 fato_offset = GetFato()->GetOffset(file_id);
     return GetFatb()->GetEntry(fato_offset)->GetRange(lang_index);
   }
 
-  /// Returns the size of a file in bytes.
   INLINE u32 GetFileSize(u32 file_id, u32 lang_index = 0) const {
     return GetFileRange(file_id, lang_index)->Size();
   }
 
-  /// Returns the address of the data of a file.
   INLINE uptr GetFileAddress(u32 file_id, u32 lang_index = 0) const {
     return GetFimb()->GetData() + GetFileRange(file_id, lang_index)->
            start_offset;

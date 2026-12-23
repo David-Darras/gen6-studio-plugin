@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file save.cc
- * @brief Takes the changes of the save that Gen6 Studio makes while the
- * game runs.
- *
- * The declarations are in studio/save.h.
- */
-
 #include "studio/save.h"
 #include "core/game.h"
 
@@ -82,7 +74,6 @@ bool OpenFile(sys::File* file, const c16* path) {
   return file->IsOpen();
 }
 
-/// Opens the file of the changes.
 bool OpenChanges(sys::File* file) { return OpenFile(file, kPath); }
 
 /// Writes the Pokémon of the block of the party in the party of the player.

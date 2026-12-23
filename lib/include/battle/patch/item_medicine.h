@@ -15,27 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_medicine.h
- * @brief The effects that the game gives to the items of the Bag (medicines,
- *        vitamins, candies...), with names.
- *
- * The Bag applies a medicine to a Pokémon with one function of the game, and the
- * data of the item tells what it does. These functions change the data of an
- * item (`patch_data` of battle::ItemSpec). The game then shows its own messages
- * and the screen of the Pokémon, and removes the item.
- *
- * @code
- * void PatchTonic(pokemon::ItemData& item) {
- *   battle::ItemMedicine::MakeUsable(item);
- *   battle::ItemMedicine::CureAllStatus(item);
- *   battle::ItemMedicine::RestoreHp(item, battle::ItemMedicine::kHalf);
- * }
- * @endcode
- *
- * @see docs/tutorials/08-add-an-item.md
- */
-
 #pragma once
 
 #include "common.h"

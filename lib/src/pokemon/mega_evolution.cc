@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file mega_evolution.cc
- * @brief Adds Mega Evolutions to species.
- *
- * The declarations are in pokemon/patch/mega_evolution.h.
- */
-
 #include "pokemon/patch/mega_evolution.h"
 #include "pokemon/patch/pack_forms.h"
 #include "pokemon/patch/species_table.h"
@@ -41,7 +34,6 @@ core::Hook<void(SpeciesId)> load_mega_evolution_table_hook;
 void MegaEvolution::Initialize() {
   load_mega_evolution_table_hook.Install(address::kLoadMegaEvolutionTable,
                                          LoadMegaEvolutionTableHook);
-  // Disable the cache.
   ARM_RET(address::kLoadMegaEvolutionTable + 0x3C);
   ARM_RET(address::kResetMegaEvolution);
 }

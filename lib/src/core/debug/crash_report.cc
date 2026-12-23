@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file crash_report.cc
- * @brief The crash report. See core/debug/crash_report.h.
- */
-
 #include "core/data_folder.h"
 #include "core/debug/crash_report.h"
 

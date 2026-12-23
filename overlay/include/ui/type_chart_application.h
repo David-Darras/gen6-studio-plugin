@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_chart_application.h
- * @brief The table of the type chart.
- */
-
 #pragma once
 
 #include "common.h"
@@ -46,7 +41,6 @@ class TypeChartApplication : public Application {
   MAKE_SINGLETON(TypeChartApplication)
 
 public:
-  /// Opens the table.
   static void Open();
 
   void Update(sys::Controller& controller) override;

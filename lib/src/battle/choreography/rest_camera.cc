@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file rest_camera.cc
- * @brief Changes the camera of a battle at rest.
- *
- * The declarations are in battle/patch/choreography/rest_camera.h.
- */
-
 #include "battle/patch/choreography/rest_camera.h"
 #include "core/game.h"
 
@@ -102,7 +95,6 @@ void RestCamera::OnBattleStart() {
 void RestCamera::Update() {
   if (!is_read) Read();
   if (!has_any) return;
-  // The tables are variables of the battle module.
   const core::Module& module = core::Module::Battle();
   const uptr place_table = READ32(module.Real(address::kRestCameraPlaceLiteral));
   const uptr target_table = READ32(module.Real(address::kRestCameraTargetLiteral));

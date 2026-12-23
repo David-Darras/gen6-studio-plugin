@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file day_care.h
- * @brief Faster Eggs at the Day Care.
- */
-
 #pragma once
 
 #include "common.h"

@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file main_application.cc
- * @brief The menu of the plugin. See ui/main_application.h.
- *
- * The quick access, the search and the radial menu are in
- * menu_shortcuts.cc. The settings file is in menu_settings.cc.
- */
-
 #include "ui/main_application.h"
 #include "core/module.h"
 #include "ui/rom_info.h"
@@ -155,7 +147,6 @@ const c8* GetHint(u8 type, bool has_texts) {
   }
 }
 
-// Returns the number of characters of a UTF-16 text.
 u32 GetLength(const c16* text) {
   u32 length = 0;
   while (text[length] != 0) length++;
@@ -394,7 +385,6 @@ void MainApplication::DrawTouch(TouchId id, const c16* label, bool is_active,
   fill.a = (is_down ? 0.8f : (is_active ? 1.0f : 0.12f)) * fade_;
   const s32 inset = is_down ? 1 : 0;
   DrawPill(x + inset, y + inset, width - 2 * inset, height - 2 * inset, fill);
-  // The label is in the center of the button.
   c16 expanded[96];
   label = ExpandButtons(label, expanded, SIZE(expanded));
   sys::Graphics::SetTextScale(0.5f, 0.5f);
@@ -428,7 +418,6 @@ void MainApplication::DrawToast() const {
   const f32 fade = toast_frames_ < 30 ? toast_frames_ / 30.0f : 1.0f;
   Color box = theme_.selected_text_color;
   box.a = 0.92f * fade;
-  // At the very bottom of the screen.
   sys::Graphics::DrawRect(8, 196, 304, 40, box);
   Color text = Color(1, 1, 1, fade);
   sys::Graphics::SetTextScale(0.55f, 0.55f);
@@ -1169,7 +1158,6 @@ bool MainApplication::UpdateBottomEditor(PageItem& entry, Editor editor,
 bool MainApplication::ReadInput(sys::Controller& controller,
                                 const PageItem& entry, Editor editor,
                                 Input& input) {
-  // Read the buttons and the touch screen.
   if (controller.IsKeyDown(Key::kUp) || controller.IsKeyDown(Key::kDown)) {
     hold_frames_++;
   } else {
@@ -1305,7 +1293,6 @@ void MainApplication::ApplyConfirm(sys::Controller& controller,
 bool MainApplication::RunAction(Input& input, PageItem& entry,
                                 const PageItem& selected, Editor editor,
                                 u8 index) {
-  // Do the actions.
   if (input.help) {
     theme_.Play(theme_.next_sound);
     is_help_open_ = true;
@@ -1454,7 +1441,6 @@ bool MainApplication::ChangeEntry(const Input& input, PageItem& entry,
 
   if (is_changed && (input.apply ||
                      (editor == Editor::kChoices && input.choice >= 0))) {
-    // The value is set: the player is back in the list.
     is_list_view_ = true;
     list_seen_ = 0xFFFF;
   }

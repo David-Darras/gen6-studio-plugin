@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file fade_out_style.h
- * @brief The values that the scripts use for the fade-out.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The fade-out, as a script writes it.
 enum class FadeOutStyle : u8 {
   kBlack = 0,
   kWhite = 1,

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file process_manager.h
- * @brief The object of the game that runs the processes.
- */
-
 #pragma once
 
 #include <cstring>
@@ -70,20 +65,17 @@ public:
     return Utils::GetClassNameFromVTable(process->vtable);
   }
 
-  /// Returns the vtable of the current process, or 0.
   uptr GetCurrentVTable() const {
     BaseProcess* process = GetCurrentProcess();
     if (process == nullptr) return 0;
     return (uptr)process->vtable;
   }
 
-  /// Returns true when the current process has this class name.
   INLINE bool IsCurrentProcess(const char* name) const {
     uptr vtable = 0;
     return std::strcmp(GetCurrentProcessName(vtable), name) == 0;
   }
 
-  /// Returns true when the current process has this vtable.
   INLINE bool IsCurrentProcess(u32 vtable) const {
     return vtable == GetCurrentVTable();
   }
@@ -101,12 +93,10 @@ public:
     }
   }
 
-  /// Returns true when the player is in the overworld.
   STATIC_INLINE bool IsOverworldActive() {
     return GetInstance().IsCurrentProcess(core::Module::Field().process_vtable());
   }
 
-  /// Returns true during a battle.
   STATIC_INLINE bool IsBattleActive() {
     return GetInstance().IsCurrentProcess(core::Module::Battle().process_vtable());
   }

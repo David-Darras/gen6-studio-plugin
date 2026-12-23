@@ -43,7 +43,7 @@ pokemon::LoadedModel g_overworld_model;
 pokemon::LoadedModel g_pokemon_model;
 
 namespace {
-bool g_wants_follower = false; // The player asked for the Pokémon that follows.
+bool g_wants_follower = false;
 u32 g_frame = 0;
 u32 g_lead_key = 0; // The Pokémon of the model that is loaded.
 u32 g_ready_frame = 0; // The Pokémon appears after this frame.
@@ -72,7 +72,6 @@ void FollowingModel::ApplyScale(const pokemon::LoadedModel& loaded, f32 scale) {
   loaded.model->SetScale(scale, scale, scale);
 }
 
-// Makes the model of the first Pokémon of the team. Returns true on success.
 bool FollowingModel::Spawn() {
   auto& team = savedata::PokemonTeam::GetInstance();
   if (team.count == 0) return false;

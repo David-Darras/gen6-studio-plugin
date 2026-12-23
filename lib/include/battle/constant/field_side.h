@@ -15,16 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file field_side.h
- * @brief The two sides of the battlefield.
- */
-
 #pragma once
 #include <types.h>
 
 namespace battle {
-/// A side of the battlefield.
 enum class FieldSide : u8 {
   /// The side of the player in a local battle, the side of the host online.
   kFirst,

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file encounter_state.h
- * @brief The state of the wild encounters.
- */
-
 #pragma once
 
 #include "common.h"

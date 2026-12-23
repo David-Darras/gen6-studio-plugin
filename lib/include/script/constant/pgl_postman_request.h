@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file pgl_postman_request.h
- * @brief The values that the scripts use for the PGL postman request.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The PGL postman request, as a script writes it.
 enum class PglPostmanRequest : u8 {
   kReadItem = 0,
   kReadNumberItems = 1,

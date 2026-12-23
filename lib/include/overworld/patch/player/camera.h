@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file camera.h
- * @brief The camera modes of the plugin: free camera, first-person view...
- */
-
 #pragma once
 
 #include <type_traits>
@@ -32,11 +27,10 @@
 namespace overworld {
 struct StereoCamera;
 
-/// The settings of overworld::Camera.
 struct CameraSettings {
-  CameraState overworld_state = CameraState::kIdle; ///< The mode in the overworld.
+  CameraState overworld_state = CameraState::kIdle;
   CameraState overworld_old_state = CameraState::kIdle;
-  CameraState battle_state = CameraState::kIdle; ///< The mode in battle.
+  CameraState battle_state = CameraState::kIdle;
   CameraState battle_old_state = CameraState::kIdle;
 
   u8 battle_target_pokemon_slot = 0;
@@ -60,7 +54,6 @@ struct CameraSettings {
 static_assert(std::is_standard_layout<CameraSettings>::value,
               "CameraSettings must have standard layout");
 
-/// Controls the camera of the overworld and of the battles.
 struct Camera : public CameraSettings {
   MAKE_SINGLETON(Camera)
 
@@ -83,7 +76,6 @@ private:
   /// its camera which characters it draws, so they must follow the view.
   static void SetPositionHook(StereoCamera* camera, const Vec3* position);
   static void SetTargetHook(StereoCamera* camera, const Vec3* target);
-  /// True for the camera that draws the overworld.
   static bool IsOverworldCamera(StereoCamera* camera);
   /// The target of the free camera: its position, then the direction that it looks at.
   Vec3 GetFreeTarget() const;

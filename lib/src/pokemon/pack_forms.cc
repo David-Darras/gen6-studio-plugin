@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pack_forms.cc
- * @brief Gives the forms that the packs add to a species: their numbers, models and Mega Evolution conditions.
- *
- * The declarations are in pokemon/patch/pack_forms.h.
- */
-
 #include "pokemon/patch/pack_forms.h"
 #include "pokemon/constant/item.h"
 #include "pokemon/constant/mega_evolution_method.h"
@@ -93,7 +86,6 @@ constexpr u16 kKnownMove = 3;
 constexpr u16 kAbility = 4;
 constexpr u16 kNumberMask = 0x1FFF;
 
-/// Returns true when the Pokémon meets the condition of a form.
 bool MeetsCondition(u16 condition, void* pokemon) {
   const u16 kind = condition >> 13;
   const u16 number = condition & kNumberMask;

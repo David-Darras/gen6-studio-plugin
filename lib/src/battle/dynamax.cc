@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file dynamax.cc
- * @brief Dynamax: a big Pokémon with more HP for three turns.
- *
- * The declarations are in battle/patch/dynamax.h.
- */
-
 #include "battle/patch/dynamax.h"
 #include "core/module.h"
 
@@ -65,7 +58,6 @@ constexpr s32 kAreaTop = 172;
 /// The size of the Pokémon and the HP that Dynamax gives, in 1/1000.
 constexpr u32 kGrowth = 10000;
 constexpr u32 kHpBoost = 1500;
-/// The turns of Dynamax, and the frames that the growth takes.
 constexpr s32 kTurns = 3;
 constexpr u32 kGrowFrames = 30;
 /// The distance of the camera to the middle of the two Pokémon, as a part of the distance between them (in 1/1000), and 60 more.
@@ -93,7 +85,7 @@ constexpr u8 kTint[3] = {255, 95, 95};
 core::Hook<void(uptr)> select_update_hook;
 
 bool is_requested = false; ///< The player touched the button: the next turn starts Dynamax.
-bool is_used = false;      ///< The player used Dynamax in this battle.
+bool is_used = false;
 bool is_active = false;    ///< The Pokémon is big now.
 bool is_ending = false;    ///< The Pokémon shrinks: Dynamax is over, the animation runs back.
 u32 ending_frames = 0;
@@ -105,10 +97,10 @@ u16 normal_max_hp = 0;
 u32 frames = 0;            ///< The frames since the start.
 f32 normal_scale[3] = {1.0f, 1.0f, 1.0f};
 uptr scaled_model = 0;
-u32 button_frames = 0; ///< The frames that the button has been shown.
+u32 button_frames = 0;
 f32 normal_offset[3] = {0.0f, 0.0f, 0.0f};
 f32 push_dir[3] = {0.0f, 0.0f, 0.0f}; ///< The way back of the Pokémon (flat).
-f32 push_length = 0.0f;               ///< The length of the push at the end.
+f32 push_length = 0.0f;
 renderer::H3dModel* tinted_foe = nullptr; ///< The model of the opponent, with the same color.
 renderer::H3dModel* tinted_model = nullptr; ///< The model with the dark red color.
 bool has_light = false; ///< Dynamax changed the lights and has not given them back.
@@ -153,7 +145,6 @@ Pokemon* FindPokemon(bool is_server, u8 uid) {
   return nullptr;
 }
 
-/// True when the Pokémon is in the team of the player (the server copy).
 bool IsPlayerPokemon(const Pokemon* pokemon) {
   // The game can give the copy of the server or the copy of the client: both
   // are in the team of the player, and a number is the same in both.
@@ -184,7 +175,6 @@ void ScaleHp(Pokemon& pokemon, u32 numerator, u32 denominator) {
   pokemon.max_hp = static_cast<u16>((pokemon.max_hp * numerator + denominator - 1) / denominator);
 }
 
-/// Gives the light and the camera back. The HP are not touched.
 void RestoreView() {
   has_camera = false;
   has_light = false;
@@ -253,7 +243,6 @@ void TintModel(renderer::H3dModel* model, SavedModel* saved, u8 r, u8 g, u8 b) {
                         renderer::CONSTANT, renderer::COLOR, renderer::SCALE_1);
 }
 
-/// Gives the model the numbers that it had before the tint.
 void UntintModel(renderer::H3dModel* model, SavedModel* saved) {
   if (model != nullptr && saved->count != 0) {
     const uptr base = reinterpret_cast<uptr>(model);
@@ -381,7 +370,6 @@ void StartReaction(Listener*, Controller* controller, UID owner, s32*) {
   Start(owner);
 }
 
-/// The reaction at the end of a turn: counts the turns.
 void TurnEndReaction(Listener*, Controller*, UID owner, s32*) {
   if (!is_active || is_ending || owner.value != active_uid) return;
   // The game calls this moment more than once in a turn: one turn counts once.

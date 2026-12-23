@@ -59,7 +59,6 @@ public:
   /// True while the effects of the start of the battle wait for the first
   /// Pokémon that enters, and the listener was not made yet.
   static bool WantsStartListener();
-  /// Tells that the listener of the start was made.
   static void StartListenerMade();
 };
 

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_team.cc
- * @brief New teams for the trainers.
- *
- * The declarations are in battle/patch/trainer/trainer_team.h.
- */
-
 #include "battle/patch/trainer/trainer_team.h"
 #include "battle/native/config.h"
 #include "core/debug/problems.h"

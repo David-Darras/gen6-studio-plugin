@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file map_character.cc
- * @brief Adds characters with C++ scripts to the maps.
- *
- * The declarations are in overworld/patch/map/map_character.h.
- */
-
 #include "overworld/patch/map/map_character.h"
 #include "core/module.h"
 #include "core/hook.h"

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file application.h
- * @brief The base class of the applications of the plugin.
- */
-
 #pragma once
 
 #include "common.h"
@@ -37,9 +32,7 @@ public:
   virtual ~Application() = default;
   /// Reads the buttons. Called one time for each frame.
   virtual void Update(sys::Controller& controller) = 0;
-  /// Draws on the top screen.
   virtual void DrawTop(sys::Graphics& graphics) = 0;
-  /// Draws on the bottom screen.
   virtual void DrawBottom(sys::Graphics& graphics) = 0;
 
   INLINE void SetParent(Application* parent) {

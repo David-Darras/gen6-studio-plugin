@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file world_overlay.h
- * @brief Marks on the 3D world of the overworld: the tiles around the
- *        player, the zones of the events, the characters and the hidden items.
- */
-
 #pragma once
 
 #include "common.h"
@@ -77,7 +71,6 @@ public:
   bool hide_warps = false;
   bool hide_hidden_items = false;
 
-  // The characters.
   bool hide_characters = false;
   bool hide_trainer_sight = false;
   bool show_script_numbers = true; ///< Writes the script of the zones.

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file archive.cc
- * @brief Lets a product change the files that the game reads from its archives.
- *
- * The declarations are in core/patch/files/archive.h.
- */
-
 #include "core/patch/files/archive.h"
 #include "core/game.h"
 #include <cstdlib>
@@ -333,7 +326,6 @@ static const c16 kStudioPokedexPath[] =
 static OverrideEntry studio_pokedex_entries[1];
 // The icons of the species that Gen6 Studio changed: the index file lists them.
 static constexpr u32 kMaxSpeciesIcons = 1280;
-// The changed files of the other small archives of Gen6 Studio.
 static constexpr u32 kMaxStudioFiles = 512;
 static constexpr u32 kMaxMegaEvolutionFiles = 128;
 static OverrideEntry mega_evolution_entries[kMaxMegaEvolutionFiles];
@@ -433,7 +425,6 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kPokemonPicture, GEN6_STUDIO_FOLDER u"/species/picture/index.bin",
      GEN6_STUDIO_FOLDER u"/species/picture/%d.bin", kPictureToken, true,
      nullptr, kMaxPictures, 0, false},
-    // The moves, the evolutions and the experience tables.
     {ArchiveId::kLevelUpMove, GEN6_STUDIO_FOLDER u"/species/level_up_moves/index.bin",
      GEN6_STUDIO_FOLDER u"/species/level_up_moves/%d.bin", kLevelUpToken, true,
      nullptr, kMaxStudioFiles, 0, false},
@@ -450,7 +441,6 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kGrowthTable, GEN6_STUDIO_FOLDER u"/leveling_rate/index.bin",
      GEN6_STUDIO_FOLDER u"/leveling_rate/%d.bin", kGrowthToken, true,
      growth_entries, kMaxGrowthFiles, 0, false},
-    // The trainers: their data, their classes and their teams.
     {ArchiveId::kTrainerData, GEN6_STUDIO_FOLDER u"/trainer/data/index.bin",
      GEN6_STUDIO_FOLDER u"/trainer/data/%d.bin", kTrainerDataToken, true,
      nullptr, kMaxTrainerFiles, 0, false},
@@ -531,7 +521,6 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kSoaringEffect, GEN6_STUDIO_FOLDER u"/soaring/effect/index.bin",
      GEN6_STUDIO_FOLDER u"/soaring/effect/%d.bin", kSoaringEffectToken, true,
      nullptr, 2, 0, false},
-    // The bird of the move Fly: one file.
     {ArchiveId::kHmFlyModel, GEN6_STUDIO_FOLDER u"/soaring/bird/index.bin",
      GEN6_STUDIO_FOLDER u"/soaring/bird/%d.bin", kFlyBirdToken, true, nullptr, 1,
      0, false},
@@ -1397,7 +1386,6 @@ void* Archive::LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
                               out_size);
 }
 
-// True when the text ends with `ending`.
 static bool EndsWith(const c16* text, const c16* ending) {
   if (text == nullptr) return false;
   u32 length = 0;

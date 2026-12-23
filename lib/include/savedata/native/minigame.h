@@ -15,16 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file minigame.h
- * @brief The data of the mini-games.
- */
-
 #pragma once
 #include "savedata/native/savedata.h"
 
 namespace savedata {
-/// The data of the mini-games.
 struct Minigame {
   SINGLETON(Minigame)
 

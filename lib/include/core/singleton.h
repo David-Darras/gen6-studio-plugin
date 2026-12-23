@@ -15,34 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file singleton.h
- * @brief The macros that make a class a singleton.
- *
- * A singleton is a class with one object only.
- *
- * - MAKE_SINGLETON(Name): for a class of the plugin. The macro adds
- *   GetInstance(), which returns the only object.
- * - SINGLETON(Name): for a game structure. The structure must write its own
- *   GetInstance(), which returns the object of the game.
- *
- * @code
- * class MyFeature {
- *   MAKE_SINGLETON(MyFeature)
- * public:
- *   bool is_enabled = false;
- * };
- *
- * MyFeature::GetInstance().is_enabled = true;
- * @endcode
- *
- * Give each member a constant start value (`= 0`, `= nullptr`, `= {}`), or a
- * type with a `constexpr` constructor (core::Event, core::FixedList). The
- * object is then a constant of the program. Else the program builds it at the
- * first call of GetInstance(), behind a guard: the guard calls abort() when
- * the game and the plugin call GetInstance() at the same time.
- */
-
 #pragma once
 
 #include <cstdlib>

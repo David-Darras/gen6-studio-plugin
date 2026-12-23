@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file address.h
- * @brief The addresses of the renderer domain: 3D models, particles, 2D layouts.
- */
-
 #pragma once
 
 #include "core/game_variable.h"
@@ -70,7 +65,6 @@ constexpr uptr kSceneDraw = GAME_ADDRESS(0x0037B54C, 0x0037B54C, 0x00392098, 0x0
 /// screen in 3D). It does not call kSceneDraw. Arguments: scene, graphics,
 /// stereo camera, a bool. ORAS only (overworld::WorldOverlay).
 constexpr uptr kSceneStereoDraw = GAME_ADDRESS(0x00372C98, 0x00372C98, 0x003896D4, 0x003896D4);
-/// Gives the view matrix and the projection matrix of a camera.
 constexpr uptr kCameraGetMatrices = GAME_ADDRESS(0x0049BEF4, 0x0049BEF4, 0x004CBDDC, 0x004CBDD4);
 constexpr uptr kStereoCameraUpdateMatrices =
     GAME_ADDRESS(0x003609A8, 0x003609A8, 0x00377C10, 0x00377C10);
@@ -79,8 +73,6 @@ constexpr uptr kStereoCameraUpdateLookAt =
 /// Set the position and the target of a camera. The camera of the overworld calls them each frame. XY: not found yet.
 constexpr uptr kCameraSetPosition = GAME_ADDRESS(0x0037C96C, 0x0037C96C, 0x003934DC, 0x003934DC);
 constexpr uptr kCameraSetTarget = GAME_ADDRESS(0x0037C9C0, 0x0037C9C0, 0x00393530, 0x00393530);
-constexpr uptr kStereoCameraSetProjectionMatrix =
-    GAME_ADDRESS(0x0037CE5C, 0x0037CE5C, 0x003939CC, 0x003939CC);
 constexpr uptr kModelPlayAnimation =
     GAME_ADDRESS(0x003DB040, 0x003DB040, 0x003FB1BC, 0x003FB1B4);
 /// XY: not verified (a vtable slot, 3 candidates).
@@ -99,17 +91,17 @@ constexpr uptr kChangeDiffuseLightColor =
 /// after the animations and before the drawing. ORAS only.
 constexpr uptr kPaneUpdateMatrix = GAME_ADDRESS(0x0030DE0C, 0x0030DE0C, 0x0032224C, 0x0032224C);
 /// The vtables of the kinds of panes of the 2D layouts. ORAS only.
-constexpr uptr kPaneVtable = GAME_ADDRESS(0, 0, 0x005DBE18, 0x005DBE18);
-constexpr uptr kPictureVtable = GAME_ADDRESS(0, 0, 0x005DBFB4, 0x005DBFB4);
-constexpr uptr kWindowVtable = GAME_ADDRESS(0, 0, 0x005DBF20, 0x005DBF20);
-constexpr uptr kTextBoxVtable = GAME_ADDRESS(0, 0, 0x005DC040, 0x005DC040);
-constexpr uptr kBoundingVtable = GAME_ADDRESS(0, 0, 0x005DC0D4, 0x005DC0D4);
+constexpr uptr kPaneVtable = GAME_ADDRESS(0x005993A4, 0x005993A4, 0x005DBE18, 0x005DBE18);
+constexpr uptr kPictureVtable = GAME_ADDRESS(0x0059953C, 0x0059953C, 0x005DBFB4, 0x005DBFB4);
+constexpr uptr kWindowVtable = GAME_ADDRESS(0x005994A8, 0x005994A8, 0x005DBF20, 0x005DBF20);
+constexpr uptr kTextBoxVtable = GAME_ADDRESS(0x005995C8, 0x005995C8, 0x005DC040, 0x005DC040);
+constexpr uptr kBoundingVtable = GAME_ADDRESS(0x0059965C, 0x0059965C, 0x005DC0D4, 0x005DC0D4);
 constexpr uptr kAppStatusSetupGraphicsParams =
     GAME_ADDRESS(0x006C5C60, 0x006C5C60, 0x007144FC, 0x007144FC);
 constexpr uptr kAppStatusSetupGraphicsMoves =
     GAME_ADDRESS(0x006C32B8, 0x006C32B8, 0x0070DDC0, 0x0070DDC0);
 constexpr uptr kAppStatusSetupGraphicsContest =
-    GAME_ADDRESS(0, 0, 0x0070D3D4, 0x0070D3D4);
+    ORAS_ADDRESS(0x0070D3D4, 0x0070D3D4);
 constexpr uptr kAppStatusSetupGraphicsInfos =
     GAME_ADDRESS(0x006C4878, 0x006C4878, 0x007116E4, 0x007116E4);
 constexpr uptr kH3dModelGetMaterialCount =
@@ -192,7 +184,7 @@ constexpr uptr kH3dModelSetVisible = GAME_ADDRESS(0x0037FB88, 0x0037FB88, 0x0039
 constexpr uptr kH3dModelSetMeshNodeVisible =
     GAME_ADDRESS(0x00380314, 0x00380314, 0x00396CE8, 0x00396CE8);
 constexpr uptr kH3dModelSetMaterialColorAmbient =
-    GAME_ADDRESS(0, 0, 0x00397DFC, 0x00397DFC);
+    ORAS_ADDRESS(0x00397DFC, 0x00397DFC);
 constexpr uptr kH3dModelSetMaterialColorDiffuse =
     GAME_ADDRESS(0x00381480, 0x00381480, 0x00397E6C, 0x00397E6C);
 constexpr uptr kH3dModelSetCullingMode =
@@ -221,10 +213,10 @@ constexpr uptr kCreateSceneLight = GAME_ADDRESS(0x0042A8E4, 0x0042A8E4, 0x004543
 constexpr uptr kSceneSetLightSet = GAME_ADDRESS(0x00373590, 0x00373590, 0x00389FEC, 0x00389FEC);
 /// The colors of a light: ambient, diffuse and the two speculars. Each takes a
 /// light and three numbers (red, green, blue). ORAS only.
-constexpr uptr kLightSetAmbient = GAME_ADDRESS(0, 0, 0x00386D78, 0x00386D78);
-constexpr uptr kLightSetDiffuse = GAME_ADDRESS(0, 0, 0x00386EE4, 0x00386EE4);
-constexpr uptr kLightSetSpecular0 = GAME_ADDRESS(0, 0, 0x0038702C, 0x0038702C);
-constexpr uptr kLightSetSpecular1 = GAME_ADDRESS(0, 0, 0x0038717C, 0x0038717C);
+constexpr uptr kLightSetAmbient = GAME_ADDRESS(0x003702B0, 0x003702B0, 0x00386D78, 0x00386D78);
+constexpr uptr kLightSetDiffuse = GAME_ADDRESS(0x00370380, 0x00370380, 0x00386EE4, 0x00386EE4);
+constexpr uptr kLightSetSpecular0 = GAME_ADDRESS(0x00370428, 0x00370428, 0x0038702C, 0x0038702C);
+constexpr uptr kLightSetSpecular1 = GAME_ADDRESS(0x00370560, 0x00370560, 0x0038717C, 0x0038717C);
 constexpr uptr kSceneRemoveNodeFromCalc =
     GAME_ADDRESS(0x00375764, 0x00375764, 0x0038C1E4, 0x0038C1E4);
 /// The setters of the texture coordinates of a material: the scale, the turn
@@ -273,7 +265,6 @@ constexpr uptr kSceneRegister1 =
     GAME_ADDRESS(0x00374EBC, 0x00374EBC, 0x0038B928, 0x0038B928);
 constexpr uptr kSceneUnregister =
     GAME_ADDRESS(0x0037AC84, 0x0037AC84, 0x003917D0, 0x003917D0);
-
 
 constexpr uptr kParticleGetModelCount =
     GAME_ADDRESS(0x0049E164, 0x0049E164, 0x004CE070, 0x004CE068);

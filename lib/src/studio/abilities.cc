@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file abilities.cc
- * @brief The new abilities that Gen6 Studio makes.
- *
- * The declarations and the layout of the files are in
- * studio/abilities.h. The rules are in studio/rules.h.
- */
-
 #include "studio/abilities.h"
 #include "core/game.h"
 
@@ -46,7 +38,6 @@ constexpr u8 kVersion = 1;
 /// The biggest file that the feature reads. A bigger file is refused.
 constexpr u32 kMaxFileSize = 8 * 1024;
 
-/// Everything that the feature keeps for one ability.
 struct Entry {
   bool used;
   u8 id;
@@ -61,7 +52,6 @@ Entry entries[StudioAbilities::kMaxAbilities];
 u8 file_buffer[kMaxFileSize];
 sys::Language loaded_language = sys::Language::kNone;
 
-/// Returns the entry of an ability, or null.
 Entry* FindEntry(u32 id) {
   for (Entry& entry : entries) {
     if (entry.used && entry.id == id) return &entry;
@@ -106,13 +96,11 @@ void PublishGame(Entry* entry) {
   GameExtension::ReplaceGameAbility(spec);
 }
 
-/// True for an ability of the game.
 bool IsGameId(u32 id) {
   return id >= StudioAbilities::kFirstGameId &&
          id <= StudioAbilities::kLastGameId;
 }
 
-/// True for an id that can have a file.
 bool IsFileId(u32 id) {
   return IsGameId(id) ||
          (id >= StudioAbilities::kFirstId && id <= StudioAbilities::kLastId);

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file texture_editor.cc
- * @brief Reads and writes the pixels of the textures of the 3D models.
- *
- * The declarations are in renderer/patch/texture_editor.h.
- */
-
 #include "renderer/patch/texture_editor.h"
 #include "core/data_folder.h"
 
@@ -76,7 +69,6 @@ constexpr u32 kMaxSaved = 256;
 u32 saved_keys[kMaxSaved];
 u32 saved_count = 0;
 
-// The header of a file of a saved texture.
 struct SavedHeader {
   u32 signature; // "STX1"
   u32 width;

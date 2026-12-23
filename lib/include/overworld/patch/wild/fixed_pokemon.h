@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file fixed_pokemon.h
- * @brief Changes the starters, the gift Pokémon and the static encounters.
- */
-
 #pragma once
 
 #include "common.h"

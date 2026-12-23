@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file priority_tier.h
- * @brief The order of the listeners at the same moment.
- */
-
 #pragma once
 
 #include <types.h>
@@ -27,16 +22,16 @@
 namespace battle {
 /// The order of the listeners. A lower tier reacts first.
 enum class PriorityTier : u8 {
-  kActiveMoveDefault, ///< The default tier of the move listeners.
-  kFieldPositionDefault, ///< The default tier of the position listeners.
-  kTeamSideDefault, ///< The default tier of the side listeners.
-  kFieldDefault, ///< The default tier of the battlefield listeners.
+  kActiveMoveDefault,
+  kFieldPositionDefault,
+  kTeamSideDefault,
+  kFieldDefault,
 
   /// The tier of Poison Touch (poison after a contact move).
   kAbilityPoisonTouch,
-  kAbilityDefault, ///< The default tier of the ability listeners.
+  kAbilityDefault,
 
-  kHeldItemDefault, ///< The default tier of the held item listeners.
+  kHeldItemDefault,
   /// The tier of Stall: it always reacts last, also after the items.
   kAbilityStall,
 

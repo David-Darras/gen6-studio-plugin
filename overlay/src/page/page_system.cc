@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_system.cc
- * @brief The menu pages of the System family.
- */
-
 #include <cstdio>
 
 #include "ui/log.h"
@@ -44,7 +39,6 @@ c8 log_lines[Log::GetLineCount()][kLogLineLength];
 // The problems of the start as UTF-8.
 c8 problem_lines[core::Problems::kMaxProblems][kLogLineLength];
 
-// Converts a UTF-16 text into UTF-8.
 void ToUtf8(const c16* text, c8* out, u32 size) {
   u32 length = 0;
   for (; *text != 0; text++) {

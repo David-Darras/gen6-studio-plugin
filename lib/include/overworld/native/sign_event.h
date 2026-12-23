@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file sign_event.h
- * @brief A sign event of a map.
- */
-
 #pragma once
 
 #include "core/types.h"

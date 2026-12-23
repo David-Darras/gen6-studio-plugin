@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file music_files.h
- * @brief Plays the music files of the SD card instead of the music files of
- *        the game.
- */
-
 #pragma once
 
 #include "common.h"
@@ -90,7 +84,6 @@ public:
   /// Reads the list of the SD card. Returns the number of names.
   u32 LoadList();
 
-  /// Returns the number of names of the list.
   u32 GetCount() const { return count_; }
 
   /// Returns the name of a file of the list, or an empty text.

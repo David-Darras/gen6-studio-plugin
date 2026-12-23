@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file move_choreography.cc
- * @brief Changes the move choreographies, or makes new ones.
- *
- * The declarations are in battle/patch/choreography/move_choreography.h.
- */
-
 #include "battle/patch/choreography/move_choreography.h"
 #include "core/game.h"
 #include <cstdlib>
@@ -678,7 +671,6 @@ void MoveChoreographies::ForgetStudioFile() {
 
 namespace {
 
-/// A choreography of a move for a species.
 struct SpeciesVariant {
   u16 move;
   u16 species;
@@ -696,7 +688,6 @@ constexpr u32 kViewModelTableOffset = 0x100;
 constexpr u32 kViewAttackerOffset = 0x6CC;
 constexpr u32 kViewMoveOffset = 0x746;
 constexpr u32 kViewPlaceCount = 6;
-// The model of a Pokemon.
 constexpr u32 kViewModelSpeciesOffset = 0x170;
 constexpr u32 kViewModelFormOffset = 0x172;
 

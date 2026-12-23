@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file contest_data.h
- * @brief The values that the scripts use for the contest data.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The contest data, as a script writes it.
 enum class ContestData : u8 {
   kTotalScore = 0,
   kRanking = 1,

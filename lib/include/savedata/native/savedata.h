@@ -118,7 +118,6 @@ public:
     return reinterpret_cast<u8* (*)(void*)>(functions[3])(segment);
   }
 
-  /// The size of the reserved segment.
   static constexpr u32 kReservedSize = 2000;
   static constexpr u32 kReservedIndex = 47;
 

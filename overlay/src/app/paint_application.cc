@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file paint_application.cc
- * @brief A paint program for the textures of the 3D models.
- *
- * The declarations are in ui/paint_application.h.
- */
-
 #ifdef GEN6_INGAME_EDITORS
 
 #include "ui/paint_application.h"
@@ -719,7 +712,6 @@ void PaintApplication::Update(sys::Controller& controller) {
     }
   }
 
-  // The tab File.
   if (IsPressed(kExport)) SetMessage(ExportFile() ? u"Exported" : u"Error");
   if (IsPressed(kImport)) SetMessage(ImportFile() ? u"Imported" : u"No file");
   if (IsPressed(kLive)) {

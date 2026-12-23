@@ -52,12 +52,10 @@
 
 namespace core {
 
-/// A program of a formula of integers.
 class Formula {
 public:
   /// The most bytes of a program.
   static constexpr u32 kMaxSize = 120;
-  /// The most numbers on the stack.
   static constexpr u32 kStackSize = 16;
   /// The most variables that a program can read.
   static constexpr u32 kMaxVariables = 8;
@@ -68,10 +66,8 @@ public:
   /// number.
   bool Set(const u8* bytes, u32 size);
 
-  /// Removes the program: IsSet() is false.
   void Clear() { size_ = 0; }
 
-  /// Returns true when the formula has a program.
   bool IsSet() const { return size_ != 0; }
 
   /// Runs the program. `variables` has `count` numbers; a variable that is

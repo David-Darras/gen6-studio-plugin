@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file text_markers.cc
- * @brief The readable form of the texts of the game.
- *
- * The declarations are in core/text/text_markers.h.
- */
-
 #include "core/text/text_markers.h"
 #include "core/text/utf8.h"
 
@@ -202,7 +195,6 @@ bool DecodeMarker(const c16* body, u32 length, c16* raw, u32& position,
   return true;
 }
 
-// UTF-8 for the file.
 u32 ToUtf8(c16 c, c8* out) {
   if (c < 0x80) {
     out[0] = static_cast<c8>(c);

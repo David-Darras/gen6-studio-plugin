@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file hook.cc
- * @brief Installs and removes the hooks. See core/hook.h.
- */
-
 #include "core/hook.h"
 
 #include "core/memory.h"
@@ -28,7 +23,6 @@
 namespace core {
 namespace {
 
-// Returns true when the memory zone of the address is writable.
 bool IsWritable(u32 address) {
   MemInfo info;
   PageInfo page;

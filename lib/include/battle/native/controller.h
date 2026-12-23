@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file controller.h
- * @brief The object that changes a battle: mutations, weather, moves.
- *
- * The reactions receive it. See docs/concepts/battle-engine.md.
- */
-
 #pragma once
 
 #include "common.h"
@@ -53,14 +46,12 @@ public:
         core::Module::Battle().Real(address::kControllerApplyMutation), this, mutation);
   }
 
-  /// Sets the text of a message.
   STATIC_INLINE void SetMessage(Message* message, u8 p0,
                                 MutationMessageId id) {
     core::GameFunction<void(Message*, u8, MutationMessageId)>::Call(
         core::Module::Battle().Real(address::kControllerSetMessage), message, p0, id);
   }
 
-  /// Fills a value of a message.
   STATIC_INLINE void FillMessageSlot(Message* message, u8 p0,
                                      MutationMessageId id) {
     core::GameFunction<void(Message*, u8, MutationMessageId)>::Call(
@@ -114,7 +105,6 @@ public:
         core::Module::Battle().Real(address::kControllerGetFieldWeather), this);
   }
 
-  /// Returns the battle data of a Pokémon.
   INLINE Pokemon* GetPokemon(UID uid) {
     return core::GameFunction<Pokemon*(Controller*, UID)>::Call(
         core::Module::Battle().Real(address::kControllerGetPokemon), this, uid);
@@ -135,7 +125,6 @@ public:
         core::Module::Battle().Real(address::kControllerSetWeather), this, owner, weather, item, infinite);
   }
 
-  /// Makes a Pokémon use a move.
   INLINE void ExecuteMove(Pokemon* attacker, MoveId move, u8 target = 0) {
     union {
       u32 raw;

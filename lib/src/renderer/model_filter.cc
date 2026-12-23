@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_filter.cc
- * @brief Applies color filters to the 3D Pokémon models.
- *
- * The declarations are in renderer/patch/model_filter.h.
- */
-
 #include "renderer/patch/model_filter.h"
 #include "core/module.h"
 #include <3ds.h>
@@ -61,7 +54,6 @@ core::Hook<uptr(uptr, uptr, uptr, uptr, uptr, uptr)> trainer_to_scene_hook;
 constexpr u32 kKeptModelCount = 32;
 H3dModel* kept_models[kKeptModelCount];
 u32 kept_model_count = 0;
-/// True while the game adds the parts of a trainer to the scene.
 bool is_adding_trainer = false;
 
 /// The models of the overworld scene: the map has more of them than the list of
@@ -92,7 +84,6 @@ void RemoveSceneModel(const H3dModel* model) {
 /// pointer to the model of a character in the objects of the character, one or two levels deep.
 H3dModel* character_models[kSceneModelCount];
 u32 character_model_count = 0;
-/// The number of scene models at the last search.
 u32 searched_scene_count = 0xFFFFFFFFu;
 u32 scene_bloom[32];
 
@@ -116,7 +107,6 @@ void AddCharacterModel(uptr word) {
   }
 }
 
-/// Looks for the scene models in the words of an object, and in the objects that it points to.
 void SearchObject(const void* object, u32 size) {
   if (object == nullptr) return;
   const uptr* words = static_cast<const uptr*>(object);
@@ -234,7 +224,6 @@ uptr OnTrainerToScene(uptr a, uptr b, uptr c, uptr d, uptr e, uptr f) {
 }
 #endif
 
-
 /// The colors of a filter, and how strong its sparks are. Several move with the
 /// time.
 struct FilterLook {
@@ -332,7 +321,6 @@ FilterLook LookOf(TextureFilter filter, s32 material = 0) {
       const f32 pink = Wave(seconds, 4.0f);
       add(Color{0.32f, 0.12f, 0.60f, 1.0f});
       add(Color{0.20f + 0.80f * pink, 0.55f - 0.25f * pink, 1.0f, 1.0f});
-      // Short sparks.
       look.spark = static_cast<u32>(seconds * 12.0f) % 7 == 0 ? 2.0f : 0.5f;
       break;
     }
@@ -394,7 +382,7 @@ constexpr uptr kModelColors = 0x70;
 constexpr uptr kModelMaterials = 0x74;
 constexpr uptr kModelDrawKinds = 0x80;
 #endif
-constexpr u32 kBlockSize = 0x174; ///< The size of the block of a material.
+constexpr u32 kBlockSize = 0x174;
 /// The part of the block that holds the stages, the blending and the tests.
 constexpr u32 kSavedSize = 0x148;
 constexpr u32 kColorCount = 6;

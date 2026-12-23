@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file species_flag_metadata.h
- * @brief The flags of a species in the model table.
- */
-
 #pragma once
 
 #include "core/types.h"

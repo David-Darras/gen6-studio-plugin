@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file game_apps.h
- * @brief Opens the shops and the demos of the game from the menu.
- */
-
 #pragma once
 
 #include "common.h"
@@ -27,14 +22,13 @@
 
 namespace overworld {
 
-/// A screen of the game that the menu can open.
 enum class GameApp : u8 {
   kShopBuy, ///< The Poke Mart, to buy. The value is the number of the shop.
   kShopSell, ///< The Poke Mart, to sell.
   kEggDemo, ///< The hatching of an Egg. The value is the place in the team.
   kRenamePokemon, ///< The nickname screen. The value is the place in the team.
   kCaptureDemo, ///< The catch of a Pokemon.
-  kHallOfFameDemo, ///< The Hall of Fame animation.
+  kHallOfFameDemo,
   kCount,
 };
 

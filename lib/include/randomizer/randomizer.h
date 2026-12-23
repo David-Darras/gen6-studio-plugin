@@ -89,10 +89,8 @@ public:
   /// Changes the learnset that the game has just loaded.
   static void PatchMovepool(pokemon::Movepool& pool);
 
-  /// Changes the wild Pokémon of the map that the game has just loaded.
   static void PatchEncounters(u32 map, overworld::EncounterData* data);
 
-  /// Changes the Pokémon of the team of the trainer that the game has just made.
   static void PatchTrainerTeam(battle::Config& config, battle::TrainerId trainer);
 
   /// Changes the species that a Pokémon evolves into (the table that the game
@@ -109,10 +107,10 @@ public:
 
   Mode stats = Mode::kOff;          ///< The six base stats.
   StatsMethod stats_method = StatsMethod::kSameTotal;
-  Mode types = Mode::kOff;          ///< The types of a species.
-  Mode abilities = Mode::kOff;      ///< The abilities of a species.
+  Mode types = Mode::kOff;
+  Mode abilities = Mode::kOff;
   Mode growth = Mode::kOff;         ///< The leveling rate of a species.
-  Mode catch_rate = Mode::kOff;     ///< The catch rate of a species.
+  Mode catch_rate = Mode::kOff;
   Mode moves = Mode::kOff;          ///< The data of the moves (see the four switches below).
   bool keep_move_types = false; ///< With moves: the moves keep their type.
   bool keep_move_power = false; ///< With moves: the moves keep their power.
@@ -122,7 +120,7 @@ public:
   Mode wild = Mode::kOff;           ///< The wild Pokémon of a zone.
   WildStyle wild_style = WildStyle::kEverySlot;
   bool wild_legendaries = false;    ///< Legendary Pokémon can be a wild Pokémon.
-  Mode weather = Mode::kOff;        ///< The weather of a zone.
+  Mode weather = Mode::kOff;
   Mode machines = Mode::kOff;       ///< The moves of the TMs (Omega Ruby and Alpha Sapphire).
   bool machine_hms = false;         ///< With machines: the HMs too. The story can need them.
   Mode trainers = Mode::kOff;       ///< The species of the Pokémon of the trainers.
@@ -131,19 +129,16 @@ public:
   bool trainer_items = false;       ///< With trainers: new held items.
   Mode evolutions = Mode::kOff;     ///< The species that a Pokémon evolves into.
   Mode shops = Mode::kOff;          ///< The items of the Poké Marts.
-  Mode type_chart = Mode::kOff;     ///< The effectiveness of each type against each type.
+  Mode type_chart = Mode::kOff;
   u32 seed = 1;                     ///< The seed of the fixed values.
 
 private:
   /// The value that identifies the settings of the species table.
   static u32 Signature();
-  /// The moves of the TMs and the HMs.
   static void UpdateMachines();
-  /// The type chart.
   static void UpdateTypeChart();
   /// A number for a feature: from the seed, or from the start of the game.
   static u32 SeedFor(Mode mode, u32 salt);
-  /// A new number each time it is called.
   static u32 Fresh();
 
   u32 boot_seed_ = 0;

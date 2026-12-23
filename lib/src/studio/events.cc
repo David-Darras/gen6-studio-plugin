@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file events.cc
- * @brief Runs the events that the user made in Gen6 Studio.
- *
- * The declarations and the format of the files are in
- * studio/events.h.
- */
-
 #include "studio/events.h"
 #include "core/game.h"
 
@@ -43,7 +35,6 @@ constexpr u32 kStepHeaderSize = 2 + 2 + 4 + 4 + 4 + 2;
 constexpr u32 kTextCapacity = 256;
 constexpr u32 kChoiceCount = 3;
 
-/// One step that was read from the file.
 struct EventStep {
   u16 action;
   u16 target;
@@ -61,7 +52,6 @@ u32 ReadU32(const u8* p) {
          (static_cast<u32>(p[2]) << 16) | (static_cast<u32>(p[3]) << 24);
 }
 
-/// Writes the path of the file of an event.
 void MakePath(u32 number, c16* path) {
   static const c16 kPrefix[] = GEN6_STUDIO_FOLDER u"/event/";
   u32 n = 0;
@@ -78,7 +68,6 @@ void MakePath(u32 number, c16* path) {
   path[n] = 0;
 }
 
-/// Reads the steps of the file in `buffer`. Returns the number of steps, or 0.
 u32 ReadSteps(const u8* buffer, u32 size, EventStep* steps) {
   if (size < 8 || std::memcmp(buffer, "SEVT", 4) != 0) return 0;
   if (ReadU16(buffer + 4) != 1) return 0;

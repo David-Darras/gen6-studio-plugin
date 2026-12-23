@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_customizer.cc
- * @brief Lets a product change the data of the items.
- *
- * The declarations are in pokemon/patch/item_customizer.h.
- */
-
 #include "pokemon/patch/item_customizer.h"
 
 #include <cstring>

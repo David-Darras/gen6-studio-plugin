@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file dynamax.h
- * @brief Dynamax: a big Pokémon with more HP for three turns.
- */
-
 #pragma once
 
 #include "common.h"
@@ -50,7 +45,6 @@ struct Pokemon;
  */
 class Dynamax {
 public:
-  /// Installs the hook of the move choice.
   static void Initialize();
 
   /// Gives the reactions of Dynamax to a Pokémon of the player: the game calls

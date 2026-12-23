@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file menu_layout.h
- * @brief The layout of the screens of the menu (ui::MainApplication). Only
- *        the files of the menu use it.
- */
-
 #pragma once
 
 #include "common.h"

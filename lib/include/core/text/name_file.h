@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file name_file.h
- * @brief A list of names that the plugin reads from the SD card.
- */
-
 #pragma once
 
 #include "core/types.h"
@@ -57,13 +52,10 @@ public:
   /// or when the heap is full.
   bool Load(const c8* kind);
 
-  /// Gives the memory of the list back.
   void Unload();
 
-  /// Returns true when the list is loaded.
   bool IsLoaded() const { return data_ != nullptr; }
 
-  /// Returns the number of names.
   u32 GetCount() const { return count_; }
 
   /// Returns the names, or null when the list is not loaded.

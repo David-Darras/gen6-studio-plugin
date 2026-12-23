@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file day_care.cc
- * @brief Faster Eggs at the Day Care.
- *
- * The declarations are in overworld/patch/files/day_care.h.
- */
-
 #include "overworld/patch/files/day_care.h"
 
 #include "core/game_function.h"

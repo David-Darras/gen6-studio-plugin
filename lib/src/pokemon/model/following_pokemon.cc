@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file following_pokemon.cc
- * @brief The movement of a Pokémon that follows the player in the overworld.
- *
- * The declarations are in pokemon/patch/model/following_pokemon.h.
- */
-
 #include "pokemon/patch/model/following_pokemon.h"
 
 #include <cmath>
@@ -174,7 +167,6 @@ void FollowingPokemon::Update(LoadedModel* pokemon) {
     distance = 1.0f;
   }
 
-  // The goal of the Pokémon.
   const bool is_far = distance > kFarDistance;
   if (is_far) {
     // The player left: go to the player in a straight line.
@@ -197,7 +189,6 @@ void FollowingPokemon::Update(LoadedModel* pokemon) {
     self.goal_frames_--;
   }
 
-  // The walk to the goal.
   const f32 to_goal_x = self.goal_.x - self.position_.x;
   const f32 to_goal_z = self.goal_.z - self.position_.z;
   const f32 goal_distance = std::sqrt(to_goal_x * to_goal_x + to_goal_z * to_goal_z);

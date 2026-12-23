@@ -30,7 +30,7 @@ namespace ui {
 /// The set of icons that an entry of the menu shows.
 enum class IconKind : u8 {
   kNone,
-  kItem, ///< The value is an item (ItemId).
+  kItem,
   kPokemon, ///< The value is a species (SpeciesId).
   kType, ///< The value is a type (0: Normal to 17: Fairy).
   kBall, ///< The value is a Poké Ball (pokemon::Ball).
@@ -44,7 +44,6 @@ enum class IconKind : u8 {
   kPokePuff,
 };
 
-/// The state of an icon in IconPool.
 enum class IconState : u8 {
   kLoading, ///< The icon loads in the next frames.
   kReady, ///< The icon shows.

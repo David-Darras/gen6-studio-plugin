@@ -33,7 +33,6 @@
 
 namespace pokemon {
 
-/// A move of a learnset: the level, then the move.
 struct LevelMove {
   u8 level;
   MoveId move;

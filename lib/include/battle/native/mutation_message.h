@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file mutation_message.h
- * @brief A battle message of a mutation.
- */
-
 #pragma once
 
 #include <types.h>
@@ -28,7 +23,6 @@
 
 namespace battle {
 
-/// A battle message and its values.
 struct MutationMessage {
   MutationMessageId id;
   u16 category : 7; ///< The message table of the id.

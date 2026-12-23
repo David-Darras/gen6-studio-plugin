@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file egg_design.h
- * @brief Gives the Egg of a species the look of another model.
- */
-
 #pragma once
 
 #include "common.h"

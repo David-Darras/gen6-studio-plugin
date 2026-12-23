@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file word_kind.h
- * @brief The values that the scripts use for the word kind.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The word kind, as a script writes it.
 enum class WordKind : u8 {
   kWord = 0,
   kPlayerName = 1,

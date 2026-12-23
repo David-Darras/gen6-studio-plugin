@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file face_game_expression.h
- * @brief The values that the scripts use for the face game expression.
- */
 
 #pragma once
 
@@ -25,17 +21,16 @@
 
 namespace script {
 
-/// The face game expression, as a script writes it.
 enum class FaceGameExpression : u8 {
   kStraightFace = 0,
   kSlightSmile = 1,
-  kSmileSmall = 2, ///< Smile (small).
-  kSmileBig = 3, ///< Smile (big).
+  kSmileSmall = 2,
+  kSmileBig = 3,
   kEyesOpen = 4,
   kEyesHalfClosed = 5,
   kEyesClosed = 6,
-  kWinkLeft = 7, ///< Wink (left).
-  kWinkRight = 8, ///< Wink (right).
+  kWinkLeft = 7,
+  kWinkRight = 8,
   kPursedMouth = 9,
   kBigMouth = 10,
   kEyesClosedAndBigMouth = 11,

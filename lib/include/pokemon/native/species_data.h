@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file species_data.h
- * @brief The data of one species: base stats, types, abilities...
- */
-
 #pragma once
 
 #include "common.h"
@@ -36,12 +31,10 @@
 namespace pokemon {
 /// The data of one species or of one form: base stats, types, abilities, gender ratio...
 struct SpeciesData {
-  /// Returns the table of all the species and forms.
   STATIC_INLINE SpeciesData* GetTable() {
     return Database::GetInstance().species;
   }
 
-  /// Returns the data of a species and form.
   STATIC_INLINE SpeciesData& GetInstance(const SpeciesId species,
                                          const FormId form = FormId::kNormal) {
     SpeciesData* table = GetTable();
@@ -57,52 +50,32 @@ struct SpeciesData {
     return table[index];
   }
 
-  /// The base stats.
   u8 base_hp;
   u8 base_attack;
   u8 base_defense;
   u8 base_speed;
   u8 base_special_attack;
   u8 base_special_defense;
-  /// The primary type.
   TypeId type_1;
-  /// The secondary type.
   TypeId type_2;
-  /// The catch rate.
   u8 catch_rate;
   u8 unused_0;
-  /// The effort values and entry flag:
-  /// bits 0..11: EV yield (2 bits each for HP, Atk, Def, Spe, SpA, SpD);
-  /// bit 12: burrowed entry flag (1 = emerges directly in the ground like Diglett/Dugtrio, 0 = standard drop from Poké Ball);
-  /// bits 13..15: unused.
   u16 ev_yield;
-  /// Common held item present on 50% of wild encounters.
   ItemId held_item_50;
-  /// Rare held item present on 5% of wild encounters.
   ItemId held_item_5;
   ItemId unused_1;
-  /// The gender ratio: 0 male only, 254 female only, 255 no gender.
   u8 gender_ratio;
-  /// The number of egg cycles to hatch an Egg. 1 cycle = 256 steps.
   u8 hatch_time;
   u8 base_friendship;
-  /// Growth curve identifier / Leveling rate
   LevelingRate leveling_rate;
-  /// The primary Egg Group.
   EggGroup egg_group_1;
-  /// The secondary Egg Group.
   EggGroup egg_group_2;
-  /// The two abilities and the hidden ability.
   AbilityId ability[3];
   u8 unused_2;
-  u16 form_index; ///< The index of the first form in the table, or 0.
-  /// The index of the first model of the other forms in the table, or 0. The
-  /// game reads it next to form_index: both must move together.
+  u16 form_index;
   u16 form_model_index;
-  /// The number of total forms.
   u8 total_form_count;
   PokedexColor color;
-  /// The base experience yield.
   u16 base_experience;
   /// The height in centimeters.
   u16 height;

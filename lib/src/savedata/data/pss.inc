@@ -42,7 +42,6 @@ static const char* REQUESTS[] =
     "Playing Miracle Trade",
     "Waiting for IR Battle",
 
-    // The battle requests.
     "Battle Invite",
     "Cancel Battle",
     "Waiting for Battle Connection",
@@ -52,7 +51,6 @@ static const char* REQUESTS[] =
     "IR Battle Invite",
     "Join IR Battle",
 
-    // The trade requests.
     "Trade Invite",
     "Cancel Trade",
     "Waiting for Trade Connection",
@@ -61,22 +59,18 @@ static const char* REQUESTS[] =
     "IR Trade Invite",
     "Join IR Trade",
 
-    // The O-Power requests.
     "Use O-Power on Self",
     "Use O-Power on Other Player",
 
-    // The message requests.
     "Birthday Message",
     "Nice Message",
 
-    // The voice chat requests.
     "Voice Chat Invite",
     "Cancel Voice Chat",
     "Waiting for Voice Chat Connection",
     "Accept Voice Chat Invite",
     "Decline Voice Chat Invite",
 
-    // The promo video requests.
     "Promo Video Invite",
     "Cancel Promo Video",
     "Waiting for Promo Video Connection",

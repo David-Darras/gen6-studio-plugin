@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file controller.h
- * @brief The buttons of the console, as the game reads them.
- */
-
 #pragma once
 
 #include "common.h"
@@ -43,13 +38,11 @@ public:
     return Device::GetInstance().GetController();
   }
 
-  /// Returns true at the frame when the button goes down.
   INLINE bool IsKeyPressed(Key key) {
     return core::GameFunction<bool(Controller*, Key, u8)>::Call(
         address::kControllerIsKeyPressed, this, key, Device::kCustomChannel);
   }
 
-  /// Returns true at the frame when the button goes up.
   INLINE bool IsKeyReleased(Key key) {
     return core::GameFunction<bool(Controller*, Key, u8)>::Call(
         address::kControllerIsKeyReleased, this, key, Device::kCustomChannel);
@@ -61,7 +54,6 @@ public:
         address::kControllerIsKeyRepeated, this, key, Device::kCustomChannel);
   }
 
-  /// Returns true while the button is down.
   INLINE bool IsKeyDown(Key key) {
     return core::GameFunction<bool(Controller*, Key, u8)>::Call(
         address::kControllerIsKeyDown, this, key, Device::kCustomChannel);

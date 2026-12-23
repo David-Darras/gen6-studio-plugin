@@ -60,7 +60,6 @@ namespace battle {
 /// Reads the type files of Gen6 Studio.
 class StudioTypes {
 public:
-  /// The numbers of the new types.
   static constexpr u32 kFirstId = 19;
   static constexpr u32 kLastId = 31;
   /// The size of the buffer of a name, in 16-bit units, with the zero at the

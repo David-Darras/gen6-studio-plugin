@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file name_file.cc
- * @brief A list of names that the plugin reads from the SD card.
- *
- * The declarations are in core/text/name_file.h.
- */
-
 #include "core/text/name_file.h"
 #include "core/game.h"
 
@@ -33,7 +26,6 @@
 namespace core {
 
 namespace {
-// The size of a list file at most, in bytes.
 constexpr u32 kMaxFileSize = 128 * 1024;
 // The number of names of a list at most.
 constexpr u32 kMaxNames = 20000;

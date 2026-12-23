@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_walk.h
- * @brief Moves the legs of a Pokémon model while it walks.
- */
-
 #pragma once
 
 #include "common.h"
@@ -48,9 +43,8 @@ namespace pokemon {
 struct ModelWalk {
   static constexpr u32 kMaxLegs = 12;
 
-  /// The walk of a skeleton.
   enum class Kind : u8 {
-    kUnknown, ///< The skeleton is not read yet.
+    kUnknown,
     kNone, ///< No leg movement.
     kBiped,
     kQuadruped,

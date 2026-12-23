@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file music_files.cc
- * @brief Plays the music files of the SD card instead of the music files of
- *        the game, and reads the copy of the sound archive of the SD card.
- *
- * The declarations are in core/patch/audio/music_files.h.
- */
-
 #include "core/patch/audio/music_files.h"
 #include "core/game.h"
 #include <cstdio>
@@ -58,7 +50,6 @@ constexpr const char* kMapCarrierFiles[MusicFiles::kMapCarrierCount] = {
 // time, the request ends.
 constexpr u64 kPendingTicks = 3ull * SYSCLOCK_ARM11;
 
-// Returns the file name at the end of a path.
 const char* GetFileName(const char* path) {
   const char* name = path;
   for (const char* c = path; *c != '\0'; c++) {
@@ -67,7 +58,6 @@ const char* GetFileName(const char* path) {
   return name;
 }
 
-// Returns true when a text starts with a prefix.
 bool StartsWith(const char* text, const char* prefix) {
   return std::strncmp(text, prefix, std::strlen(prefix)) == 0;
 }

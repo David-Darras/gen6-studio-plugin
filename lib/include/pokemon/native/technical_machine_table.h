@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file technical_machine_table.h
- * @brief The moves of the TMs and HMs.
- */
-
 #pragma once
 
 #include "common.h"
@@ -27,7 +22,6 @@
 #include "pokemon/address.h"
 
 namespace pokemon {
-/// The moves of the TMs and HMs.
 class TechnicalMachineTable {
   SINGLETON(TechnicalMachineTable)
 public:

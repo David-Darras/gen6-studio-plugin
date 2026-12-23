@@ -55,14 +55,13 @@ u32 selected_character = 0; ///< The index in character_slots.
 bool is_character_chosen = false;
 u16 character_animation = 0;
 Vec3 tile_before; ///< The tiles of the character when the page loaded.
-u32 tile_before_slot = 0xFFFFFFFF; ///< The slot of that character.
+u32 tile_before_slot = 0xFFFFFFFF;
 
 // The size of a tile in the world, in units.
 constexpr f32 kUnitsPerTile = 18.0f;
 // The units of the height for one step of Height (see PlayerCheats::Noclip).
 constexpr f32 kUnitsPerHeight = 9.0f;
 
-// Returns the slot of the player.
 u32 FindPlayerSlot() {
   auto& manager = ModelManager::GetInstance();
   Model* player = &manager.GetPlayer();

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file name_list.cc
- * @brief The names of the values of an entry, and the filter of the menu.
- *
- * The declarations are in ui/name_list.h.
- */
-
 #include "core/game.h"
 #include "ui/name_list.h"
 
@@ -177,7 +170,6 @@ bool LoadNames(u32 index) {
           if (c == 0) break;
           names.chars[cursor++] = c;
         }
-        // A name with a variable is not a fixed name.
         if (cursor > start && names.chars[start] == kVariableStart) {
           cursor = start;
         }
@@ -243,7 +235,6 @@ bool AskGameName(NameSource source, u32 value, c16* out, u32 capacity) {
   return length != 0;
 }
 
-// Converts a UTF-8 text into UTF-16.
 void FromUtf8(const c8* text, c16* out, u32 capacity) {
   u32 length = 0;
   const u8* bytes = (const u8*)text;
@@ -269,7 +260,6 @@ const c8 kLatin1Letters[64] = {
     'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'd', 'n', 'o', 'o',
     'o', 'o', 'o', 0,   'o', 'u', 'u', 'u', 'u', 'y', 0,   'y'};
 
-// The number of a value, as a text.
 void WriteNumber(u32 value, c16* out, u32 capacity) {
   c16 digits[12];
   u32 count = 0;

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_chart.cc
- * @brief Reads and changes the type chart.
- *
- * The declarations are in battle/patch/extension/type_chart.h.
- */
-
 #include "battle/patch/extension/type_chart.h"
 #include "core/module.h"
 #include <cstring>
@@ -35,7 +28,6 @@
 namespace battle {
 
 namespace {
-// The results of the game for the effect of a type.
 constexpr u32 kResultNone = 0;
 constexpr u32 kResultHalf = 6;
 constexpr u32 kResultNormal = 7;

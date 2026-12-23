@@ -29,8 +29,6 @@
 namespace pokemon {
 namespace address {
 
-constexpr uptr kAppStatusSetupPokemonInfo =
-    GAME_ADDRESS(0x006C5C60, 0x006C5C60, 0x007144FC, 0x007144FC);
 constexpr uptr kDataAccessorEncrypt =
     GAME_ADDRESS(0x00168814, 0x00168814, 0x00168DCC, 0x00168DCC);
 constexpr uptr kDataAccessorDecrypt =
@@ -114,35 +112,16 @@ INLINE uptr MoveDataTable() { return core::GameVariable(kMoveDataTableWord); }
 constexpr uptr kMoveDataCacheWord =
     GAME_ADDRESS(0x00112B24, 0x00112B24, 0x001129F8, 0x001129F8);
 INLINE uptr MoveDataCache() { return core::GameVariable(kMoveDataCacheWord); }
-/// XY: not verified (2 calls).
-constexpr uptr kCreatePokemon =
-    GAME_ADDRESS(0x004424C4, 0x004424C4, 0x0046FE4C, 0x0046FE44);
-constexpr uptr kAddPokemonToTeam =
-    GAME_ADDRESS(0x0039FA78, 0x0039FA78, 0x003B6754, 0x003B6754);
 constexpr uptr kAppStatusUpdatePokemon =
     GAME_ADDRESS(0x006C64F8, 0x006C64F8, 0x007122B4, 0x007122B4);
-constexpr uptr kGetStats =
-    GAME_ADDRESS(0x004A3174, 0x004A3174, 0x004D30C4, 0x004D30BC);
-constexpr uptr kGetEvs =
-    GAME_ADDRESS(0x004A2AE4, 0x004A2AE4, 0x004D2A34, 0x004D2A2C);
-constexpr uptr kGetIvs =
-    GAME_ADDRESS(0x004A2B6C, 0x004A2B6C, 0x004D2ABC, 0x004D2AB4);
 constexpr uptr kPokedexFormTable =
     GAME_ADDRESS(0x0054BB34, 0x0054BB34, 0x0058C4A4, 0x0058C4A4);
-constexpr uptr kPokedexGetFormIndex =
-    GAME_ADDRESS(0, 0, 0x004EB384, 0x004EB37C);
-constexpr uptr kCheckEggHatching =
-    GAME_ADDRESS(0x006D7BAC, 0x006D7BAC, 0x00715D8C, 0x00715D8C);
-constexpr uptr kDayCareUpdate = GAME_ADDRESS(0, 0, 0x007111F8, 0x007111F8);
 /// The training friendship of a Pokémon (the steps that an egg has left before it hatches). The check of the eggs reads it: an egg
 /// hatches when it is 0.
 constexpr uptr kGetTrainingFriendship =
     GAME_ADDRESS(0x004A22C8, 0x004A22C8, 0x004D2254, 0x004D224C);
 /// True for an egg (the second parameter 0: only a legal egg). XY: not found yet.
 constexpr uptr kIsEgg = GAME_ADDRESS(0x004A30DC, 0x004A30DC, 0x004D302C, 0x004D3024);
-constexpr uptr kEggGeneration = GAME_ADDRESS(0, 0, 0x00711364, 0x00711364);
-constexpr uptr kDayCareMaxExp =
-    GAME_ADDRESS(0x00438DBC, 0x00438DBC, 0x00465A3C, 0x00465A34);
 /// XY: not verified (4 branches).
 constexpr uptr kReplacePokemonModel =
     GAME_ADDRESS(0x00443818, 0x00443818, 0x00471404, 0x004713FC);
@@ -153,7 +132,7 @@ constexpr uptr kPokemonModelSettings =
 constexpr uptr kPokemonModelFrameBox =
     GAME_ADDRESS(0x00450778, 0x00450778, 0x0048007C, 0x00480074);
 constexpr uptr kEncounterSetPokemon =
-    GAME_ADDRESS(0, 0, 0x0078DB30, 0x0078DB30);
+    GAME_ADDRESS(0x0071E034, 0x0071E034, 0x0078DB30, 0x0078DB30);
 constexpr uptr kItemDataInitialize =
     GAME_ADDRESS(0x003A0DE8, 0x003A0DE8, 0x003B7B9C, 0x003B7B9C);
 /// The two functions that the Bag calls to use a medicine on a Pokémon: the
@@ -164,8 +143,8 @@ constexpr uptr kItemRecoverCheck = GAME_ADDRESS(0x004404DC, 0x004404DC, 0x0046DC
 constexpr uptr kItemRecover = GAME_ADDRESS(0x0043F778, 0x0043F778, 0x0046CE74, 0x0046CE6C);
 /// The function of the Bag (a CRO) that makes the HP bar count up after a
 /// medicine: the Bag object, the counter, the new HP, the maximum HP and the
-/// place of the Pokémon. ORAS only.
-constexpr uptr kBagHpBarStep = GAME_ADDRESS(0, 0, 0x00704AD8, 0x00704AD8);
+/// place of the Pokémon.
+constexpr uptr kBagHpBarStep = GAME_ADDRESS(0x006BA154, 0x006BA154, 0x00704AD8, 0x00704AD8);
 /// The table of the item icons: one 32-bit number for each item. It gives the
 /// file of the icon in the archive of the item icons. ORAS only.
 constexpr uptr kItemIconTable = GAME_ADDRESS(0x00540B78, 0x00540B78, 0x0057C648, 0x0057C648);
@@ -212,8 +191,6 @@ constexpr uptr kSpeciesBound[] = {
     GAME_ADDRESS(0x00399D48, 0x00399D48, 0x003B0C14, 0x003B0C14), GAME_ADDRESS(0x00167FCC, 0x00167FCC, 0x00139FB4, 0x00139FB4)};
 constexpr uptr kResetMegaEvolution =
     GAME_ADDRESS(0x00441778, 0x00441778, 0x0046F204, 0x0046F1FC);
-constexpr uptr kScriptCreatePokemon =
-    GAME_ADDRESS(0x00720444, 0x00720444, 0x0077279C, 0x0077279C);
 constexpr uptr kScriptAddPokemonToTeam =
     GAME_ADDRESS(0x007024A4, 0x007024A4, 0x0073F474, 0x0073F474);
 constexpr uptr kGiftPokemonTable =
@@ -230,8 +207,6 @@ constexpr uptr kResetNickname =
     GAME_ADDRESS(0x0039E468, 0x0039E468, 0x003B51C0, 0x003B51C0);
 constexpr uptr kUpdateRuntimeData =
     GAME_ADDRESS(0x0039C730, 0x0039C730, 0x003B360C, 0x003B360C);
-constexpr uptr kInitializePokemon =
-    GAME_ADDRESS(0x0039ECEC, 0x0039ECEC, 0x0011F754, 0x0011F754);
 constexpr uptr kCreateCoreDataFromDescriptor =
     GAME_ADDRESS(0x0014F994, 0x0014F994, 0x0014EF94, 0x0014EF94);
 constexpr uptr kBattleCheckPokemonCaptured =
@@ -250,24 +225,14 @@ INLINE uptr MovepoolPointer() { return core::GameVariable(kMovepoolPointerWord, 
 constexpr uptr kMovepoolCachePointerWord =
     GAME_ADDRESS(0x001128BC, 0x001128BC, 0x00112790, 0x00112790);
 INLINE uptr MovepoolCachePointer() { return core::GameVariable(kMovepoolCachePointerWord, GAME_CONSTANT(40, 48)); }
-/// The pointers to the experience table and the evolution table that the game
-/// loaded, and to the tables that it keeps after a load (the same for the Mega
-/// Evolution table that it loaded). ORAS only.
-constexpr uptr kExperienceTablePointerWord =
-    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
-INLINE uptr ExperienceTablePointer() { return core::GameVariable(kExperienceTablePointerWord, 28); }
-constexpr uptr kExperienceTableCachePointerWord =
-    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
-INLINE uptr ExperienceTableCachePointer() { return core::GameVariable(kExperienceTableCachePointerWord, 32); }
-constexpr uptr kEvolutionTablePointerWord =
-    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
-INLINE uptr EvolutionTablePointer() { return core::GameVariable(kEvolutionTablePointerWord, 52); }
-constexpr uptr kEvolutionTableCachePointerWord =
-    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
-INLINE uptr EvolutionTableCachePointer() { return core::GameVariable(kEvolutionTableCachePointerWord, 56); }
-constexpr uptr kMegaEvolutionTablePointerWord =
-    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
-INLINE uptr MegaEvolutionTablePointer() { return core::GameVariable(kMegaEvolutionTablePointerWord, 64); }
+/// The tables that the game loaded and the ones that it keeps after a load.
+/// Their pointers are in the object of kDatabaseWord: X and Y have the ones of
+/// the Evolution and Mega Evolution tables 8 bytes before.
+INLINE uptr ExperienceTablePointer() { return core::GameVariable(kDatabaseWord, 28); }
+INLINE uptr ExperienceTableCachePointer() { return core::GameVariable(kDatabaseWord, 32); }
+INLINE uptr EvolutionTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(44, 52)); }
+INLINE uptr EvolutionTableCachePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(48, 56)); }
+INLINE uptr MegaEvolutionTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(56, 64)); }
 constexpr uptr kItemEvTotalLimitCheck =
     GAME_ADDRESS(0x0044A600, 0x0044A600, 0x00478894, 0x0047888C);
 constexpr uptr kItemEvTotalLimitCheck2 =
@@ -314,7 +279,7 @@ constexpr uptr kVoiceManagerWord =
     GAME_ADDRESS(0x00107C44, 0x00107C44, 0x00107BC0, 0x00107BC0);
 INLINE uptr VoiceManager() { return core::GameVariable(kVoiceManagerWord); }
 constexpr uptr kVoicePlayersWord =
-    GAME_ADDRESS(0, 0, 0x00107BD0, 0x00107BD0);
+    ORAS_ADDRESS(0x00107BD0, 0x00107BD0);
 INLINE uptr VoicePlayers() { return core::GameVariable(kVoicePlayersWord); }
 
 } // namespace address

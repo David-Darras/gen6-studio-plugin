@@ -98,7 +98,6 @@ private:
 
   u32 frame_ = 0;
   bool is_started_ = false;
-  /// True when the changes have the block of the events.
   bool changes_events_ = false;
 };
 

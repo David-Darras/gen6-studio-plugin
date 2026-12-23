@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tall_grass.h
- * @brief Shows 3D tall grass around the player.
- */
-
 #pragma once
 
 #include "common.h"
@@ -41,8 +36,8 @@ class TallGrass {
 public:
   enum Kind : u8 {
     kGreen, ///< Short grass.
-    kFern, ///< Tall grass and ferns.
-    kAsh, ///< Grass under ash.
+    kFern,
+    kAsh,
     kKindCount,
   };
 
@@ -90,7 +85,6 @@ public:
   static bool PlaceSquareInFrontOfPlayer(u32 side);
   /// Removes the placed grass from the same rectangle.
   static void RemoveInFrontOfPlayer();
-  /// Removes all the grass that the player placed in this world.
   static void RemoveAllPlaced();
   static u32 GetPlacedCount();
 
@@ -103,7 +97,6 @@ public:
   static bool StartWildBattle(SpeciesId species, u32 form, u32 level,
                               ShinyRoll shiny = ShinyRoll::kRandom,
                               s32 background = 0, s32 ground = 0);
-  /// Removes the grass before a battle starts.
   static void RemoveModelsBeforeBattle();
 
 private:
@@ -137,8 +130,8 @@ private:
     u8 kind = 0;
     bool is_used = false;
     bool was_player_on = false;
-    u8 sway_frames = 0; ///< The frames that are left of the sway.
-    s32 light_set = -1; ///< The light set that the model has now.
+    u8 sway_frames = 0;
+    s32 light_set = -1;
     f32 yaw = 0.0f;
   };
 

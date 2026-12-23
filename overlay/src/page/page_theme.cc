@@ -33,7 +33,6 @@ static void ApplyLook(void*) {
   theme.SetDark(theme.is_dark);
 }
 
-// The look and the behavior of the menu.
 static void LoadThemeMenuPage(MainApplication& app, void* args) {
   auto& theme = Theme::GetInstance();
   app.OnChange(ApplyLook);
@@ -49,7 +48,6 @@ static void LoadThemeMenuPage(MainApplication& app, void* args) {
            core::GameSpeed::GetInstance().freeze_in_menu);
 }
 
-// The buttons that open the menu.
 static void LoadThemeButtonPage(MainApplication& app, void* args) {
   auto& theme = Theme::GetInstance();
   const c8** KEYS = GetKeyNames();
@@ -64,7 +62,6 @@ static void LoadThemeButtonPage(MainApplication& app, void* args) {
       .WithArray(KEYS, kKeyNameCount);
 }
 
-// The sound effects of the menu.
 static void LoadThemeSoundsPage(MainApplication& app, void* args) {
   auto& theme = Theme::GetInstance();
   app.Add("Menu Sounds", theme.sounds)

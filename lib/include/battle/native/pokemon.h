@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon.h
- * @brief The battle data of one Pokémon.
- */
-
 #pragma once
 #include <types.h>
 
@@ -36,7 +31,6 @@ struct CoreData;
 }
 
 namespace battle {
-/// The data of one Pokémon during a battle: HP, stats, stat stages, moves...
 struct Pokemon {
   pokemon::CoreData* core_data;
   u32 _0;

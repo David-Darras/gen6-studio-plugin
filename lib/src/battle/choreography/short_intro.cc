@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file short_intro.cc
- * @brief A short start of the battles against a trainer.
- */
-
 #include "battle/patch/choreography/short_intro.h"
 
 #include <algorithm>
@@ -38,9 +33,7 @@ using Kind = ChoreographyStepKind;
 constexpr u32 kModelFiles[2] = {793, 810};
 constexpr u32 kPictureFiles[2] = {842, 860};
 
-/// The most steps of an intro.
 constexpr u32 kMaxSteps = 512;
-/// The most Poke Balls of an intro.
 constexpr u32 kMaxBalls = 24;
 
 /// The life of a Poke Ball: from its step "spawn" to its step "remove" in the
@@ -114,7 +107,6 @@ bool IsNeeded(Kind kind) {
   }
 }
 
-/// A step that acts on a model.
 bool IsModelStep(Kind kind) {
   switch (kind) {
     case Kind::kModelSpawnBall:

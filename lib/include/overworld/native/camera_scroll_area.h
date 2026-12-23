@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file camera_scroll_area.h
- * @brief The camera limits of a world layout.
- */
-
 #pragma once
 
 #include "core/types.h"

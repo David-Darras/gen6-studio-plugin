@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file map_change_effect.h
- * @brief The values that the scripts use for the map change.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace overworld {
 
-/// The map change, as a script writes it.
 enum class MapChangeEffect : u8 {
   kNoEffect = 0,
   kEntranceEvent = 1,

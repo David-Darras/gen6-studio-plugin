@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shape.h
- * @brief The shape of a species.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace pokemon {
 
-/// Shape.
 enum class Shape : u8 {
   kRound = 0,
   kLegs = 1,

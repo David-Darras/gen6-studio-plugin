@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pill.h
- * @brief A rounded button: a rectangle with two round ends.
- */
-
 #pragma once
 
 #include "common.h"

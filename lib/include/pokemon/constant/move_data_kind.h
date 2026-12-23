@@ -15,7 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 /**
  * @file move_data_kind.h
  * @brief The values of the fields of pokemon::MoveData: the category of a
@@ -33,21 +32,20 @@ namespace pokemon {
 /// A move that must hurt the target needs a damage kind: a move with the kind
 /// kEffect changes stats and deals no damage, whatever its power is.
 enum class MoveCategory : u8 {
-  kDamage = 0, ///< Damage only.
+  kDamage = 0,
   kStatus = 1, ///< A status condition only.
   kEffect = 2, ///< A stat change only.
   kRecover = 3, ///< Gives HP back.
-  kDamageStatus = 4, ///< Damage, then a status condition.
+  kDamageStatus = 4,
   kEffectStatus = 5, ///< A stat change and a status condition.
   kDamageEffect = 6, ///< Damage, then a stat change of the target.
-  kDamageEffectUser = 7, ///< Damage, then a stat change of the user.
+  kDamageEffectUser = 7,
   kDrain = 8, ///< Damage, and the user gets HP back.
   kOneHitKo = 9, ///< Knocks the target out in one hit.
-  kFieldEffect = 10, ///< An effect on the field.
-  kSideEffect = 11, ///< An effect on one side of the field.
+  kFieldEffect = 10,
+  kSideEffect = 11,
 };
 
-/// How the game calculates the damage of a move.
 enum class DamageCategory : u8 {
   kStatus = 0, ///< No damage.
   kPhysical = 1, ///< Attack against Defense.
@@ -57,21 +55,20 @@ enum class DamageCategory : u8 {
 /// The Pokémon that a move hits.
 enum class MoveTarget : u8 {
   kOtherSelect = 0, ///< One other Pokémon, the player selects it.
-  kFriendUserSelect = 1, ///< One ally or the user, the player selects it.
+  kFriendUserSelect = 1,
   kFriendSelect = 2, ///< One ally, the player selects it.
   kEnemySelect = 3, ///< One opponent, the player selects it.
-  kOtherAll = 4, ///< All the other Pokémon.
-  kEnemyAll = 5, ///< All the opponents.
-  kFriendAll = 6, ///< All the allies.
-  kUser = 7, ///< The user.
+  kOtherAll = 4,
+  kEnemyAll = 5,
+  kFriendAll = 6,
+  kUser = 7,
   kAll = 8, ///< All the Pokémon.
-  kEnemyRandom = 9, ///< One opponent at random.
-  kField = 10, ///< The field.
-  kSideEnemy = 11, ///< The side of the opponents.
-  kSideFriend = 12, ///< The side of the user.
+  kEnemyRandom = 9,
+  kField = 10,
+  kSideEnemy = 11,
+  kSideFriend = 12,
 };
 
-/// A stat that a move changes.
 enum class MoveStat : u8 {
   kNone = 0,
   kAttack = 1,

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file problems.cc
- * @brief The problems of the ROM hack that the library finds at the start.
- *
- * The declarations are in core/debug/problems.h.
- */
-
 #include "core/debug/problems.h"
 #include "core/data_folder.h"
 
@@ -220,7 +213,6 @@ void Problems::DrawBottom() {
                             theme.unselected_text_color);
   }
 
-  // The button, in the bottom-center.
   ui::DrawPill(110, 196, 100, 28, theme.selected_text_color);
   sys::Graphics::SetTextScale(0.5f, 0.5f);
   sys::Graphics::DrawText(

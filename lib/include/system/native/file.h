@@ -52,19 +52,16 @@ public:
         address::kFsMountSdmc, archiveName);
   }
 
-  /// Makes an empty file.
   STATIC_INLINE void Create(const c16* filename, s64 size = 0) {
     core::GameFunction<void(const c16*, s64)>::Call(
         address::kFsCreateFile, filename, size);
   }
 
-  /// Deletes a file.
   STATIC_INLINE void Delete(const c16* filename) {
     core::GameFunction<void(const c16*)>::Call(
         address::kFsDeleteFile, filename);
   }
 
-  /// Makes a folder.
   STATIC_INLINE void CreateDirectory(const c16* path) {
     core::GameFunction<void(const c16*)>::Call(
         address::kFsCreateDirectory, path);
@@ -89,7 +86,6 @@ public:
         address::kFileOpen, &handle_, filename, mode);
   }
 
-  /// Returns true when the file is open.
   INLINE bool IsOpen() const { return handle_ != nullptr; }
 
   /// Closes the file. The destructor also closes it.

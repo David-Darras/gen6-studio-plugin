@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file field_menu_item.h
- * @brief The values that the scripts use for the field menu item.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The field menu item, as a script writes it.
 enum class FieldMenuItem : u8 {
   kPokemonList = 0,
   kPokedex = 1,

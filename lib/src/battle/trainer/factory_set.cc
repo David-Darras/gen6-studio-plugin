@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file factory_set.cc
- * @brief The Pokémon sets of the Battle Factory script: random competitive Pokémon.
- */
-
 #include "battle/patch/trainer/factory_set.h"
 #include "pokemon/edit_pokemon.h"
 

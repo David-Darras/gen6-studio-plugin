@@ -28,8 +28,8 @@ namespace battle {
 /// The kind of a mutation. See battle::Controller::Create().
 enum class MutationKind : u8 {
   kUseItem = 0, ///< Uses a held item or an item of the Bag.
-  kShowAbilityBanner = 1, ///< Shows the banner of the ability.
-  kHideAbilityBanner = 2, ///< Hides the banner of the ability.
+  kShowAbilityBanner = 1,
+  kHideAbilityBanner = 2,
   kShowMessage = 3,
 
   kRecoverHp = 4,
@@ -57,7 +57,7 @@ enum class MutationKind : u8 {
 
   /// Sets a marker that the engine clears at the end of the turn.
   kSetTurnMarker = 21,
-  kClearTurnMarker = 22, ///< Clears a turn marker.
+  kClearTurnMarker = 22,
   kSetPersistentMarker = 23, ///< Sets a marker that stays between the turns.
   kClearPersistentMarker = 24,
 
@@ -70,12 +70,11 @@ enum class MutationKind : u8 {
   kAddFieldEffect = 28,
   kRemoveFieldEffect = 29,
   kChangeWeather = 30,
-  /// Adds an effect on one position of the battlefield.
   kAddPositionalEffect = 31,
 
   kChangeAbility = 32,
   kSetHeldItem = 33,
-  kCheckItemActivation = 34, ///< Checks if the effect of a held item occurs.
+  kCheckItemActivation = 34,
   kActivateItemEffect = 35,
   kConsumeItem = 36,
   kSwapHeldItems = 37,
@@ -103,18 +102,16 @@ enum class MutationKind : u8 {
 
   kTransform = 52,
   kBreakIllusion = 53,
-  kCheckGravityEffects = 54, ///< Runs the checks of Gravity.
+  kCheckGravityEffects = 54,
   /// Brings a Pokémon back from the sky or from underground (Fly, Dig,
   /// Dive...).
   kCancelSemiInvulnerableState = 55,
 
-  /// Plays a visual effect at a position of the battlefield.
   kPlayVisualEffectAtPosition = 56,
   kFadeOutMessageWindow = 57,
   kChangeForm = 58,
-  /// Selects the visual variant of the effect of a move.
   kSetMoveEffectVariant = 59,
-  kForcePlayMoveEffect = 60, ///< Always plays the visual effect of a move.
+  kForcePlayMoveEffect = 60,
   kFreefall = 61,
   kApplyFriendshipBonus = 62,
 

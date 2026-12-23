@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_replacement.cc
- * @brief Lets a product change the look of a Pokémon model.
- *
- * The declarations are in pokemon/patch/model/model_replacement.h.
- */
-
 #include "pokemon/patch/model/model_replacement.h"
 #include "core/hook.h"
 #include "pokemon/patch/egg_design.h"

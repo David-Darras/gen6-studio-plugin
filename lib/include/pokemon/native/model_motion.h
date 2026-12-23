@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file model_motion.h
- * @brief The skeleton motion of a Pokémon model.
- */
-
 #pragma once
 
 #include "common.h"
@@ -37,7 +32,6 @@ struct ModelMotion {
   // The object of X and Y is 4 bytes longer: every field after the offset 0x40
   // is 4 bytes further.
   static constexpr u32 kSize = GAME_CONSTANT(0x1AC, 0x1A8);
-  /// The number of the first motion of the data.
   static constexpr s32 kFirstMotion = 2;
   static constexpr u32 kAttributeOffset = GAME_CONSTANT(0x144, 0x140);
   static constexpr u32 kScaleFlagsOffset = GAME_CONSTANT(0x14F, 0x14B);
@@ -128,7 +122,6 @@ struct ModelMotion {
     *(f32*)((u8*)motion + 0x20) = speed;
   }
 
-  /// Destroys a motion that Create made.
   static void Destroy(void* motion) {
     uptr* vtable = *(uptr**)motion;
     core::GameFunction<void(void*)>::Call(vtable[1], motion);

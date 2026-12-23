@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file following_pokemon.h
- * @brief The movement of a Pokémon that follows the player in the overworld.
- */
-
 #pragma once
 
 #include "common.h"
@@ -44,8 +39,6 @@ public:
   /// overworld. It sets the position, the turn and the walk of the model.
   static void Update(LoadedModel* pokemon);
 
-  /// Forgets the position: the Pokémon appears behind the player at the next
-  /// frame.
   static void Reset();
 
 private:

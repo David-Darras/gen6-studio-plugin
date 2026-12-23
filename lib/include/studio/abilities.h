@@ -66,7 +66,6 @@ namespace battle {
 /// Reads the ability files of Gen6 Studio and runs their rules in battle.
 class StudioAbilities {
 public:
-  /// The first id and the last id of an ability of the studio.
   static constexpr u32 kFirstId = 192;
   static constexpr u32 kLastId = 255;
   /// The first id and the last id of an ability of the game. A file of an

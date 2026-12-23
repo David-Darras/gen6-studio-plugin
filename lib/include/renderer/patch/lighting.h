@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file lighting.h
- * @brief Changes the lights and the outlines of the 3D models.
- */
-
 #pragma once
 
 #include "common.h"
@@ -27,7 +22,6 @@
 
 namespace renderer {
 
-/// The settings of renderer::Lighting.
 struct LightingSettings {
   f32 outline_scale = 0.0f; ///< The width of the outlines in battle. 0: the width of the game.
   bool no_outline = false; ///< The 3D models have no outlines.
@@ -45,22 +39,18 @@ static_assert(std::is_standard_layout<LightingSettings>::value,
 struct Lighting : public LightingSettings {
   MAKE_SINGLETON(Lighting)
 
-  /// Replaces the ambient light color.
   void SetAmbient(f32 r, f32 g, f32 b, f32 a = 1.0f) {
     use_ambient_light = true;
     ambient_color = Color(r, g, b, a);
   }
 
-  /// Uses the ambient light of the game again, at once.
   void ResetAmbient();
 
-  /// Replaces the diffuse light color.
   void SetDiffuse(f32 r, f32 g, f32 b, f32 a = 1.0f) {
     use_diffuse_light = true;
     diffuse_color = Color(r, g, b, a);
   }
 
-  /// Uses the diffuse light of the game again, at once.
   void ResetDiffuse();
 
   static void Initialize();

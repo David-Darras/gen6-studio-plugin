@@ -15,10 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_multiplier.h
- * @brief The values of the type chart.
- */
 
 #pragma once
 

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file app_status.h
- * @brief A Pokémon editor in the summary screen of the game.
- */
-
 #pragma once
 #include "common.h"
 #include "core/native/process_manager.h"
@@ -32,7 +27,6 @@
 namespace ui {
 class Pane;
 
-/// Adds a Pokémon editor to the summary screen.
 class AppStatus {
   MAKE_SINGLETON(AppStatus)
 public:

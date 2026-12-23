@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_team.h
- * @brief New teams for the trainers.
- *
- */
-
 #pragma once
 
 #include <initializer_list>
@@ -116,22 +110,18 @@ struct TrainerOpponent {
     forced_level = level;
     return *this;
   }
-  /// Sets the held item.
   TrainerOpponent& WithItem(ItemId item) {
     this->item = item;
     return *this;
   }
-  /// Sets the ability.
   TrainerOpponent& WithAbility(AbilityId ability) {
     this->ability = ability;
     return *this;
   }
-  /// Sets the nature.
   TrainerOpponent& WithNature(Nature nature) {
     this->nature = nature;
     return *this;
   }
-  /// Makes the Pokémon shiny.
   TrainerOpponent& WithShiny(bool is_shiny = true) {
     this->is_shiny = is_shiny;
     return *this;
@@ -163,7 +153,6 @@ struct TrainerOpponent {
     move4 = fourth;
     return *this;
   }
-  /// Sets the form.
   TrainerOpponent& WithForm(FormId form) {
     this->form = form;
     return *this;
@@ -174,7 +163,6 @@ struct TrainerOpponent {
     return *this;
   }
 
-  /// Writes this Pokémon into the data of a Pokémon.
   void ApplyTo(pokemon::CoreData& pkm) const;
 };
 
@@ -189,7 +177,6 @@ struct TrainerOpponent {
  * @endcode
  */
 struct TrainerTeam {
-  /// The number of Pokémon of a team.
   static constexpr u32 kMaxOpponents = 6;
 
   u8 opponent_count;
@@ -283,7 +270,6 @@ struct TrainerTeam {
     keeps_the_scene = false;
     return *this;
   }
-  /// Sets the weather at the start of the battle.
   TrainerTeam& WithWeather(Weather weather) {
     this->weather = weather;
     return *this;
@@ -318,7 +304,6 @@ struct TrainerTeam {
     return *this;
   }
 
-  /// Writes the team and the place into the settings of a battle.
   void ApplyTo(Config& config) const;
 
 private:
@@ -332,13 +317,11 @@ private:
   }
 };
 
-/// A trainer id and its team.
 struct TrainerTeamEntry {
   TrainerId id;
   const TrainerTeam* team;
 };
 
-/// The list of the new trainer teams.
 class TrainerTeams {
   MAKE_SINGLETON(TrainerTeams)
 
@@ -349,11 +332,9 @@ public:
   static bool Add(TrainerId id, const TrainerTeam* team);
   /// Sets a table of teams. The table must stay in memory.
   static void SetTable(const TrainerTeamEntry* table, u32 count);
-  /// Removes all the teams.
   static void Clear();
   /// Removes the teams of Add() for which `is_removed(entry)` is true.
   static void Remove(bool (*is_removed)(const TrainerTeamEntry& entry));
-  /// Returns the team of a trainer, or null.
   static const TrainerTeam* Find(TrainerId id);
   /// Replaces the team of the trainer, if it has a new team. The library calls
   /// it before Setup::on_trainer_battle (see Setup::apply_trainer_teams).

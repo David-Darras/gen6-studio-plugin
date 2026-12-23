@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file formulas.cc
- * @brief The formulas of the statistics, the natures and the shiny chance of Gen6 Studio.
- *
- * The declarations and the layout of the files are in studio/formulas.h.
- */
-
 #include "studio/formulas.h"
 #include "core/game.h"
 
@@ -51,7 +44,6 @@ constexpr u32 kSignature = 0x4D524653; // "SFRM"
 constexpr u32 kHeaderSize = 12;
 constexpr u32 kGameShiny = 0xFFFFFFFFu;
 constexpr u32 kShinyOutOf = 65536;
-/// The number of the first natures: the natures of the game.
 constexpr u32 kGameNatures = StudioFormulas::kGameNatures;
 
 /// The effect of the natures of the game on Attack, Defense, Special Attack, Special Defense and Speed:

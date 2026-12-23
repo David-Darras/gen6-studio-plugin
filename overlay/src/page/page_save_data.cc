@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_save_data.cc
- * @brief The menu pages of the Save Data family.
- */
-
 #include <cstdio>
 #include <cstring>
 
@@ -117,7 +112,6 @@ static u16 GetSpecies(const pokemon::CoreData* core_data) {
   return static_cast<u16>(pokemon::ReadPokemon(*core_data).species);
 }
 
-// The Pokemon of "Copy Pokémon": encrypted, like the save data.
 static pokemon::CoreData clipboard;
 static bool has_clipboard = false;
 
@@ -153,7 +147,6 @@ static void PastePokemon(void*) {
   }
   std::memcpy(ctx.core_data, &clipboard, sizeof(clipboard));
   if (team_slot >= 0) team.pokemons[team_slot]->UpdateRuntimeData();
-  // The page reads the new Pokemon.
   app.Refresh();
   app.ShowToast("Pokémon pasted.");
 }
@@ -218,7 +211,6 @@ static void HealTeam(void*) {
   MainApplication::GetInstance().ShowToast("The team is healed.");
 }
 
-// The folder of the changes of all the Pokemon of the team.
 void LoadSaveDataWholeTeamPage(MainApplication& app, void*) {
   auto& team = savedata::PokemonTeam::GetInstance();
   app.AddSection("Whole Party")
@@ -244,7 +236,6 @@ void LoadSaveDataWholeTeamPage(MainApplication& app, void*) {
   AddTeamRuntimeTools(app);
 }
 
-// The box of the page of the PC boxes.
 static u8 box_index = 0;
 
 static void ChangeBox(BatchChange change) {
@@ -256,7 +247,6 @@ static void ChangeBox(BatchChange change) {
   FinishBatch(count);
 }
 
-// The folder of the changes of all the Pokemon of the selected box.
 static void LoadWholeBoxPage(MainApplication& app, void*) {
   app.AddSection("Whole Box")
      .Add("All To Level 100", [](void*) { ChangeBox(BatchChange::kLevel100); })
@@ -274,7 +264,6 @@ static void LoadWholeBoxPage(MainApplication& app, void*) {
      .WithDescription("The six EVs of all the box go to 0. Hold {A}.");
 }
 
-// Adds Copy Pokemon and Paste Pokemon.
 static void AddClipboard(MainApplication& app) {
   app.AddSection("Copy")
      .Add("Copy Pokémon", CopyPokemon)
@@ -427,7 +416,6 @@ static void LoadPokemonDetailsPage(MainApplication& app, void* args) {
   }
 }
 
-// The folder of the four moves.
 static void LoadPokemonMovesPage(MainApplication& app, void* args) {
   pokemon::CoreData* pkm = BeginPokemon(args);
   app.OnChange(SavePokemon)
@@ -446,7 +434,6 @@ static void LoadPokemonMovesPage(MainApplication& app, void* args) {
      .Add("PP 4", pkm->pp[3]);
 }
 
-// The folder of Copy Pokemon and Paste Pokemon.
 static void LoadPokemonCopyPage(MainApplication& app, void* args) {
   BeginPokemon(args);
   AddClipboard(app);
@@ -644,7 +631,6 @@ void LoadSaveDataBagItemsPage(MainApplication& app, void* args) {
      .WithBounds(0, savedata::ItemManager::kMaxItemCount);
 }
 
-// The order of the pockets of the bag.
 void LoadSaveDataBagPocketOrderPage(MainApplication& app, void* args) {
   static u8 pocket_idx = 0;
   static const c8* pocket_type[savedata::BagManager::kMaxPockets] = {
@@ -663,7 +649,6 @@ void LoadSaveDataBagPocketOrderPage(MainApplication& app, void* args) {
      .WithArray(pocket_type, savedata::BagManager::kMaxPockets);
 }
 
-// The items that the player registered on the shortcuts.
 void LoadSaveDataBagRegisteredItemsPage(MainApplication& app, void* args) {
   static u8 register_idx = 0;
 
@@ -677,7 +662,6 @@ void LoadSaveDataBagRegisteredItemsPage(MainApplication& app, void* args) {
      .AddItem("Registered Item", data.registered_items[register_idx]);
 }
 
-// The last items that the player used.
 void LoadSaveDataBagLastItemsPage(MainApplication& app, void* args) {
   static u8 history_idx = 0;
 
@@ -1296,7 +1280,6 @@ void AddSavePokemonExtras(MainApplication& app) {
                       "Zekrom).");
 }
 
-// The bag.
 static void LoadSaveBagPage(MainApplication& app, void* args) {
   app.Add("Bag Items", LoadSaveDataBagItemsPage)
      .Add("Pocket Order", LoadSaveDataBagPocketOrderPage)

@@ -28,7 +28,6 @@
 namespace overworld {
 
 namespace {
-/// A tree of the table of the Berries that a new game plants.
 struct DefaultBerry {
   u16 item_id;
   u8 count;

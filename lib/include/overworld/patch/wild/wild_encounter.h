@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file wild_encounter.h
- * @brief Lets a product change the wild Pokémon.
- *
- */
-
 #pragma once
 
 #include "common.h"
@@ -93,7 +87,6 @@ struct WildEncounter {
     return SetTable(map_id, method, slots, N);
   }
 
-  /// Removes all the tables of SetTable().
   static void ClearTables();
   /// Removes the tables for which `is_removed(table)` is true. The game shows
   /// the change at the next load of the map.

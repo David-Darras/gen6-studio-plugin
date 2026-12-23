@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file device.h
- * @brief The input devices of the console.
- */
-
 #pragma once
 
 #include "common.h"

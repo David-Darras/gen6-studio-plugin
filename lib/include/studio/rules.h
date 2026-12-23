@@ -56,13 +56,11 @@ constexpr u32 kMaxActions = 6;
 /// The number of languages in the files (see core::Language).
 constexpr u32 kLanguageCount = 8;
 
-/// A test of a rule.
 struct Condition {
   s16 arg;
   u8 kind;
 };
 
-/// A thing that a rule does.
 struct Action {
   s16 a;
   s16 b;

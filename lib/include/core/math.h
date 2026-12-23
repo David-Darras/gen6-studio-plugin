@@ -26,7 +26,6 @@
 
 #include "core/types.h"
 
-/// A 2D vector.
 struct Vec2 {
   f32 x, y;
 
@@ -41,13 +40,11 @@ struct Vec3 {
   Vec3() : x(0), y(0), z(0) {}
   Vec3(f32 x0, f32 y0, f32 z0) : x(x0), y(y0), z(z0) {}
 
-  /// Returns the dot product of two vectors.
   static float Dot(const Vec3& a, const Vec3& b) {
     return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
   }
 };
 
-/// A 4D vector.
 struct Vec4 {
   f32 x, y, z, w;
 
@@ -55,7 +52,6 @@ struct Vec4 {
   Vec4(f32 x0, f32 y0, f32 z0, f32 w0) : x(x0), y(y0), z(z0), w(w0) {}
 };
 
-/// A 3x3 matrix.
 struct Mtx33 {
   f32 m[3][3];
 };
@@ -65,7 +61,6 @@ struct Mtx34 {
   f32 m[3][4];
 };
 
-/// A 4x4 matrix: for example a projection.
 struct Mtx44 {
   f32 m[4][4];
 };

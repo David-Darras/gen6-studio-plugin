@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file performance_overlay.cc
- * @brief Shows the frames per second and the free memory on the top screen.
- *
- * The declarations are in ui/performance_overlay.h.
- */
-
 #include "ui/performance_overlay.h"
 
 #include <3ds.h>

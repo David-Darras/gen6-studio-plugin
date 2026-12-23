@@ -46,15 +46,12 @@ const c16* const kContextLabels[] = {u"Copy", u"Paste", u"Reset",
 // list in MainApplication::InitializeTouch()).
 constexpr u32 kContextColumns = 3;
 
-// Copies a text and cuts it to `capacity` characters.
 void CopyText(c16* out, const c16* text, u32 capacity) {
   u32 i = 0;
   for (; i + 1 < capacity && text[i] != 0; i++) out[i] = text[i];
   out[i] = 0;
 }
 } // namespace
-
-// The messages.
 
 void MainApplication::ShowToast(const c8* message) {
   c16 text[256];
@@ -66,8 +63,6 @@ void MainApplication::ShowToastText(const c16* message) {
   CopyText(toast_, message, kToastLength);
   toast_frames_ = kToastFrames;
 }
-
-// The values.
 
 void MainApplication::GetValueTextOf(const PageItem& entry, u64 value,
                                      c16* buffer) {
@@ -162,8 +157,6 @@ void MainApplication::PasteValue(u32 index) {
   core::Utils::Format(message, u"Pasted: %ls", clip_label_);
   ShowToastText(message);
 }
-
-// The menu of an entry.
 
 void MainApplication::OpenContext() {
   if (entries_count_ == 0) return;
@@ -287,8 +280,6 @@ void MainApplication::DrawContext(const PageItem& entry) {
             u"+Control Pad and {A}, or touch a button. {B}: close.",
             theme_.unselected_text_color);
 }
-
-// The help.
 
 void MainApplication::DrawHelp(Editor editor) {
   static const c16* const kLines[] = {

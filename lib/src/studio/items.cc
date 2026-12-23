@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file items.cc
- * @brief The new items and the changed items of Gen6 Studio.
- *
- * The declarations and the layout of the files are in
- * studio/items.h.
- */
-
 #include "studio/items.h"
 #include "core/game.h"
 
@@ -59,7 +51,6 @@ constexpr s16 kAllHp = 32767;
 static_assert(sizeof(pokemon::ItemData) == kDataSize + 4,
               "ItemData must have the size of an item file of the studio");
 
-// The kinds of the actions of the Bag.
 enum BagKind : u8 {
   kChangeHp = 1,
   kSetShiny = 2,
@@ -150,7 +141,6 @@ GameRules* FindGameRules(u32 id) {
   return nullptr;
 }
 
-/// The reaction of the rule number kRule of a held item of the game.
 template <u32 kRule>
 void RunGameRule(Listener* self, Controller* controller, UID owner,
                  s32* local_state) {
@@ -555,7 +545,6 @@ void LoadCustom(u32 id) {
   Publish(slot);
 }
 
-/// Reads the data of an item of the game ("item/data/<id>.bin").
 void LoadChange(u32 id) {
   static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/item/data/";
   static const c16 kSuffix[] = u".bin";

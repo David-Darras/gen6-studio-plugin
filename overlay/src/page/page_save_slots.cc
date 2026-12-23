@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file page_save_slots.cc
- * @brief The menu page of the save slots.
- */
-
 #include <cstdio>
 
 #include "core/patch/files/save_slots.h"
@@ -31,7 +26,6 @@ namespace {
 constexpr u32 kLabelLength = 48;
 
 c8 labels[core::SaveSlots::kSlotCount][kLabelLength];
-/// The slot of the page that is open.
 u32 current_slot = 0;
 
 /// The argument of a page: the slot plus one (a null argument means none).
@@ -60,7 +54,6 @@ void LoadFromSlot(void*) {
   }
 }
 
-/// The page of one slot: Save and Load.
 void LoadSlotPage(MainApplication& app, void* args) {
   if (args != nullptr) {
     current_slot = static_cast<u32>(reinterpret_cast<uptr>(args)) - 1;

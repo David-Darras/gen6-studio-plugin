@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file type_icon.cc
- * @brief The icons of the new types in the layouts of the game.
- *
- * The declarations are in renderer/patch/type_icon.h. The types are the ones
- * that battle::GameExtension::AddType() registered.
- */
-
 #include "renderer/patch/type_icon.h"
 #include "core/game.h"
 
@@ -175,7 +167,6 @@ const LayoutTexture* LoadStatusImage(u32 index) {
   return &status_textures[index];
 }
 
-// The type that has an image to give, or null.
 const battle::TypeSpec* FindImageType(u32 type) {
   if (type >= kMaxTypes) return nullptr;
   const battle::TypeSpec* spec = battle::GameExtension::FindType(type);
@@ -184,8 +175,6 @@ const battle::TypeSpec* FindImageType(u32 type) {
              : nullptr;
 }
 
-// Reads the image of a type from the SD card, and asks the game to make a
-// texture of it. Returns the texture, or null.
 const LayoutTexture* LoadTypeImage(u32 type) {
   // The icon has the name of the type written on it: another language, other
   // images. The images are read again when the player changes the language.

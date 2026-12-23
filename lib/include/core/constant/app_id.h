@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file app_id.h
- * @brief The ids of the game applications that the overworld menu opens.
- */
-
 #pragma once
 
 #include "core/game.h"
@@ -27,7 +22,6 @@
 
 namespace core {
 
-/// The applications of the game that the overworld menu opens (`CallApp`).
 enum class AppId : u32 {
   kMoveTutor = 7,
   kMoveDeleter = 8,

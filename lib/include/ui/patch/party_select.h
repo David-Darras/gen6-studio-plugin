@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file party_select.h
- * @brief Lets a script select several Pokémon of the party.
- */
-
 #pragma once
 
 #include "common.h"
 #include "ui/address.h"
 
 namespace ui {
-/// Lets the player select several Pokémon of the party at one time.
 class PartySelect {
   MAKE_SINGLETON(PartySelect)
 

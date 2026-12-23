@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file common_resource.h
- * @brief The resources that all the maps share.
- */
-
 #pragma once
 
 #include "common.h"
@@ -28,14 +23,12 @@
 namespace overworld {
 struct EncounterData;
 
-/// The resources that all the maps share.
 struct CommonResource {
   SINGLETON(CommonResource)
   STATIC_INLINE CommonResource& GetInstance() {
     return core::DataManager::GetInstance().GetCommonResource();
   }
 
-  /// Returns the DexNav encounter table of a map.
   INLINE EncounterData& GetDexNavData(u16 map_id) {
     return *(EncounterData*)dex_nav_pack->GetResource(map_id);
   }

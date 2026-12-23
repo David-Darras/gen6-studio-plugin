@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file motion_blur_kind.h
- * @brief The values that the scripts use for the motion blur kind.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace renderer {
 
-/// The motion blur kind, as a script writes it.
 enum class MotionBlurKind : u8 {
   kNormal = 0,
   kCircle = 1,

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file process_patch.cc
- * @brief Calls the patches of the game processes when they start.
- *
- * The declarations are in core/patch/process_patch.h.
- */
-
 #include "core/patch/process_patch.h"
 #include "battle/patch/battle.h"
 #include "core/hook.h"

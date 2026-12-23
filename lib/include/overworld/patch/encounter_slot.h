@@ -31,7 +31,6 @@
 
 namespace overworld {
 
-/// One wild Pokémon of an encounter table: its species and its levels.
 struct EncounterSlot {
   SpeciesId species;
   u8 min_level;

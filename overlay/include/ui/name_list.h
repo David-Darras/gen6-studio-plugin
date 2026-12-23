@@ -31,10 +31,10 @@ class PageItem;
 enum class NameSource : u8 {
   kNone,
   kArray, ///< The texts of PageItem::WithArray().
-  kSpecies, ///< The names of the species (texts of the game).
-  kItem, ///< The names of the items (texts of the game).
-  kMove, ///< The names of the moves (texts of the game).
-  kAbility, ///< The names of the abilities (texts of the game).
+  kSpecies,
+  kItem,
+  kMove,
+  kAbility,
 };
 
 /**

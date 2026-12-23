@@ -27,7 +27,6 @@
 
 #include <types.h>
 
-
 namespace script {
 
 /// The id of a script of the game, or of a C++ script.
@@ -56,7 +55,6 @@ enum class ScriptId : u16 {
   kReceiveRibbon = 2800,
   kEggHatchingMessage = 2250,
 
-  // Shop counters.
   kShopCounter = 10117,
   kShopCounterWithoutPokeballs = 10118,
   kBattlePointShopCounter1 = 10110,
@@ -88,15 +86,12 @@ enum class ScriptId : u16 {
   kUnknown10128 = 10128,
   kUnknown10129 = 10129,
 
-  // Vending machines.
   kVendingMachine = 10480,
   kVendingMachineCheap = 10481,
   kVendingMachineExpensive = 10482,
   kWaterVendingMachine = 10483,
   kSodaVendingMachine = 10484,
 
-  // Field moves. Each move has a script for the obstacle, and a script
-  // for the result of the move.
   kRockSmash = 10050,
   kRockSmashDone = 10051,
   kCut = 10052,
@@ -126,13 +121,11 @@ enum class ScriptId : u16 {
   kSecretPowerUnusable = 10076,
   kSecretPowerDeliveryOnly = 10077,
 
-  // Items on the ground.
   kMegaStonePickup = 10250,
   kHiddenItemPickup = 7999,
   kBerryTree = 10540,
   kFossilRestoration = 10280,
 
-  // Items that the player uses from the Bag.
   kItemCannotBeUsedHere = 10845,
   kExpShareOn = 10846,
   kExpShareOff = 10847,
@@ -142,7 +135,6 @@ enum class ScriptId : u16 {
   kSweetScentFailedWeather = 10164,
   kSweetScentFoundNothing = 10165,
 
-  // Move tutors and moves.
   kMoveDeleter = 2260,
   kMoveReminder = 2261,
   kDracoMeteorTutor = 2263,
@@ -151,13 +143,11 @@ enum class ScriptId : u16 {
   kMythicalPokemonMoveTutor = 2266,
   kUnknown2262 = 2262,
 
-  // Day Care.
   kDayCareGrandmother = 2200,
   kDayCareGrandfather = 2201,
   kDayCareGirl = 2202,
   kDayCareBoy = 2203,
 
-  // Pokémon evaluation.
   kPokedexRating = 10380,
   kPokedexRatingFirstTime = 10381,
   kStatJudge = 10310,
@@ -165,7 +155,6 @@ enum class ScriptId : u16 {
   kPokemonMemories = 10640,
   kNameRater = 2225,
 
-  // Form changes.
   kRotomFormChange = 10315,
   kDeoxysFormChange = 10270,
   kCosplayPikachuTalk = 10316,
@@ -173,7 +162,6 @@ enum class ScriptId : u16 {
   kCosplayPikachuChangeFromChest = 10318,
   kCosplayPikachuReceive = 10319,
 
-  // Boutique (clothes).
   kClothingShopkeeper = 10709,
   kClothingShopkeeperFemale = 10700,
   kClothingShopkeeperMale = 10701,
@@ -188,7 +176,6 @@ enum class ScriptId : u16 {
   kClothingShopTutorialFemale = 10704,
   kClothingShopTutorialMale = 10705,
 
-  // Contests.
   kContestSingle = 10520,
   kContestMultiplayer = 10521,
   kContestPhotoBackground = 10522,
@@ -210,13 +197,11 @@ enum class ScriptId : u16 {
   kContestPortraitTough = 10538,
   kContestFlagResetOnExit = 10533,
 
-  // Special battle rules.
   kInverseBattle = 10425,
   kSkyBattle1 = 10350,
   kSkyBattle2 = 10351,
   kSkyBattle3 = 10352,
 
-  // Secret Bases.
   kSecretBaseExit = 10865,
   kSecretBaseInvalidExit = 10868,
   kSecretBasePc = 10866,
@@ -229,7 +214,6 @@ enum class ScriptId : u16 {
   kSecretBaseFriend4 = 10884,
   kSecretBaseFriend5 = 10885,
 
-  // Secret Base decorations.
   kSandOrnament = 10900,
   kCandleStand = 10901,
   kStrawTrainingDummy = 10902,
@@ -274,7 +258,6 @@ enum class ScriptId : u16 {
   kTrackMat = 10924,
   kUnknown10916 = 10916,
 
-  // Objects that the player can examine.
   kTrashCan = 2500,
   kShelf = 2501,
   kBookshelf = 2502,
@@ -285,26 +268,22 @@ enum class ScriptId : u16 {
   kVase = 2507,
   kTelevision = 10650,
 
-  // Ladders.
   kLadderUpShort = 10501,
   kLadderUpTall = 10502,
   kLadderDownShort = 10503,
   kLadderDownTall = 10504,
 
-  // Fishing.
   kFishingQuickBite = 10166,
   kFishingSlowBite = 10167,
   kFishingGotAway1 = 10168,
   kFishingGotAway2 = 10169,
   kFishingGotAway3 = 10170,
 
-  // Restaurants and juice stands.
   kRestaurant = 10740,
   kRestaurantSoignez = 10741,
   kJuiceStandFresh = 10435,
   kJuiceStandVintage = 10436,
 
-  // Other scripts.
   kPostman = 10400,
   kGlobalLinkPostman = 10390,
   kOPower = 10840,
@@ -317,7 +296,6 @@ enum class ScriptId : u16 {
   kUnknown10325 = 10325,
   kUnknown10830 = 10830,
 
-  // The scripts when the player enters or leaves a map.
   kOnMapEnter = 60000,
   kOnMapExit = 60001,
   kUnknown60002 = 60002,

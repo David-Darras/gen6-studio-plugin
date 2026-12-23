@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file texture_filter.h
- * @brief The color filters of the 3D Pokémon models.
- */
-
 #pragma once
 
 #include <types.h>

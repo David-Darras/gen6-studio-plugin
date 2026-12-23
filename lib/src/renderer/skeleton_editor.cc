@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file skeleton_editor.cc
- * @brief Moves, turns and scales the bones of the 3D models.
- *
- * The declarations are in renderer/patch/skeleton_editor.h.
- */
-
 #include "renderer/patch/skeleton_editor.h"
 #include "core/data_folder.h"
 #include "pokemon/patch/model/model_loader.h"
@@ -58,8 +51,6 @@ constexpr u32 kParentsOffset = 0x3C;
 constexpr u32 kBoneCountOffset = 0x40;
 constexpr u32 kWorldMatricesOffset = 0x4C;
 
-// A pointer to an array of the game: aligned, in the heap or in the linear
-// memory.
 bool IsReadable(uptr address) {
   return (address & 3) == 0 && sys::Graphics::IsDataAddress(address);
 }
@@ -192,7 +183,6 @@ void MakeTurn(const Vector& from, const Vector& to, f32 out[9]) {
   out[8] = cosine + axis.z * axis.z * t;
 }
 
-// Turns a bone and the bones under it around the place of the bone.
 void TurnBranch(f32* worlds, const u16* parents, u32 count, u32 bone,
                 const f32 turn[9]) {
   bool is_in_tree[128] = {};
@@ -605,7 +595,6 @@ bool SkeletonEditor::Runtime::Reserve(u32 bones) {
     return false;
   }
   capacity = bones;
-  // The buffers are new: the changes of the last frame are not in them.
   is_valid = false;
   return true;
 }
@@ -710,7 +699,6 @@ void SkeletonEditor::ApplyToModel(const H3dModel* model) {
   // A character that has no sit pose and no change stays as the game made it.
   if (edit_count_ == 0 && !is_seat_model && !has_runtime_) return;
 
-  // The memory of this model.
   Runtime* runtime = nullptr;
   for (Runtime& entry : runtimes_) {
     if (entry.model == model) runtime = &entry;

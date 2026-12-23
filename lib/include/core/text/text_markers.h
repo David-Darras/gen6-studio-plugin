@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file text_markers.h
- * @brief The readable form of the texts of the game.
- */
-
 #pragma once
 
 #include "common.h"

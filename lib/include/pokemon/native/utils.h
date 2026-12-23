@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file utils.h
- * @brief Experience and shiny functions of the game.
- */
-
 #pragma once
 
 #include "common.h"
@@ -31,7 +26,6 @@
 
 namespace pokemon {
 
-/// Functions of the game for the experience, the levels and the shiny state.
 class Utils {
 public:
   // Each enum class has the width that the game functions expect, so the
@@ -46,7 +40,6 @@ public:
   }
 
   STATIC_INLINE u8
-  /// Returns the level for an amount of experience points.
   GetLevelFromExperience(SpeciesId species, FormId form, u32 experience) {
     return core::GameFunction<u8(SpeciesId, FormId, u32)>::Call(
         address::kUtilsGetPokemonLevelFromExperience, species, form,
@@ -59,21 +52,18 @@ public:
         address::kUtilsIsShiny, id, shiny_id);
   }
 
-  /// Changes the shiny value so that the Pokémon is shiny.
   STATIC_INLINE void ConvertToShiny(u32 id, u32* shiny_id) {
     *shiny_id =
         core::GameFunction<u32(u32, u32)>::Call(
             address::kUtilsToShiny, id, *shiny_id);
   }
 
-  /// Changes the shiny value so that the Pokémon is not shiny.
   STATIC_INLINE void ConvertToNormal(u32 id, u32* shiny_id) {
     *shiny_id =
         core::GameFunction<u32(u32, u32)>::Call(
             address::kUtilsToNormal, id, *shiny_id);
   }
 
-  /// Returns the item of a Poké Ball.
   STATIC_INLINE ItemId ConvertBallIdToItemId(Ball ball_id) {
     return core::GameFunction<ItemId(Ball)>::Call(
         address::kUtilsFromBallIdToItemId, ball_id);

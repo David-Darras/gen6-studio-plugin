@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file custom_shop.cc
- * @brief Changes the items of the shops, and sells Pokémon in the shops.
- *
- * The declarations are in pokemon/patch/custom_shop.h.
- */
-
 #include "pokemon/patch/custom_shop.h"
 #include "core/game.h"
 #include "core/cheat_code_manager.h"
@@ -245,7 +238,6 @@ void CustomShop::LoadShopItemsHook(ShopData* data, ShopType type, u32 id,
     return;
   }
 
-  // The list of this shop, else the list for all the shops.
   const ItemList* list = shop.item_lists_.Find(
       [id](const ItemList& entry) { return entry.shop_id == id; });
   if (list == nullptr) {
@@ -304,7 +296,6 @@ void MakeShopPath(c16* path, const c16* folder, u32 id) {
   path[at] = 0;
 }
 
-/// Reads the numbers of one line, split by commas. Returns the count.
 u32 ReadLine(const c8*& text, const c8* end, u32* numbers, u32 capacity) {
   u32 count = 0;
   while (text < end && *text != '\n') {

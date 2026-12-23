@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file utf8.cc
- * @brief Changes a UTF-8 text into a UTF-16 text.
- *
- * The declarations are in core/text/utf8.h.
- */
-
 #include "core/text/utf8.h"
 
 namespace core {

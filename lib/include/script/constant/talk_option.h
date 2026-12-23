@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file talk_option.h
- * @brief The options of a conversation.
- */
-
 #pragma once
 
 #include <types.h>
@@ -28,7 +23,6 @@
 
 namespace script {
 
-/// The options of a conversation (the TalkMdlStart and TalkMdlEnd natives).
 enum class TalkOption : u16 {
   kNone = 0,
   kNoZoom = 1 << 0,

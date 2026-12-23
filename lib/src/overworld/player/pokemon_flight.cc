@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file pokemon_flight.cc
- * @brief The player flies on the back of a flying Pokémon.
- *
- * The declarations are in overworld/patch/player/pokemon_flight.h.
- */
-
 #include "pokemon/patch/model/following_model.h"
 #include "overworld/patch/player/pokemon_flight.h"
 
@@ -185,7 +178,6 @@ void PokemonFlight::Stop() {
     }
     FollowingPokemonSwitch() = was_following_;
     is_active_ = false;
-    // The player stands up.
     if (core::ProcessManager::IsOverworldActive() &&
         MapManager::GetInstanceOrNull() != nullptr) {
       PlayAction(&ModelManager::GetInstance().GetPlayer(),

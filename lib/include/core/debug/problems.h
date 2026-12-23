@@ -15,28 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file problems.h
- * @brief The problems of the ROM hack that the library finds at the start.
- *
- * The functions of the library that add data (AddMove(), Register()...)
- * report their problems here: an id that is not free, a list that is full...
- * After the start, the library checks the ROM hack again (CheckHack()).
- *
- * When there is a problem, the top screen shows the list a few seconds after
- * the start. The player closes it with A or B. The log of the plugin
- * (Settings > Log) also shows each problem.
- *
- * @see docs/getting-started/05-troubleshooting.md
- */
-
 #pragma once
 
 #include "common.h"
 
 namespace core {
 
-/// The problems of the ROM hack that the library finds at the start.
 class Problems {
   MAKE_SINGLETON(Problems)
 
@@ -57,7 +41,6 @@ public:
   /// keep.
   static u32 GetCount() { return GetInstance().count_; }
 
-  /// Returns a problem of the list.
   static const c16* Get(u32 index) {
     return GetInstance().texts_[index < kMaxProblems ? index : 0];
   }

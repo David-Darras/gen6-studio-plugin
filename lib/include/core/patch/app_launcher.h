@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file app_launcher.h
- * @brief Opens the applications of the game (PC box, Town Map, Move Reminder...) from the menu.
- */
-
 #pragma once
 
 #include "common.h"
@@ -39,7 +34,6 @@ public:
   /// The applications about a Pokemon (Move Reminder, Move Deleter, Move Tutor)
   /// use the Pokemon at `team_slot` (0 is the first).
   void TriggerApp(AppId id, u32 team_slot = 0);
-  /// Opens the Town Map in Fly mode.
   static void DoFly();
 
 private:

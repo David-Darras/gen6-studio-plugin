@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file remote_avatars.h
- * @brief Shows the other players as characters in the overworld.
- */
-
 #pragma once
 
 #include "common.h"

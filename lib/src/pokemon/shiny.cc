@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file shiny.cc
- * @brief Changes the shiny rate.
- *
- * The declarations are in pokemon/patch/shiny.h.
- */
-
 #include "pokemon/patch/shiny.h"
 
 #include "core/hook.h"
@@ -38,7 +31,6 @@ u32 threshold = Shiny::kGameThreshold;
 
 /// The place of the shiny request in the starting settings: two u32 values.
 constexpr u32 kRequestOffset = 8;
-/// The low half of every shiny request.
 constexpr u32 kRequestLow = 0xFFFFFFFFu;
 /// The high half of the request "shiny or not shiny, as the draw decides".
 constexpr u32 kRequestRandom = 3;

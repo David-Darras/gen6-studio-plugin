@@ -14,10 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/**
- * @file time_unit.h
- * @brief The values that the scripts use for the time unit.
- */
 
 #pragma once
 
@@ -25,7 +21,6 @@
 
 namespace script {
 
-/// The time unit, as a script writes it.
 enum class TimeUnit : u8 {
   kMinutes = 0,
   kSeconds = 1,

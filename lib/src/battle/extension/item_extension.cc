@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file item_extension.cc
- * @brief Adds new items to the game.
- *
- * The declarations are in battle/patch/extension/item_extension.h.
- */
-
 #include "battle/patch/extension/item_extension.h"
 #include "core/module.h"
 #include "core/data_folder.h"
@@ -78,7 +71,6 @@ bool HasReactions(const ItemSpec* spec) {
          spec->reaction_count != 0;
 }
 
-// Registers reactions of an item for a Pokémon that holds it.
 uptr RegisterTable(Pokemon* pkm, ItemId item, const ReactionTable* reactions,
                    u32 count) {
   if (reactions == nullptr || count == 0) return 0;
@@ -88,7 +80,6 @@ uptr RegisterTable(Pokemon* pkm, ItemId item, const ReactionTable* reactions,
       count);
 }
 
-// Registers the reactions of an item for a Pokémon that holds it.
 uptr RegisterReactions(Pokemon* pkm, const ItemSpec* spec) {
   return RegisterTable(pkm, spec->id, spec->reactions, spec->reaction_count);
 }
@@ -299,7 +290,6 @@ void ItemExtension::PatchEvolution(SpeciesId species,
     const SpeciesId target = spec.evolve_into(species, table);
     if (target == SpeciesId::kNone) continue;
 
-    // The first free place of the table.
     for (auto& entry : table.data) {
       if (entry.method != pokemon::EvolutionMethod::kNone) continue;
       entry.method = pokemon::EvolutionMethod::kItem;
@@ -344,7 +334,7 @@ void ItemExtension::MakeUsableInBag(pokemon::ItemData& item,
 void ItemExtension::EnableHpBarHook() {
   constexpr u32 kFirst = core::arm::Ldr(12, 1, 0); // ldr ip, [r1]
   constexpr u32 kSecond = core::arm::CmpRegister(12, 2); // cmp ip, r2
-  constexpr u32 kJump = core::arm::kJump; // the jump of a hook
+  constexpr u32 kJump = core::arm::kJump;
   const u32 address = pokemon::address::kBagHpBarStep;
   if (address == 0) return;
   MemInfo info;
@@ -501,7 +491,6 @@ bool ItemExtension::PatchUseMessage(u32 file_id, u32 text_id, String* output) {
   return true;
 }
 
-// The game writes the name of an item from the data of the item.
 void ItemExtension::ItemNameHook(pokemon::ItemData* item, String* output,
                                  void* heap) {
   if (PatchName(item->id, output)) return;

@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file process_patch.h
- * @brief Calls the patches of the game processes when they start.
- */
-
 #pragma once
 
 #include "common.h"

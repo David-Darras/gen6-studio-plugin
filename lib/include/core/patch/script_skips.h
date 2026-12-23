@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file script_skips.h
- * @brief The cheats that skip parts of the game scripts.
- */
-
 #pragma once
 
 #include "common.h"
@@ -31,8 +26,8 @@ class ScriptSkips {
   MAKE_SINGLETON(ScriptSkips)
 
 public:
-  bool no_key_press = false; ///< The messages continue without a key press.
-  bool no_cutscene = false; ///< Skips the cutscenes.
+  bool no_key_press = false;
+  bool no_cutscene = false;
 
   /// Patches the code of the scripts. The game loads it again each time.
   static void PatchLoad();

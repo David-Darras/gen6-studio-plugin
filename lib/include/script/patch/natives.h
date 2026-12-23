@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file natives.h
- * @brief The natives that script::Context uses.
- */
-
 #pragma once
 
 #include "script/patch/native_table.h"
@@ -46,7 +41,7 @@ struct Natives {
   NativeFunction ItemAddCheck;
   /// Counts an item in the Bag. Arguments: (item, 0). Returns: the count.
   NativeFunction ItemGetNum;
-  NativeFunction PlayerGetMoney; ///< Returns the money of the player.
+  NativeFunction PlayerGetMoney;
   /// Gives money to the player. Arguments: (money).
   NativeFunction PlayerAddMoney;
   /// Removes money from the player. Arguments: (money).
@@ -139,8 +134,8 @@ struct Natives {
   NativeFunction FadeRequestOut;
   /// Starts a fade in. Arguments: (screens, frames).
   NativeFunction FadeRequestIn;
-  NativeFunction FadeIsEnd; ///< Returns true when the fade is complete.
-  NativeFunction PokePartyRecoverAll; ///< Heals all the Pokémon of the party.
+  NativeFunction FadeIsEnd;
+  NativeFunction PokePartyRecoverAll;
   /// Prepares a list menu. Arguments: (x, y, first choice, can_cancel,
   /// align_right, own_text). Returns: true when the menu is ready.
   NativeFunction ListMenuInit_Seq;

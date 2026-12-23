@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-/**
- * @file fixed_pokemon.cc
- * @brief Changes the starters, the gift Pokémon and the static encounters.
- *
- * The declarations are in overworld/patch/wild/fixed_pokemon.h.
- */
-
 #include "overworld/patch/wild/fixed_pokemon.h"
 #include "core/game.h"
 #include "core/module.h"

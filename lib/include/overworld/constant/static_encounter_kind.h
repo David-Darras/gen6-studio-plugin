@@ -15,18 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file static_encounter_kind.h
- * @brief The kinds of static encounters.
- */
-
 #pragma once
 
 #include <types.h>
 
 namespace overworld {
 
-/// How the game runs a static encounter.
 enum class StaticEncounterKind : u16 {
   kNormal = 0, ///< A normal wild encounter, without a visible Pokémon.
   kOverworldEncounter = 1, ///< A Pokémon that is visible on the map.

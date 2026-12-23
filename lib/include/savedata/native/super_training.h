@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file super_training.h
- * @brief The data of Super Training: the training bags of the player.
- */
-
 #pragma once
 
 #include "savedata/native/savedata.h"

@@ -15,13 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file tile_editor.cc
- * @brief Changes the attributes of single tiles and saves them to the SD card.
- *
- * The declarations are in overworld/patch/map/tile_editor.h.
- */
-
 #include "overworld/patch/map/tile_editor.h"
 #include "core/heap_buffer.h"
 #include "overworld/native/map_manager.h"

@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file trainer_model_extension.cc
- * @brief Shows the 3D models of the trainers of Pokémon X and Y in the battles
- *        of ORAS.
- *
- * The declarations are in battle/patch/trainer/trainer_model_extension.h.
- */
-
 #include "battle/patch/trainer/trainer_model_extension.h"
 #include "core/module.h"
 
@@ -61,7 +53,6 @@ core::Hook<void(uptr, s32)> change_trainer_motion_hook;
 constexpr u32 kMotionKindOffset = 0x3;
 constexpr u32 kMotionObjectOffset = 0x1C;
 constexpr u32 kMotionPackOffset = 0x30;
-// The kind of the motions of a battle.
 constexpr u8 kBattleMotions = 0;
 // The numbers of some motions of a battle: the entrance, the throw of a
 // trainer, the throw for a capture and the throw of the player.
@@ -114,8 +105,10 @@ void TrainerModelExtension::Initialize() {
   get_trainer_class_model_entrance_hook.Install(
       address::kGetTrainerClassModelEntrance,
       GetTrainerClassModelEntranceHook);
+#ifdef GAME_ORAS
   change_trainer_motion_hook.Install(address::kChangeTrainerMotion,
                                      ChangeTrainerMotionHook);
+#endif
   // The battle code is loaded only during a battle.
   if (address::kStartSideEntry != 0) {
     start_side_entry_hook.Install(address::kStartSideEntry,
@@ -399,7 +392,6 @@ bool TrainerModelExtension::StartSideEntryHook(uptr scene, bool is_player,
         core::Module::Battle().Real(address::kIsSequenceFinished), scene, false);
     if (!is_finished) return false;
     self.player_introduction_ = PlayerIntroduction::kDone;
-    // The sequence of the trainer is the one of the enemy again.
     if (self.enemy_sequence_ != 0) {
       core::Archive::ReplaceFile(core::ArchiveId::kBattleMoveChoreography,
                                  kCarrierSequenceFile, self.enemy_sequence_);

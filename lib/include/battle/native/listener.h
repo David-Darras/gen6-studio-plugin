@@ -15,11 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file listener.h
- * @brief A listener of the battle engine.
- */
-
 #pragma once
 #include <types.h>
 
