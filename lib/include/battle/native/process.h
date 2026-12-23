@@ -41,11 +41,8 @@ class Process {
 public:
 
   STATIC_INLINE Process& GetInstance() {
-    auto* current = core::ProcessManager::GetInstance().GetCurrentProcess();
-    if (current != nullptr && (uptr)current->vtable == core::Module::Battle().process_vtable()) {
-      return *(Process*)current;
-    }
-    return *(Process*)(address::kMainProcess);
+    // Only call it while the battle is the current process.
+    return *(Process*)core::ProcessManager::GetInstance().GetCurrentProcess();
   }
 
   INLINE Manager& GetManager() { return *manager_; }

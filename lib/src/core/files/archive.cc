@@ -1571,7 +1571,7 @@ bool Archive::IsArchive(const u32* archive_data,
   const u32 index = static_cast<u32>(archive_id);
   // The archives that the game does not have are never open.
   if (index >= kArchiveCount) return false;
-  u32* archive_table = (u32*)sys::address::kArchiveFilenameTable;
+  u32* archive_table = (u32*)sys::address::ArchiveFilenameTable();
   return archive_data[12] == archive_table[index];
 }
 

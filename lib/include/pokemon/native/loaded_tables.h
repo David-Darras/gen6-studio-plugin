@@ -78,13 +78,13 @@ private:
   }
 
   STATIC_INLINE void ForgetEvolutions() {
-    auto* table = At<EvolutionTable>(address::kEvolutionTablePointer);
+    auto* table = At<EvolutionTable>(address::EvolutionTablePointer());
     if (table != nullptr) table->species = kNoSpecies;
     // The plugin turns the cache of the Mega Evolutions off: the table that the
     // game loaded last is the only copy.
-    auto* mega = At<MegaEvolutionTable>(address::kMegaEvolutionTablePointer);
+    auto* mega = At<MegaEvolutionTable>(address::MegaEvolutionTablePointer());
     if (mega != nullptr) mega->species = kNoSpecies;
-    auto* cache = At<EvolutionCache>(address::kEvolutionTableCachePointer);
+    auto* cache = At<EvolutionCache>(address::EvolutionTableCachePointer());
     if (cache == nullptr || cache->places == nullptr ||
         cache->number > kMostPlaces) {
       return;
@@ -95,9 +95,9 @@ private:
   }
 
   STATIC_INLINE void ForgetExperience() {
-    auto* table = At<ExperienceTable>(address::kExperienceTablePointer);
+    auto* table = At<ExperienceTable>(address::ExperienceTablePointer());
     if (table != nullptr) table->leveling_rate = kNoTable;
-    auto* cache = At<ExperienceCache>(address::kExperienceTableCachePointer);
+    auto* cache = At<ExperienceCache>(address::ExperienceTableCachePointer());
     if (cache == nullptr || cache->places == nullptr) return;
     for (u32 i = 0; i < cache->number; i++) {
       if (cache->places[i] != nullptr) {

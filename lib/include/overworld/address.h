@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game_variable.h"
 #include "core/game.h"
 #include "core/types.h"
 
@@ -66,7 +67,9 @@ constexpr uptr kLoadMapData =
 constexpr uptr kZoneTableSize = GAME_ADDRESS(0x00112D50, 0x00112D50, 0x00112C04, 0x00112C04);
 /// The pointer to the table of the settings of all the maps: the game reads the
 /// table once, when it starts.
-constexpr uptr kZoneTablePointer = GAME_ADDRESS(0x005B1650, 0x005B1650, 0x005F45BC, 0x005F45BC);
+constexpr uptr kZoneTablePointerWord =
+    GAME_ADDRESS(0x00112D4C, 0x00112D4C, 0x00112C00, 0x00112C00);
+INLINE uptr ZoneTablePointer() { return core::GameVariable(kZoneTablePointerWord); }
 /// The two checks that a map number is below the number of maps of the game:
 /// "cmp rn, #536" (#360 in X and Y). The game stops when the number is not below.
 constexpr uptr kZoneNumberCheck1 = GAME_ADDRESS(0x003BCDFC, 0x003BCDFC, 0x003D9A34, 0x003D9A30);
@@ -101,8 +104,9 @@ constexpr uptr kWeatherSetZone = GAME_ADDRESS(0x00462AA4, 0x00462AA4, 0, 0);
 constexpr uptr kCreateModels = GAME_ADDRESS(0, 0, 0x003F8360, 0x003F8358);
 constexpr uptr kLoadWorldLayout =
     GAME_ADDRESS(0x003E4E2C, 0x003E4E2C, 0x004072AC, 0x004072A4);
-constexpr uptr kMapSettingsTable =
-    GAME_ADDRESS(0x005B1650, 0x005B1650, 0x005F45BC, 0x005F45BC);
+constexpr uptr kMapSettingsTableWord =
+    GAME_ADDRESS(0x00112D4C, 0x00112D4C, 0x00112C00, 0x00112C00);
+INLINE uptr MapSettingsTable() { return core::GameVariable(kMapSettingsTableWord); }
 constexpr u32 kMapSettingsTableCount = 536;
 
 constexpr uptr kLoadMapCharacters =

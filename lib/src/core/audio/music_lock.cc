@@ -67,7 +67,7 @@ void MusicLock::Play(u32 sound_id) {
 
 u32 MusicLock::GetPlaying() const {
 #ifdef GAME_ORAS
-  const uptr player = READ32(sys::address::kSoundManager + 4);
+  const uptr player = READ32(sys::address::SoundManager() + 4);
   return player != 0 ? READ32(player + kPlayingIdOffset) : 0;
 #else
   return last_played_;

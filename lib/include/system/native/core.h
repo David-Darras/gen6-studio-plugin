@@ -35,7 +35,7 @@ class FontManager;
 class Core {
   SINGLETON(Core)
 public:
-  STATIC_INLINE Core& GetInstance() { return *(Core*)core::address::kCore; }
+  STATIC_INLINE Core& GetInstance() { return *(Core*)core::address::Core(); }
 
   /// Returns the input devices.
   INLINE Device& GetDevice() const { return *device_; }

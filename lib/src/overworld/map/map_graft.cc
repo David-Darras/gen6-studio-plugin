@@ -219,7 +219,7 @@ void MapGraft::OffsetSettings(MapSettings& settings, s32 dx,
 }
 
 MapSettings* MapGraft::GetSettingsTable() {
-  return *(MapSettings**)address::kMapSettingsTable;
+  return *(MapSettings**)address::MapSettingsTable();
 }
 
 void MapGraft::WarpThrough(u32 index) {

@@ -121,7 +121,7 @@ void StudioMap::PatchMapScripts() {
 }
 
 bool StudioMap::LoadMapTable() {
-  u8* table = reinterpret_cast<u8*>(READ32(address::kZoneTablePointer));
+  u8* table = reinterpret_cast<u8*>(READ32(address::ZoneTablePointer()));
   if (table == nullptr) return false;
   const u32 size = TableSize();
   if (size == 0) return true;
@@ -138,7 +138,7 @@ bool StudioMap::LoadMapTable() {
   } else {
     // The buffer of the game holds the maps of the game only: a larger table
     // stays in its own buffer until the game ends.
-    WRITE32(address::kZoneTablePointer, reinterpret_cast<u32>(buffer));
+    WRITE32(address::ZoneTablePointer(), reinterpret_cast<u32>(buffer));
   }
   return true;
 }

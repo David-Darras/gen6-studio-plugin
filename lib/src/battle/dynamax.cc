@@ -46,7 +46,6 @@
 namespace battle {
 
 namespace {
-#ifdef GAME_ORAS
 /// The numbers of the panes of the three skins of the Dynamax button in the
 /// layout (see the Layout module of Gen6 Studio, `FIRST_NEW_PANE` and
 /// `NAMES_PER_BUTTON`): ready, bright and off.
@@ -83,7 +82,7 @@ constexpr u32 kModelCount = 6;
 constexpr uptr kModelScaleOffset = 52;
 constexpr uptr kModelOffsetOffset = 4; // position (the same numbers as the camera)
 constexpr uptr kModelUpdateOffset = 76;
-constexpr uptr kModelSpeciesOffset = 0x170;
+constexpr uptr kModelSpeciesOffset = GAME_CONSTANT(0x138, 0x170);
 
 /// The red light of Dynamax: dark, a little red.
 constexpr f32 kAmbient[3] = {0.65f, 0.15f, 0.15f};
@@ -207,8 +206,8 @@ void RestoreView() {
 // then the constants of the stages), the constant colors are in a table of
 // pointers (six colors for each material) and in an array of 340 bytes for
 // each material.
-constexpr uptr kStatesOffset = 0x6C;
-constexpr uptr kConstantTableOffset = 0x68;
+constexpr uptr kStatesOffset = GAME_CONSTANT(0x74, 0x6C);
+constexpr uptr kConstantTableOffset = GAME_CONSTANT(0x70, 0x68);
 constexpr uptr kColorsOffset = 0x30;
 constexpr u32 kStateSize = 372;
 constexpr u32 kColorsSize = 340;
@@ -426,7 +425,7 @@ void SelectUpdateHook(uptr self) {
   const u32 panes[3] = {kPaneReady, kPaneBright, kPaneOff};
   for (u32 pane : panes) {
     core::GameFunction<void(uptr, uptr, u32, bool)>::Call(
-        core::Module::Battle().Real(address::kSetPaneVisibility), self + 4, READ32(self + 0xF4), pane,
+        address::kSetPaneVisibility, self + 4, READ32(self + 0xF4), pane,
         pane == shown);
   }
   // A new turn starts when the move choice waits for the player.
@@ -452,18 +451,14 @@ void SelectUpdateHook(uptr self) {
     ui::Log::Print(is_requested ? u"dynamax: asked" : u"dynamax: cancelled");
   }
 }
-#endif
 } // namespace
 
 void Dynamax::Initialize() {
-#ifdef GAME_ORAS
   select_update_hook.Install(address::kMoveSelectUpdate, SelectUpdateHook,
                              address::kVtable);
-#endif
 }
 
 void Dynamax::RegisterFor(Pokemon* pokemon) {
-#ifdef GAME_ORAS
   if (!Battle::GetInstance().dynamax || pokemon == nullptr) return;
   const bool is_player = IsPlayerPokemon(pokemon);
   ui::Log::Print(u"dynamax: listener, Pokémon %u, player %u", pokemon->uid,
@@ -473,13 +468,9 @@ void Dynamax::RegisterFor(Pokemon* pokemon) {
                                  PriorityTier::kActiveMoveDefault, 1000,
                                  UID{pokemon->uid}, kReactions,
                                  sizeof(kReactions) / sizeof(kReactions[0]));
-#else
-  (void)pokemon;
-#endif
 }
 
 void Dynamax::OnBattleStart() {
-#ifdef GAME_ORAS
   // A battle that ended during Dynamax (a run, a capture, a defeat) leaves the
   // light and the camera changed: they come back now.
   tinted_model = nullptr;
@@ -498,11 +489,9 @@ void Dynamax::OnBattleStart() {
   has_camera = false;
   was_down = false;
   press_inside = false;
-#endif
 }
 
 void Dynamax::Update(uptr view) {
-#ifdef GAME_ORAS
   last_view = view;
   if (view == 0 || !is_active) return;
   Pokemon* server = FindPokemon(true, active_uid);
@@ -538,13 +527,9 @@ void Dynamax::Update(uptr view) {
     Stop();
     return;
   }
-#else
-  (void)view;
-#endif
 }
 
 void Dynamax::OnLightChange() {
-#ifdef GAME_ORAS
   // The game changes a light outside a battle: Dynamax is over (the player left
   // the battle). The light of the game comes back.
   if (has_light &&
@@ -558,27 +543,17 @@ void Dynamax::OnLightChange() {
     is_ending = false;
     RestoreView();
   }
-#endif
 }
 
 uptr Dynamax::GetBigModel() {
-#ifdef GAME_ORAS
   return is_active ? scaled_model : 0;
-#else
-  return 0;
-#endif
 }
 
 bool Dynamax::IsActive() {
-#ifdef GAME_ORAS
   return is_active;
-#else
-  return false;
-#endif
 }
 
 void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
-#ifdef GAME_ORAS
   if (!is_active || scaled_model == 0 || last_view == 0) return;
   const Team& foes = Manager::GetTeam(true, 1);
   if (foes.count == 0 || foes.pokemon[0] == nullptr) return;
@@ -646,15 +621,9 @@ void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
     target->y = position->y + dy * factor;
     target->z = position->z + dz * factor;
   }
-#else
-  (void)position;
-  (void)up;
-  (void)target;
-#endif
 }
 
 void Dynamax::AfterUpdate(uptr view) {
-#ifdef GAME_ORAS
   if (!is_active || view == 0) return;
   Pokemon* server = FindPokemon(true, active_uid);
   if (server == nullptr) return;
@@ -735,9 +704,6 @@ void Dynamax::AfterUpdate(uptr view) {
             ToBits(normal_offset[k] + push_dir[k] * back));
   }
   WRITE8(scaled_model + kModelUpdateOffset, 1);
-#else
-  (void)view;
-#endif
 }
 
 } // namespace battle

@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game_variable.h"
 #include "core/game.h"
 #include "core/types.h"
 
@@ -105,11 +106,14 @@ constexpr uptr kLoadMoveData =
 /// The description function is at 0x003B79D8.
 constexpr uptr kItemDataGetName =
     GAME_ADDRESS(0x003A0CAC, 0x003A0CAC, 0x003B7A64, 0x003B7A64);
-constexpr uptr kMoveDataTable =
-    GAME_ADDRESS(0x005E8EB0, 0x005E8EB0, 0x0062B3A0, 0x0062B3A0);
+constexpr uptr kMoveDataTableWord =
+    GAME_ADDRESS(0x0011F1F8, 0x0011F1F8, 0x0011F9CC, 0x0011F9CC);
+INLINE uptr MoveDataTable() { return core::GameVariable(kMoveDataTableWord); }
 /// The move data that the game keeps: a pointer to the buffer of the last move
 /// (offset 4) and a pointer to the cache (offset 8). XY: not known.
-constexpr uptr kMoveDataCache = GAME_ADDRESS(0x005D4C88, 0x005D4C88, 0x00617A6C, 0x00617A6C);
+constexpr uptr kMoveDataCacheWord =
+    GAME_ADDRESS(0x00112B24, 0x00112B24, 0x001129F8, 0x001129F8);
+INLINE uptr MoveDataCache() { return core::GameVariable(kMoveDataCacheWord); }
 /// XY: not verified (2 calls).
 constexpr uptr kCreatePokemon =
     GAME_ADDRESS(0x004424C4, 0x004424C4, 0x0046FE4C, 0x0046FE44);
@@ -234,29 +238,36 @@ constexpr uptr kBattleCheckPokemonCaptured =
     GAME_ADDRESS(0x006DA3E4, 0x006DA3E4, 0x007247C8, 0x007247C8);
 constexpr uptr kTechnicalMachineMoveTable =
     GAME_ADDRESS(0x00567A02, 0x00567A02, 0x005A69E2, 0x005A69E2);
-constexpr uptr kDatabase =
-    GAME_ADDRESS(0x005D4B7C, 0x005D4B7C, 0x00617A00, 0x00617A00);
+constexpr uptr kDatabaseWord =
+    GAME_ADDRESS(0x0011EC98, 0x0011EC98, 0x0011F16C, 0x0011F16C);
+INLINE uptr Database() { return core::GameVariable(kDatabaseWord, 4); }
 constexpr uptr kLoadMovepool =
     GAME_ADDRESS(0x0014F594, 0x0014F594, 0x0014EB80, 0x0014EB80);
-constexpr uptr kMovepool = GAME_ADDRESS(0, 0, 0x08029330, 0x08029330);
-constexpr uptr kMovepoolPointer =
-    GAME_ADDRESS(0x005D4BB4, 0x005D4BB4, 0x00617A28, 0x00617A28);
+constexpr uptr kMovepoolPointerWord =
+    GAME_ADDRESS(0x001128BC, 0x001128BC, 0x00112790, 0x00112790);
+INLINE uptr MovepoolPointer() { return core::GameVariable(kMovepoolPointerWord, 36); }
 /// The pointer to the learnsets that the game keeps after a load.
-constexpr uptr kMovepoolCachePointer =
-    GAME_ADDRESS(0x005D4BB8, 0x005D4BB8, 0x00617A34, 0x00617A34);
+constexpr uptr kMovepoolCachePointerWord =
+    GAME_ADDRESS(0x001128BC, 0x001128BC, 0x00112790, 0x00112790);
+INLINE uptr MovepoolCachePointer() { return core::GameVariable(kMovepoolCachePointerWord, GAME_CONSTANT(40, 48)); }
 /// The pointers to the experience table and the evolution table that the game
 /// loaded, and to the tables that it keeps after a load (the same for the Mega
 /// Evolution table that it loaded). ORAS only.
-constexpr uptr kExperienceTablePointer =
-    GAME_ADDRESS(0, 0, 0x00617A20, 0x00617A20);
-constexpr uptr kExperienceTableCachePointer =
-    GAME_ADDRESS(0, 0, 0x00617A24, 0x00617A24);
-constexpr uptr kEvolutionTablePointer =
-    GAME_ADDRESS(0, 0, 0x00617A38, 0x00617A38);
-constexpr uptr kEvolutionTableCachePointer =
-    GAME_ADDRESS(0, 0, 0x00617A3C, 0x00617A3C);
-constexpr uptr kMegaEvolutionTablePointer =
-    GAME_ADDRESS(0, 0, 0x00617A44, 0x00617A44);
+constexpr uptr kExperienceTablePointerWord =
+    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
+INLINE uptr ExperienceTablePointer() { return core::GameVariable(kExperienceTablePointerWord, 28); }
+constexpr uptr kExperienceTableCachePointerWord =
+    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
+INLINE uptr ExperienceTableCachePointer() { return core::GameVariable(kExperienceTableCachePointerWord, 32); }
+constexpr uptr kEvolutionTablePointerWord =
+    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
+INLINE uptr EvolutionTablePointer() { return core::GameVariable(kEvolutionTablePointerWord, 52); }
+constexpr uptr kEvolutionTableCachePointerWord =
+    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
+INLINE uptr EvolutionTableCachePointer() { return core::GameVariable(kEvolutionTableCachePointerWord, 56); }
+constexpr uptr kMegaEvolutionTablePointerWord =
+    GAME_ADDRESS(0, 0, 0x00112790, 0x00112790);
+INLINE uptr MegaEvolutionTablePointer() { return core::GameVariable(kMegaEvolutionTablePointerWord, 64); }
 constexpr uptr kItemEvTotalLimitCheck =
     GAME_ADDRESS(0x0044A600, 0x0044A600, 0x00478894, 0x0047888C);
 constexpr uptr kItemEvTotalLimitCheck2 =
@@ -299,8 +310,12 @@ constexpr uptr kPlayCry = GAME_ADDRESS(0x00427988, 0x00427988, 0x004500C8, 0x004
 constexpr uptr kLoadCryFiles = GAME_ADDRESS(0x00424794, 0x00424794, 0x0044CC80, 0x0044CC78);
 /// The voice players of the game: the number of players is at +12 of the first
 /// address, and the second address is the array of players. ORAS only.
-constexpr uptr kVoiceManager = GAME_ADDRESS(0x005B20E8, 0x005B20E8, 0x005F4F88, 0x005F4F88);
-constexpr uptr kVoicePlayers = GAME_ADDRESS(0, 0, 0x00630F2C, 0x00630F2C);
+constexpr uptr kVoiceManagerWord =
+    GAME_ADDRESS(0x00107C44, 0x00107C44, 0x00107BC0, 0x00107BC0);
+INLINE uptr VoiceManager() { return core::GameVariable(kVoiceManagerWord); }
+constexpr uptr kVoicePlayersWord =
+    GAME_ADDRESS(0, 0, 0x00107BD0, 0x00107BD0);
+INLINE uptr VoicePlayers() { return core::GameVariable(kVoicePlayersWord); }
 
 } // namespace address
 } // namespace pokemon

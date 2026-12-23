@@ -17,7 +17,7 @@
 
 /**
  * @file dynamax.h
- * @brief Dynamax: a big Pokémon with more HP for three turns (ORAS only).
+ * @brief Dynamax: a big Pokémon with more HP for three turns.
  */
 
 #pragma once
@@ -46,7 +46,7 @@ struct Pokemon;
  *   proportion.
  *
  * What is not done: the Max Moves, the dark red rain, and the end of Dynamax
- * when the player runs away or catches the Pokémon. ORAS only.
+ * when the player runs away or catches the Pokémon.
  */
 class Dynamax {
 public:

@@ -109,14 +109,10 @@ u32 TypeMatchupHook(u32 attacking, u32 defending) {
   MakeChart();
   const TypeMultiplier* cell = FindCustomCell(attacking, defending);
   if (cell == nullptr) return kResultNormal;
-  // Without the address of the flag, the game itself tells: in an inverse
-  // battle, Normal has an effect on Ghost.
+  // The game itself tells: in an inverse battle, Normal has an effect on Ghost.
   const bool is_inverse =
-      address::kInverseBattleFlag != 0
-          ? *reinterpret_cast<volatile s8*>(address::kInverseBattleFlag) != 0
-          : type_matchup_hook(static_cast<u32>(pokemon::TypeId::kNormal),
-                              static_cast<u32>(pokemon::TypeId::kGhost)) !=
-                kResultNone;
+      type_matchup_hook(static_cast<u32>(pokemon::TypeId::kNormal),
+                        static_cast<u32>(pokemon::TypeId::kGhost)) != kResultNone;
   switch (*cell) {
     case TypeMultiplier::k0:
       return is_inverse ? kResultDouble : kResultNone;

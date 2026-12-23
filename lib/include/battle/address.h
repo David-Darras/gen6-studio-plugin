@@ -55,7 +55,6 @@ constexpr uptr kGetTrainerClassModel =
 /// The kind of entrance of the model of the trainer class: -1 for no model.
 constexpr uptr kGetTrainerClassModelEntrance =
     GAME_ADDRESS(0x004B00FC, 0x004B00FC, 0x004E7C1C, 0x004E7C14);
-constexpr uptr kMainProcess = GAME_ADDRESS(0, 0, 0x08C69214, 0x08C69214);
 constexpr uptr kLevelUp =
     GAME_ADDRESS(0x0070DEB0, 0x0070DEB0, 0x0075D73C, 0x0075D73C);
 constexpr uptr kStartMegaEvolutionAnimation =
@@ -80,7 +79,6 @@ constexpr uptr kTypeChart =
 // 6 not very effective, 7 normal, 8 super effective), and the flag of the
 // inverse battle (a byte that is not 0 when the battle is inverse).
 constexpr uptr kTypeMatchup = GAME_ADDRESS(0x0070A138, 0x0070A138, 0x007585BC, 0x007585BC);
-constexpr uptr kInverseBattleFlag = GAME_ADDRESS(0, 0, 0x08152AD9, 0x08152AD9);
 /// The function that shows the icon of a type in a pane of a battle layout
 /// (this, the layout, the pane, the type). ORAS only.
 constexpr uptr kShowTypeIcon = GAME_ADDRESS(0x006FCE70, 0x006FCE70, 0x0074B2DC, 0x0074B2DC);
@@ -228,14 +226,14 @@ constexpr uptr kCreateEffect = GAME_ADDRESS(0x0070104C, 0x0070104C, 0x007501F0, 
 constexpr uptr kModelPoint = GAME_ADDRESS(0x0071EEC4, 0x0071EEC4, 0, 0);
 
 /// The update of the move choice of a battle of one against one (a virtual
-/// function of the screen), and the function that shows or hides a pane of a
-/// layout (the layout, its number, the pane, true to show). ORAS only.
+/// function of the screen).
 constexpr uptr kMoveSelectUpdate = GAME_ADDRESS(0x0073B078, 0x0073B078, 0x0078CDB0, 0x0078CDB0);
-constexpr uptr kSetPaneVisibility = GAME_ADDRESS(0, 0, 0x006F46B0, 0x006F46B0);
+/// Shows or hides a pane of a layout (the layout, its number, the pane, true
+/// to show). It is in the main code.
+constexpr uptr kSetPaneVisibility = GAME_ADDRESS(0x0034CF70, 0x0034CF70, 0x003654DC, 0x003654DC);
 
 constexpr uptr kGetHpGaugePane =
     GAME_ADDRESS(0x0048D760, 0x0048D760, 0x004BCD10, 0x004BCD08);
-constexpr uptr kPokemonModelTable = GAME_ADDRESS(0, 0, 0x083F84C0, 0x083F84C0);
 
 constexpr uptr kMenuEntryHpPp =
     GAME_ADDRESS(0x00777084, 0x00777084, 0x007CB09C, 0x007CB09C);

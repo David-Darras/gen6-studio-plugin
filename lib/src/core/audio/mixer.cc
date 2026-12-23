@@ -65,8 +65,8 @@ void Mixer::Initialize() {
 }
 
 uptr Mixer::GetSystem() {
-  if (sys::address::kSoundManager == 0) return 0;
-  const uptr object = READ32(sys::address::kSoundManager + kSoundObjectOffset);
+  if (sys::address::SoundManager() == 0) return 0;
+  const uptr object = READ32(sys::address::SoundManager() + kSoundObjectOffset);
   return object != 0 ? READ32(object + kSoundSystemOffset) : 0;
 }
 

@@ -633,8 +633,8 @@ void ModelLoader::Act(LoadedModel* entry, bool use_amie) {
       static_cast<u32>(entry->species), static_cast<u32>(entry->form), 0, false);
 #ifdef GAME_ORAS
   // The cry is quiet in the overworld: raise the volume of the voice 0.
-  if (READ32(address::kVoiceManager + 12) > 0) {
-    u8* voice = reinterpret_cast<u8*>(READ32(address::kVoicePlayers));
+  if (READ32(address::VoiceManager() + 12) > 0) {
+    u8* voice = reinterpret_cast<u8*>(READ32(address::VoicePlayers()));
     if (voice != nullptr && (voice[24] == 2 || voice[24] == 4)) {
       *reinterpret_cast<f32*>(voice + 0x20) = kCryVolume;
       *reinterpret_cast<f32*>(voice + 0x34) = 0.0f;

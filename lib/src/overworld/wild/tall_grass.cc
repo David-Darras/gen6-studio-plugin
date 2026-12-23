@@ -22,6 +22,7 @@
  * The declarations are in overworld/patch/wild/tall_grass.h.
  */
 
+#include "core/game_roots.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "core/module.h"
 
@@ -66,7 +67,7 @@ bool are_models_missing = false;
 // Returns the object that keeps the models of the effects, or null when the
 // field is not loaded.
 void* FindResidentModels() {
-  const uptr manager = READ32(sys::address::kGameManager);
+  const uptr manager = core::GetGameManagerAddress();
   if (manager == 0) return nullptr;
   u32 resident = 0;
   SAFE_READ32(manager + kResidentResourcesOffset, resident);

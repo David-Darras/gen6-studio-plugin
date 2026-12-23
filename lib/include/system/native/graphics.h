@@ -79,12 +79,12 @@ public:
    * The function checks the list and the address of its next command.
    */
   STATIC_INLINE bool CanDraw() {
-    if (renderer::address::kGraphicsState == 0) return true;
+    if (renderer::address::GraphicsState() == 0) return true;
     const uptr list =
-        *(const uptr*)(renderer::address::kGraphicsState + kStateListOffset);
+        *(const uptr*)(renderer::address::GraphicsState() + kStateListOffset);
     if (!IsDataAddress(list)) return false;
     const uptr start = *(const uptr*)(list + kListStartOffset);
-    const uptr cursor = *(const uptr*)renderer::address::kGraphicsCommandCursor;
+    const uptr cursor = *(const uptr*)renderer::address::GraphicsCommandCursor();
     return IsDataAddress(start) && IsDataAddress(cursor) && cursor >= start &&
            cursor - start < kMaxListSize && (cursor & 3) == 0;
   }
@@ -155,11 +155,11 @@ public:
    * (XY) or when the game does not draw with the list (see CanDraw()).
    */
   STATIC_INLINE u32 GetCommandBytes() {
-    if (renderer::address::kGraphicsState == 0 || !CanDraw()) return 0;
+    if (renderer::address::GraphicsState() == 0 || !CanDraw()) return 0;
     const uptr list =
-        *(const uptr*)(renderer::address::kGraphicsState + kStateListOffset);
+        *(const uptr*)(renderer::address::GraphicsState() + kStateListOffset);
     const uptr start = *(const uptr*)(list + kListStartOffset);
-    const uptr cursor = *(const uptr*)renderer::address::kGraphicsCommandCursor;
+    const uptr cursor = *(const uptr*)renderer::address::GraphicsCommandCursor();
     return (u32)(cursor - start);
   }
 

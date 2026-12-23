@@ -1051,7 +1051,7 @@ void OnUpdateLanguage(void*) {
   auto& settings = savedata::Settings::GetInstance();
   auto language = static_cast<Language>(settings.language);
   sys::Core::GetInstance().GetLanguage() = language;
-  *(Language*)(ui::address::kLanguageId) = language;
+  *(Language*)(ui::address::LanguageId()) = language;
   savedata::TrainerStatus::GetInstance().language = language;
 }
 

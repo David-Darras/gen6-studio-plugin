@@ -40,6 +40,7 @@
 
 #include <3ds.h>
 
+#include "core/game_roots.h"
 #include "boot/boot.h"
 #include "boot/csvc.h"
 #include "boot/plgldr.h"
@@ -193,6 +194,8 @@ void KeepThread(void* /*argument*/) {
 
   // The game stops in the gate at its first frame.
   gate_hook.Install(sys::address::kEntrypoint, GateFunction);
+  // The game did not run yet: no object is created before these hooks.
+  core::InstallRootHooks();
 
   // The game can run now.
   svcSignalEvent(continue_event);

@@ -42,16 +42,15 @@ class Movepool {
 
   /// Returns the learnset that the game loaded last.
   STATIC_INLINE Movepool& Object() {
-    const uptr object = address::kMovepoolPointer != 0 ? READ32(address::kMovepoolPointer) : 0;
-    return *(Movepool*)(object != 0 ? object : address::kMovepool);
+    return *(Movepool*)READ32(address::MovepoolPointer());
   }
 
   /// Forgets the learnsets that the game keeps: the next request of a species
   /// reads its file again. Call it after a change of the files.
   STATIC_INLINE void ForgetLoaded() {
-    if (address::kMovepoolCachePointer == 0) return;
+    if (address::MovepoolCachePointer() == 0) return;
     // The cache has a list of places (offset 4) and their number (offset 8).
-    const uptr cache = READ32(address::kMovepoolCachePointer);
+    const uptr cache = READ32(address::MovepoolCachePointer());
     if (cache == 0) return;
     Movepool** places = reinterpret_cast<Movepool**>(READ32(cache + 4));
     const u32 number = READ32(cache + 8);
@@ -60,7 +59,7 @@ class Movepool {
     for (u32 i = 0; i < number; i++) {
       if (places[i] != nullptr) places[i]->species = static_cast<SpeciesId>(0);
     }
-    const uptr buffer = READ32(address::kMovepoolPointer);
+    const uptr buffer = READ32(address::MovepoolPointer());
     if (buffer != 0) {
       reinterpret_cast<Movepool*>(buffer)->species = static_cast<SpeciesId>(0);
     }

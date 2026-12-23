@@ -50,7 +50,7 @@ struct MoveData {
   }
 #else
   STATIC_INLINE MoveData* GetTable() {
-    return (MoveData*)READ32(address::kMoveDataTable);
+    return (MoveData*)READ32(address::MoveDataTable());
   }
 
   STATIC_INLINE MoveData& GetInstance(const MoveId move) {
@@ -62,14 +62,14 @@ struct MoveData {
   /// loads its data again. Call it after a change of the data. ORAS only: the
   /// other games do nothing.
   STATIC_INLINE void ForgetLoaded() {
-    if (address::kMoveDataCache == 0) return;
+    if (address::MoveDataCache() == 0) return;
     // The buffer of the last move, and each place of the cache, keep the id of
     // their move at offset 4. An id that no move has forces a new load.
     constexpr u16 kNoMove = 0xFFFF;
-    const uptr last = READ32(address::kMoveDataCache + 4);
+    const uptr last = READ32(address::MoveDataCache() + 4);
     if (last != 0) WRITE16(last + 4, kNoMove);
     // The cache has a list of places (offset 4) and their number (offset 8).
-    const uptr cache = READ32(address::kMoveDataCache + 8);
+    const uptr cache = READ32(address::MoveDataCache() + 8);
     if (cache == 0) return;
     const uptr* places = reinterpret_cast<const uptr*>(READ32(cache + 4));
     const u32 number = READ8(cache + 8);

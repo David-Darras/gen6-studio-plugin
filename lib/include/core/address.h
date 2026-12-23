@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game_variable.h"
 #include "core/game.h"
 #include "core/types.h"
 #include "system/address.h"
@@ -74,8 +75,9 @@ constexpr uptr kTitleScreenPokemonCryVolume =
     GAME_ADDRESS(0, 0, 0x0074049C, 0x0074049C);
 
 // The engine, the scripts and the shops.
-constexpr uptr kCore =
-    GAME_ADDRESS(0x005EF084, 0x005EF084, 0x0063106C, 0x0063106C);
+constexpr uptr kCoreWord =
+    GAME_ADDRESS(0x00106A90, 0x00106A90, 0x00106ACC, 0x00106ACC);
+INLINE uptr Core() { return core::GameVariable(kCoreWord); }
 constexpr uptr kUpdateFrame =
     GAME_ADDRESS(0x0011E9D0, 0x0011E9D0, 0x0011EEA4, 0x0011EEA4);
 constexpr uptr kEventTableCheckFlag =
@@ -110,8 +112,9 @@ constexpr uptr kOnUpdateFrame =
 constexpr uptr kKeyboardUpdateKeys =
     GAME_ADDRESS(sys::address::kMemoryRegionKeyboard + 0x22E8, sys::address::kMemoryRegionKeyboard + 0x22E8, 0x00744540, 0x00744540);
 
-constexpr uptr kScriptEngineInstance =
-    GAME_ADDRESS(0x005B1748, 0x005B1748, 0x005F46FC, 0x005F46FC);
+constexpr uptr kScriptEngineInstanceWord =
+    GAME_ADDRESS(0x0010B280, 0x0010B280, 0x0010B37C, 0x0010B37C);
+INLINE uptr ScriptEngineInstance() { return core::GameVariable(kScriptEngineInstanceWord); }
 constexpr uptr kScriptDescriptorSetup =
     GAME_ADDRESS(0x003DB430, 0x003DB430, 0x003FB59C, 0x003FB594);
 constexpr uptr kScriptPawnBaseLoad =

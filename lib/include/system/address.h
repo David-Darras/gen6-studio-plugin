@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game_variable.h"
 #include "core/game.h"
 #include "core/types.h"
 
@@ -45,8 +46,9 @@ constexpr uptr kFsDeleteFile =
     GAME_ADDRESS(0x001E1524, 0x001E1524, 0x001F5CCC, 0x001F5CCC);
 constexpr uptr kFsCreateDirectory =
     GAME_ADDRESS(0x001E1764, 0x001E1764, 0x001F5F0C, 0x001F5F0C);
-constexpr uptr kArchiveFilenameTable =
-    GAME_ADDRESS(0x005B21E0, 0x005B21E0, 0x005F5050, 0x005F5050);
+constexpr uptr kArchiveFilenameTableWord =
+    GAME_ADDRESS(0x0010866C, 0x0010866C, 0x001083B8, 0x001083B8);
+INLINE uptr ArchiveFilenameTable() { return core::GameVariable(kArchiveFilenameTableWord); }
 constexpr uptr kArchiveReadFileAsync =
     GAME_ADDRESS(0x003560B4, 0x003560B4, 0x0036DC68, 0x0036DC68);
 constexpr uptr kArchiveReadFileAsync2 =
@@ -155,7 +157,9 @@ constexpr uptr kSoundFadeInMusic =
     GAME_ADDRESS(0x00425028, 0x00425028, 0x0044D364, 0x0044D35C);
 /// The sound manager of the game: the pointer at +4 leads to the music
 /// player, which keeps the id of the playing music at +0x20 (ORAS only).
-constexpr uptr kSoundManager = GAME_ADDRESS(0x005B20E8, 0x005B20E8, 0x005F4F88, 0x005F4F88);
+constexpr uptr kSoundManagerWord =
+    GAME_ADDRESS(0x00107C44, 0x00107C44, 0x00107BC0, 0x00107BC0);
+INLINE uptr SoundManager() { return core::GameVariable(kSoundManagerWord); }
 /// Writes the volume of a group of sounds (a player of the sound system).
 /// Parameters: the sound system, the id of the group, the volume.
 constexpr uptr kSoundSetPlayerVolume =
@@ -214,8 +218,9 @@ constexpr uptr kTextSkipTag =
     GAME_ADDRESS(0x0014EB64, 0x0014EB64, 0x0014E040, 0x0014E040);
 constexpr uptr kEntrypoint =
     GAME_ADDRESS(0x001220D0, 0x001220D0, 0x00122938, 0x00122938); // The function of each frame that plugin::Start() hooks
-constexpr uptr kGameManager =
-    GAME_ADDRESS(0x005EDA08, 0x005EDA08, 0x0062F7C4, 0x0062F7C4);
+/// The constructor of the GameManager (the object, two parameters).
+constexpr uptr kCreateGameManager =
+    GAME_ADDRESS(0x00106EA8, 0x00106EA8, 0x00106EE8, 0x00106EE8);
 constexpr uptr kCallApp =
     GAME_ADDRESS(0x003B389C, 0x003B389C, 0x003CFBA8, 0x003CFBA8);
 constexpr uptr kOsReadOnlyKernelInfo =
@@ -234,8 +239,9 @@ constexpr uptr kGetElapsedTime =
     GAME_ADDRESS(0x0012AF08, 0x0012AF08, 0x0012B724, 0x0012B724);
 constexpr uptr kConvertTimeToSeconds =
     GAME_ADDRESS(0x0012FB40, 0x0012FB40, 0x0012FBDC, 0x0012FBDC);
-constexpr uptr kDateTime =
-    GAME_ADDRESS(0x005D45E0, 0x005D45E0, 0x006174F8, 0x006174F8);
+constexpr uptr kDateTimeWord =
+    GAME_ADDRESS(0x00112104, 0x00112104, 0x00111F64, 0x00111F64);
+INLINE uptr DateTime() { return core::GameVariable(kDateTimeWord); }
 constexpr uptr kGetSystemDateTime =
     GAME_ADDRESS(0x00146F78, 0x00146F78, 0x001463DC, 0x001463DC);
 constexpr uptr kCheckAppRequest =

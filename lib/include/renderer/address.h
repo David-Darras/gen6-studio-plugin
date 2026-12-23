@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game_variable.h"
 #include "core/game.h"
 #include "core/types.h"
 
@@ -50,10 +51,13 @@ constexpr uptr kGraphicsDrawRect =
 /// The drawing state of the 2D functions above. Its command list (at
 /// +0x9C) is valid only in the parts of the game that draw with it (the
 /// overworld, the battles...): not in the menus of the Pokemon and the Bag.
-constexpr uptr kGraphicsState = GAME_ADDRESS(0x00625DA8, 0x00625DA8, 0x0066E008, 0x0066E008);
+constexpr uptr kGraphicsStateWord =
+    GAME_ADDRESS(0x0010E3D8, 0x0010E3D8, 0x0010E240, 0x0010E240);
+INLINE uptr GraphicsState() { return core::GameVariable(kGraphicsStateWord); }
 /// The address of the next command of the current command list.
-constexpr uptr kGraphicsCommandCursor =
-    GAME_ADDRESS(0x005DB3C8, 0x005DB3C8, 0x0061E0BC, 0x0061E0BC);
+constexpr uptr kGraphicsCommandCursorWord =
+    GAME_ADDRESS(0x00130110, 0x00130110, 0x001302BC, 0x001302BC);
+INLINE uptr GraphicsCommandCursor() { return core::GameVariable(kGraphicsCommandCursorWord); }
 /// Returns the width of a text (sys::Graphics::GetTextWidth).
 constexpr uptr kGraphicsGetTextWidth =
     GAME_ADDRESS(0x0038CD68, 0x0038CD68, 0x003A36D8, 0x003A36D8);
@@ -270,9 +274,6 @@ constexpr uptr kSceneRegister1 =
 constexpr uptr kSceneUnregister =
     GAME_ADDRESS(0x0037AC84, 0x0037AC84, 0x003917D0, 0x003917D0);
 
-/// XY: not verified.
-constexpr uptr kWeatherEffectRain =
-    GAME_ADDRESS(0x005EF13C, 0x005EF13C, 0x00631144, 0x00631144);
 
 constexpr uptr kParticleGetModelCount =
     GAME_ADDRESS(0x0049E164, 0x0049E164, 0x004CE070, 0x004CE068);

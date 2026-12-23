@@ -36,7 +36,7 @@ struct SpeciesData;
 /// The tables of the Pokémon data: species, evolutions, Mega Evolutions and texts.
 struct Database {
   STATIC_INLINE Database& GetInstance() {
-    return *(Database*)address::kDatabase;
+    return *(Database*)address::Database();
   }
 
   SpeciesData* species; ///< The data of all the species and forms.

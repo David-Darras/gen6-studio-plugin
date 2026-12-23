@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "core/game_variable.h"
 #include "core/game.h"
 #include "core/types.h"
 #include "system/address.h"
@@ -31,8 +32,9 @@ namespace address {
 
 constexpr uptr kAppStatusGetStatTrampoline =
     GAME_ADDRESS(0, 0, 0x0070BA2C, 0x0070BA2C);
-constexpr uptr kLanguageId =
-    GAME_ADDRESS(0x005B1FE1, 0x005B1FE1, 0x005F4F01, 0x005F4F01);
+constexpr uptr kLanguageIdWord =
+    GAME_ADDRESS(0x0010B4B8, 0x0010B4B8, 0x0010B5D4, 0x0010B5D4);
+INLINE uptr LanguageId() { return core::GameVariable(kLanguageIdWord, 1); }
 constexpr uptr kAppStatusVtable =
     GAME_ADDRESS(0x006CCE54, 0x006CCE54, 0x0071C3BC, 0x0071C3BC);
 constexpr uptr kAppPokeListVtable =

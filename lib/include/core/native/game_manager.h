@@ -23,6 +23,7 @@
 #pragma once
 
 #include "common.h"
+#include "core/game_roots.h"
 #include "system/address.h"
 
 namespace savedata {
@@ -46,7 +47,7 @@ class GameManager {
 
 public:
   STATIC_INLINE GameManager& GetInstance() {
-    return *(GameManager*)READ32(sys::address::kGameManager);
+    return *(GameManager*)GetGameManagerAddress();
   }
 
   /// Returns the manager of the processes.

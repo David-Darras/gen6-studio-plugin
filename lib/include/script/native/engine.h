@@ -41,7 +41,7 @@ class Engine {
 
 public:
   STATIC_INLINE Engine* GetInstance() {
-    return *(Engine**)core::address::kScriptEngineInstance;
+    return *(Engine**)core::address::ScriptEngineInstance();
   }
 
   INLINE core::GameManager* GetGameManager() const { return game_manager_; }
