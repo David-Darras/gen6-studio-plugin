@@ -299,12 +299,13 @@ void LoadTypeChartPage(MainApplication& app, void* args) {
      .WithArray(MULTIPLIERS, SIZE(MULTIPLIERS));
 }
 
-#ifdef GAME_ORAS
 static u32 static_encounter_id = 0;
 
 static void StartStaticEncounter(void*) {
   if (!core::ProcessManager::IsOverworldActive()) return;
+#ifdef GAME_ORAS
   battle::XyBackground::Apply();
+#endif
   core::GameFunction<void(core::GameManager*, u32, u32, s32)>::Call(
       overworld::address::kCallStaticEncounter,
       &core::GameManager::GetInstance(), static_encounter_id, 0, -1);
@@ -355,6 +356,7 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
      .Add("Encounter Animation", encounter.animation)
      .WithArray(ENCOUNTER_ANIMATIONS, SIZE(ENCOUNTER_ANIMATIONS));
 
+#ifdef GAME_ORAS
   // The pieces of the background of the battle that this page starts: each
   // list has the game default, the pieces of ORAS and the pieces of X and Y.
   auto& xy_background = battle::XyBackground::GetInstance();
@@ -376,8 +378,8 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
       break;
     }
   }
-}
 #endif
+}
 
 // The current battle.
 
@@ -636,8 +638,8 @@ void LoadBattlePage(MainApplication& app, void* args) {
      .Add("Settings", LoadBattleSettingsPage)
 #ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
-     .Add("Static Encounters", LoadStaticEncounterPage)
 #endif
+     .Add("Static Encounters", LoadStaticEncounterPage)
      .Add("Live Battle", LoadBattleLivePage);
 }
 } // namespace ui

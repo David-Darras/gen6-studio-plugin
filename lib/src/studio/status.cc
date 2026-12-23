@@ -101,9 +101,7 @@ void Load() {
 } // namespace
 
 void StudioStatus::LoadAll() {
-#ifdef GAME_ORAS
   Load();
-#endif
 }
 
 bool StudioStatus::Owns(const c8* path) {
@@ -111,9 +109,7 @@ bool StudioStatus::Owns(const c8* path) {
 }
 
 void StudioStatus::Apply(const c8* path) {
-#ifdef GAME_ORAS
   if (Owns(path)) Load();
-#endif
 }
 
 void StudioStatus::StartBattle() {
@@ -121,7 +117,6 @@ void StudioStatus::StartBattle() {
 }
 
 void StudioStatus::RegisterFor(Pokemon* pokemon) {
-#ifdef GAME_ORAS
   if (rule_count == 0 || pokemon == nullptr) return;
   const u32 uid = pokemon->uid;
   if (uid >= kOwnerCount) return;
@@ -136,9 +131,6 @@ void StudioStatus::RegisterFor(Pokemon* pokemon) {
   registered[uid] = Broadcaster::Register(
       ListenerSource::kAbility, kSourceId, PriorityTier::kActiveMoveDefault,
       1000, UID{pokemon->uid}, table, rule_count);
-#else
-  (void)pokemon;
-#endif
 }
 
 } // namespace battle

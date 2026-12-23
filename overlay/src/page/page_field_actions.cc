@@ -77,9 +77,38 @@ static void WonderTrade(void*) {
 namespace {
 u32 team_slot = 0; ///< The place in the team of the entries of the Team section.
 
-#ifdef GAME_ORAS
 // The Poke Marts of the game, in the order of their number (the Shop page of
 // Gen6 Studio has the same list).
+#ifdef GAME_XY
+const c8* kShopNames[] = {
+    "Poké Mart, no badge",
+    "Poké Mart, 1 badge",
+    "Poké Mart, 2 badges",
+    "Poké Mart, 3 badges",
+    "Poké Mart, 4 badges",
+    "Poké Mart, 5 badges",
+    "Poké Mart, 6 badges",
+    "Poké Mart, 7 badges",
+    "Poké Mart, 8 badges",
+    "Test shop (not used)",
+    "Herbal medicine shop (Lumiose City)",
+    "Ball shop (Lumiose City)",
+    "Stone and accessory shop (Lumiose City)",
+    "Incense shop",
+    "Ball shop (Aquacorde Town)",
+    "Medicine shop (Aquacorde Town)",
+    "Special shop 1",
+    "Special shop 2",
+    "Special shop 3",
+    "Special shop 4",
+    "Special shop 5",
+    "Special shop 6",
+    "Special shop 7",
+    "Special shop 8",
+    "Special shop 9",
+    "Special shop 10",
+};
+#else
 const c8* kShopNames[] = {
     "Poke Mart, no badge",
     "Poke Mart, 1 badge",
@@ -106,6 +135,7 @@ const c8* kShopNames[] = {
     "Department store, floor 4",
     "Department store, floor 5",
 };
+#endif
 u32 shop_id = 0;
 
 // Opens a screen of the game: the menu closes, the game shows the screen.
@@ -116,7 +146,6 @@ void OpenGameApp(void*) {
                                       : team_slot);
   MainApplication::GetInstance().ForceClose();
 }
-#endif
 } // namespace
 
 void LoadAppPage(MainApplication& app, void* args) {
@@ -147,14 +176,11 @@ void LoadAppPage(MainApplication& app, void* args) {
      .Add("Move Deleter", [&launcher](void*) {
        launcher.TriggerApp(AppId::kMoveDeleter, team_slot);
      })
-#ifdef GAME_ORAS
      .Add("Rename Pokémon", OpenGameApp<overworld::GameApp::kRenamePokemon>)
      .WithDescription("Opens the nickname screen of the Pokémon.")
      .Add("Egg Hatching", OpenGameApp<overworld::GameApp::kEggDemo>)
      .WithDescription("The Pokémon must be an Egg.")
-#endif
      .Add("Wonder Trade", WonderTrade);
-#ifdef GAME_ORAS
   app.AddSection("Shops")
      .Add("Shop", shop_id)
      .WithArray(kShopNames, SIZE(kShopNames))
@@ -162,7 +188,10 @@ void LoadAppPage(MainApplication& app, void* args) {
      .Add("Sell", OpenGameApp<overworld::GameApp::kShopSell>)
      .AddSection("Cutscenes")
      .Add("Pokémon Catch", OpenGameApp<overworld::GameApp::kCaptureDemo>)
-     .Add("Hall Of Fame", OpenGameApp<overworld::GameApp::kHallOfFameDemo>);
+#ifdef GAME_ORAS
+     // X and Y have no script function for this scene.
+     .Add("Hall Of Fame", OpenGameApp<overworld::GameApp::kHallOfFameDemo>)
 #endif
+     ;
 }
 } // namespace ui

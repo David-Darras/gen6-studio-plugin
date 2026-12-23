@@ -161,10 +161,10 @@ void InitializeEngine() {
   overworld::AutoSurf::Initialize();
   overworld::PlacedDecorations::Initialize();
   overworld::HealerFollower::Initialize();
-#ifdef GAME_ORAS
-  overworld::WhosThatPokemon::Initialize();
   overworld::PlayerShow::Initialize();
   overworld::GameApps::Initialize();
+#ifdef GAME_ORAS
+  overworld::WhosThatPokemon::Initialize();
 #endif
   battle::Setup::Initialize();
   renderer::ModelFilter::Initialize();

@@ -832,7 +832,6 @@ void LoadSaveDataOverworldMenuPage(MainApplication& app, void* args) {
      .Add("Position", &data.flags, 21, 3);
 }
 
-#ifdef GAME_ORAS
 // The training bags of the player: 12 slots, one kind of bag in each.
 void LoadSaveDataTrainingBagPage(MainApplication& app, void* args) {
   static u8 bag_idx = 0;
@@ -857,7 +856,6 @@ void LoadSaveDataTrainingBagPage(MainApplication& app, void* args) {
                       "Fill the slots from the first one: the game stops at "
                       "the first empty slot.");
 }
-#endif
 
 void LoadSaveDataMinigamePage(MainApplication& app, void* args) {
   app.Folded();
@@ -1340,9 +1338,7 @@ void LoadSavePage(MainApplication& app, void* args) {
      .Add("Progress", LoadSaveProgressPage)
      .Add("Pokémon-Amie", LoadSaveDataPokemonAmiePage)
      .Add("O-Power", LoadSaveDataOPowerPage)
-#ifdef GAME_ORAS
      .Add("Super Training", LoadSaveDataTrainingBagPage)
-#endif
      .Add("PSS", LoadSavePssPage)
      .Add("Slots", LoadSaveSlotsPage);
 }

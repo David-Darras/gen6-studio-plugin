@@ -81,17 +81,17 @@
 #include "overworld/patch/wild/gift_pokemon.h"
 #include "overworld/patch/wild/static_randomizer.h"
 #include "overworld/patch/wild/trade.h"
+#include "overworld/patch/map/map_graft.h"
+#include "overworld/patch/map/tile_editor.h"
+#include "pokemon/patch/item_customizer.h"
 #ifdef GAME_ORAS
 #include "net/remote_avatars.h"
 #include "overworld/patch/player/field_move.h"
 #include "overworld/patch/map/map_character.h"
-#include "overworld/patch/map/map_graft.h"
-#include "studio/map.h"
 #include "overworld/patch/player/run_animation.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/wild/wild_encounter.h"
-#include "overworld/patch/map/tile_editor.h"
-#include "pokemon/patch/item_customizer.h"
+#include "studio/map.h"
 #endif
 
 namespace core {
@@ -474,23 +474,6 @@ const Setting kSettings[] = {
                   overworld::WorldOverlay::GetInstance().radius),
     GEN6_FEATURE("marks.opacity",
                   overworld::WorldOverlay::GetInstance().opacity),
-#ifdef GAME_ORAS
-    GEN6_FEATURE("overworld.run_animation",
-                  overworld::RunAnimation::GetInstance().enabled),
-    GEN6_FEATURE("overworld.other_players",
-                  net::RemoteAvatars::GetInstance().is_enabled),
-    GEN6_FEATURE("grass.everywhere",
-                  overworld::TallGrass::GetInstance().everywhere),
-    GEN6_FEATURE("grass.enabled",
-                  overworld::TallGrass::GetInstance().is_enabled),
-    GEN6_FEATURE("grass.types", overworld::TallGrass::GetInstance().mix),
-    GEN6_FEATURE("grass.battles",
-                  overworld::TallGrass::GetInstance().starts_battles),
-    GEN6_FEATURE("grass.battle_chance",
-                  overworld::TallGrass::GetInstance().battle_chance),
-    GEN6_FEATURE("grass.radius", overworld::TallGrass::GetInstance().radius),
-    GEN6_FEATURE("grass.density",
-                  overworld::TallGrass::GetInstance().density),
     GEN6_FEATURE("camera.mode",
                   overworld::Camera::GetInstance().overworld_state),
     GEN6_FEATURE("camera.distance", overworld::Camera::GetInstance().tps_dist),
@@ -509,10 +492,27 @@ const Setting kSettings[] = {
                   overworld::TileEditor::GetInstance().is_disabled),
     GEN6_FEATURE("maps.no_joined_maps",
                   overworld::MapGraft::GetInstance().is_disabled),
-    GEN6_FEATURE("pokemon.starter_preview",
-                  ui::StarterChoice::GetInstance().show_real_pokemon),
     GEN6_FEATURE("pokemon.no_ev_limit",
                   pokemon::ItemCustomizer::GetInstance().remove_limit),
+#ifdef GAME_ORAS
+    GEN6_FEATURE("overworld.run_animation",
+                  overworld::RunAnimation::GetInstance().enabled),
+    GEN6_FEATURE("overworld.other_players",
+                  net::RemoteAvatars::GetInstance().is_enabled),
+    GEN6_FEATURE("grass.everywhere",
+                  overworld::TallGrass::GetInstance().everywhere),
+    GEN6_FEATURE("grass.enabled",
+                  overworld::TallGrass::GetInstance().is_enabled),
+    GEN6_FEATURE("grass.types", overworld::TallGrass::GetInstance().mix),
+    GEN6_FEATURE("grass.battles",
+                  overworld::TallGrass::GetInstance().starts_battles),
+    GEN6_FEATURE("grass.battle_chance",
+                  overworld::TallGrass::GetInstance().battle_chance),
+    GEN6_FEATURE("grass.radius", overworld::TallGrass::GetInstance().radius),
+    GEN6_FEATURE("grass.density",
+                  overworld::TallGrass::GetInstance().density),
+    GEN6_FEATURE("pokemon.starter_preview",
+                  ui::StarterChoice::GetInstance().show_real_pokemon),
 #endif
     GEN6_FEATURE("pokemon.random_gifts",
                   overworld::GiftPokemon::GetInstance().randomize_species),
@@ -761,12 +761,10 @@ void StudioFeatures::Apply() {
   ApplyCheatCode(line("overworld.swarm"), CheatCodeId::kSwarmMod, swarm);
   // As the menu does after a change: a feature that is off stops what it did.
   overworld::PokemonFlight::Apply(nullptr);
-#ifdef GAME_ORAS
   pokemon::ItemCustomizer::UpdateLimitPatch();
   ui::AppStatus::Apply(nullptr);
   // The short intro changes choreography files: they are built again.
   battle::MoveChoreographies::Invalidate();
-#endif
   // The free camera needs the application of the menu: at the start of the
   // game it would stay still, so the file never starts it.
   auto& camera = overworld::Camera::GetInstance();

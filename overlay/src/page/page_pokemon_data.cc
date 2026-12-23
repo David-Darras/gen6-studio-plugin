@@ -70,6 +70,8 @@ FormId data_form = FormId::kNormal;
 // Studio. A randomizer setting that changes this data stops it: the file
 // would keep the new values by chance.
 void KeepMove(void*) {
+  // X and Y load the data of a move again at each read: a change in the menu
+  // does not stay, so the page writes no file there.
 #ifdef GAME_ORAS
   if (randomizer::Randomizer::IsChangingMoves()) return;
   const u32 id = static_cast<u32>(data_move);
@@ -82,7 +84,6 @@ void KeepMove(void*) {
 }
 
 void KeepSpecies(void*) {
-#ifdef GAME_ORAS
   if (randomizer::Randomizer::IsChangingSpecies()) return;
   const u32 species = static_cast<u32>(data_species);
   if (species == 0 || species >= pokemon::SpeciesTable::kFirstNewSpecies) return;
@@ -96,15 +97,12 @@ void KeepSpecies(void*) {
   for (const c8* c = ".bin"; *c != 0; c++) path[at++] = *c;
   path[at] = 0;
   core::StudioWriter::Write(path, &data, sizeof(pokemon::SpeciesData));
-#endif
 }
 
 // Writes the moves of the TMs and the HMs in machine/moves.csv. The lines
 // of the tutors (the numbers after the HMs) stay as they are.
 void KeepMachines(void*) {
-#ifdef GAME_ORAS
   if (randomizer::Randomizer::IsChangingMachines()) return;
-  constexpr u32 kMachineCount = 107;
   static c8 old_text[4096];
   static c8 text[4096 + 107 * 12];
   const u32 old_size =
@@ -112,7 +110,7 @@ void KeepMachines(void*) {
   old_text[old_size] = 0;
   u32 at = 0;
   const MoveId* table = pokemon::TechnicalMachineTable::GetTable();
-  for (u32 i = 0; i < kMachineCount; i++) {
+  for (u32 i = 0; i < kTechnicalMachineCount; i++) {
     at = PutNumber(text, at, i + 1);
     text[at++] = ',';
     at = PutNumber(text, at, static_cast<u32>(table[i]));
@@ -126,7 +124,7 @@ void KeepMachines(void*) {
     u32 number = 0;
     const c8* digits = line;
     while (*digits >= '0' && *digits <= '9') number = number * 10 + static_cast<u32>(*digits++ - '0');
-    if (digits != line && number > kMachineCount) {
+    if (digits != line && number > kTechnicalMachineCount) {
       for (const c8* c = line; c < end; c++) {
         if (*c != '\r') text[at++] = *c;
       }
@@ -135,7 +133,6 @@ void KeepMachines(void*) {
     line = *end == 0 ? end : end + 1;
   }
   core::StudioWriter::Write("machine/moves.csv", text, at);
-#endif
 }
 } // namespace
 

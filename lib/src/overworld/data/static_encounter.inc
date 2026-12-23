@@ -20,6 +20,23 @@
  * @brief The names of the static encounters for the menu pages.
  */
 
+#ifdef GAME_XY
+static const c8* STATIC_ENCOUNTER_NAMES[] = {
+    "Snorlax", // 0
+    "Yveltal", // 1
+    "Xerneas", // 2
+    "Yveltal 2", // 3
+    "Scatterbug", // 4
+    "Pidgey", // 5
+    "Articuno", // 6
+    "Zapdos", // 7
+    "Moltres", // 8
+    "Zygarde", // 9
+    "Abomasnow", // 10
+    "Mewtwo", // 11
+    "Xerneas 2", // 12
+};
+#else
 static const c8* STATIC_ENCOUNTER_NAMES[] = {
     "Poochyena", // 0
     "Thundurus", // 1
@@ -81,3 +98,4 @@ static const c8* STATIC_ENCOUNTER_NAMES[] = {
     "Latias", // 57
     "Deoxys2", // 58
 };
+#endif

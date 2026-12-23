@@ -38,7 +38,6 @@ namespace {
 const c8* kStepFrames[] = {"1", "2", "3", "4", "5", "6", "7", "8", "12"};
 } // namespace
 
-#ifdef GAME_ORAS
 namespace {
 
 using overworld::ActionCommand;
@@ -92,18 +91,52 @@ static_assert(SIZE(kEffectNames) ==
               "one name for each effect");
 
 const c8* motion_names[SIZE(kMotions)];
+ActionCommand motion_commands[SIZE(kMotions)];
+u32 motion_count = 0;
+const c8* effect_names[SIZE(kEffectNames)];
+PlayerEffect effects[SIZE(kEffectNames)];
+u32 effect_count = 0;
+
+// X and Y do not have the orbs and the Mega Bangle.
+bool HasEffect(PlayerEffect effect) {
+#ifdef GAME_XY
+  return effect != PlayerEffect::kRedOrb && effect != PlayerEffect::kBlueOrb &&
+         effect != PlayerEffect::kMegaBangle;
+#else
+  (void)effect;
+  return true;
+#endif
+}
+
+void BuildShowLists() {
+  motion_count = 0;
+  for (u32 i = 0; i < SIZE(kMotions); i++) {
+    if (overworld::GameValue(kMotions[i].command) ==
+        static_cast<u32>(overworld::kUnavailableAction)) {
+      continue;
+    }
+    motion_names[motion_count] = kMotions[i].name;
+    motion_commands[motion_count++] = kMotions[i].command;
+  }
+  effect_count = 0;
+  for (u32 i = 0; i < SIZE(kEffectNames); i++) {
+    const auto effect = static_cast<PlayerEffect>(i);
+    if (!HasEffect(effect)) continue;
+    effect_names[effect_count] = kEffectNames[i];
+    effects[effect_count++] = effect;
+  }
+}
 u32 selected_motion = 0;
 u32 selected_effect = 0;
 
 void PlaySelectedMotion(void*) {
-  overworld::PlayerShow::PlayMotion(kMotions[selected_motion].command);
+  overworld::PlayerShow::PlayMotion(motion_commands[selected_motion]);
 }
 
 void PlaySelectedEffect(void*) {
-  overworld::PlayerShow::PlayEffect(static_cast<PlayerEffect>(selected_effect));
+  overworld::PlayerShow::PlayEffect(effects[selected_effect]);
 }
 } // namespace
-#endif
 
 void LoadPlayerPage(MainApplication& app, void* args) {
   if (app.CheckProcess(core::Module::Field().process_vtable())) return;
@@ -125,19 +158,17 @@ void LoadPlayerPage(MainApplication& app, void* args) {
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
      .WithDescription("Surf starts when you walk into water.");
 
-#ifdef GAME_ORAS
-  for (u32 i = 0; i < SIZE(kMotions); i++) motion_names[i] = kMotions[i].name;
+  BuildShowLists();
   app.AddSection("Motion")
      .Add("Motion", selected_motion)
-     .WithArray(motion_names, SIZE(motion_names))
+     .WithArray(motion_names, motion_count)
      .Add("Play Motion", PlaySelectedMotion)
      .WithDescription("Closes the menu and plays the motion on the player.")
      .AddSection("Effect")
      .Add("Effect", selected_effect)
-     .WithArray(kEffectNames, SIZE(kEffectNames))
+     .WithArray(effect_names, effect_count)
      .Add("Play Effect", PlaySelectedEffect)
      .WithDescription("Closes the menu and plays the effect on the player. "
                       "The effects of the moves last about 1.5 seconds.");
-#endif
 }
 } // namespace ui

@@ -25,7 +25,7 @@
 #include "savedata/native/savedata.h"
 
 namespace savedata {
-/// The data of Super Training. Only for ORAS. Only the bags are known.
+/// The data of Super Training. Only the bags are known.
 struct SuperTraining {
   SINGLETON(SuperTraining)
 
