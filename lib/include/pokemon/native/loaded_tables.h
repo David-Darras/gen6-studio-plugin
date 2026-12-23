@@ -30,8 +30,12 @@ public:
   /// Forgets the tables: the next request of a table reads its file again. Call
   /// it after a change of the files. ORAS only: the other games do nothing.
   STATIC_INLINE void Forget() {
+    // In X and Y these pointers are not verified: one of them is another object
+    // of the game, and a write in it stops the game.
+#ifndef GAME_XY
     ForgetEvolutions();
     ForgetExperience();
+#endif
   }
 
 private:

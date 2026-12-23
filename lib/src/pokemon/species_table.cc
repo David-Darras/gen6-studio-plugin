@@ -355,15 +355,19 @@ bool SpeciesTable::AddForm(const PackForm& form) {
   const u32 existing =
       base->total_form_count > 1 ? base->total_form_count - 1u : 0u;
   u32& next = feat.next_entry_;
-  if (next + existing + 1 > kTotalEntries) {
+  // Forms that are already the last entries of the table stay where they are:
+  // the new one follows them, and the table has no copy of them to lose.
+  const bool at_end = existing != 0 && base->form_index + existing == next;
+  const u32 moved = at_end ? 0u : existing;
+  if (next + moved + 1 > kTotalEntries) {
     core::Problems::Add(u"species table: no room for the forms of %u",
                         form.species);
     return false;
   }
   // The forms of a species follow each other: the ones that it has move to
   // the end of the table, before the new one.
-  const u32 first = next;
-  for (u32 k = 0; k < existing; k++) {
+  const u32 first = at_end ? base->form_index : next;
+  for (u32 k = 0; k < moved; k++) {
     std::memcpy(out + next * kEntrySize,
                 out + (base->form_index + k) * kEntrySize, kEntrySize);
     feat.origin_[next] = feat.origin_[base->form_index + k];
@@ -390,6 +394,26 @@ u32 SpeciesTable::DataFile(u32 entry) {
   const auto& feat = GetInstance();
   if (feat.table_ == nullptr) return entry;
   return feat.origin_[entry];
+}
+
+namespace {
+core::Hook<uptr(uptr, u32)> load_species_data_hook;
+
+// The archive of the data of the species has no file for an entry over the
+// table of the game, and the game waits for ever for it. Such an entry takes
+// its file of the game, or the empty data (the file 0).
+uptr LoadSpeciesDataHook(uptr data, u32 file_id) {
+  if (file_id >= SpeciesTable::kEntries) {
+    const u32 origin = SpeciesTable::DataFile(file_id);
+    file_id = origin < SpeciesTable::kEntries ? origin : 0;
+  }
+  return load_species_data_hook(data, file_id);
+}
+} // namespace
+
+void SpeciesTable::InstallEarlyHooks() {
+  load_species_data_hook.Install(address::kLoadSpeciesData,
+                                 LoadSpeciesDataHook);
 }
 
 void SpeciesTable::ForgetNames() {
@@ -460,6 +484,12 @@ void SpeciesTable::Update() {
   BuildTable(game_table);
   if (feat.table_ == nullptr) return;
   db.species = (SpeciesData*)feat.table_;
+  // The game takes a species over its limit for the species 0. The limits grow
+  // only now: with the table of the game, a larger number reads after its end.
+  for (u32 i = 0; i < SIZE(address::kSpeciesBound); i++) {
+    if (address::kSpeciesBound[i] == 0) continue;
+    WRITE32(address::kSpeciesBound[i], kTotalEntries - 1);
+  }
   SpeciesChanges::ApplyPending();
 }
 
@@ -613,10 +643,6 @@ bool SpeciesTable::PatchEvolutionTable(u16 species, EvolutionData* table) {
 }
 
 void SpeciesTable::Initialize() {
-  for (u32 i = 0; i < SIZE(address::kSpeciesBound); i++) {
-    if (address::kSpeciesBound[i] == 0) continue;
-    WRITE32(address::kSpeciesBound[i], kTotalEntries - 1);
-  }
   get_species_name_hook.Install(address::kGetSpeciesName, GetSpeciesNameHook);
   get_default_nickname_hook.Install(address::kGetDefaultNickname,
                                     GetDefaultNicknameHook);

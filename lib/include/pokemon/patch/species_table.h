@@ -76,6 +76,9 @@ public:
   /// Evolutions). The forms moved in the bigger table: the game must read
   /// their file at its own place.
   static u32 DataFile(u32 entry);
+  /// Installs the hooks that the game needs before its first frame: it loads
+  /// the team of the save then, before the other hooks of the plugin.
+  static void InstallEarlyHooks();
   /// Reads the file of the packs again and gives its data to the table, with
   /// the added species and forms (see SpeciesPacks::Reload()). Does nothing
   /// before the table is in place.

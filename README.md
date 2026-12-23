@@ -23,10 +23,10 @@ The plugin reads the changes that you make in it.
 
 | Game | Version | Title id (SD folder) | Build command | Status |
 |---|---|---|---|---|
-| Alpha Sapphire | 1.4 | `000400000011C500` | `make` | Main game |
-| Omega Ruby | 1.4 | `000400000011C400` | `make GAME=OR` | Experimental |
-| X | 1.5 | `0004000000055D00` | `make GAME=X` | Experimental |
-| Y | 1.5 | `0004000000055E00` | `make GAME=Y` | Experimental |
+| Alpha Sapphire | 1.4 | `000400000011C500` | `make -j8` | Main game |
+| Omega Ruby | 1.4 | `000400000011C400` | `make GAME=OR -j8` | Experimental |
+| X | 1.5 | `0004000000055D00` | `make GAME=X -j8` | Experimental |
+| Y | 1.5 | `0004000000055E00` | `make GAME=Y -j8` | Experimental |
 
 ## Install (Windows, step by step)
 
@@ -80,13 +80,13 @@ cd gen6-studio-plugin
 Then type **the command of your game** (see the table above). For Alpha Sapphire:
 
 ```bash
-make
+make -j8
 ```
 
 The result is `C:\gen6-studio-plugin\gen6_studio_plugin-release.3gx`.
 
 > **Important:** the file has the same name for every game. A plugin built for one game
-> does not work on another one. For Pokémon X, type `make GAME=X`, not `make`.
+> does not work on another one. For Pokémon X, type `make GAME=X -j8`, not `make -j8`.
 
 ### 4. Put the plugin on the SD card
 

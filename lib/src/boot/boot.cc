@@ -41,6 +41,7 @@
 #include <3ds.h>
 
 #include "core/game_roots.h"
+#include "pokemon/patch/species_table.h"
 #include "boot/boot.h"
 #include "boot/csvc.h"
 #include "boot/plgldr.h"
@@ -193,6 +194,7 @@ void KeepThread(void* /*argument*/) {
   gate_hook.Install(sys::address::kEntrypoint, GateFunction);
   // The game did not run yet: no object is created before these hooks.
   core::InstallRootHooks();
+  pokemon::SpeciesTable::InstallEarlyHooks();
 
   // The game can run now.
   svcSignalEvent(continue_event);

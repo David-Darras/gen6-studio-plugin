@@ -186,6 +186,10 @@ constexpr uptr kCoreDataHasMove = GAME_ADDRESS(0x004A3534, 0x004A3534, 0x004D348
 /// Pokémon).
 constexpr uptr kPokemonDataGetAbility =
     GAME_ADDRESS(0x004A1978, 0x004A1978, 0x004D193C, 0x004D1934);
+/// Loads the data of a species: the object that keeps it, then the number of
+/// the file in its archive.
+constexpr uptr kLoadSpeciesData =
+    GAME_ADDRESS(0x00174F28, 0x00174F28, 0x00175DAC, 0x00175DAC);
 constexpr uptr kSpeciesBound[] = {
     GAME_ADDRESS(0x00174EA8, 0x00174EA8, 0x00168868, 0x00168868), GAME_ADDRESS(0x00167EC0, 0x00167EC0, 0x003B0ACC, 0x003B0ACC),
     GAME_ADDRESS(0x00399D48, 0x00399D48, 0x003B0C14, 0x003B0C14), GAME_ADDRESS(0x00167FCC, 0x00167FCC, 0x00139FB4, 0x00139FB4)};
