@@ -196,8 +196,8 @@ void InitializeEngine() {
   overworld::MapGraft::Initialize();
   overworld::TileEditor::Initialize();
   overworld::WorldOverlay::Initialize();
-#ifndef GAME_XY
   pokemon::CustomShop::Initialize();
+#ifndef GAME_XY
   overworld::RunAnimation::Initialize();
 #endif
   overworld::WeatherOverride::Initialize();

@@ -78,19 +78,19 @@
 #include "ui/script_log.h"
 #include "ui/tile_info.h"
 #include "ui/performance_overlay.h"
+#include "overworld/patch/wild/gift_pokemon.h"
+#include "overworld/patch/wild/static_randomizer.h"
+#include "overworld/patch/wild/trade.h"
 #ifdef GAME_ORAS
 #include "net/remote_avatars.h"
 #include "overworld/patch/player/field_move.h"
-#include "overworld/patch/wild/gift_pokemon.h"
 #include "overworld/patch/map/map_character.h"
 #include "overworld/patch/map/map_graft.h"
 #include "studio/map.h"
 #include "overworld/patch/player/run_animation.h"
-#include "overworld/patch/wild/static_randomizer.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/map/tile_editor.h"
-#include "overworld/patch/wild/trade.h"
 #include "pokemon/patch/item_customizer.h"
 #endif
 
@@ -511,15 +511,15 @@ const Setting kSettings[] = {
                   overworld::MapGraft::GetInstance().is_disabled),
     GEN6_FEATURE("pokemon.starter_preview",
                   ui::StarterChoice::GetInstance().show_real_pokemon),
+    GEN6_FEATURE("pokemon.no_ev_limit",
+                  pokemon::ItemCustomizer::GetInstance().remove_limit),
+#endif
     GEN6_FEATURE("pokemon.random_gifts",
                   overworld::GiftPokemon::GetInstance().randomize_species),
     GEN6_FEATURE("pokemon.random_trades",
                   overworld::Trade::GetInstance().randomize_species),
     GEN6_FEATURE("pokemon.random_encounters",
                   overworld::StaticRandomizer::GetInstance().randomize_species),
-    GEN6_FEATURE("pokemon.no_ev_limit",
-                  pokemon::ItemCustomizer::GetInstance().remove_limit),
-#endif
 };
 
 #undef GEN6_FEATURE
