@@ -39,7 +39,6 @@
 
 namespace overworld {
 namespace {
-#ifdef GAME_ORAS
 // The places in the object of the event, after the words that all the events
 // have (see core::GameEvent).
 constexpr u32 kSequence = sizeof(core::GameEvent);
@@ -52,11 +51,9 @@ constexpr u32 kWaitForBite = 4;
 constexpr u32 kBiting = 5;
 
 constexpr s32 kLongWait = 100000;
-#endif
 } // namespace
 
 void FishingHelp::Update() {
-#ifdef GAME_ORAS
   auto& help = GetInstance();
   if (!help.instant_bite && !help.never_escapes) return;
   auto& manager = core::EventManager::GetInstance();
@@ -79,6 +76,5 @@ void FishingHelp::Update() {
     const s32 wait = (s32)READ32(address + kPullWait);
     if (wait >= 0 && wait < kLongWait) WRITE32(address + kPullWait, kLongWait);
   }
-#endif
 }
 } // namespace overworld

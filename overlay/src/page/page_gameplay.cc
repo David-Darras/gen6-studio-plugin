@@ -72,12 +72,10 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
          "one comes.");
   app.AddSection("Shiny");
   LoadShinyPage(app, nullptr);
-#ifdef GAME_ORAS
   app.AddSection("Fishing")
      .Add("Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
      .Add("Fish Never Escapes",
           overworld::FishingHelp::GetInstance().never_escapes);
-#endif
 }
 
 // The switch of the Pokemon that follows: it turns the flight and the ride off.

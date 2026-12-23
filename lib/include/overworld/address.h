@@ -119,8 +119,8 @@ constexpr uptr kGetEncounterChance = GAME_ADDRESS(0x006ACC40, 0x006ACC40, 0x006F
 constexpr uptr kCallStaticEncounter =
     GAME_ADDRESS(0x0074A810, 0x0074A810, 0x0077D0C4, 0x0077D0C4);
 /// Starts a trainer battle (game manager, parameter). The parameter has 16
-/// bytes: see page_battle.cc. ORAS only.
-constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0, 0, 0x003DA0A0, 0x003DA09C);
+/// bytes: see page_battle.cc.
+constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0x003BD404, 0x003BD404, 0x003DA0A0, 0x003DA09C);
 /// Starts a script of the game as an event (game manager, script id, the
 /// character that talks or null, then four parameters). ORAS only.
 constexpr uptr kStartScript = GAME_ADDRESS(0x003BEBBC, 0x003BEBBC, 0x003DC118, 0x003DC114);

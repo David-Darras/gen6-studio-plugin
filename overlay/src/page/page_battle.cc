@@ -595,10 +595,13 @@ void LoadBattleLivePage(MainApplication& app, void* args) {
 
 // The top page of the battle pages.
 
-#ifdef GAME_ORAS
 namespace {
 u32 trainer_battle_id = 1;
 u32 trainer_battle_rule = 0;
+#ifdef GAME_XY
+// The trainers of X and Y are the numbers 0 to 784.
+constexpr u32 kTrainerCountXY = 785;
+#endif
 const c8* kTrainerBattleRules[] = {"Single", "Double"};
 
 // The parameter of field::EventBattleCall::CallTrainer: 16 bytes. The rule at
@@ -621,7 +624,14 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
 
   app.AddSection("Trainer")
      .Add("Trainer", trainer_battle_id)
+#ifdef GAME_ORAS
      .WithArray(TRAINER_NAMES, SIZE(TRAINER_NAMES))
+#else
+     // The plugin has no list of the trainers of X and Y: a number only.
+     .WithBounds(1, kTrainerCountXY - 1)
+     .WithDescription("The number of the trainer: the Trainer page of Gen6 "
+                      "Studio gives the number of each trainer.")
+#endif
      .Add("Format", trainer_battle_rule)
      .WithArray(kTrainerBattleRules, SIZE(kTrainerBattleRules))
      .AddSection("Start")
@@ -629,16 +639,13 @@ void LoadTrainerBattlePage(MainApplication& app, void* args) {
      .WithDescription("Closes the menu and starts the battle now. Use it in "
                       "the overworld.");
 }
-#endif
 
 // Settings, then the battles that the player can start now, then the editor
 // of the battle that runs (Live Battle). A circle holds only folders.
 void LoadBattlePage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Settings", LoadBattleSettingsPage)
-#ifdef GAME_ORAS
      .Add("Trainer Battle", LoadTrainerBattlePage)
-#endif
      .Add("Static Encounters", LoadStaticEncounterPage)
      .Add("Live Battle", LoadBattleLivePage);
 }
