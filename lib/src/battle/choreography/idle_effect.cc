@@ -37,24 +37,25 @@
 namespace battle {
 
 namespace {
-#ifdef GAME_ORAS
-// The places in the battle view (ORAS). The models of the Pokémon are in a
+// The places in the battle view. The models of the Pokémon are in a
 // table of six pointers. The effect list and the archive of the effects are
 // two other fields.
 constexpr u32 kModelTableOffset = 0x100;
-constexpr u32 kEffectListOffset = 0x2D4;
+constexpr u32 kEffectListOffset = GAME_CONSTANT(0x2D0, 0x2D4);
 constexpr u32 kEffectArchiveOffset = 0xD4;
 
 // The model of a Pokémon: two flags of the object (the model is ready, the
 // model is shown), the species and the form.
 constexpr u32 kModelReadyOffset = 77;
 constexpr u32 kModelShownOffset = 78;
-constexpr u32 kModelSpeciesOffset = 0x170;
-constexpr u32 kModelFormOffset = 0x172;
+constexpr u32 kModelSpeciesOffset = GAME_CONSTANT(0x138, 0x170);
+constexpr u32 kModelFormOffset = GAME_CONSTANT(0x13A, 0x172);
 // The functions of the model in its table of functions: the place of a point
 // of the Pokémon (the model, the number of the point, the place), and the size
 // that the effects of this Pokémon get (the model, returns three numbers).
+#ifdef GAME_ORAS
 constexpr u32 kModelPointFunction = 0xF4;
+#endif
 constexpr u32 kModelSizeFunction = 0x3C;
 // The point in the middle of the Pokémon.
 constexpr s32 kMiddlePoint = 15;
@@ -64,7 +65,7 @@ constexpr s32 kMiddlePoint = 15;
 // sets its size (the effect, three numbers, true).
 constexpr u32 kEffectPlaceOffset = 4;
 constexpr u32 kEffectChangedOffset = 76;
-constexpr u32 kEffectLifeOffset = 0xBC;
+constexpr u32 kEffectLifeOffset = GAME_CONSTANT(0x94, 0xBC);
 constexpr u32 kEffectSizeFunction = 0x44;
 
 /// What the game needs to make an effect from a file of its archive.
@@ -210,8 +211,13 @@ const Entry* FindEntry(u32 species, u32 form) {
 /// battle is 100 times its size.
 void Follow(uptr model, uptr effect, const Entry& entry) {
   f32 place[3] = {0.0f, 0.0f, 0.0f};
+#ifdef GAME_ORAS
   const PointFunction point = reinterpret_cast<PointFunction>(
       READ32(READ32(model) + kModelPointFunction));
+#else
+  const PointFunction point = reinterpret_cast<PointFunction>(
+      core::Module::Battle().Real(address::kModelPoint));
+#endif
   point(model, kMiddlePoint, place);
   const SizeFunction get_size = reinterpret_cast<SizeFunction>(
       READ32(READ32(model) + kModelSizeFunction));
@@ -255,43 +261,31 @@ void Remove(Slot& slot) {
   slot.effect = 0;
   slot.model = 0;
 }
-#endif
 } // namespace
 
 void IdleEffects::Initialize() {
-#ifdef GAME_ORAS
   is_finished_hook.Install(address::kIsSequenceFinished, IsFinishedHook,
                            address::kVtable);
-#endif
 }
 
 void IdleEffects::OnBattleStart() {
-#ifdef GAME_ORAS
   entry_count = 0;
   for (Slot& slot : slots) slot = Slot();
   last_view = 0;
   is_paused = false;
   is_list_read = false;
-#endif
 }
 
 void IdleEffects::OnChoreographyStart() {
-#ifdef GAME_ORAS
   is_paused = true;
   pause_frames = 0;
-#endif
 }
 
 bool IdleEffects::IsChoreographyRunning() {
-#ifdef GAME_ORAS
   return is_paused;
-#else
-  return false;
-#endif
 }
 
 void IdleEffects::Update(uptr view) {
-#ifdef GAME_ORAS
   if (view == 0) return;
   // The end of a choreography that the game does not tell about.
   if (is_paused && ++pause_frames > kMaxPause) is_paused = false;
@@ -350,9 +344,6 @@ void IdleEffects::Update(uptr view) {
     }
     if (slot.effect != 0) Follow(model, slot.effect, *slot.entry);
   }
-#else
-  (void)view;
-#endif
 }
 
 } // namespace battle

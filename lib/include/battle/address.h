@@ -33,6 +33,19 @@ constexpr uptr kConfigSetupWild =
 constexpr uptr kConfigSetupTrainer =
     GAME_ADDRESS(0x001CCDD0, 0x001CCDD0, 0x001D6E0C, 0x001D6E0C);
 
+/// Words of the battle module that hold the address of one of its variables.
+/// The game writes the address when it loads the module: READ32 of the word
+/// gives the variable, with no fixed address of the heap.
+/// The places of the camera at rest.
+constexpr uptr kRestCameraPlaceLiteral =
+    GAME_ADDRESS(0x00706538, 0x00706538, 0x0072F628, 0x0072F628);
+/// The points that the camera at rest looks at.
+constexpr uptr kRestCameraTargetLiteral =
+    GAME_ADDRESS(0x00706590, 0x00706590, 0x0072F680, 0x0072F680);
+/// The numbers of the current moment of a battle reaction.
+constexpr uptr kSituationTableLiteral =
+    GAME_ADDRESS(0x006D14F4, 0x006D14F4, 0x0071B138, 0x0071B138);
+
 constexpr uptr kVtable =
     GAME_ADDRESS(0x00783DD0, 0x00783DD0, 0x007D85D0, 0x007D85D0);
 /// The model of the trainer class: a number of TrainerModelId, or -1 for no
@@ -195,7 +208,7 @@ constexpr uptr kTrainerPartsToScene =
     GAME_ADDRESS(0, 0, 0x00456088, 0x00456080);
 /// Loads a sequence of the battle scene and starts it (the scene, the file),
 /// and the function that returns true when the sequence is finished (the scene,
-/// true to keep the resources). ORAS only.
+/// true to keep the resources).
 constexpr uptr kStartSequence = GAME_ADDRESS(0x007027AC, 0x007027AC, 0x007510A8, 0x007510A8);
 constexpr uptr kIsSequenceFinished = GAME_ADDRESS(0x00702000, 0x00702000, 0x00750954, 0x00750954);
 /// The function of a trainer model that starts one of its motions (the model,
@@ -208,6 +221,11 @@ constexpr uptr kLoadEffect =
 /// of the file, true to draw it in front of the Pokémon). Returns the effect.
 /// ORAS only.
 constexpr uptr kCreateEffect = GAME_ADDRESS(0x0070104C, 0x0070104C, 0x007501F0, 0x007501F0);
+
+/// The function that gives the place of a point of a Pokémon (the model, the
+/// number of the point, the place). X and Y only: Alpha Sapphire and Omega
+/// Ruby have it in the table of functions of the model.
+constexpr uptr kModelPoint = GAME_ADDRESS(0x0071EEC4, 0x0071EEC4, 0, 0);
 
 /// The update of the move choice of a battle of one against one (a virtual
 /// function of the screen), and the function that shows or hides a pane of a

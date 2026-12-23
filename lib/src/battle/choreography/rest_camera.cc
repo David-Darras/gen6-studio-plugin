@@ -28,18 +28,17 @@
 #include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "ui/log.h"
+#include "core/module.h"
+#include "battle/address.h"
 
 namespace battle {
 
 namespace {
-#ifdef GAME_ORAS
 // The two tables of the game for a battle of one against one: the places of the
 // camera and the points that it looks at. Each one has nine places of three
 // numbers (the size class of the near Pokémon, then of the far one). The game
 // fills them the first time it needs them, so the numbers are written at each
 // frame.
-constexpr uptr kPlaceTable = 0x8165344;
-constexpr uptr kTargetTable = 0x81653B0;
 constexpr u32 kClasses = 3;
 
 constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/battle/rest_camera.csv";
@@ -94,23 +93,23 @@ void Read() {
     }
   }
 }
-#endif
 } // namespace
 
 void RestCamera::OnBattleStart() {
-#ifdef GAME_ORAS
   is_read = false;
-#endif
 }
 
 void RestCamera::Update() {
-#ifdef GAME_ORAS
   if (!is_read) Read();
   if (!has_any) return;
+  // The tables are variables of the battle module.
+  const core::Module& module = core::Module::Battle();
+  const uptr place_table = READ32(module.Real(address::kRestCameraPlaceLiteral));
+  const uptr target_table = READ32(module.Real(address::kRestCameraTargetLiteral));
   for (u32 place = 0; place < kClasses * kClasses; place++) {
     if (!is_known[place]) continue;
     for (u32 which = 0; which < 2; which++) {
-      const uptr base = (which == 0 ? kPlaceTable : kTargetTable) + 12 * place;
+      const uptr base = (which == 0 ? place_table : target_table) + 12 * place;
       for (u32 k = 0; k < 3; k++) {
         u32 bits;
         __builtin_memcpy(&bits, &table[which][place][k], sizeof(bits));
@@ -118,7 +117,6 @@ void RestCamera::Update() {
       }
     }
   }
-#endif
 }
 
 } // namespace battle

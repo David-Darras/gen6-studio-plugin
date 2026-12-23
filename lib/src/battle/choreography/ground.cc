@@ -37,7 +37,6 @@
 namespace battle {
 
 namespace {
-#ifdef GAME_ORAS
 // The models of the Pokémon in the battle view, and the two flags of a model
 // (it is ready, it is shown).
 constexpr u32 kModelTableOffset = 0x100;
@@ -148,11 +147,9 @@ void Move(uptr model, Slot& slot, f32 drop) {
   base->position_offset.y = slot.written;
   base->update = true;
 }
-#endif
 } // namespace
 
 void Ground::OnModelSettings(uptr model) {
-#ifdef GAME_ORAS
   const uptr h3d = READ32(model + kInnerModelOffset);
   // The newest record of a model replaces the old one.
   for (Record& record : records) {
@@ -160,19 +157,13 @@ void Ground::OnModelSettings(uptr model) {
   }
   records[next_record] = Record{model, h3d};
   next_record = (next_record + 1) % kRecords;
-#else
-  (void)model;
-#endif
 }
 
 void Ground::OnBattleStart() {
-#ifdef GAME_ORAS
   for (Slot& slot : slots) slot = Slot();
-#endif
 }
 
 void Ground::Update(uptr view) {
-#ifdef GAME_ORAS
   if (view == 0) return;
   const bool is_real_size = Battle::GetInstance().fix_pokemon_size;
   const uptr big_model = Dynamax::GetBigModel();
@@ -207,9 +198,6 @@ void Ground::Update(uptr view) {
     if (slot.frames == 0) continue;
     Move(model, slot, slot.height > 0.0f ? slot.height * scale : 0.0f);
   }
-#else
-  (void)view;
-#endif
 }
 
 } // namespace battle

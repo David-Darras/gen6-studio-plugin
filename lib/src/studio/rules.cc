@@ -23,6 +23,8 @@
  */
 
 #include "studio/rules.h"
+#include "core/module.h"
+#include "battle/address.h"
 
 #include "battle/constant/field_effect_kind.h"
 #include "battle/constant/mutation_kind.h"
@@ -205,9 +207,6 @@ public:
     return true;
   }
 
-  /// True when this plugin knows the table of the numbers of the game.
-  static bool Available() { return kTable != 0; }
-
   /// Reads a number. Returns false when the moment has no such number.
   static bool Read(SituationKey key, s32* value) {
     Table* table = GetTable();
@@ -229,13 +228,11 @@ private:
   };
   static_assert(sizeof(Table) == 1444, "Table must have the layout of the game");
 
-  // The table of the battle code of ORAS. The game of X and Y has another
-  // address that this plugin does not know: the functions do nothing there.
-  static constexpr uptr kTable = GAME_ADDRESS(0, 0, 0x0815A628, 0x0815A628);
-
+  // The table is a variable of the battle module: the code of the module holds
+  // its address.
   static Table* GetTable() {
-    static Table empty = {};
-    return kTable == 0 ? &empty : reinterpret_cast<Table*>(kTable);
+    return reinterpret_cast<Table*>(READ32(core::Module::Battle().Real(
+        battle::address::kSituationTableLiteral)));
   }
 
   /// The place of a number in the part of the table of the moment.
@@ -250,19 +247,14 @@ private:
 /// Reads a number of the moment. A number that the moment does not have gives
 /// 0: the read of the game reports an error for it (and costs time).
 s32 Value(SituationKey key) {
-  if (!MomentValues::Available()) return Situation::Get(key);
   s32 value = 0;
   MomentValues::Read(key, &value);
   return value;
 }
 
 /// Reads a number of the moment. Returns false when the moment has no such
-/// number (on X and Y, always true: the game gives 0).
+/// number.
 bool Has(SituationKey key, s32* value) {
-  if (!MomentValues::Available()) {
-    *value = Situation::Get(key);
-    return true;
-  }
   return MomentValues::Read(key, value);
 }
 
