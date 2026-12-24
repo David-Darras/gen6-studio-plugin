@@ -217,12 +217,110 @@ void LoadIconMap() {
   icon_count = count;
 }
 
+PackFormMoves* form_move_list = nullptr;
+u32 form_move_count = 0;
+
+// Reads species/form_moves.bin: 'SFMV', the count, then the forms.
+void LoadFormMoves() {
+  // Without a right file, every form learns the moves that the game gives it.
+  form_move_count = 0;
+  sys::File file;
+  file.Open(GEN6_STUDIO_FOLDER u"/species/form_moves.bin", sys::File::kRead);
+  if (!file.IsOpen()) return;
+  u8 header[8];
+  if (file.Read(header, 8) != 8) return;
+  u32 count;
+  std::memcpy(&count, header + 4, 4);
+  if (std::memcmp(header, "SFMV", 4) != 0 || count > SpeciesPacks::kMaxForms) {
+    core::Problems::Add(u"species/form_moves.bin: wrong signature or size");
+    return;
+  }
+  if (form_move_list == nullptr) {
+    form_move_list = static_cast<PackFormMoves*>(
+        std::calloc(SpeciesPacks::kMaxForms, sizeof(PackFormMoves)));
+    if (form_move_list == nullptr) return;
+  }
+  const u32 bytes = count * sizeof(PackFormMoves);
+  if (bytes != 0 &&
+      file.Read(form_move_list, bytes) != static_cast<s32>(bytes)) {
+    core::Problems::Add(u"species/form_moves.bin: the forms are cut");
+    return;
+  }
+  form_move_count = count;
+}
+
+struct Gigantamax {
+  u16 species;
+  u16 base;
+  u16 form;
+};
+
+Gigantamax gigantamax_list[SpeciesPacks::kMaxGigantamax];
+u32 gigantamax_count = 0;
+
+// Reads species/gigantamax.bin: 'SGMX', the count, then the forms.
+void LoadGigantamax() {
+  // Without a right file, Dynamax changes no form.
+  gigantamax_count = 0;
+  sys::File file;
+  file.Open(GEN6_STUDIO_FOLDER u"/species/gigantamax.bin", sys::File::kRead);
+  if (!file.IsOpen()) return;
+  u8 header[8];
+  if (file.Read(header, 8) != 8) return;
+  u32 count;
+  std::memcpy(&count, header + 4, 4);
+  if (std::memcmp(header, "SGMX", 4) != 0 ||
+      count > SpeciesPacks::kMaxGigantamax) {
+    core::Problems::Add(u"species/gigantamax.bin: wrong signature or size");
+    return;
+  }
+  const u32 bytes = count * sizeof(Gigantamax);
+  if (bytes != 0 &&
+      file.Read(gigantamax_list, bytes) != static_cast<s32>(bytes)) {
+    core::Problems::Add(u"species/gigantamax.bin: the forms are cut");
+    return;
+  }
+  gigantamax_count = count;
+}
+
 } // namespace
+
+u16 SpeciesPacks::GigantamaxForm(u16 species, u16 form) {
+  Load();
+  for (u32 i = 0; i < gigantamax_count; i++) {
+    const Gigantamax& entry = gigantamax_list[i];
+    if (entry.species == species && entry.base == form) return entry.form;
+  }
+  return 0;
+}
+
+bool SpeciesPacks::IsGigantamax(u16 species, u16 form, u16* base) {
+  Load();
+  for (u32 i = 0; i < gigantamax_count; i++) {
+    const Gigantamax& entry = gigantamax_list[i];
+    if (entry.species == species && entry.form == form) {
+      *base = entry.base;
+      return true;
+    }
+  }
+  return false;
+}
+
+const PackFormMoves* SpeciesPacks::FindFormMoves(u16 species, u16 form) {
+  for (u32 i = 0; i < form_move_count; i++) {
+    if (form_move_list[i].species == species && form_move_list[i].form == form) {
+      return &form_move_list[i];
+    }
+  }
+  return nullptr;
+}
 
 void SpeciesPacks::Load() {
   if (is_tried) return;
   is_tried = true;
   LoadIconMap();
+  LoadFormMoves();
+  LoadGigantamax();
   sys::File file;
   file.Open(GEN6_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
   if (!file.IsOpen()) return;
@@ -264,6 +362,8 @@ void SpeciesPacks::Load() {
 
 bool SpeciesPacks::Reload() {
   if (!is_tried) return false;
+  LoadFormMoves();
+  LoadGigantamax();
   sys::File file;
   file.Open(GEN6_STUDIO_FOLDER u"/species/table.bin", sys::File::kRead);
   if (!file.IsOpen()) return false;

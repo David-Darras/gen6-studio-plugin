@@ -89,6 +89,10 @@ public:
   static u32 GetPlacedCount();
 
   static void Update();
+  /// A test setting: on the map, the L button starts a wild battle at once.
+  bool battle_key = false;
+  /// Starts the battle of `battle_key` when the button is pressed.
+  static void UpdateBattleKey();
   /// Starts a wild battle against a given Pokémon, on the grass battle ground.
   /// The battle borrows a row of the table of the static encounters: the
   /// library gives the row back after the battle. ORAS only. Returns false when

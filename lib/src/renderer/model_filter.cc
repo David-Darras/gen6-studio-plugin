@@ -22,6 +22,8 @@
 #include <new>
 #include "renderer/patch/model_viewer.h"
 #include "renderer/patch/texture_editor.h"
+#include "battle/patch/battle_evolution.h"
+#include "battle/patch/dynamax.h"
 #include "battle/patch/choreography/effect_style.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
@@ -167,6 +169,7 @@ bool IsAnimated(TextureFilter filter) {
     case TextureFilter::kRainbow:
     case TextureFilter::kFoil:
     case TextureFilter::kAura:
+    case TextureFilter::kDynamaxAura:
     case TextureFilter::kLava:
     case TextureFilter::kGalaxy:
     case TextureFilter::kDisco:
@@ -302,6 +305,11 @@ FilterLook LookOf(TextureFilter filter, s32 material = 0) {
       add(Rainbow(seconds / 5.0f, 0.25f));
       add(Rainbow(seconds / 5.0f + 0.4f, 0.35f));
       break;
+    case TextureFilter::kDynamaxAura: {
+      const f32 power = 0.65f + 0.35f * Wave(seconds, 0.8f);
+      add(Color{power, 0.08f * power, 0.60f * power, 1.0f});
+      break;
+    }
     case TextureFilter::kAura: {
       const f32 power = 0.55f + 0.45f * Wave(seconds, 0.8f);
       add(Color{power, 0.80f * power, 0.15f * power, 1.0f});
@@ -515,6 +523,28 @@ void PrepareModel(H3dModel* model, TextureFilter filter) {
 }
 } // namespace
 
+bool ModelFilter::IsDynamaxSky(const H3dModel* model, Color& color) {
+  if (!IsInBattle() || battle::Dynamax::GetBigModel() == 0) return false;
+  if (*(const u32*)model == address::kH3dPokemonShaderModelVtable
+      || IsBattlePokemonModel(model)) {
+    return false;
+  }
+  // All the scene but the ground under the Pokémon.
+  auto& graphics = battle::Graphics::GetInstance();
+  if (graphics.environment != nullptr && graphics.environment->ground == model) {
+    return false;
+  }
+  for (u32 i = 0; i < 6; i++) {
+    auto* platform = graphics.platform_model[i];
+    if (platform != nullptr
+        && (platform->h3d_model == model || GrassOf(platform) == model)) {
+      return false;
+    }
+  }
+  color = Color{0.42f, 0.14f, 0.52f, 1.0f};
+  return true;
+}
+
 void ModelFilter::Initialize() {
   add_h3d_model_hook.Install(address::kSceneRegister0, AddH3dModel);
   on_particle_create_hook.Install(address::kParticleCreate, OnParticleCreate);
@@ -532,6 +562,12 @@ void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
                                      const Color& color) {
   const s32 n = H3dModel::kFilterConstant - no;
   TextureFilter filter = TextureFilter::kNormal;
+  Color dark;
+  if (n == 0 && (IsBattlePlatformModel(h3d_model) || IsBattleEnvironmentModel(h3d_model))
+      && IsDynamaxSky(h3d_model, dark)) {
+    set_color_hook(h3d_model, material, no, dark);
+    return;
+  }
   if (n >= 0 && n < H3dModel::kFilterColorCount
       && FilterOf(h3d_model, filter) && filter != TextureFilter::kNormal) {
     const FilterLook look = LookOf(filter, material);
@@ -624,6 +660,16 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
   if (IsBattlePokemonModel(model)) {
     if (!is_pokemon_shader) return false;
     filter = ctx.filter;
+    const uptr big = battle::Dynamax::GetBigModel();
+    if (big != 0 &&
+        reinterpret_cast<const battle::BaseModel*>(big)->h3d_model == model) {
+      filter = TextureFilter::kDynamaxAura;
+    }
+    const uptr glowing = battle::BattleEvolution::GetGlowModel();
+    if (glowing != 0 &&
+        reinterpret_cast<const battle::BaseModel*>(glowing)->h3d_model == model) {
+      filter = TextureFilter::kEvolutionGlow;
+    }
     return true;
   }
   TextureFilter other;
@@ -636,6 +682,8 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
   }
   // The trainers and the environment are plain models of the game: the filters
   // that need the shader of the Pokémon models only change their colors.
+  // During a Dynamax, the scene is dark around the Pokémon.
+  if (battle::Dynamax::GetBigModel() != 0) other = TextureFilter::kDarker;
   filter = other;
   return true;
 }
@@ -754,8 +802,30 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
   // battle.
   TextureFilter filter;
   if (FilterOf(h3d_model, filter)) {
-    if (filter >= TextureFilter::kCount) return;
+    if (filter > TextureFilter::kEvolutionGlow || filter == TextureFilter::kCount) {
+      return;
+    }
     PrepareModel(h3d_model, filter);
+    if (filter == TextureFilter::kEvolutionGlow) {
+      // White is added to the colors: at full strength only the shape shows.
+      const f32 glow = battle::BattleEvolution::GetGlow();
+      h3d_model->SetFilterColor(5, Color{glow, glow, glow, 1.0f});
+      h3d_model->ConfigureStage(5, ADD, PREVIOUS, COLOR, CONSTANT, COLOR);
+      return;
+    }
+    // The scene of a Dynamax is much darker than the darker filter.
+    Color dark;
+    if (filter == TextureFilter::kDarker && IsDynamaxSky(h3d_model, dark)) {
+      h3d_model->ApplyTint(dark);
+      return;
+    }
+    // The ground takes the purple of the sky, and stays light.
+    if (filter == TextureFilter::kDarker && IsInBattle()
+        && battle::Dynamax::GetBigModel() != 0
+        && !IsBattlePokemonModel(h3d_model)) {
+      h3d_model->ApplyTint(Color{0.90f, 0.55f, 1.0f, 1.0f});
+      return;
+    }
     const FilterLook look = LookOf(filter);
     const Color& color = look.color[0];
     // A plain model has no shader for the shine and the edges: these filters
@@ -813,7 +883,8 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
       case TextureFilter::kFoil:
         h3d_model->ApplyFoil(color, look.color[1]);
         break;
-      case TextureFilter::kAura: h3d_model->ApplyAura(color); break;
+      case TextureFilter::kAura:
+      case TextureFilter::kDynamaxAura: h3d_model->ApplyAura(color); break;
       case TextureFilter::kLava: h3d_model->ApplyLava(color); break;
       case TextureFilter::kThermal:
         h3d_model->ApplyThermal(color, look.color[1], look.color[2]);

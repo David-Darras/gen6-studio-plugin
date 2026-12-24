@@ -53,6 +53,10 @@ struct Lighting : public LightingSettings {
 
   void ResetDiffuse();
 
+  /// Gives the lights to the game at once. Without this call, a new light shows
+  /// at the next change that the game makes.
+  void Apply();
+
   static void Initialize();
 
 private:

@@ -61,6 +61,8 @@ struct ModelFilter : public ModelFilterSettings {
   static bool IsBattleTrainerModel(const H3dModel* h3d_model);
   static bool IsBattlePlatformModel(const H3dModel* h3d_model);
   static bool IsBattleEnvironmentModel(const H3dModel* h3d_model);
+  /// True for the sky and the far scenery of a Dynamax; `color` is their tint.
+  static bool IsDynamaxSky(const H3dModel* model, Color& color);
   static void OnParticleCreate(Particle* self, uptr heap_alloc,
                                uptr device_alloc, uptr resource, uptr desc);
   static void OnResourceAttachBufferAndSetup(uptr self, uptr allocator,

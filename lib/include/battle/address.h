@@ -58,6 +58,11 @@ constexpr uptr kStartEntryAnimation =
     GAME_ADDRESS(0x007255BC, 0x007255BC, 0x00775354, 0x00775354);
 constexpr uptr kPlayAnimation =
     GAME_ADDRESS(0x007027AC, 0x007027AC, 0x007510A8, 0x007510A8);
+/// Points to the object that has the color of the screen behind the battle (the
+/// sky of X and Y has no skybox there). Not found for Omega Ruby and Alpha
+/// Sapphire.
+constexpr uptr kClearColorOwner =
+    GAME_ADDRESS(0x005E8D18, 0x005E8D18, 0x00000000, 0x00000000);
 constexpr uptr kUpdateView =
     GAME_ADDRESS(0x006EE0AC, 0x006EE0AC, 0x0073B60C, 0x0073B60C);
 constexpr uptr kPokemonModelHitsCamera =

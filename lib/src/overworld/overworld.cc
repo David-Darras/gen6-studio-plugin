@@ -29,6 +29,7 @@
 #include "overworld/patch/wild/fixed_pokemon.h"
 #include "overworld/patch/files/training_bag_files.h"
 #include "system/address.h"
+#include "battle/patch/dynamax.h"
 
 namespace overworld {
 
@@ -47,6 +48,7 @@ void Overworld::PatchLoad() {
   auto& feat = GetInstance();
   feat.on_overworld_load.Emit();
   battle::Battle::ApplyPermadeath();
+  battle::Dynamax::RevertParty();
 
   BerryTreeFiles::PatchLoad();
   TrainingBagFiles::PatchLoad();

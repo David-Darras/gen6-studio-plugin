@@ -51,6 +51,7 @@
 #include "studio/files.h"
 #include "core/patch/time_override.h"
 #include "overworld/patch/player/auto_surf.h"
+#include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/player/camera.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/player/fishing_help.h"
@@ -259,6 +260,8 @@ const Setting kSettings[] = {
                   ui::NewGame::GetInstance().start_height),
     GEN6_FEATURE("new_game.start_facing",
                   ui::NewGame::GetInstance().start_facing),
+    GEN6_FEATURE("system.battle_key",
+                  overworld::TallGrass::GetInstance().battle_key),
     GEN6_FEATURE("battle.exp_multiplier",
                   battle::Battle::GetInstance().exp_multiplier),
     GEN6_FEATURE("battle.catch_multiplier",
@@ -287,6 +290,8 @@ const Setting kSettings[] = {
     GEN6_FEATURE("battle.escape_from_trainers",
                   battle::Battle::GetInstance().escape_from_trainers),
     GEN6_FEATURE("battle.dynamax", battle::Battle::GetInstance().dynamax),
+    GEN6_FEATURE("battle.evolve_in_battle",
+                  battle::Battle::GetInstance().evolve_in_battle),
     GEN6_FEATURE("battle.level_caps", battle::Battle::GetInstance().level_caps),
     GEN6_FEATURE("battle.one_catch_per_zone",
                   battle::Battle::GetInstance().one_catch_per_zone),

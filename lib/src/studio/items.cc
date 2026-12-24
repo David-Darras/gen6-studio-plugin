@@ -378,14 +378,30 @@ void PatchData(pokemon::ItemData& item) {
 #define GEN6_ROW(F, N) F<N>
 #define GEN6_TABLE(F)                                                        \
   {                                                                           \
-    GEN6_ROW(F, 0),  GEN6_ROW(F, 1),  GEN6_ROW(F, 2),  GEN6_ROW(F, 3),   \
-    GEN6_ROW(F, 4),  GEN6_ROW(F, 5),  GEN6_ROW(F, 6),  GEN6_ROW(F, 7),   \
-    GEN6_ROW(F, 8),  GEN6_ROW(F, 9),  GEN6_ROW(F, 10), GEN6_ROW(F, 11),  \
-    GEN6_ROW(F, 12), GEN6_ROW(F, 13), GEN6_ROW(F, 14), GEN6_ROW(F, 15),  \
-    GEN6_ROW(F, 16), GEN6_ROW(F, 17), GEN6_ROW(F, 18), GEN6_ROW(F, 19),  \
-    GEN6_ROW(F, 20), GEN6_ROW(F, 21), GEN6_ROW(F, 22), GEN6_ROW(F, 23),  \
-    GEN6_ROW(F, 24), GEN6_ROW(F, 25), GEN6_ROW(F, 26), GEN6_ROW(F, 27),  \
-    GEN6_ROW(F, 28), GEN6_ROW(F, 29), GEN6_ROW(F, 30), GEN6_ROW(F, 31),  \
+    GEN6_ROW(F, 0),  GEN6_ROW(F, 1),  GEN6_ROW(F, 2),  GEN6_ROW(F, 3), \
+    GEN6_ROW(F, 4),  GEN6_ROW(F, 5),  GEN6_ROW(F, 6),  GEN6_ROW(F, 7), \
+    GEN6_ROW(F, 8),  GEN6_ROW(F, 9),  GEN6_ROW(F, 10),  GEN6_ROW(F, 11), \
+    GEN6_ROW(F, 12),  GEN6_ROW(F, 13),  GEN6_ROW(F, 14),  GEN6_ROW(F, 15), \
+    GEN6_ROW(F, 16),  GEN6_ROW(F, 17),  GEN6_ROW(F, 18),  GEN6_ROW(F, 19), \
+    GEN6_ROW(F, 20),  GEN6_ROW(F, 21),  GEN6_ROW(F, 22),  GEN6_ROW(F, 23), \
+    GEN6_ROW(F, 24),  GEN6_ROW(F, 25),  GEN6_ROW(F, 26),  GEN6_ROW(F, 27), \
+    GEN6_ROW(F, 28),  GEN6_ROW(F, 29),  GEN6_ROW(F, 30),  GEN6_ROW(F, 31), \
+    GEN6_ROW(F, 32),  GEN6_ROW(F, 33),  GEN6_ROW(F, 34),  GEN6_ROW(F, 35), \
+    GEN6_ROW(F, 36),  GEN6_ROW(F, 37),  GEN6_ROW(F, 38),  GEN6_ROW(F, 39), \
+    GEN6_ROW(F, 40),  GEN6_ROW(F, 41),  GEN6_ROW(F, 42),  GEN6_ROW(F, 43), \
+    GEN6_ROW(F, 44),  GEN6_ROW(F, 45),  GEN6_ROW(F, 46),  GEN6_ROW(F, 47), \
+    GEN6_ROW(F, 48),  GEN6_ROW(F, 49),  GEN6_ROW(F, 50),  GEN6_ROW(F, 51), \
+    GEN6_ROW(F, 52),  GEN6_ROW(F, 53),  GEN6_ROW(F, 54),  GEN6_ROW(F, 55), \
+    GEN6_ROW(F, 56),  GEN6_ROW(F, 57),  GEN6_ROW(F, 58),  GEN6_ROW(F, 59), \
+    GEN6_ROW(F, 60),  GEN6_ROW(F, 61),  GEN6_ROW(F, 62),  GEN6_ROW(F, 63), \
+    GEN6_ROW(F, 64),  GEN6_ROW(F, 65),  GEN6_ROW(F, 66),  GEN6_ROW(F, 67), \
+    GEN6_ROW(F, 68),  GEN6_ROW(F, 69),  GEN6_ROW(F, 70),  GEN6_ROW(F, 71), \
+    GEN6_ROW(F, 72),  GEN6_ROW(F, 73),  GEN6_ROW(F, 74),  GEN6_ROW(F, 75), \
+    GEN6_ROW(F, 76),  GEN6_ROW(F, 77),  GEN6_ROW(F, 78),  GEN6_ROW(F, 79), \
+    GEN6_ROW(F, 80),  GEN6_ROW(F, 81),  GEN6_ROW(F, 82),  GEN6_ROW(F, 83), \
+    GEN6_ROW(F, 84),  GEN6_ROW(F, 85),  GEN6_ROW(F, 86),  GEN6_ROW(F, 87), \
+    GEN6_ROW(F, 88),  GEN6_ROW(F, 89),  GEN6_ROW(F, 90),  GEN6_ROW(F, 91), \
+    GEN6_ROW(F, 92),  GEN6_ROW(F, 93),  GEN6_ROW(F, 94),  GEN6_ROW(F, 95), \
   }
 
 typedef void (*PatchFunction)(pokemon::ItemData&);

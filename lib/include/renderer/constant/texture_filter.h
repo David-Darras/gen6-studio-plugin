@@ -63,6 +63,10 @@ enum class TextureFilter : u8 {
   kMatrix, ///< Black, with the details and the edges in a green that blinks.
   kManga, ///< Black and white with a strong contrast, and white edges.
   kCount,
+  /// The red light around a Pokémon during Dynamax. It is not in the menus.
+  kDynamaxAura,
+  /// The white glow of a Pokémon that evolves in battle. It is not in the menus.
+  kEvolutionGlow,
 };
 
 } // namespace renderer

@@ -15,9 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "ui/log.h"
 #include "battle/patch/choreography/move_choreography.h"
 #include "core/module.h"
 #include "battle/patch/battle.h"
+#include "battle/patch/battle_evolution.h"
 #include "battle/patch/dynamax.h"
 #include "battle/patch/choreography/ground.h"
 #include "battle/patch/choreography/idle_effect.h"
@@ -136,16 +138,34 @@ constexpr u32 kViewCameraOffset = 0x1F4;
 uptr kept_angle_view = 0; ///< The view that has the kept angle (0: none).
 f32 kept_angle = 0.0f;    ///< The field of view that stays.
 
+/// The camera of the game counts as at rest after this number of updates at the
+/// same place.
+constexpr u32 kRestUpdates = 90;
+
+/// The camera that the setting of the fixed camera keeps.
+struct LockedCamera {
+  Vec3 position;
+  Vec3 up;
+  Vec3 target;
+  u32 rest = 0; ///< The updates at the same place.
+  bool is_locked = false;
+};
+LockedCamera locked_camera;
+
+bool IsSamePlace(const Vec3& a, const Vec3& b) {
+  return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
 bool HasPluginCamera() {
   return overworld::Camera::GetInstance().battle_state !=
-         overworld::CameraState::kIdle;
+             overworld::CameraState::kIdle ||
+         (locked_camera.is_locked && !Dynamax::IsActive());
 }
 
 /// Keeps the field of view while the camera is one of the plugin: the game
 /// cannot zoom. Call it before the update of the view to read the angle, and
 /// after it to set the angle again.
 void KeepViewAngle(uptr view, bool is_after_update) {
-#ifdef GAME_ORAS
   if (!HasPluginCamera()) {
     kept_angle_view = 0;
     return;
@@ -160,10 +180,6 @@ void KeepViewAngle(uptr view, bool is_after_update) {
     core::GameFunction<void(uptr, f32)>::Call(renderer::address::kCameraSetFovY,
                                               camera, kept_angle);
   }
-#else
-  (void)view;
-  (void)is_after_update;
-#endif
 }
 
 void FaintTeam(Team& team) {
@@ -258,6 +274,7 @@ void Battle::PatchLoad() {
   MoveChoreographies::ForgetSpeciesVariants();
   RestCamera::OnBattleStart();
   Dynamax::OnBattleStart();
+  BattleEvolution::OnBattleStart();
   Ground::OnBattleStart();
   StatusReaction::PatchLoad();
   ForgetAlivePokemon();
@@ -388,14 +405,44 @@ void Battle::UpdateViewHook(uptr self) {
     camera[5] = 0x7FFFFFFF; ///< Disable the camera animation.
   }
 
+  // Each battle has its own view: the kept camera is the one of this battle.
+  static uptr camera_view = 0;
+  if (self != camera_view || !GetInstance().fixed_camera) {
+    camera_view = self;
+    locked_camera = LockedCamera();
+  }
+
   IdleEffects::Update(self);
   RestCamera::Update();
   Dynamax::Update(self);
+  BattleEvolution::Update(self);
   KeepViewAngle(self, false);
   update_view_hook(self);
   KeepViewAngle(self, true);
   Dynamax::AfterUpdate(self);
   Ground::Update(self);
+}
+
+void Battle::LockCamera(Vec3* position, Vec3* up, Vec3* target) {
+  if (!GetInstance().fixed_camera || Dynamax::IsActive()) return;
+  LockedCamera& camera = locked_camera;
+  if (camera.is_locked) {
+    *position = camera.position;
+    *up = camera.up;
+    *target = camera.target;
+    return;
+  }
+  // The entrance of the Pokémon moves the camera: keep the place where it stops.
+  if (IsSamePlace(*position, camera.position) &&
+      IsSamePlace(*target, camera.target)) {
+    camera.is_locked = ++camera.rest >= kRestUpdates;
+    if (camera.is_locked) ui::Log::Print(u"camera: kept");
+  } else {
+    camera.rest = 0;
+  }
+  camera.position = *position;
+  camera.up = *up;
+  camera.target = *target;
 }
 
 bool Battle::ModelHitsCameraHook(uptr model, const Vec3* position, f32 near) {

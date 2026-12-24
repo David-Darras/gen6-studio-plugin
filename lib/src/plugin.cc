@@ -251,6 +251,7 @@ void UpdateFrame() {
   battle::Battle::UpdateZone();
   overworld::PlacedDecorations::Update();
   overworld::WildSpawns::Update();
+  overworld::TallGrass::UpdateBattleKey();
 #ifdef GAME_ORAS
   overworld::TallGrass::Update();
   battle::XyBackground::Update();

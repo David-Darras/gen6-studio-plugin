@@ -25,19 +25,19 @@ namespace battle {
 class StudioItems {
 public:
   static constexpr u32 kFirstId = 900;
-  static constexpr u32 kLastId = 931;
+  static constexpr u32 kLastId = 995;
   /// The most new items that the studio can add at the same time.
-  static constexpr u32 kMaxItems = 32;
+  static constexpr u32 kMaxItems = 96;
   static constexpr u32 kMaxChanges = 64;
   /// The most held items of the game whose code the rules of the studio
   /// replace.
   static constexpr u32 kMaxGameRules = 16;
   static constexpr u32 kMaxBagActions = 6;
   static constexpr u32 kNameSize = 28;
-  static constexpr u32 kDescriptionSize = 96;
+  static constexpr u32 kDescriptionSize = 160;
   static constexpr u32 kMessageSize = 64;
 
-  /// Reads the files `item/custom/900.bin` to `item/custom/931.bin`. Call it
+  /// Reads the files `item/custom/900.bin` to `item/custom/995.bin`. Call it
   /// one time after the SD card is ready.
   static void LoadAll();
 

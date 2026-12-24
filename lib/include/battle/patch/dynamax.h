@@ -34,7 +34,8 @@ struct Pokemon;
  * When the player touches the button (once in a battle), Dynamax starts at
  * the start of the next turn, like an ability would:
  * - The HP and the maximum HP of the Pokémon become 1.5 times bigger.
- * - The model grows, the camera moves back, and the light is dark red. A
+ * - A Pokémon whose Gigantamax form is in an installed pack takes that form.
+ * - The model grows, the camera moves back, and a red light shows around it. A
  *   Pokémon that flies comes down to the ground (see battle::Ground).
  * - After three turns, or when the Pokémon faints, or when the opponent has
  *   no Pokémon left, everything comes back. The HP stay in the same
@@ -53,6 +54,10 @@ public:
   /// turns are counted at the end of each turn.
   static void RegisterFor(Pokemon* pokemon);
 
+  /// Gives their form back to the Pokémon of the party that still have a
+  /// Gigantamax form. Call it when the overworld loads.
+  static void RevertParty();
+
   /// Forgets everything. Call it when a battle starts.
   static void OnBattleStart();
 
@@ -63,8 +68,8 @@ public:
   /// the model grow, moves the camera, and counts the turns.
   static void Update(uptr view);
 
-  /// The lights of the game change: if this is outside a battle, the red light
-  /// of Dynamax is taken off (a battle that ended during Dynamax).
+  /// The lights of the game change: if this is outside a battle, Dynamax is
+  /// forgotten (a battle that ended during Dynamax).
   static void OnLightChange();
 
   /// True while the Pokémon is big. The camera does not move then (no zoom).

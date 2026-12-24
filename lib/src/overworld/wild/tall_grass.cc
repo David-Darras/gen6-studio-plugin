@@ -15,6 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "system/native/controller.h"
+#include "battle/patch/trainer/trainer_team.h" // TEMPTEST
+#include "overworld/patch/player/player_show.h" // TEMPTEST
+#include "pokemon/edit_pokemon.h" // TEMPTEST
+#include "pokemon/native/utils.h" // TEMPTEST
+#include "script/patch/native_script.h" // TEMPTEST
 #include "core/game_roots.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "core/module.h"
@@ -726,6 +732,43 @@ void TallGrass::StartBattle() {
   StartWildBattle(static_cast<SpeciesId>(place.species),
                   static_cast<u32>(place.form),
                   low + core::Utils::GetRandomValue(high - low + 1));
+}
+
+// TEMPTEST begin: a trainer with six weak Pokémon, to test the evolution.
+static void TemptestBattle(script::Context& script) {
+  script.TrainerBattle(static_cast<TrainerId>(1));
+}
+static void TemptestPrepare() {
+  static const battle::TrainerOpponent kFish =
+      battle::TrainerOpponent(SpeciesId::kMagikarp).WithLevel(35).WithMoves(MoveId::kSplash);
+  static const battle::TrainerTeam kTeam(6, battle::Format::kSingle,
+      {kFish, kFish, kFish, kFish, kFish, kFish});
+  static bool is_ready = false;
+  if (!is_ready) {
+    is_ready = true;
+    battle::TrainerTeams::Add(static_cast<TrainerId>(1), &kTeam);
+    script::NativeScript::Register(static_cast<ScriptId>(30999), TemptestBattle);
+  }
+  auto* lead = savedata::PokemonTeam::GetInstance().Get(0);
+  if (lead != nullptr) {
+    pokemon::EditPokemon edit(*lead);
+    edit->species = static_cast<SpeciesId>(810);
+    edit->form = static_cast<FormId>(0);
+    edit->ResetNickname();
+    edit->experience =
+        pokemon::Utils::GetExperienceFromLevel(edit->species, edit->form, 40) - 1;
+  }
+  PlayerShow::StartScript(static_cast<ScriptId>(30999));
+}
+// TEMPTEST end
+
+void TallGrass::UpdateBattleKey() {
+  if (!GetInstance().battle_key || !core::ProcessManager::IsOverworldActive()) {
+    return;
+  }
+  if (sys::Controller::GetInstance().IsKeyPressed(sys::Key::kL)) {
+    TemptestPrepare(); // TEMPTEST
+  }
 }
 
 bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,

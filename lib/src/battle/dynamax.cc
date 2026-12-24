@@ -26,13 +26,19 @@
 #include "battle/native/controller.h"
 #include "battle/native/base_model.h"
 #include "battle/native/manager.h"
+#include "battle/native/mutation.h"
 #include "battle/patch/battle.h"
+#include "battle/patch/battle_evolution.h"
 #include "core/game_function.h"
 #include "core/hook.h"
 #include "core/memory.h"
+#include "pokemon/address.h"
+#include "pokemon/patch/species_packs.h"
+#include "savedata/native/pokemon_team.h"
 #include "core/native/process_manager.h"
-#include "renderer/native/h3d_model.h"
 #include "renderer/patch/lighting.h"
+#include "renderer/native/h3d_model.h"
+#include "renderer/patch/skeleton_editor.h"
 #include "system/native/touch_screen.h"
 #include "ui/log.h"
 
@@ -64,6 +70,20 @@ constexpr u32 kGrowFrames = 30;
 constexpr u32 kCameraBack = 3200;
 /// How far the Pokémon goes back, away from the opponent (a part of the distance between the two, in 1/1000).
 constexpr u32 kPushBack = 800;
+/// The bones stay inside the skin: the size that they give gets this part more (in 1/1000).
+constexpr u32 kSkin = 1250;
+/// The farthest place of the camera: farther, the game does not draw the arena. A wider view shows the rest.
+constexpr f32 kFarthestCamera = 2600.0f;
+/// The half of the picture that the big Pokémon needs, as a part of its height and of the width of the scene (in 1/1000).
+constexpr u32 kFrameHeight = 500;
+constexpr u32 kFrameWidth = 460;
+/// The width of the top screen divided by its height.
+constexpr f32 kScreenShape = 400.0f / 240.0f;
+/// The place of the camera of the game in the view of the battle.
+constexpr uptr kViewCameraOffset = 0x1F4;
+
+/// A bone farther than this from the ground or from the body is not a part of the body.
+constexpr f32 kFarthestBone = 4000.0f;
 
 // Offsets in the view of the battle, and in the model of a Pokémon (a
 // BaseModel: its scale is at +52 and its "update" byte at +76).
@@ -75,12 +95,6 @@ constexpr uptr kModelScaleOffset = 52;
 constexpr uptr kModelOffsetOffset = 4; // position (the same numbers as the camera)
 constexpr uptr kModelUpdateOffset = 76;
 constexpr uptr kModelSpeciesOffset = GAME_CONSTANT(0x138, 0x170);
-
-/// The red light of Dynamax: dark, a little red.
-constexpr f32 kAmbient[3] = {0.65f, 0.15f, 0.15f};
-constexpr f32 kDiffuse[3] = {1.00f, 0.30f, 0.28f};
-/// The color that the Pokémon is multiplied by (0 to 255): dark red.
-constexpr u8 kTint[3] = {255, 95, 95};
 
 core::Hook<void(uptr)> select_update_hook;
 
@@ -94,6 +108,9 @@ u8 active_uid = 0;         ///< The Pokémon that is big.
 s32 turns_left = 0;
 bool is_turn_counted = false; ///< This turn already took one turn of Dynamax.
 u16 normal_max_hp = 0;
+bool is_gigantamax = false; ///< The Pokémon has its Gigantamax form.
+bool keeps_size = false;    ///< The model of that form is big already.
+u16 normal_form = 0;        ///< The form that it takes again.
 u32 frames = 0;            ///< The frames since the start.
 f32 normal_scale[3] = {1.0f, 1.0f, 1.0f};
 uptr scaled_model = 0;
@@ -101,10 +118,24 @@ u32 button_frames = 0;
 f32 normal_offset[3] = {0.0f, 0.0f, 0.0f};
 f32 push_dir[3] = {0.0f, 0.0f, 0.0f}; ///< The way back of the Pokémon (flat).
 f32 push_length = 0.0f;
-renderer::H3dModel* tinted_foe = nullptr; ///< The model of the opponent, with the same color.
-renderer::H3dModel* tinted_model = nullptr; ///< The model with the dark red color.
-bool has_light = false; ///< Dynamax changed the lights and has not given them back.
+renderer::H3dModel* big_h3d = nullptr; ///< The 3D model of the big Pokémon.
 bool has_camera = false; ///< The camera of the game that Dynamax keeps (frozen).
+f32 big_height = 0.0f;   ///< The highest point that the big Pokémon had.
+f32 big_reach = 0.0f;    ///< The farthest that it went to the side of its root.
+f32 big_root[2] = {0.0f, 0.0f}; ///< The place of its root bone (x, z).
+f32 foe_place[2] = {0.0f, 0.0f}; ///< The place of the foe (x, z).
+f32 wanted_slope = 0.0f; ///< The tangent of the half of the view that shows the big Pokémon.
+uptr wide_camera = 0;    ///< The camera whose view is wider now (0: none).
+f32 wide_angle = 0.0f;   ///< Its wider angle of view.
+core::Hook<void(uptr, f32)> set_angle_hook;
+
+// The game sets its own angle again at some moments (the choice of a move): one
+// frame would be drawn closer. The wider angle stays.
+void SetAngleHook(uptr camera, f32 angle) {
+  if (camera == wide_camera && wide_camera != 0) angle = wide_angle;
+  set_angle_hook(camera, angle);
+}
+f32 normal_angle = 0.0f; ///< Its angle of view from the game.
 uptr last_view = 0;
 f32 middle[3] = {0.0f, 0.0f, 0.0f}; ///< The middle of the two Pokémon.
 f32 line[3] = {0.0f, 0.0f, 1.0f};   ///< From the Pokémon of the player to the opponent (flat).
@@ -115,12 +146,6 @@ bool was_down = false;
 bool press_inside = false;
 s32 last_x = 0;
 s32 last_y = 0;
-// The lights that were set before Dynamax.
-bool had_ambient = false;
-bool had_diffuse = false;
-Color old_ambient;
-Color old_diffuse;
-
 f32 ToFloat(u32 bits) {
   f32 value;
   __builtin_memcpy(&value, &bits, sizeof(value));
@@ -175,108 +200,30 @@ void ScaleHp(Pokemon& pokemon, u32 numerator, u32 denominator) {
   pokemon.max_hp = static_cast<u16>((pokemon.max_hp * numerator + denominator - 1) / denominator);
 }
 
-void RestoreView() {
-  has_camera = false;
-  has_light = false;
-  auto& light = renderer::Lighting::GetInstance();
-  if (had_ambient) {
-    light.SetAmbient(old_ambient.r, old_ambient.g, old_ambient.b, old_ambient.a);
-  } else {
-    light.ResetAmbient();
-  }
-  if (had_diffuse) {
-    light.SetDiffuse(old_diffuse.r, old_diffuse.g, old_diffuse.b, old_diffuse.a);
-  } else {
-    light.ResetDiffuse();
-  }
-}
-
-// The color stages of a model (see the setters of the game at the start of
-// a model): the state of a material has 372 bytes (the stages, 36 bytes each,
-// then the constants of the stages), the constant colors are in a table of
-// pointers (six colors for each material) and in an array of 340 bytes for
-// each material.
-constexpr uptr kStatesOffset = GAME_CONSTANT(0x74, 0x6C);
-constexpr uptr kConstantTableOffset = GAME_CONSTANT(0x70, 0x68);
-constexpr uptr kColorsOffset = 0x30;
-constexpr u32 kStateSize = 372;
-constexpr u32 kColorsSize = 340;
-constexpr u32 kConstantColorsOffset = 36;
-constexpr u32 kStageSize = 36;
-constexpr u32 kStageSlotOffset = 0x118;
-constexpr u32 kStages = 6;
-constexpr u32 kMaxMaterials = 16;
-
-/// What a model had before the tint: the exact numbers, so that they come back
-/// the same (a constant color is shared between the stages of the model).
-struct SavedModel {
-  u32 count = 0;
-  u8 state[kMaxMaterials][kStateSize];
-  u32 constants[kMaxMaterials][6];
-  u32 colors[kMaxMaterials][6];
-};
-SavedModel saved_player;
-SavedModel saved_foe;
-
-/// Multiplies the colors of the model of a Pokémon by a color (0 to 255),
-/// with the last stage of its combiner. The model before is kept in `saved`.
-void TintModel(renderer::H3dModel* model, SavedModel* saved, u8 r, u8 g, u8 b) {
-  if (model == nullptr || saved->count != 0) return;
-  const uptr base = reinterpret_cast<uptr>(model);
-  const uptr states = READ32(base + kStatesOffset);
-  const uptr table = READ32(base + kConstantTableOffset);
-  const uptr colors = READ32(base + kColorsOffset);
-  s32 count = model->GetMaterialCount();
-  if (count > static_cast<s32>(kMaxMaterials)) count = kMaxMaterials;
-  if (states == 0 || table == 0 || colors == 0 || count <= 0) return;
-  for (s32 i = 0; i < count; i++) {
-    __builtin_memcpy(saved->state[i], reinterpret_cast<const void*>(states + i * kStateSize), kStateSize);
-    const uptr slots = READ32(table + 4 * i);
-    for (u32 k = 0; k < 6; k++) {
-      saved->constants[i][k] = slots != 0 ? READ32(slots + 4 * k) : 0;
-      saved->colors[i][k] = READ32(colors + i * kColorsSize + kConstantColorsOffset + 4 * k);
-    }
-  }
-  saved->count = static_cast<u32>(count);
-  model->SetConstant(5, 0, r, g, b);
-  model->ConfigureStage(5, renderer::MODULATE, renderer::PREVIOUS, renderer::COLOR,
-                        renderer::CONSTANT, renderer::COLOR, renderer::SCALE_1);
-}
-
-void UntintModel(renderer::H3dModel* model, SavedModel* saved) {
-  if (model != nullptr && saved->count != 0) {
-    const uptr base = reinterpret_cast<uptr>(model);
-    const uptr states = READ32(base + kStatesOffset);
-    const uptr table = READ32(base + kConstantTableOffset);
-    const uptr colors = READ32(base + kColorsOffset);
-    if (states != 0 && table != 0 && colors != 0) {
-      for (u32 i = 0; i < saved->count; i++) {
-        __builtin_memcpy(reinterpret_cast<void*>(states + i * kStateSize), saved->state[i], kStateSize);
-        const uptr slots = READ32(table + 4 * i);
-        for (u32 k = 0; k < 6; k++) {
-          if (slots != 0) WRITE32(slots + 4 * k, saved->constants[i][k]);
-          WRITE32(colors + i * kColorsSize + kConstantColorsOffset + 4 * k, saved->colors[i][k]);
-        }
-        // The game redraws a stage when its first word has the bit 0: the
-        // stages and their constants are asked to update.
-        for (u32 k = 0; k < kStages; k++) {
-          const uptr stage = states + i * kStateSize + k * kStageSize;
-          WRITE32(stage, READ32(stage) | 1);
-          const u32 slot = READ32(states + i * kStateSize + kStageSlotOffset + 4 * k);
-          if (slot < 6) model->SetCombinerConstantSlot(static_cast<s32>(i), static_cast<s32>(k), static_cast<s32>(slot));
-        }
-      }
-    }
-  }
-  saved->count = 0;
-}
-
 /// How far the animation is: 0 when the Pokémon has its size, 1 when it is
 /// big. It goes up at the start and down at the end.
 f32 Part() {
   u32 step = frames < kGrowFrames ? frames : kGrowFrames;
   if (is_ending) step = ending_frames < kGrowFrames ? kGrowFrames - ending_frames : 0;
   return static_cast<f32>(step) / static_cast<f32>(kGrowFrames);
+}
+
+/// Measures the big Pokémon with the places of its bones in the world. The sizes only grow: the camera does not shake.
+void Measure(const renderer::H3dModel* model) {
+  u32 count = 0;
+  const u16* parents = nullptr;
+  const f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(model, &count, &parents);
+  if (worlds == nullptr) return;
+  big_root[0] = worlds[3];
+  big_root[1] = worlds[11];
+  for (u32 i = 0; i < count; i++) {
+    const f32 height = worlds[i * 12 + 7];
+    const f32 x = worlds[i * 12 + 3] - big_root[0];
+    const f32 z = worlds[i * 12 + 11] - big_root[1];
+    const f32 reach = __builtin_sqrtf(x * x + z * z);
+    if (height > big_height && height < kFarthestBone) big_height = height;
+    if (reach > big_reach && reach < kFarthestBone) big_reach = reach;
+  }
 }
 
 /// Dynamax starts for a Pokémon of the player: the game calls this when the
@@ -288,6 +235,8 @@ void Start(UID owner) {
   is_requested = false;
   is_used = true;
   is_active = true;
+  is_gigantamax = false;
+  keeps_size = false;
   is_hp_normal = false;
   is_ending = false;
   active_uid = owner.value;
@@ -301,15 +250,10 @@ void Start(UID owner) {
   ScaleHp(*client, kHpBoost, 1000);
   has_camera = false;
   push_length = 0.0f;
-  // The red light: the lights that the user set stay for the end.
-  auto& light = renderer::Lighting::GetInstance();
-  had_ambient = light.use_ambient_light;
-  had_diffuse = light.use_diffuse_light;
-  old_ambient = light.ambient_color;
-  old_diffuse = light.diffuse_color;
-  has_light = true;
-  light.SetAmbient(kAmbient[0], kAmbient[1], kAmbient[2]);
-  light.SetDiffuse(kDiffuse[0], kDiffuse[1], kDiffuse[2]);
+  big_height = 0.0f;
+  big_reach = 0.0f;
+  wide_camera = 0;
+  wanted_slope = 0.0f;
   ui::Log::Print(u"dynamax: start, Pokémon %u, HP %u -> %u/%u", owner.value,
                  normal_max_hp, server->hp, client->hp);
 }
@@ -334,8 +278,64 @@ void RestoreHp() {
   }
 }
 
+/// The arc tangent, good enough from -1 to 1.
+f32 ArcTangent(f32 x) {
+  return x / (1.0f + 0.28f * x * x);
+}
+
+/// Gives its angle of view back to the camera of the game.
+/// The place of the color in its object.
+constexpr u32 kClearColorOffset = 424;
+
+/// Makes the sky dark purple. The game writes its own color again at each
+/// frame: nothing to give back at the end.
+void DarkenSky() {
+  if (address::kClearColorOwner == 0) return;
+  const uptr owner = READ32(address::kClearColorOwner);
+  if (owner < 0x08000000 || owner >= 0x10000000) return;
+  f32* color = reinterpret_cast<f32*>(owner + kClearColorOffset);
+  // An opaque color: anything else is not the one that we look for.
+  if (color[3] != 1.0f || color[0] > 1.0f || color[1] > 1.0f || color[2] > 1.0f) return;
+  color[0] = 0.13f;
+  color[1] = 0.01f;
+  color[2] = 0.19f;
+}
+
+void RestoreView() {
+  const uptr camera = wide_camera;
+  wide_camera = 0; // Before the call: the hook must let the angle of the game pass.
+  if (camera != 0) {
+    core::GameFunction<void(uptr, f32)>::Call(renderer::address::kCameraSetFovY, camera, normal_angle);
+  }
+  wanted_slope = 0.0f;
+}
+
+/// Makes the view wider when the camera cannot go far enough.
+void WidenView(uptr view) {
+  const uptr camera = READ32(view + kViewCameraOffset);
+  if (camera == 0 || wanted_slope <= 0.0f) return;
+  if (wide_camera != camera) {
+    wide_camera = camera;
+    normal_angle = core::GameFunction<f32(uptr)>::Call(renderer::address::kCameraGetFovY, camera);
+    ui::Log::Print(u"dynamax: angle of view %d/1000", static_cast<s32>(normal_angle * 1000.0f));
+  }
+  const f32 slope = wanted_slope < 1.0f ? wanted_slope : 1.0f;
+  f32 angle = 2.0f * ArcTangent(slope);
+  if (angle < normal_angle) angle = normal_angle;
+  { // TEMPTEST: the angle that the game left in this frame.
+    static s32 last_set = 0;
+    static u32 lines = 0;
+    const s32 now = static_cast<s32>(core::GameFunction<f32(uptr)>::Call(renderer::address::kCameraGetFovY, camera) * 1000.0f);
+    if (last_set != 0 && lines < 60 && (now > last_set + 8 || now < last_set - 8)) { lines++; ui::Log::Print(u"PROBE angle %d, was set %d", now, last_set); }
+    last_set = static_cast<s32>((normal_angle + (angle - normal_angle) * Part()) * 1000.0f);
+  }
+  wide_angle = normal_angle + (angle - normal_angle) * Part();
+  core::GameFunction<void(uptr, f32)>::Call(renderer::address::kCameraSetFovY, camera, wide_angle);
+}
+
 void Stop() {
   RestoreHp();
+  RestoreView();
   if (scaled_model != 0) {
     for (u32 k = 0; k < 3; k++) {
       WRITE32(scaled_model + kModelScaleOffset + 4 * k, ToBits(normal_scale[k]));
@@ -343,16 +343,40 @@ void Stop() {
     }
     WRITE8(scaled_model + kModelUpdateOffset, 1);
   }
-  UntintModel(tinted_model, &saved_player);
-  UntintModel(tinted_foe, &saved_foe);
-  tinted_model = nullptr;
-  tinted_foe = nullptr;
-  RestoreView();
+  big_h3d = nullptr;
+  has_camera = false;
   is_active = false;
   is_ending = false;
   scaled_model = 0;
   normal_max_hp = 0;
   ui::Log::Print(u"dynamax: end");
+  renderer::Lighting::GetInstance().Apply();
+}
+
+/// Changes the form of a Pokémon in battle, with its model.
+void ChangeForm(Controller* controller, UID owner, u16 form) {
+  auto* mutation = static_cast<ChangeFormMutation*>(
+      controller->Create(MutationKind::kChangeForm, owner));
+  mutation->target_id = owner;
+  mutation->form = static_cast<pokemon::FormId>(form);
+  mutation->message.id = MutationMessageId::kNone;
+  controller->Apply(mutation);
+}
+
+/// Gives the Gigantamax form to the Pokémon that becomes big, when a pack has
+/// one.
+void Gigantamax(Controller* controller, UID owner) {
+  const Pokemon* pokemon = FindPokemon(true, owner.value);
+  if (pokemon == nullptr) return;
+  const u16 form = static_cast<u16>(pokemon->form);
+  const u16 big = pokemon::SpeciesPacks::GigantamaxForm(
+      static_cast<u16>(pokemon->species), form);
+  if (big == 0) return;
+  normal_form = form;
+  is_gigantamax = true;
+  keeps_size = true;
+  ChangeForm(controller, owner, big);
+  ui::Log::Print(u"dynamax: Gigantamax form %u", big);
 }
 
 /// The reaction at the start of a turn: the Pokémon that is in front becomes
@@ -361,6 +385,7 @@ void StartReaction(Listener*, Controller* controller, UID owner, s32*) {
   // A new action: the end of the turn counts again. (An item or a swap gives
   // no move choice, so the move choice cannot tell when a turn starts.)
   is_turn_counted = false;
+  BattleEvolution::React(controller, owner);
   if (is_requested && !is_active) {
     ui::Log::Print(u"dynamax: reaction, Pokémon %u, front %u", owner.value,
                    static_cast<u32>(controller->GetFrontPosition(owner)));
@@ -368,9 +393,10 @@ void StartReaction(Listener*, Controller* controller, UID owner, s32*) {
   if (!is_requested || is_active || !Battle::GetInstance().dynamax) return;
   if (controller->GetFrontPosition(owner) == Controller::kPositionCount) return;
   Start(owner);
+  if (is_active) Gigantamax(controller, owner);
 }
 
-void TurnEndReaction(Listener*, Controller*, UID owner, s32*) {
+void TurnEndReaction(Listener*, Controller* controller, UID owner, s32*) {
   if (!is_active || is_ending || owner.value != active_uid) return;
   // The game calls this moment more than once in a turn: one turn counts once.
   if (is_turn_counted) return;
@@ -382,6 +408,10 @@ void TurnEndReaction(Listener*, Controller*, UID owner, s32*) {
     RestoreHp();
     is_ending = true;
     ending_frames = 0;
+    if (is_gigantamax) {
+      is_gigantamax = false;
+      ChangeForm(controller, owner, normal_form);
+    }
     ui::Log::Print(u"dynamax: ending");
   }
 }
@@ -442,12 +472,17 @@ void SelectUpdateHook(uptr self) {
 } // namespace
 
 void Dynamax::Initialize() {
+  set_angle_hook.Install(renderer::address::kCameraSetFovY, SetAngleHook);
   select_update_hook.Install(address::kMoveSelectUpdate, SelectUpdateHook,
                              address::kVtable);
 }
 
 void Dynamax::RegisterFor(Pokemon* pokemon) {
-  if (!Battle::GetInstance().dynamax || pokemon == nullptr) return;
+  // The same listener serves the evolution in battle: the game keeps one.
+  const auto& battle = Battle::GetInstance();
+  if ((!battle.dynamax && !battle.evolve_in_battle) || pokemon == nullptr) {
+    return;
+  }
   const bool is_player = IsPlayerPokemon(pokemon);
   ui::Log::Print(u"dynamax: listener, Pokémon %u, player %u", pokemon->uid,
                  is_player ? 1u : 0u);
@@ -459,17 +494,16 @@ void Dynamax::RegisterFor(Pokemon* pokemon) {
 }
 
 void Dynamax::OnBattleStart() {
-  // A battle that ended during Dynamax (a run, a capture, a defeat) leaves the
-  // light and the camera changed: they come back now.
-  tinted_model = nullptr;
-  tinted_foe = nullptr;
-  saved_player.count = 0;
-  saved_foe.count = 0;
+  // A battle can end during Dynamax (a run, a capture, a defeat): everything
+  // is forgotten now.
+  big_h3d = nullptr;
+  wide_camera = 0;
   is_ending = false;
-  if (is_active || has_camera) RestoreView();
   is_hp_normal = true;
   button_frames = 0;
   is_requested = false;
+  is_gigantamax = false;
+  keeps_size = false;
   is_used = false;
   is_active = false;
   scaled_model = 0;
@@ -477,6 +511,22 @@ void Dynamax::OnBattleStart() {
   has_camera = false;
   was_down = false;
   press_inside = false;
+}
+
+void Dynamax::RevertParty() {
+  // A battle can end while a Pokémon still has its Gigantamax form.
+  auto& team = savedata::PokemonTeam::GetInstance();
+  for (u32 i = 0; i < team.count && i < savedata::PokemonTeam::kMaxSlots; i++) {
+    savedata::PokemonParam* member = team.Get(i);
+    if (member == nullptr) continue;
+    const pokemon::CoreData data = pokemon::ReadPokemon(*member->core);
+    u16 base = 0;
+    if (pokemon::SpeciesPacks::IsGigantamax(static_cast<u16>(data.species),
+                                            static_cast<u16>(data.form), &base)) {
+      core::GameFunction<void(void*, u32)>::Call(pokemon::address::kCoreChangeForm,
+                                                 member, base);
+    }
+  }
 }
 
 void Dynamax::Update(uptr view) {
@@ -519,17 +569,15 @@ void Dynamax::Update(uptr view) {
 
 void Dynamax::OnLightChange() {
   // The game changes a light outside a battle: Dynamax is over (the player left
-  // the battle). The light of the game comes back.
-  if (has_light &&
+  // the battle).
+  if (is_active &&
       !core::ProcessManager::GetInstance().IsCurrentProcess(core::Module::Battle().process_vtable())) {
     is_active = false;
     scaled_model = 0;
-    tinted_model = nullptr;
-    tinted_foe = nullptr;
-    saved_player.count = 0;
-    saved_foe.count = 0;
+    big_h3d = nullptr;
+    wide_camera = 0;
     is_ending = false;
-    RestoreView();
+    has_camera = false;
   }
 }
 
@@ -543,11 +591,13 @@ bool Dynamax::IsActive() {
 
 void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
   if (!is_active || scaled_model == 0 || last_view == 0) return;
-  const Team& foes = Manager::GetTeam(true, 1);
-  if (foes.count == 0 || foes.pokemon[0] == nullptr) return;
-  const uptr foe_model = FindModel(last_view, *foes.pokemon[0]);
-  if (foe_model == 0 || foe_model == scaled_model) return;
   if (!has_camera) {
+    // The opponent is read one time only: its model can be away later (it
+    // faints, or another Pokémon takes its place) and the camera must stay.
+    const Team& foes = Manager::GetTeam(true, 1);
+    if (foes.count == 0 || foes.pokemon[0] == nullptr) return;
+    const uptr foe_model = FindModel(last_view, *foes.pokemon[0]);
+    if (foe_model == 0 || foe_model == scaled_model) return;
     // The camera of the game is kept as it is now, and does not move again.
     // Its target is a point one step in front of it, not a real place.
     base_position = *position;
@@ -572,6 +622,10 @@ void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
     push_dir[1] = 0.0f;
     push_dir[2] = -line[2];
     push_length = gap * static_cast<f32>(kPushBack) / 1000.0f;
+    foe_place[0] = b[0];
+    foe_place[1] = b[2];
+    big_root[0] = a[0];
+    big_root[1] = a[2];
     ui::Log::Print(u"dynamax: camera %d %d %d to %d %d %d", static_cast<s32>(base_position.x),
                    static_cast<s32>(base_position.y), static_cast<s32>(base_position.z),
                    static_cast<s32>(base_target.x), static_cast<s32>(base_target.y),
@@ -581,14 +635,33 @@ void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
                    static_cast<s32>(b[1]), static_cast<s32>(b[2]));
   }
   const f32 part = Part();
-  // The camera goes to the side of the line between the Pokémon, to the right
-  // of the old view, at a distance that shows both.
-  const f32 radius = gap * static_cast<f32>(kCameraBack) / 1000.0f + 220.0f;
-  const f32 end_x = middle[0] + (-line[2]) * radius;
-  const f32 end_z = middle[2] + line[0] * radius;
+  // The camera goes in front of the big Pokémon, on the side of the foe: a three-quarter view. Its distance shows the whole big
+  // Pokémon and the foe: a Gigantamax Pokémon is much taller than the others.
+  const f32 skin = static_cast<f32>(kSkin) / 1000.0f;
+  const f32 height = big_height * skin;
+  const f32 across_x = foe_place[0] - big_root[0];
+  const f32 across_z = foe_place[1] - big_root[1];
+  const f32 width = __builtin_sqrtf(across_x * across_x + across_z * across_z) + 2.0f * big_reach * skin;
+  f32 radius = gap * static_cast<f32>(kCameraBack) / 1000.0f + 220.0f;
+  if (radius < height * 1.5f) radius = height * 1.5f;
+  if (radius > kFarthestCamera) radius = kFarthestCamera;
+  // The view gets wider when this distance does not show all.
+  // The arms come toward the camera: the nearest parts set the angle.
+  f32 nearest = radius - big_reach * skin * 0.5f;
+  if (nearest < radius * 0.5f) nearest = radius * 0.5f;
+  const f32 for_height = height * static_cast<f32>(kFrameHeight) / 1000.0f / nearest;
+  const f32 for_width = width * static_cast<f32>(kFrameWidth) / 1000.0f / (nearest * kScreenShape);
+  wanted_slope = for_height > for_width ? for_height : for_width;
+  // It looks at the middle of the scene, a bit under the half of the height of the big Pokémon.
+  const f32 focus_x = (big_root[0] + foe_place[0]) / 2.0f;
+  const f32 focus_y = middle[1] + height * 0.52f;
+  const f32 focus_z = (big_root[1] + foe_place[1]) / 2.0f;
+  // Low, to look up at it. Half toward the foe and half to the side.
+  constexpr f32 kDiagonal = 0.7071f;
+  const f32 end_x = focus_x + (line[0] - line[2]) * kDiagonal * radius;
+  const f32 end_y = middle[1] + height * 0.12f;
+  const f32 end_z = focus_z + (line[2] + line[0]) * kDiagonal * radius;
   position->x = base_position.x + (end_x - base_position.x) * part;
-  // Higher than the Pokémon, to see both of them over each other.
-  const f32 end_y = middle[1] + gap * 1.4f + 220.0f;
   position->y = base_position.y + (end_y - base_position.y) * part;
   position->z = base_position.z + (end_z - base_position.z) * part;
   // The game gives the target as a point one step in front of the camera: it
@@ -596,10 +669,9 @@ void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
   const f32 length = __builtin_sqrtf((base_target.x - base_position.x) * (base_target.x - base_position.x) +
                                      (base_target.y - base_position.y) * (base_target.y - base_position.y) +
                                      (base_target.z - base_position.z) * (base_target.z - base_position.z));
-  // It looks at the middle of the arena: the point 0, 0, 0.
-  const f32 dx = -position->x;
-  const f32 dy = -position->y;
-  const f32 dz = -position->z;
+  const f32 dx = focus_x - position->x;
+  const f32 dy = focus_y - position->y;
+  const f32 dz = focus_z - position->z;
   const f32 distance = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
   // The game's up vector can lean: the horizon must stay level.
   *up = Vec3(0.0f, 1.0f, 0.0f);
@@ -612,6 +684,7 @@ void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
 }
 
 void Dynamax::AfterUpdate(uptr view) {
+  if (is_active) DarkenSky();
   if (!is_active || view == 0) return;
   Pokemon* server = FindPokemon(true, active_uid);
   if (server == nullptr) return;
@@ -647,44 +720,43 @@ void Dynamax::AfterUpdate(uptr view) {
   // scale is written after it, with the byte that makes the model update.
   // The model comes in slowly.
   const f32 part = Part();
-  const f32 grow = 1.0f + (static_cast<f32>(kGrowth - 1000) / 1000.0f) * part;
+  // A Gigantamax model is made big: only the other Pokémon grow.
+  const f32 grow = keeps_size
+                       ? 1.0f
+                       : 1.0f + (static_cast<f32>(kGrowth - 1000) / 1000.0f) * part;
   for (u32 k = 0; k < 3; k++) {
     WRITE32(scaled_model + kModelScaleOffset + 4 * k, ToBits(normal_scale[k] * grow));
   }
-  // The color: the model of the 3D part can come later than the model of the
-  // battle, so it is tried at each frame until it works.
-  if (saved_player.count == 0) {
-    renderer::H3dModel* h3d = reinterpret_cast<BaseModel*>(scaled_model)->h3d_model;
-    if (h3d != nullptr) {
-      tinted_model = h3d;
-      TintModel(tinted_model, &saved_player, kTint[0], kTint[1], kTint[2]);
-      // No culling: a Pokémon this big shows holes otherwise.
-      const s32 count = tinted_model->GetMaterialCount();
-      for (s32 i = 0; i < count; i++) {
-        core::GameFunction<void(renderer::H3dModel*, s32, s32)>::Call(
-            renderer::address::kH3dModelSetCullingMode, tinted_model, i, 0);
-      }
+  // The 3D model can come later than the model of the battle, and a change of
+  // form makes a new one. The red light around it is a filter of the models
+  // (see renderer::ModelFilter).
+  renderer::H3dModel* h3d = reinterpret_cast<BaseModel*>(scaled_model)->h3d_model;
+  if (h3d != nullptr && h3d != big_h3d) {
+    big_h3d = h3d;
+    renderer::Lighting::GetInstance().Apply(); // The scene gets dark.
+    // No culling: a Pokémon this big shows holes otherwise.
+    const s32 count = h3d->GetMaterialCount();
+    for (s32 i = 0; i < count; i++) {
+      core::GameFunction<void(renderer::H3dModel*, s32, s32)>::Call(
+          renderer::address::kH3dModelSetCullingMode, h3d, i, 0);
     }
   }
   // The game hides a Pokémon when the camera is inside its box, or when it is
   // less than 32 steps in front of the camera of the game (a big Pokémon, or
   // one that goes back, does both). It does it once, when the state changes:
   // the model is shown again at each frame.
-  if (tinted_model != nullptr) {
+  if (h3d != nullptr) {
     core::GameFunction<void(renderer::H3dModel*, bool)>::Call(
-        renderer::address::kH3dModelSetVisible, tinted_model, true);
+        renderer::address::kH3dModelSetVisible, h3d, true);
   }
-  // The opponent gets the dark red color too (its model is found once).
-  if (tinted_foe == nullptr) {
-    const Team& foes = Manager::GetTeam(true, 1);
-    if (foes.count != 0 && foes.pokemon[0] != nullptr) {
-      const uptr foe_model = FindModel(view, *foes.pokemon[0]);
-      if (foe_model != 0 && foe_model != scaled_model) {
-        tinted_foe = reinterpret_cast<BaseModel*>(foe_model)->h3d_model;
-        TintModel(tinted_foe, &saved_foe, kTint[0], kTint[1], kTint[2]);
-      }
+  if (h3d != nullptr && !is_ending) {
+    Measure(h3d);
+    if (frames == kGrowFrames + 5) {
+      ui::Log::Print(u"dynamax: height %d, reach %d", static_cast<s32>(big_height), static_cast<s32>(big_reach));
     }
   }
+  WidenView(view);
+  DarkenSky();
   // The Pokémon goes back, so that the foe stays in sight.
   const f32 back = push_length * part;
   for (u32 k = 0; k < 3; k++) {

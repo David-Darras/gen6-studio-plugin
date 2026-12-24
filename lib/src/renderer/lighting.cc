@@ -41,6 +41,14 @@ constexpr u32 kOutlineKindOffset = 0x1D0;
 constexpr u8 kInsideOutline = 4;
 constexpr u8 kDoubleOutline = 5;
 constexpr f32 kGameOutlineWidth = 1.0f;
+
+/// The light that the scene gets: a little purple while a Pokémon is big, but
+/// not dark.
+/// The settings of the player do not change.
+Color SceneColor(const Color& color) {
+  if (battle::Dynamax::GetBigModel() == 0) return color;
+  return Color(color.r, color.g * 0.82f, color.b, color.a);
+}
 } // namespace
 
 void Lighting::ResetAmbient() {
@@ -56,6 +64,18 @@ void Lighting::ResetDiffuse() {
   if (diffuse_manager != nullptr) {
     diffuse_color = game_diffuse;
     change_diffuse_light_color_hook(diffuse_manager, &diffuse_color);
+  }
+}
+
+void Lighting::Apply() {
+  auto& ctx = GetInstance();
+  if (ambient_manager != nullptr) {
+    Color color = SceneColor(ctx.use_ambient_light ? ctx.ambient_color : game_ambient);
+    change_ambient_light_color_hook(ambient_manager, &color);
+  }
+  if (diffuse_manager != nullptr) {
+    Color color = SceneColor(ctx.use_diffuse_light ? ctx.diffuse_color : game_diffuse);
+    change_diffuse_light_color_hook(diffuse_manager, &color);
   }
 }
 
@@ -106,7 +126,8 @@ void Lighting::ChangeAmbientLightColorHook(void* light_manager, Color* color) {
     ctx.ambient_color = *color;
   }
 
-  change_ambient_light_color_hook(light_manager, &ctx.ambient_color);
+  Color shown = SceneColor(ctx.ambient_color);
+  change_ambient_light_color_hook(light_manager, &shown);
 }
 
 void Lighting::ChangeDiffuseLightColorHook(void* light_manager, Color* color) {
@@ -119,7 +140,8 @@ void Lighting::ChangeDiffuseLightColorHook(void* light_manager, Color* color) {
     ctx.diffuse_color = *color;
   }
 
-  change_diffuse_light_color_hook(light_manager, &ctx.diffuse_color);
+  Color shown = SceneColor(ctx.diffuse_color);
+  change_diffuse_light_color_hook(light_manager, &shown);
 }
 
 } // namespace renderer

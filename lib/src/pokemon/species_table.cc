@@ -550,18 +550,20 @@ void SpeciesTable::LoadMovepoolHook(u16 species, u8 form) {
 
 void SpeciesTable::LoadMovepoolBase(u16 species, u8 form) {
   const PackSpecies* extra = FindExtra(species);
-  if (extra != nullptr) {
+  const PackFormMoves* own = SpeciesPacks::FindFormMoves(species, form);
+  if (extra != nullptr || own != nullptr) {
+    const PackMove* moves = own != nullptr ? own->moves : extra->moves;
     load_movepool_hook(1, 0);
     auto& pool = Movepool::Object();
     pool.species = static_cast<SpeciesId>(species);
     pool.form = static_cast<FormId>(form);
     u32 count = 0;
     for (u32 k = 0; k < PackSpecies::kMoveMax; k++) {
-      const u16 move = extra->moves[k].move;
+      const u16 move = moves[k].move;
       if (move == 0) break;
       if (move >= static_cast<u16>(MoveId::kCount)) continue;
       pool.entry[count].move = static_cast<MoveId>(move);
-      pool.entry[count].level = extra->moves[k].level;
+      pool.entry[count].level = moves[k].level;
       pool.entry[count].padding = 0;
       count++;
     }

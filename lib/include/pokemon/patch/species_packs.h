@@ -72,6 +72,16 @@ struct PackForm {
 static_assert(sizeof(PackForm) == 88,
               "PackForm must have the layout of the file");
 
+/// The moves of a form that does not learn the moves of its species (100 bytes,
+/// in `species/form_moves.bin`).
+struct PackFormMoves {
+  u16 species;
+  u16 form;
+  PackMove moves[PackSpecies::kMoveMax];
+};
+static_assert(sizeof(PackFormMoves) == 100,
+              "PackFormMoves must have the layout of the file");
+
 /// Reads the table of the packs and gives its species and forms.
 class SpeciesPacks {
 public:
@@ -80,6 +90,7 @@ public:
   /// pack that does not fit (the same numbers are in module/pack/src/library.rs).
   static constexpr u32 kMaxSpecies = 384;
   static constexpr u32 kMaxForms = 256;
+  static constexpr u32 kMaxGigantamax = 48;
   /// The file of the cry of the first species of a pack, in the archive of
   /// the cries: the file of a species is this number plus its place. The files
   /// are after the files of the archive. Gen6 Studio writes them in
@@ -155,6 +166,14 @@ public:
   /// model, the icon and the picture of the gender. Nothing changes for a species
   /// without such a form.
   static void InstallGenderHook();
+
+  /// Returns the moves of a form that has its own, else null.
+  static const PackFormMoves* FindFormMoves(u16 species, u16 form);
+
+  /// Returns the Gigantamax form that a form of a species takes, or 0.
+  static u16 GigantamaxForm(u16 species, u16 form);
+  /// Returns true for a Gigantamax form. `base` gets the form that takes it.
+  static bool IsGigantamax(u16 species, u16 form, u16* base);
 
   static u32 FormCount();
   static const PackForm& GetForm(u32 index);

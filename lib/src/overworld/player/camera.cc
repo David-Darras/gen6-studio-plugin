@@ -15,12 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "ui/log.h"
 #include "overworld/patch/player/camera.h"
 #include "core/module.h"
 #include "battle/native/graphics.h"
 
 #include <cmath>
 #include "battle/native/manager.h"
+#include "battle/patch/battle.h"
 #include "battle/patch/dynamax.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
@@ -190,7 +192,23 @@ u32 Camera::UpdateMatricesHook(StereoCamera* stereo_camera,
 Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
                                Vec3* target) {
   auto& ctx = GetInstance();
+  // The view matrix of the camera of the battle scene, as last seen.
+  static Mtx34* scene_output = nullptr;
   if (!ctx.is_updating_camera) {
+    // The game also computes this matrix outside of the usual update (at the
+    // start of a move, for example): the kept camera must hold there too.
+    if (output == scene_output &&
+        core::ProcessManager::GetInstance().IsCurrentProcess(
+            core::Module::Battle().process_vtable()) &&
+        ctx.battle_state == CameraState::kIdle) {
+      static bool is_reported = false;
+      if (!is_reported) {
+        is_reported = true;
+        ui::Log::Print(u"camera: caught outside of the update");
+      }
+      battle::Battle::LockCamera(pos, up, target);
+      battle::Dynamax::ModifyCamera(pos, up, target);
+    }
     return update_look_at_hook(output, pos, up, target);
   }
   ctx.is_updating_camera = false;
@@ -308,10 +326,27 @@ Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
 
     case CameraState::kIdle:
     default:
-      if (is_battle) battle::Dynamax::ModifyCamera(pos, up, target);
+      // The flat pictures over the battle have their own camera on the axis:
+      // it is not the camera of the scene.
+      if (is_battle && (pos->x != 0.0f || pos->y != 0.0f)) {
+        scene_output = output;
+        battle::Battle::LockCamera(pos, up, target);
+        battle::Dynamax::ModifyCamera(pos, up, target);
+      }
       break;
   }
 
+  if (is_battle && battle::Dynamax::IsActive()) { // TEMPTEST
+    static Vec3 last;
+    static u32 lines = 0;
+    const f32 d = std::fabs(pos->x - last.x) + std::fabs(pos->y - last.y) + std::fabs(pos->z - last.z);
+    if (output == scene_output) {
+      if (d > 15.0f && lines < 60) { lines++; ui::Log::Print(u"PROBE scene jump to %d %d %d", (s32)pos->x, (s32)pos->y, (s32)pos->z); }
+      last = *pos;
+    } else if (lines < 60 && (pos->x != 0.0f || pos->y != 0.0f)) {
+      lines++; ui::Log::Print(u"PROBE other camera %08x at %d %d %d", (u32)output, (s32)pos->x, (s32)pos->y, (s32)pos->z);
+    }
+  }
   return update_look_at_hook(output, pos, up, target);
 }
 

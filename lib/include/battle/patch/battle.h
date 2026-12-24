@@ -64,6 +64,7 @@ struct BattleSettings {
   bool level_caps = false; ///< The Pokémon of the player gain no experience above a level that depends on the badges (17, 19, 28, 38, 42, 50, 62, 67, 80 for 0 to 8 badges), until the game is finished.
   bool one_catch_per_zone = false; ///< Nuzlocke rule: the player can catch one Pokémon on each map. The maps are remembered in the save data (the photo bits of the PSS profile).
   bool permadeath = false; ///< Nuzlocke rule: a Pokémon that fainted leaves the party when the player is back in the overworld.
+  bool evolve_in_battle = false; ///< A Pokémon of the player that reached the level of an evolution evolves at the start of its turn.
   bool dynamax = false; ///< The move choice has a Dynamax button (the Mega Evolution button moves left): the first Pokémon of the player grows for three turns (Dynamax). ORAS only.
 };
 static_assert(std::is_standard_layout<BattleSettings>::value,
@@ -104,9 +105,13 @@ public:
   /// Called when a battle starts. Patches the code of the battle CRO.
   static void PatchLoad();
 
+  /// With the setting of the fixed camera, keeps the camera where the game
+  /// puts it at rest.
+  static void LockCamera(Vec3* position, Vec3* up, Vec3* target);
+
 private:
   static constexpr u16 kShinyAnimationId = 621;
-  static constexpr u32 kCameraOffset = GAME_CONSTANT(0, 408);
+  static constexpr u32 kCameraOffset = 408;
   static constexpr u32 kModelRealHeightOffset = 0x274;
   /// In a menu, a Pokémon of this height (in cm) or more fills its frame.
   static constexpr s32 kFullFrameHeight = 300;
