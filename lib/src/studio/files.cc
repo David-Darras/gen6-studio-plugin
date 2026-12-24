@@ -21,6 +21,7 @@
 #include <cstring>
 
 #include "studio/abilities.h"
+#include "studio/events.h"
 #include "studio/status.h"
 #include "studio/items.h"
 #include "studio/moves.h"
@@ -324,6 +325,10 @@ void StudioFiles::Apply(const c8* path) {
   }
   if (std::strcmp(path, kPokedexFile) == 0) {
     RefreshPokedexData();
+    return;
+  }
+  if (std::strcmp(path, "event/attached.bin") == 0) {
+    script::StudioEvents::LoadAttached();
     return;
   }
   if (core::StudioFonts::Owns(path)) {

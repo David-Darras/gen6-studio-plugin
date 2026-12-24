@@ -191,21 +191,31 @@ bool GameExtension::ReplaceGameAbility(const AbilitySpec& spec) {
 bool GameExtension::ReplaceGameMove(MoveId move,
                                     const ReactionTable* reactions,
                                     u32 count) {
+  return SetGameMove(GameMoveReactions{move, reactions, count, false});
+}
+
+bool GameExtension::AddGameMoveReactions(MoveId move,
+                                         const ReactionTable* reactions,
+                                         u32 count) {
+  return SetGameMove(GameMoveReactions{move, reactions, count, true});
+}
+
+bool GameExtension::SetGameMove(const GameMoveReactions& value) {
   auto& self = GetInstance();
+  const MoveId move = value.move;
   GameMoveReactions* entry = self.game_moves_.Find(
       [move](const GameMoveReactions& e) { return e.move == move; });
   if (entry != nullptr) {
-    entry->reactions = reactions;
-    entry->count = count;
+    *entry = value;
     return true;
   }
-  if (count == 0) return true;
+  if (value.count == 0) return true;
   if (self.game_moves_.IsFull()) {
     core::Problems::Add(u"move %u: more than %u moves of the game with rules",
                         static_cast<u32>(move), kMaxGameMoves);
     return false;
   }
-  self.game_moves_.Add(GameMoveReactions{move, reactions, count});
+  self.game_moves_.Add(value);
   return true;
 }
 
@@ -510,17 +520,34 @@ uptr GameExtension::GetBattleMoveHandlerHook(Pokemon* pkm, MoveId move,
         PriorityTier::kActiveMoveDefault, x, UID{pkm->uid},
         spec->reactions, spec->reaction_count);
   }
-  // A move of the game with the reactions of Gen6 Studio: they replace the
-  // code of the game.
+  // A move of the game with other reactions (Gen6 Studio or C++).
   const GameMoveReactions* game = GetInstance().game_moves_.Find(
       [move](const GameMoveReactions& e) { return e.move == move; });
-  if (game != nullptr && game->count != 0) {
-    return Broadcaster::RegisterReactions(
-        ListenerSource::kActiveMove, static_cast<u32>(move),
-        PriorityTier::kActiveMoveDefault, x, UID{pkm->uid}, game->reactions,
-        game->count);
+  if (game == nullptr || game->count == 0) {
+    return get_battle_move_handler_hook(pkm, move, x);
   }
-  return get_battle_move_handler_hook(pkm, move, x);
+  uptr game_listener = 0;
+  if (game->keeps_game_code) {
+    game_listener = get_battle_move_handler_hook(pkm, move, x);
+    // The game calls this function again for a move that already has its
+    // listener: do not add ours a second time.
+    for (const Listener* l = Broadcaster::FindListener(
+             ListenerSource::kActiveMove, pkm->uid);
+         l != nullptr; l = l->next_listener) {
+      if (l->is_active && !l->pending_removal &&
+          l->source == ListenerSource::kActiveMove && l->owner_id == pkm->uid &&
+          l->reaction_table == game->reactions) {
+        return game_listener;
+      }
+    }
+  }
+  // A second listener, with the same move and owner: the game runs only one
+  // reaction for each listener at a moment, and it removes the two together.
+  const uptr listener = Broadcaster::RegisterReactions(
+      ListenerSource::kActiveMove, static_cast<u32>(move),
+      PriorityTier::kActiveMoveDefault, x, UID{pkm->uid}, game->reactions,
+      game->count);
+  return game_listener != 0 ? game_listener : listener;
 }
 
 namespace {

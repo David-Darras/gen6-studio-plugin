@@ -25,13 +25,15 @@
 namespace renderer {
 /// A 3D model with its shaders. The plugin uses it to show models in the overworld.
 struct H3dShaderModel {
-  u8 _0[0xE8];
+  // The object of X and Y is 8 bytes longer: the scale, the rotation and the
+  // position are 8 bytes farther than in Omega Ruby and Alpha Sapphire.
+  u8 _0[GAME_CONSTANT(0xF0, 0xE8)];
   Vec3 scale;
   Vec3 rotation;
   u8 _1[0x30];
   Vec3 position;
 
-  static constexpr u32 kSize = 380;
+  static constexpr u32 kSize = GAME_CONSTANT(388, 380);
 
   struct Metadata {
     u32 anim_count;

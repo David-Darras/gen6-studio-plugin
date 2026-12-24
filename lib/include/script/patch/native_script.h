@@ -91,6 +91,43 @@ public:
 
   static u32 GetCount() { return GetInstance().entries_.Count(); }
 
+  /// The most functions that Attach() keeps.
+  static constexpr u32 kMaxAttached = 64;
+
+  /**
+   * @brief Runs a C++ function before or after a script of the game. The script
+   * of the game stays.
+   * @param script A script of the game.
+   * @param function The function.
+   * @param after true: the function runs after the script. false: before.
+   * @param data A number that GetAttachedData() gives to the function.
+   * @return false when the list is full.
+   *
+   * Several functions can have the same script: they run in the order of the
+   * calls. A script that starts while another C++ script waits runs without
+   * them.
+   */
+  static bool Attach(ScriptId script, Function function, bool after,
+                     u16 data = 0) {
+    auto& ctx = GetInstance();
+    if (function == nullptr) return false;
+    if (!ctx.attached_.Add(Attached{script, data, after, function})) {
+      core::Problems::Add(u"script %u: more than %u attached functions",
+                          (u32)script, kMaxAttached);
+      return false;
+    }
+    return true;
+  }
+
+  /// Removes everything that Attach() linked with this function.
+  static void Detach(Function function) {
+    GetInstance().attached_.RemoveIf(
+        [function](const Attached& a) { return a.function == function; });
+  }
+
+  /// The `data` of the Attach() of the function that runs now.
+  static u16 GetAttachedData() { return GetInstance().attached_data_; }
+
   /// Returns the id of the C++ script that runs now, or ScriptId::kNone.
   static ScriptId GetCurrentId() {
     const Entry* current = GetInstance().current_;
@@ -111,8 +148,16 @@ public:
 
     ScriptDescriptor* descriptor = vm->GetDescriptor();
     if (descriptor == nullptr) return false;
-    const Entry* entry = ctx.Find((ScriptId)descriptor->script_id);
-    if (entry == nullptr) return false;
+    const ScriptId id = (ScriptId)descriptor->script_id;
+    const Entry* entry = ctx.Find(id);
+    if (entry == nullptr) {
+      // The script of the game that RunAttached() starts: it runs as it is.
+      if (descriptor->script_id == ctx.pass_) {
+        ctx.pass_ = kNoScript;
+        return false;
+      }
+      if (!ctx.IsAttached(id)) return false;
+    }
 
     if (!ctx.natives_resolved_) {
       if (!ctx.natives_.Resolve()) {
@@ -128,6 +173,10 @@ public:
       return false;
     }
 
+    if (entry == nullptr) {
+      ctx.wrapper_ = Entry{id, RunAttached};
+      entry = &ctx.wrapper_;
+    }
     ctx.current_ = entry;
     ctx.engine_ = engine;
     ctx.vm_ = vm;
@@ -144,6 +193,40 @@ private:
     ScriptId id;
     Function function;
   };
+
+  struct Attached {
+    ScriptId script;
+    u16 data;
+    bool after;
+    Function function;
+  };
+
+  static constexpr s32 kNoScript = -1;
+
+  bool IsAttached(ScriptId id) const {
+    return attached_.Find(
+               [id](const Attached& a) { return a.script == id; }) != nullptr;
+  }
+
+  void RunSide(Context& context, ScriptId script, bool after) {
+    // By index: a function can wait for many frames, and the list can change.
+    for (u32 i = 0; i < attached_.Count(); i++) {
+      const Attached attached = attached_[i];
+      if (attached.script != script || attached.after != after) continue;
+      attached_data_ = attached.data;
+      attached.function(context);
+    }
+  }
+
+  // The C++ program of a script of the game that has attached functions.
+  static void RunAttached(Context& context) {
+    auto& ctx = GetInstance();
+    const ScriptId script = ctx.wrapper_.id;
+    ctx.RunSide(context, script, false);
+    ctx.pass_ = (s32)script;
+    context.CallScript(script);
+    ctx.RunSide(context, script, true);
+  }
 
   static constexpr u32 kStubSize = 0x80;
   /// The same size as for the scripts of the game.
@@ -243,6 +326,10 @@ private:
   }
 
   core::FixedList<Entry, kMaxScripts> entries_;
+  core::FixedList<Attached, kMaxAttached> attached_;
+  Entry wrapper_ = {};
+  s32 pass_ = kNoScript;
+  u16 attached_data_ = 0;
   const Entry* current_ = nullptr;
   Engine* engine_ = nullptr;
   ScriptVm* vm_ = nullptr;

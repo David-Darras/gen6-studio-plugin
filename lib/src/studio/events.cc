@@ -156,38 +156,30 @@ u16 RunChoice(Context& context, const EventStep& step) {
   return static_cast<u16>(targets[chosen]);
 }
 
-} // namespace
-
-void StudioEvents::Initialize() {
-  for (u32 i = 0; i < kMaxEvents; i++) {
-    NativeScript::Register(static_cast<ScriptId>(kFirstScript + i), Run);
-  }
-}
-
-void StudioEvents::Run(Context& context) {
-  const u32 id = static_cast<u32>(NativeScript::GetCurrentId());
-  if (id < kFirstScript || id >= kFirstScript + kMaxEvents) return;
+/// Runs the steps of an event.
+static void RunEvent(Context& context, u32 number) {
+  using E = StudioEvents;
   c16 path[64];
-  MakePath(id - kFirstScript, path);
+  MakePath(number, path);
   core::HeapBuffer file(kFileLimit);
   if (!file.IsValid()) return;
   const u32 size = sys::File::ReadAll(path, file.Get(), file.Size());
-  EventStep steps[kMaxSteps];
+  EventStep steps[E::kMaxSteps];
   const u32 count = ReadSteps(file.Get(), size, steps);
   if (count == 0) {
-    ui::Log::Print(u"event %u: no file or no step", id - kFirstScript);
+    ui::Log::Print(u"event %u: no file or no step", number);
     return;
   }
 
   u32 at = 0;
-  for (u32 executed = 0; at < count && executed < kMaxExecuted; executed++) {
+  for (u32 executed = 0; at < count && executed < E::kMaxExecuted; executed++) {
     const EventStep& step = steps[at];
     u32 next = at + 1;
     bool jump = false;
     switch (step.action) {
-      case kStop:
+      case E::kStop:
         return;
-      case kSay: {
+      case E::kSay: {
         c16 raw[kTextCapacity];
         if (ReadText(step, 0, step.text_length, raw)) {
           context.Talk(raw, step.a != 0 ? WindowType::kTalkVariable
@@ -195,101 +187,101 @@ void StudioEvents::Run(Context& context) {
         }
         break;
       }
-      case kGiveItem: {
+      case E::kGiveItem: {
         const u16 number = step.b == 0 ? 1 : static_cast<u16>(step.b);
         const ItemId item = static_cast<ItemId>(step.a);
         if (context.CanGiveItem(item, number)) context.GiveItem(item, number);
         break;
       }
-      case kTakeItem:
+      case E::kTakeItem:
         context.TakeItem(static_cast<ItemId>(step.a),
                          step.b == 0 ? 1 : static_cast<u16>(step.b));
         break;
-      case kMoney:
+      case E::kMoney:
         if (step.b == 0) {
           context.AddMoney(step.a);
         } else {
           context.SubMoney(step.a);
         }
         break;
-      case kSetFlag:
+      case E::kSetFlag:
         if (step.b == 0) {
           context.SetFlag(static_cast<u16>(step.a));
         } else {
           context.SetHackFlag(static_cast<u16>(step.a));
         }
         break;
-      case kResetFlag:
+      case E::kResetFlag:
         if (step.b == 0) {
           context.ResetFlag(static_cast<u16>(step.a));
         } else {
           context.ResetHackFlag(static_cast<u16>(step.a));
         }
         break;
-      case kSetVariable:
+      case E::kSetVariable:
         context.SetHackVariable(static_cast<u16>(step.a), static_cast<u16>(step.b));
         break;
-      case kSound:
+      case E::kSound:
         context.PlaySound(step.a);
         break;
-      case kJingle:
+      case E::kJingle:
         context.PlayJingle(step.a);
         break;
-      case kWait:
+      case E::kWait:
         context.Wait(step.a);
         break;
-      case kRunScript:
+      case E::kRunScript:
         context.CallScript(static_cast<ScriptId>(step.a));
         break;
-      case kGivePokemon:
+      case E::kGivePokemon:
         context.GivePokemon(static_cast<SpeciesId>(step.a), static_cast<u8>(step.b),
                             static_cast<FormId>(step.c));
         break;
-      case kWildBattle:
+      case E::kWildBattle:
         context.WildBattle(static_cast<SpeciesId>(step.a), static_cast<u8>(step.b),
                            static_cast<FormId>(step.c));
         break;
-      case kTrainerBattle:
+      case E::kTrainerBattle:
         if (context.TrainerBattle(static_cast<TrainerId>(step.a)) ==
             BattleResult::kLost) {
           return;
         }
         break;
-      case kWarp:
+      case E::kWarp:
         context.Warp(static_cast<MapId>(step.a), static_cast<u16>(step.b),
                      static_cast<u16>(step.c), 0);
         break;
-      case kHeal:
+      case E::kHeal:
         context.HealParty();
         break;
-      case kFade:
+      case E::kFade:
         if (step.a == 0) {
           context.FadeOut();
         } else {
           context.FadeIn();
         }
         break;
-      case kJump:
+      case E::kJump:
         jump = true;
         break;
-      case kIfFlag:
+      case E::kIfFlag:
         jump = !TestFlag(context, step);
         break;
-      case kIfItem:
+      case E::kIfItem:
         jump = !context.HasItem(static_cast<ItemId>(step.a), step.b == 0 ? 1 : step.b);
         break;
-      case kIfMoney:
+      case E::kIfMoney:
         jump = context.GetMoney() < step.a;
         break;
-      case kIfVariable:
+      case E::kIfVariable:
         jump = !TestVariable(context, step);
         break;
-      case kAsk:
+      case E::kAsk:
         jump = !context.AskYesNo();
         break;
-      case kChoice: {
+      case E::kChoice: {
         const u16 to = RunChoice(context, step);
-        if (to == kEnd) return;
+        if (to == E::kEnd) return;
         next = to;
         break;
       }
@@ -297,11 +289,51 @@ void StudioEvents::Run(Context& context) {
         break;
     }
     if (jump) {
-      if (step.target == kEnd) return;
+      if (step.target == E::kEnd) return;
       next = step.target;
     }
     at = next;
     context.Yield();
+  }
+}
+
+} // namespace
+
+/// The function of the events that run with a script of the game.
+static void RunAttachedEvent(Context& context) {
+  RunEvent(context, NativeScript::GetAttachedData());
+}
+
+void StudioEvents::Initialize() {
+  for (u32 i = 0; i < kMaxEvents; i++) {
+    NativeScript::Register(static_cast<ScriptId>(kFirstScript + i), Run);
+  }
+  LoadAttached();
+}
+
+void StudioEvents::Run(Context& context) {
+  const u32 id = static_cast<u32>(NativeScript::GetCurrentId());
+  if (id < kFirstScript || id >= kFirstScript + kMaxEvents) return;
+  RunEvent(context, id - kFirstScript);
+}
+
+void StudioEvents::LoadAttached() {
+  static const c16 kPath[] = GEN6_STUDIO_FOLDER u"/event/attached.bin";
+  constexpr u32 kEntrySize = 8;
+  NativeScript::Detach(RunAttachedEvent);
+  u8 bytes[8 + NativeScript::kMaxAttached * kEntrySize];
+  const u32 size = sys::File::ReadAll(kPath, bytes, sizeof(bytes));
+  if (size < 8 || std::memcmp(bytes, "SEAT", 4) != 0 || ReadU16(bytes + 4) != 1) {
+    return;
+  }
+  const u32 count = ReadU16(bytes + 6);
+  for (u32 i = 0; i < count && 8 + (i + 1) * kEntrySize <= size; i++) {
+    const u8* entry = bytes + 8 + i * kEntrySize;
+    const u16 script = ReadU16(entry);
+    const u16 event = ReadU16(entry + 2);
+    if (script == 0 || event >= kMaxEvents) continue;
+    NativeScript::Attach(static_cast<ScriptId>(script), RunAttachedEvent,
+                         ReadU16(entry + 4) != 0, event);
   }
 }
 

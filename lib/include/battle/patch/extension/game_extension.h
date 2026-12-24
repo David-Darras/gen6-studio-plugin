@@ -219,6 +219,21 @@ public:
   static bool ReplaceGameMove(MoveId move, const ReactionTable* reactions,
                               u32 count);
 
+  /**
+   * @brief Adds reactions to a move of the game in battle. The code of the
+   * game stays.
+   * @param move A move of the game.
+   * @param reactions The reactions. The function keeps the pointer.
+   * @param count The number of reactions. 0 removes them.
+   * @return false when the list is full.
+   *
+   * At a moment that the two use, the code of the game runs first, then these
+   * reactions. A call replaces the reactions of an earlier call, or of
+   * ReplaceGameMove(), for the same move.
+   */
+  static bool AddGameMoveReactions(MoveId move, const ReactionTable* reactions,
+                                   u32 count);
+
   /// Returns the highest id of the abilities that were added, or 0 when there
   /// is none. The lists of the menu use it to show the new abilities.
   static u32 GetLastAbilityId();
@@ -325,7 +340,10 @@ private:
     MoveId move;
     const ReactionTable* reactions;
     u32 count;
+    /// true when the reactions run in addition to the code of the game.
+    bool keeps_game_code;
   };
+  static bool SetGameMove(const GameMoveReactions& value);
   core::FixedList<GameMoveReactions, kMaxGameMoves> game_moves_;
   TypeSpec types_[kMaxTypes];
   bool is_type_used_[kMaxTypes] = {};

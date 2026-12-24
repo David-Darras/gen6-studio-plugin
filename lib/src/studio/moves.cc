@@ -37,6 +37,8 @@ namespace {
 constexpr u32 kHeaderSize = 8;
 constexpr u32 kDataSize = 36;
 constexpr u8 kVersion = 1;
+/// The version of a rules file of a move of the game that keeps its code.
+constexpr u8 kAddedVersion = 2;
 constexpr u32 kMaxFileSize = 8 * 1024;
 
 static_assert(sizeof(pokemon::MoveData) == kDataSize,
@@ -66,6 +68,8 @@ struct GameRules {
   bool used;
   u16 id;
   u8 rule_count;
+  /// true when the rules run in addition to the code of the game.
+  bool keeps_game_code;
   studio::Rule rules[studio::kMaxRules];
   ReactionTable table[studio::kMaxRules];
 };
@@ -285,8 +289,9 @@ void LoadChange(u32 id) {
 }
 
 /// Reads the rules of a move of the game ("move/rules/<id>.bin"): the layout
-/// is the text "SMRL", the version 1, the 16-bit id, the number of rules, then
-/// the rules. A missing file gives the code of the game back.
+/// is the text "SMRL", the version (1: the rules replace the code of the game,
+/// 2: they are added to it), the 16-bit id, the number of rules, then the
+/// rules. A missing file gives the code of the game back.
 void LoadGameRules(u32 id) {
   static const c16 kFolder[] = GEN6_STUDIO_FOLDER u"/move/rules/";
   static const c16 kSuffix[] = u".bin";
@@ -302,7 +307,8 @@ void LoadGameRules(u32 id) {
     return;
   }
   if (size < kHeaderSize || std::memcmp(file_buffer, "SMRL", 4) != 0 ||
-      file_buffer[4] != kVersion || studio::Read16(file_buffer + 5) != id ||
+      (file_buffer[4] != kVersion && file_buffer[4] != kAddedVersion) ||
+      studio::Read16(file_buffer + 5) != id ||
       file_buffer[7] > studio::kMaxRules) {
     core::Problems::Add(u"move %u: the rules file is not valid", id);
     return;
@@ -326,6 +332,7 @@ void LoadGameRules(u32 id) {
   fresh.used = true;
   fresh.id = static_cast<u16>(id);
   fresh.rule_count = file_buffer[7];
+  fresh.keeps_game_code = file_buffer[4] == kAddedVersion;
   studio::Reader reader(file_buffer + kHeaderSize, size - kHeaderSize);
   if (!studio::ReadRules(&reader, fresh.rule_count, fresh.rules)) {
     core::Problems::Add(u"move %u: the rules file is cut or has a wrong value",
@@ -337,8 +344,13 @@ void LoadGameRules(u32 id) {
     fresh.table[i].reaction = kGameReactions[i];
   }
   *entry = fresh;
-  GameExtension::ReplaceGameMove(static_cast<MoveId>(id), entry->table,
-                                 entry->rule_count);
+  if (entry->keeps_game_code) {
+    GameExtension::AddGameMoveReactions(static_cast<MoveId>(id), entry->table,
+                                        entry->rule_count);
+  } else {
+    GameExtension::ReplaceGameMove(static_cast<MoveId>(id), entry->table,
+                                   entry->rule_count);
+  }
 }
 
 /// Reads "move/rules/list.bin": the moves of the game that have rules. The

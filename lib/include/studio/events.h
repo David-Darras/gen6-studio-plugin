@@ -41,6 +41,12 @@ namespace script {
  * The plugin reads the file each time that the event starts. A change of the
  * file is used at once, without a restart.
  *
+ * An event can also run before or after a script of the game, which stays.
+ * The file `sdmc:/gen6-studio/event/attached.bin` lists these events: the
+ * signature `SEAT`, the version (1, 2 bytes), the number of entries (2 bytes),
+ * then 8 bytes for each entry: the script of the game, the event, 0 for before
+ * or 1 for after, and 0.
+ *
  * The file is little-endian:
  *
  * | Size | Meaning |
@@ -110,6 +116,9 @@ public:
 
   /// Runs the event that has the script number of the script that runs now.
   static void Run(Context& context);
+
+  /// Reads the list of the events that run before or after scripts of the game.
+  static void LoadAttached();
 };
 
 } // namespace script

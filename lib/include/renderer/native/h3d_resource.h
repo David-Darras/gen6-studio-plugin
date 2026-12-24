@@ -24,7 +24,9 @@
 namespace renderer {
 
 struct H3dResource {
-  static constexpr u32 kSize = 76;
+  // The object of X and Y is 8 bytes shorter. The fields that the code reads
+  // are at a fixed distance from the end of the object.
+  static constexpr u32 kSize = GAME_CONSTANT(68, 76);
   static constexpr u32 kIsSetup = 1 << 2;
   static constexpr u32 kCommonNone = 9;
   static constexpr u32 kCommonDefaultShader = 1;
