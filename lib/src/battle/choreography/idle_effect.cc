@@ -16,6 +16,10 @@
  */
 
 #include "battle/patch/choreography/idle_effect.h"
+#include "battle/patch/terastallize.h"
+#include "battle/native/base_model.h"
+#include "renderer/native/h3d_model.h"
+#include "renderer/patch/skeleton_editor.h"
 #include "core/game.h"
 #include "core/module.h"
 
@@ -91,8 +95,6 @@ struct Slot {
   u16 frames;  ///< The time after which the effect starts again, or 0.
   u32 age;     ///< The frames since the effect started.
   const Entry* entry; ///< The line of the list that made the effect.
-  uptr seen_model;    ///< The last model that the log told about.
-  u32 seen_state;     ///< The last state of that model that the log told about.
 };
 
 typedef void (*PointFunction)(uptr model, s32 point, f32* place);
@@ -115,6 +117,12 @@ bool is_list_read = false;
 u32 pause_frames = 0;
 
 core::Hook<bool(uptr, bool)> is_finished_hook;
+
+/// The small white stars of a Terastallized Pokémon: an effect that Gen6
+/// Studio adds after the last effect of the game. It never stops: it does not
+/// start again. 0: the game has no such file yet (Alpha Sapphire, Omega Ruby).
+constexpr u16 kTeraStars = GAME_CONSTANT(1750, 0);
+Entry tera_entry = {0, -1, kTeraStars, 0xFFFF, 250, 0, 0, 0};
 
 bool IsFinishedHook(uptr view, bool keep_resources) {
   const bool result = is_finished_hook(view, keep_resources);
@@ -182,7 +190,6 @@ void ReadList() {
                      reader.GetLineNumber());
     }
   }
-  ui::Log::Print(u"idle effects: %u lines read", entry_count);
 }
 
 /// The entry of a species and a form: the one of the form first, then the one
@@ -220,6 +227,69 @@ void Follow(uptr model, uptr effect, const Entry& entry) {
   WRITE8(effect + kEffectChangedOffset, 1);
 }
 
+/// The radius of the stars of the effect file at the size 1.
+constexpr f32 kTeraStarRadius = 22.0f;
+/// The stars go a little outside of the body: the radius from the largest side of
+/// the skeleton, which is inside the body.
+constexpr f32 kTeraBodyPart = 0.65f;
+/// A bone farther than this from the ground is not a part of the body.
+constexpr f32 kFarthestBone = 4000.0f;
+
+/// The middle and the radius of the body of a Pokémon, from the places of its
+/// bones in the world. The size that the game gives to the effects does not grow
+/// enough for the large Pokémon.
+bool MeasureBody(uptr model, f32* middle, f32* radius) {
+  const renderer::H3dModel* h3d = reinterpret_cast<const BaseModel*>(model)->h3d_model;
+  if (h3d == nullptr) return false;
+  u32 count = 0;
+  const u16* parents = nullptr;
+  const f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(h3d, &count, &parents);
+  if (worlds == nullptr) return false;
+  f32 low[3] = {0.0f, 0.0f, 0.0f};
+  f32 high[3] = {0.0f, 0.0f, 0.0f};
+  bool is_first = true;
+  for (u32 i = 0; i < count; i++) {
+    const f32 place[3] = {worlds[i * 12 + 3], worlds[i * 12 + 7], worlds[i * 12 + 11]};
+    // Some bones stay at the origin of the world.
+    if (place[1] > kFarthestBone || (place[0] == 0.0f && place[1] == 0.0f && place[2] == 0.0f)) continue;
+    for (u32 k = 0; k < 3; k++) {
+      if (is_first || place[k] < low[k]) low[k] = place[k];
+      if (is_first || place[k] > high[k]) high[k] = place[k];
+    }
+    is_first = false;
+  }
+  if (is_first) return false;
+  f32 side = 0.0f;
+  for (u32 k = 0; k < 3; k++) {
+    middle[k] = (low[k] + high[k]) * 0.5f;
+    if (high[k] - low[k] > side) side = high[k] - low[k];
+  }
+  *radius = side * kTeraBodyPart;
+  return true;
+}
+
+/// Puts the stars around the body, once: they do not move with the Pokémon.
+void PlaceTeraStars(uptr model, uptr effect) {
+  const SizeFunction get_size = reinterpret_cast<SizeFunction>(
+      READ32(READ32(model) + kModelSizeFunction));
+  const SetSizeFunction set_size = reinterpret_cast<SetSizeFunction>(
+      READ32(READ32(effect) + kEffectSizeFunction));
+  const f32 least = get_size(model)[0] * tera_entry.size / 100.0f;
+  f32 middle[3];
+  f32 radius;
+  if (!MeasureBody(model, middle, &radius)) {
+    Follow(model, effect, tera_entry);
+    return;
+  }
+  const f32 wanted = radius / kTeraStarRadius;
+  const f32 scale = wanted > least ? wanted : least;
+  const f32 size[3] = {scale, scale, scale};
+  set_size(effect, size, true);
+  f32* target = reinterpret_cast<f32*>(effect + kEffectPlaceOffset);
+  for (u32 k = 0; k < 3; k++) target[k] = middle[k];
+  WRITE8(effect + kEffectChangedOffset, 1);
+}
+
 uptr Make(uptr view, uptr model, const Entry& entry) {
   EffectDescription description = {};
   description.archive = READ32(view + kEffectArchiveOffset);
@@ -241,7 +311,11 @@ uptr Make(uptr view, uptr model, const Entry& entry) {
   const f32 factor = entry.size / 100.0f;
   const f32 size[3] = {base[0] * factor, base[1] * factor, base[2] * factor};
   set_size(effect, size, true);
-  Follow(model, effect, entry);
+  if (&entry == &tera_entry) {
+    PlaceTeraStars(model, effect);
+  } else {
+    Follow(model, effect, entry);
+  }
   return effect;
 }
 
@@ -280,7 +354,10 @@ void IdleEffects::Update(uptr view) {
   // The end of a choreography that the game does not tell about.
   if (is_paused && ++pause_frames > kMaxPause) is_paused = false;
   if (!is_list_read) ReadList();
-  if (entry_count == 0) return;
+  const uptr tera_model = kTeraStars != 0 && Terastallize::IsCrystal() ? Terastallize::GetModel() : 0;
+  bool has_effect = false;
+  for (const Slot& slot : slots) has_effect = has_effect || slot.effect != 0;
+  if (entry_count == 0 && tera_model == 0 && !has_effect) return;
   // A new battle has a new view: the effects of the old one are gone.
   if (view != last_view) {
     for (Slot& slot : slots) slot = Slot();
@@ -293,25 +370,13 @@ void IdleEffects::Update(uptr view) {
     const Entry* chosen = nullptr;
     if (model != 0 && READ8(model + kModelReadyOffset) != 0 &&
         READ8(model + kModelShownOffset) != 0 && !is_paused) {
-      const Entry* entry = FindEntry(READ16(model + kModelSpeciesOffset),
-                                     READ16(model + kModelFormOffset));
+      const Entry* entry = model == tera_model
+                               ? &tera_entry
+                               : FindEntry(READ16(model + kModelSpeciesOffset),
+                                           READ16(model + kModelFormOffset));
       if (entry != nullptr) {
         file = entry->effect;
         chosen = entry;
-      }
-    }
-    const u32 state = model == 0 ? 0 : (READ16(model + kModelSpeciesOffset) << 16) |
-                                         (READ8(model + kModelReadyOffset) << 8) |
-                                         READ8(model + kModelShownOffset);
-    if (model != slot.seen_model || state != slot.seen_state) {
-      slot.seen_model = model;
-      slot.seen_state = state;
-      if (model != 0) {
-        ui::Log::Print(u"idle effects: place %u species %u form %u ready %u shown %u effect %d",
-                       i, READ16(model + kModelSpeciesOffset),
-                       READ16(model + kModelFormOffset),
-                       READ8(model + kModelReadyOffset),
-                       READ8(model + kModelShownOffset), file);
       }
     }
     if (slot.effect != 0) {
@@ -332,7 +397,7 @@ void IdleEffects::Update(uptr view) {
       slot.age = 0;
       continue;
     }
-    if (slot.effect != 0) Follow(model, slot.effect, *slot.entry);
+    if (slot.effect != 0 && slot.entry != &tera_entry) Follow(model, slot.effect, *slot.entry);
   }
 }
 

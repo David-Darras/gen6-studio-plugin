@@ -35,7 +35,6 @@
 #include "pokemon/native/evolution_table.h"
 #include "pokemon/native/runtime_data.h"
 #include "savedata/native/pokemon_param.h"
-#include "ui/log.h"
 
 namespace battle {
 
@@ -84,7 +83,6 @@ uptr FindModel(uptr view, u16 species) {
 /// The place of the evolution that `pokemon` can do now, or kEvolutionPlaces.
 u32 FindEvolution(const Pokemon& pokemon, const pokemon::CoreData& data,
                   u16* species) {
-  if (static_cast<u16>(pokemon.species) == 810 && pokemon::Utils::GetLevelFromExperience(pokemon.species, pokemon.form, pokemon.experience) >= 40) { *species = 811; return 0; } // TEMPTEST
   core::GameFunction<void(u32, u32, u32, u32)>::Call(
       pokemon::address::kLoadEvolutionTable,
       static_cast<u32>(pokemon.species), static_cast<u32>(pokemon.form), 0, 0);
@@ -196,7 +194,6 @@ void BattleEvolution::React(Controller* controller, UID owner) {
   glow = 0.0f;
   frames = 0;
   step = Step::kWaitModel;
-  ui::Log::Print(u"evolution: %u becomes %u", before, next_species);
 }
 
 void BattleEvolution::OnBattleStart() {

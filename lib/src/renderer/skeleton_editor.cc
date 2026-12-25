@@ -25,7 +25,6 @@
 #include <cstring>
 
 #include "core/hook.h"
-#include "ui/log.h"
 #include "core/text/ini.h"
 #include "core/text/parse_float.h"
 #include "renderer/address.h"
@@ -267,12 +266,6 @@ bool SkeletonEditor::IsSeatModel(const H3dModel* model, u32 count) {
       }
     }
   }
-  static u32 probe_count = 0; // PROBE
-  if (probe_count < 24) {
-    probe_count++;
-    ui::Log::Print(u"PROBE model %08X bones %u found %d",
-                   reinterpret_cast<u32>(model), count, is_found);
-  }
   if (is_found) {
     seat_model_ = model;
   } else if (seat_checked_count_ < 8) {
@@ -300,17 +293,6 @@ bool SkeletonEditor::ApplySeatPose(const H3dModel* model, f32* worlds,
         }
       }
       if (legs[side][part] == count) {
-        static bool is_told = false; // PROBE
-        if (!is_told) {
-          is_told = true;
-          ui::Log::Print(u"PROBE no leg %u %u of %u bones", side, part, count);
-          for (u32 bone = 0; bone < count && bone < 24; bone++) {
-            c16 wide[32] = {};
-            const c8* name = GetBoneName(model, bone);
-            for (u32 i = 0; i < 31 && name[i] != 0; i++) wide[i] = name[i];
-            ui::Log::Print(u"PROBE bone %u %s", bone, wide);
-          }
-        }
         return false;
       }
     }
@@ -483,8 +465,6 @@ void SkeletonEditor::SetSeatPose(const void* draw_model, u32 draw_model_size,
   self.seat_forward_[1] = forward_z;
   self.seat_moving_ = is_moving;
   if (!self.has_seat_pose_) {
-    ui::Log::Print(u"PROBE seat pose on, draw %08X",
-                   reinterpret_cast<u32>(draw_model)); // PROBE
     self.has_seat_pose_ = true;
     self.seat_model_ = nullptr;
     self.seat_checked_count_ = 0;

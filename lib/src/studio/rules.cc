@@ -669,7 +669,7 @@ void RunOn(const Action& action, Controller* controller, UID owner,
   case kChangeType: {
     auto* mutation = Make<ChangeTypeMutation>(
         controller, MutationKind::kChangeType, owner, action);
-    mutation->next_type = static_cast<TypeId>(action.a);
+    mutation->next_types = ToSingleTypeValue(static_cast<TypeId>(action.a));
     mutation->target_id = target;
     mutation->suppress_default_message = 0;
     mutation->show_failure_message_if_unchanged = 0;

@@ -176,7 +176,10 @@ struct CoreData {
   u8 region; // 32
   u8 console_region; // 33
   Language language; // 34
-  u32 _6; // 38
+  /// The Tera Type, plus one. 0: not chosen, the game gives one from the
+  /// encryption key (see GetTeraType()). The game does not use this byte.
+  u8 tera_type; // 35
+  u8 _6[3]; // 36
 
   static constexpr u32 kBlockSize = 0x38;
   static constexpr u32 kBlockCount = 4;

@@ -29,6 +29,7 @@
 #include "battle/native/mutation.h"
 #include "battle/patch/battle.h"
 #include "battle/patch/battle_evolution.h"
+#include "battle/patch/terastallize.h"
 #include "core/game_function.h"
 #include "core/hook.h"
 #include "core/memory.h"
@@ -39,8 +40,9 @@
 #include "renderer/patch/lighting.h"
 #include "renderer/native/h3d_model.h"
 #include "renderer/patch/skeleton_editor.h"
+#include "system/native/controller.h"
 #include "system/native/touch_screen.h"
-#include "ui/log.h"
+#include "system/native/graphics.h"
 
 namespace battle {
 
@@ -51,15 +53,22 @@ namespace {
 constexpr u32 kPaneReady = 138;
 constexpr u32 kPaneBright = 142;
 constexpr u32 kPaneOff = 146;
+/// The same three skins of the Tera button, after the Dynamax ones.
+constexpr u32 kTeraPanes = 12;
 /// The button blinks between ready and bright: the frames of one skin. After
 /// a touch it stays bright until a second touch or the start of Dynamax.
 constexpr u32 kBlinkFrames = 10;
-/// The area of the button on the touch screen, in pixels: the middle of the
-/// button is 30 pixels to the right of the middle of the screen, it is 112
-/// pixels wide and 67 high, and it stands on the bottom of the screen.
-constexpr s32 kAreaLeft = 134;
-constexpr s32 kAreaRight = 246;
-constexpr s32 kAreaTop = 172;
+/// The area of the button on the touch screen, in pixels: it is the place of
+/// the Mega Evolution button of the game. The buttons of the plugin are at the
+/// same place, one at a time: L and R choose the one that shows.
+constexpr s32 kAreaLeft = 85;
+constexpr s32 kAreaWidth = 150;
+constexpr s32 kAreaTop = 150;
+/// The panes of the Mega Evolution button of the game: the button, its glow,
+/// its ring, its sparks, and its touch area.
+constexpr u32 kMegaPanes[] = {83, 92, 102, 94, 124, 125};
+/// The byte of a pane whose first bit shows it.
+constexpr uptr kPaneFlagsOffset = 0xB7;
 
 /// The size of the Pokémon and the HP that Dynamax gives, in 1/1000.
 constexpr u32 kGrowth = 10000;
@@ -97,6 +106,8 @@ constexpr uptr kModelUpdateOffset = 76;
 constexpr uptr kModelSpeciesOffset = GAME_CONSTANT(0x138, 0x170);
 
 core::Hook<void(uptr)> select_update_hook;
+/// The frames for which the L and R marks still show on the touch screen.
+u32 marks_frames = 0;
 
 bool is_requested = false; ///< The player touched the button: the next turn starts Dynamax.
 bool is_used = false;
@@ -114,7 +125,6 @@ u16 normal_form = 0;        ///< The form that it takes again.
 u32 frames = 0;            ///< The frames since the start.
 f32 normal_scale[3] = {1.0f, 1.0f, 1.0f};
 uptr scaled_model = 0;
-u32 button_frames = 0;
 f32 normal_offset[3] = {0.0f, 0.0f, 0.0f};
 f32 push_dir[3] = {0.0f, 0.0f, 0.0f}; ///< The way back of the Pokémon (flat).
 f32 push_length = 0.0f;
@@ -142,10 +152,16 @@ f32 line[3] = {0.0f, 0.0f, 1.0f};   ///< From the Pokémon of the player to the 
 f32 gap = 0.0f;                     ///< The distance between the two Pokémon (flat).
 Vec3 base_position;
 Vec3 base_target;
-bool was_down = false;
-bool press_inside = false;
-s32 last_x = 0;
-s32 last_y = 0;
+/// The state of one button of the move choice.
+struct Button {
+  u32 frames = 0;
+  bool was_down = false;
+  bool press_inside = false;
+  s32 last_x = 0;
+  s32 last_y = 0;
+};
+Button dynamax_button;
+Button tera_button;
 f32 ToFloat(u32 bits) {
   f32 value;
   __builtin_memcpy(&value, &bits, sizeof(value));
@@ -254,8 +270,6 @@ void Start(UID owner) {
   big_reach = 0.0f;
   wide_camera = 0;
   wanted_slope = 0.0f;
-  ui::Log::Print(u"dynamax: start, Pokémon %u, HP %u -> %u/%u", owner.value,
-                 normal_max_hp, server->hp, client->hp);
 }
 
 /// The HP and the maximum HP of the Pokémon go back to the numbers of the
@@ -289,16 +303,16 @@ constexpr u32 kClearColorOffset = 424;
 
 /// Makes the sky dark purple. The game writes its own color again at each
 /// frame: nothing to give back at the end.
-void DarkenSky() {
+void DarkenSky(f32 r = 0.13f, f32 g = 0.01f, f32 b = 0.19f) {
   if (address::kClearColorOwner == 0) return;
   const uptr owner = READ32(address::kClearColorOwner);
   if (owner < 0x08000000 || owner >= 0x10000000) return;
   f32* color = reinterpret_cast<f32*>(owner + kClearColorOffset);
   // An opaque color: anything else is not the one that we look for.
   if (color[3] != 1.0f || color[0] > 1.0f || color[1] > 1.0f || color[2] > 1.0f) return;
-  color[0] = 0.13f;
-  color[1] = 0.01f;
-  color[2] = 0.19f;
+  color[0] = r;
+  color[1] = g;
+  color[2] = b;
 }
 
 void RestoreView() {
@@ -317,18 +331,10 @@ void WidenView(uptr view) {
   if (wide_camera != camera) {
     wide_camera = camera;
     normal_angle = core::GameFunction<f32(uptr)>::Call(renderer::address::kCameraGetFovY, camera);
-    ui::Log::Print(u"dynamax: angle of view %d/1000", static_cast<s32>(normal_angle * 1000.0f));
   }
   const f32 slope = wanted_slope < 1.0f ? wanted_slope : 1.0f;
   f32 angle = 2.0f * ArcTangent(slope);
   if (angle < normal_angle) angle = normal_angle;
-  { // TEMPTEST: the angle that the game left in this frame.
-    static s32 last_set = 0;
-    static u32 lines = 0;
-    const s32 now = static_cast<s32>(core::GameFunction<f32(uptr)>::Call(renderer::address::kCameraGetFovY, camera) * 1000.0f);
-    if (last_set != 0 && lines < 60 && (now > last_set + 8 || now < last_set - 8)) { lines++; ui::Log::Print(u"PROBE angle %d, was set %d", now, last_set); }
-    last_set = static_cast<s32>((normal_angle + (angle - normal_angle) * Part()) * 1000.0f);
-  }
   wide_angle = normal_angle + (angle - normal_angle) * Part();
   core::GameFunction<void(uptr, f32)>::Call(renderer::address::kCameraSetFovY, camera, wide_angle);
 }
@@ -349,7 +355,6 @@ void Stop() {
   is_ending = false;
   scaled_model = 0;
   normal_max_hp = 0;
-  ui::Log::Print(u"dynamax: end");
   renderer::Lighting::GetInstance().Apply();
 }
 
@@ -376,7 +381,6 @@ void Gigantamax(Controller* controller, UID owner) {
   is_gigantamax = true;
   keeps_size = true;
   ChangeForm(controller, owner, big);
-  ui::Log::Print(u"dynamax: Gigantamax form %u", big);
 }
 
 /// The reaction at the start of a turn: the Pokémon that is in front becomes
@@ -386,10 +390,7 @@ void StartReaction(Listener*, Controller* controller, UID owner, s32*) {
   // no move choice, so the move choice cannot tell when a turn starts.)
   is_turn_counted = false;
   BattleEvolution::React(controller, owner);
-  if (is_requested && !is_active) {
-    ui::Log::Print(u"dynamax: reaction, Pokémon %u, front %u", owner.value,
-                   static_cast<u32>(controller->GetFrontPosition(owner)));
-  }
+  Terastallize::React(controller, owner);
   if (!is_requested || is_active || !Battle::GetInstance().dynamax) return;
   if (controller->GetFrontPosition(owner) == Controller::kPositionCount) return;
   Start(owner);
@@ -402,7 +403,6 @@ void TurnEndReaction(Listener*, Controller* controller, UID owner, s32*) {
   if (is_turn_counted) return;
   is_turn_counted = true;
   turns_left--;
-  ui::Log::Print(u"dynamax: turns left %d", turns_left);
   if (turns_left <= 0) {
     // The Pokémon shrinks, and the camera comes back, as they came.
     RestoreHp();
@@ -412,7 +412,6 @@ void TurnEndReaction(Listener*, Controller* controller, UID owner, s32*) {
       is_gigantamax = false;
       ChangeForm(controller, owner, normal_form);
     }
-    ui::Log::Print(u"dynamax: ending");
   }
 }
 
@@ -427,49 +426,193 @@ bool CanChoose() {
   return Battle::GetInstance().dynamax && !is_used && !is_active;
 }
 
-void SelectUpdateHook(uptr self) {
-  select_update_hook(self);
-  if (!Battle::GetInstance().dynamax) return;
-  // One skin of the button is shown. Ready: it blinks between the ready skin
-  // and the bright skin. Touched: the bright skin for a moment. Used: the off
-  // skin, and no more animation.
-  u32 shown = kPaneOff;
-  if (is_requested) {
-    shown = kPaneBright; // Touched: it stays lit.
-  } else if (CanChoose()) {
-    button_frames++;
-    shown = (button_frames / kBlinkFrames) % 2 == 0 ? kPaneReady : kPaneBright;
+/// The buttons that L and R choose, in their order.
+enum class Gimmick : u8 { kMega, kDynamax, kTera, kCount };
+Gimmick gimmick = Gimmick::kMega;
+bool has_mega = false;     ///< The game shows its Mega Evolution button.
+bool is_mega_hidden = false;
+u32 mega_owner = 0;        ///< The species and the form that has_mega is about.
+
+/// Returns a pane of the layout, or 0. The function of the game that shows a
+/// pane calls the one that finds it: this is its first branch.
+uptr FindPane(uptr layout, u32 pane) {
+  const uptr call = address::kSetPaneVisibility + 0x10;
+  const u32 code = READ32(call);
+  if ((code >> 24) != 0xEB) return 0;
+  const s32 offset = static_cast<s32>(code << 8) >> 6;
+  return core::GameFunction<uptr(uptr, u32)>::Call(call + 8 + offset, layout, pane);
+}
+
+void ShowPane(uptr layout, u32 pane, bool is_shown) {
+  const uptr found = FindPane(layout, pane);
+  if (found == 0) return;
+  const u8 flags = READ8(found + kPaneFlagsOffset);
+  WRITE8(found + kPaneFlagsOffset, static_cast<u8>((flags & ~1) | (is_shown ? 1 : 0)));
+}
+
+/// Learns whether the Pokémon in front can Mega Evolve: the game shows its
+/// button then. Call it before the plugin hides this button.
+void ReadMega(uptr layout) {
+  const Team& team = Manager::GetTeam(false, 0);
+  const u32 owner = team.count != 0 && team.pokemon[0] != nullptr
+                        ? static_cast<u32>(team.pokemon[0]->species) |
+                              (static_cast<u32>(team.pokemon[0]->form) << 16)
+                        : 0;
+  if (owner != mega_owner) {
+    mega_owner = owner;
+    has_mega = false;
+    is_mega_hidden = false;
   }
-  const u32 panes[3] = {kPaneReady, kPaneBright, kPaneOff};
-  for (u32 pane : panes) {
-    core::GameFunction<void(uptr, uptr, u32, bool)>::Call(
-        address::kSetPaneVisibility, self + 4, READ32(self + 0xF4), pane,
-        pane == shown);
-  }
-  // A new turn starts when the move choice waits for the player.
-  if (is_active && READ8(self + kSequenceOffset) == 0) is_turn_counted = false;
-  // The move choice waits for the player (its sequence is 0).
-  if (!CanChoose() || READ8(self + kSequenceOffset) != 0) return;
-  auto& touch = sys::TouchScreen::GetInstance();
-  const bool is_down = touch.IsDown();
-  if (is_down) {
-    last_x = touch.GetX();
-    last_y = touch.GetY();
-    if (!was_down) {
-      press_inside = last_x >= kAreaLeft && last_x < kAreaRight && last_y >= kAreaTop;
-    }
-  }
-  const bool is_tap = was_down && !is_down && press_inside && last_x >= kAreaLeft &&
-                      last_x < kAreaRight && last_y >= kAreaTop;
-  was_down = is_down;
-  if (is_tap) {
-    press_inside = false;
-    is_requested = !is_requested;
-    button_frames = 0;
-    ui::Log::Print(is_requested ? u"dynamax: asked" : u"dynamax: cancelled");
+  const uptr button = FindPane(layout, kMegaPanes[0]);
+  if (button == 0) return;
+  if ((READ8(button + kPaneFlagsOffset) & 1) != 0) {
+    has_mega = true;
+  } else if (!is_mega_hidden) {
+    has_mega = false;
   }
 }
+
+bool IsOffered(Gimmick value) {
+  const auto& battle = Battle::GetInstance();
+  switch (value) {
+    case Gimmick::kMega: return has_mega;
+    case Gimmick::kDynamax: return battle.dynamax;
+    case Gimmick::kTera: return battle.terastallize;
+    default: return false;
+  }
+}
+
+/// The next offered button, forward or back. The current one stays offered
+/// when it is the only one.
+Gimmick NextGimmick(Gimmick from, s32 step) {
+  constexpr s32 kCount = static_cast<s32>(Gimmick::kCount);
+  s32 next = static_cast<s32>(from);
+  for (s32 i = 0; i < kCount; i++) {
+    next = (next + step + kCount) % kCount;
+    if (IsOffered(static_cast<Gimmick>(next))) return static_cast<Gimmick>(next);
+  }
+  return from;
+}
+
+/// Shows one skin of a button (or none) and reads the touch on it. Returns
+/// true when the player tapped it.
+bool UpdateButton(uptr self, Button& button, u32 first_pane, bool is_on,
+                  bool can_choose, bool is_asked) {
+  // Ready: it blinks between the ready skin and the bright skin. Touched: the
+  // bright skin. Used: the off skin, and no more animation.
+  u32 shown = 2;
+  if (is_asked) {
+    shown = 1;
+  } else if (can_choose) {
+    button.frames++;
+    shown = (button.frames / kBlinkFrames) % 2;
+  }
+  for (u32 skin = 0; skin < 3; skin++) {
+    core::GameFunction<void(uptr, uptr, u32, bool)>::Call(
+        address::kSetPaneVisibility, self + 4, READ32(self + 0xF4),
+        first_pane + skin * (kPaneBright - kPaneReady), is_on && skin == shown);
+  }
+  // The move choice waits for the player (its sequence is 0).
+  if (!is_on || !can_choose || READ8(self + kSequenceOffset) != 0) {
+    button.was_down = false;
+    return false;
+  }
+  auto& touch = sys::TouchScreen::GetInstance();
+  const bool is_down = touch.IsDown();
+  auto is_inside = [&button]() {
+    return button.last_x >= kAreaLeft && button.last_x < kAreaLeft + kAreaWidth &&
+           button.last_y >= kAreaTop;
+  };
+  if (is_down) {
+    button.last_x = touch.GetX();
+    button.last_y = touch.GetY();
+    if (!button.was_down) button.press_inside = is_inside();
+  }
+  const bool is_tap = button.was_down && !is_down && button.press_inside && is_inside();
+  button.was_down = is_down;
+  if (is_tap) {
+    button.press_inside = false;
+    button.frames = 0;
+  }
+  return is_tap;
+}
+
+void SelectUpdateHook(uptr self) {
+  select_update_hook(self);
+  const auto& battle = Battle::GetInstance();
+  if (!battle.dynamax && !battle.terastallize) return;
+  // A new turn starts when the move choice waits for the player.
+  const bool is_waiting = READ8(self + kSequenceOffset) == 0;
+  if (is_active && is_waiting) is_turn_counted = false;
+  const uptr layout = READ32(self + 0xF4);
+  ReadMega(layout);
+  if (!IsOffered(gimmick)) gimmick = NextGimmick(gimmick, 1);
+  if (is_waiting) {
+    auto& controller = sys::Controller::GetInstance();
+    const s32 step = controller.IsKeyPressed(sys::Key::kR)
+                         ? 1
+                         : (controller.IsKeyPressed(sys::Key::kL) ? -1 : 0);
+    if (step != 0) {
+      gimmick = NextGimmick(gimmick, step);
+      // A request stays only while its button shows.
+      is_requested = false;
+      Terastallize::SetRequested(false);
+    }
+  }
+  // The button of the game shows only when it is the chosen one.
+  if (has_mega) {
+    const bool shows_mega = gimmick == Gimmick::kMega;
+    for (u32 pane : kMegaPanes) ShowPane(layout, pane, shows_mega);
+    is_mega_hidden = !shows_mega;
+  }
+  u32 offered = 0;
+  for (u32 i = 0; i < static_cast<u32>(Gimmick::kCount); i++) {
+    if (IsOffered(static_cast<Gimmick>(i))) offered++;
+  }
+  marks_frames = is_waiting && offered > 1 ? 4 : 0;
+  if (UpdateButton(self, dynamax_button, kPaneReady, gimmick == Gimmick::kDynamax && battle.dynamax,
+                   CanChoose() && !Terastallize::GetModel(), is_requested)) {
+    is_requested = !is_requested;
+  }
+  if (UpdateButton(self, tera_button, kPaneReady + kTeraPanes,
+                   gimmick == Gimmick::kTera && battle.terastallize,
+                   Terastallize::CanChoose(), Terastallize::IsRequested())) {
+    Terastallize::SetRequested(!Terastallize::IsRequested());
+  }
+}
+/// A mark of a shoulder button: a dark box, then the letter in white.
+void DrawMarkBox(s32 x, s32 y) {
+  sys::Graphics::DrawRect(x + 2, y, 26, 24, Color{1.0f, 1.0f, 1.0f, 1.0f});
+  sys::Graphics::DrawRect(x, y + 2, 30, 20, Color{1.0f, 1.0f, 1.0f, 1.0f});
+  sys::Graphics::DrawRect(x + 2, y + 2, 26, 20, Color{0.12f, 0.12f, 0.18f, 1.0f});
+}
+
+void DrawL(s32 x, s32 y) {
+  const Color white{1.0f, 1.0f, 1.0f, 1.0f};
+  sys::Graphics::DrawRect(x, y, 3, 14, white);
+  sys::Graphics::DrawRect(x, y + 11, 10, 3, white);
+}
+
+void DrawR(s32 x, s32 y) {
+  const Color white{1.0f, 1.0f, 1.0f, 1.0f};
+  sys::Graphics::DrawRect(x, y, 3, 14, white);
+  sys::Graphics::DrawRect(x, y, 9, 3, white);
+  sys::Graphics::DrawRect(x + 7, y + 2, 3, 4, white);
+  sys::Graphics::DrawRect(x, y + 6, 9, 3, white);
+  sys::Graphics::DrawRect(x + 4, y + 9, 4, 2, white);
+  sys::Graphics::DrawRect(x + 6, y + 11, 4, 3, white);
+}
 } // namespace
+
+void Dynamax::DrawBottom() {
+  if (marks_frames == 0) return;
+  marks_frames--;
+  constexpr s32 kMarkTop = kAreaTop + 20;
+  DrawMarkBox(kAreaLeft - 34, kMarkTop);
+  DrawL(kAreaLeft - 24, kMarkTop + 5);
+  DrawMarkBox(kAreaLeft + kAreaWidth + 4, kMarkTop);
+  DrawR(kAreaLeft + kAreaWidth + 14, kMarkTop + 5);
+}
 
 void Dynamax::Initialize() {
   set_angle_hook.Install(renderer::address::kCameraSetFovY, SetAngleHook);
@@ -480,12 +623,11 @@ void Dynamax::Initialize() {
 void Dynamax::RegisterFor(Pokemon* pokemon) {
   // The same listener serves the evolution in battle: the game keeps one.
   const auto& battle = Battle::GetInstance();
-  if ((!battle.dynamax && !battle.evolve_in_battle) || pokemon == nullptr) {
+  if ((!battle.dynamax && !battle.evolve_in_battle && !battle.terastallize) ||
+      pokemon == nullptr) {
     return;
   }
   const bool is_player = IsPlayerPokemon(pokemon);
-  ui::Log::Print(u"dynamax: listener, Pokémon %u, player %u", pokemon->uid,
-                 is_player ? 1u : 0u);
   if (!is_player) return;
   Broadcaster::RegisterReactions(ListenerSource::kAbility, 0xFFFD,
                                  PriorityTier::kActiveMoveDefault, 1000,
@@ -500,7 +642,13 @@ void Dynamax::OnBattleStart() {
   wide_camera = 0;
   is_ending = false;
   is_hp_normal = true;
-  button_frames = 0;
+  dynamax_button = Button();
+  tera_button = Button();
+  Terastallize::OnBattleStart();
+  gimmick = Gimmick::kMega;
+  has_mega = false;
+  is_mega_hidden = false;
+  mega_owner = 0;
   is_requested = false;
   is_gigantamax = false;
   keeps_size = false;
@@ -509,8 +657,10 @@ void Dynamax::OnBattleStart() {
   scaled_model = 0;
   normal_max_hp = 0;
   has_camera = false;
-  was_down = false;
-  press_inside = false;
+}
+
+void Dynamax::SetSkyColor(f32 r, f32 g, f32 b) {
+  DarkenSky(r, g, b);
 }
 
 void Dynamax::RevertParty() {
@@ -557,11 +707,9 @@ void Dynamax::Update(uptr view) {
   // The opponent is out: the HP go back now (the save must not keep the big
   // numbers), but the Pokémon stays big until the battle is over.
   if (is_foe_out && !is_hp_normal) {
-    ui::Log::Print(u"dynamax: the opponent is out, the HP go back");
     RestoreHp();
   }
   if (server->hp == 0) {
-    ui::Log::Print(u"dynamax: stop, the Pokémon has no HP");
     Stop();
     return;
   }
@@ -626,13 +774,6 @@ void Dynamax::ModifyCamera(Vec3* position, Vec3* up, Vec3* target) {
     foe_place[1] = b[2];
     big_root[0] = a[0];
     big_root[1] = a[2];
-    ui::Log::Print(u"dynamax: camera %d %d %d to %d %d %d", static_cast<s32>(base_position.x),
-                   static_cast<s32>(base_position.y), static_cast<s32>(base_position.z),
-                   static_cast<s32>(base_target.x), static_cast<s32>(base_target.y),
-                   static_cast<s32>(base_target.z));
-    ui::Log::Print(u"dynamax: player %d %d %d foe %d %d %d", static_cast<s32>(a[0]),
-                   static_cast<s32>(a[1]), static_cast<s32>(a[2]), static_cast<s32>(b[0]),
-                   static_cast<s32>(b[1]), static_cast<s32>(b[2]));
   }
   const f32 part = Part();
   // The camera goes in front of the big Pokémon, on the side of the foe: a three-quarter view. Its distance shows the whole big
@@ -691,18 +832,6 @@ void Dynamax::AfterUpdate(uptr view) {
   if (scaled_model == 0) {
     scaled_model = FindModel(view, *server);
     if (scaled_model == 0) {
-      if (frames == 5) {
-        ui::Log::Print(u"dynamax: no model, species %u, models %u %u %u %u",
-                       static_cast<u32>(server->species),
-                       READ32(view + kModelTableOffset) != 0
-                           ? READ16(READ32(view + kModelTableOffset) + kModelSpeciesOffset) : 0u,
-                       READ32(view + kModelTableOffset + 4) != 0
-                           ? READ16(READ32(view + kModelTableOffset + 4) + kModelSpeciesOffset) : 0u,
-                       READ32(view + kModelTableOffset + 8) != 0
-                           ? READ16(READ32(view + kModelTableOffset + 8) + kModelSpeciesOffset) : 0u,
-                       READ32(view + kModelTableOffset + 12) != 0
-                           ? READ16(READ32(view + kModelTableOffset + 12) + kModelSpeciesOffset) : 0u);
-      }
       return;
     }
     for (u32 k = 0; k < 3; k++) {
@@ -711,10 +840,6 @@ void Dynamax::AfterUpdate(uptr view) {
     for (u32 k = 0; k < 3; k++) {
       normal_offset[k] = ToFloat(READ32(scaled_model + kModelOffsetOffset + 4 * k));
     }
-    ui::Log::Print(u"dynamax: model %x at %d %d %d", scaled_model,
-                   static_cast<s32>(ToFloat(READ32(scaled_model + 4))),
-                   static_cast<s32>(ToFloat(READ32(scaled_model + 8))),
-                   static_cast<s32>(ToFloat(READ32(scaled_model + 12))));
   }
   // The game sets the scale of the model while it updates the view: the new
   // scale is written after it, with the byte that makes the model update.
@@ -751,9 +876,6 @@ void Dynamax::AfterUpdate(uptr view) {
   }
   if (h3d != nullptr && !is_ending) {
     Measure(h3d);
-    if (frames == kGrowFrames + 5) {
-      ui::Log::Print(u"dynamax: height %d, reach %d", static_cast<s32>(big_height), static_cast<s32>(big_reach));
-    }
   }
   WidenView(view);
   DarkenSky();

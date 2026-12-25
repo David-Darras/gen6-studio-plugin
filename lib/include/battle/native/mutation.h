@@ -192,8 +192,16 @@ struct KnockOutMutation : Mutation {
   MutationMessage message;
 };
 
+/// The value that gives a Pokémon one type only: three fields of 5 bits, the
+/// type in the two low ones, and no type in the high one.
+inline u16 ToSingleTypeValue(TypeId type) {
+  const u32 value = static_cast<u32>(type) & 0x1F;
+  const u32 none = static_cast<u32>(TypeId::kCount);
+  return static_cast<u16>((none << 10) | (value << 5) | value);
+}
+
 struct ChangeTypeMutation : Mutation {
-  TypeId next_type;
+  u16 next_types; ///< See ToSingleTypeValue().
   UID target_id;
   u8 suppress_default_message;
   /// Shows a failure message when the type does not change.

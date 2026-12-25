@@ -15,12 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "system/native/controller.h"
-#include "battle/patch/trainer/trainer_team.h" // TEMPTEST
-#include "overworld/patch/player/player_show.h" // TEMPTEST
-#include "pokemon/edit_pokemon.h" // TEMPTEST
-#include "pokemon/native/utils.h" // TEMPTEST
-#include "script/patch/native_script.h" // TEMPTEST
 #include "core/game_roots.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "core/module.h"
@@ -46,6 +40,15 @@
 #include "system/native/file.h"
 #include "ui/log.h"
 #include "overworld/address.h"
+#ifdef GEN6_DEBUG_BATTLE
+#include "battle/patch/trainer/trainer_team.h"
+#include "overworld/patch/player/player_show.h"
+#include "pokemon/edit_pokemon.h"
+#include "pokemon/native/ability_slot.h"
+#include "pokemon/native/utils.h"
+#include "script/patch/native_script.h"
+#include "system/native/controller.h"
+#endif
 
 namespace overworld {
 namespace {
@@ -734,42 +737,52 @@ void TallGrass::StartBattle() {
                   low + core::Utils::GetRandomValue(high - low + 1));
 }
 
-// TEMPTEST begin: a trainer with six weak Pokémon, to test the evolution.
-static void TemptestBattle(script::Context& script) {
-  script.TrainerBattle(static_cast<TrainerId>(1));
+#ifdef GEN6_DEBUG_BATTLE
+// The L button on the map starts a test battle at once: Fuecoco (Tera Grass)
+// against the Popplio of Lysandre, both at level 50. The lead Pokémon of the
+// team changes. Build with DEFINES=-DGEN6_DEBUG_BATTLE.
+namespace {
+static void DebugBattle(script::Context& script) {
+  script.TrainerBattle(static_cast<TrainerId>(303));
 }
-static void TemptestPrepare() {
-  static const battle::TrainerOpponent kFish =
-      battle::TrainerOpponent(SpeciesId::kMagikarp).WithLevel(35).WithMoves(MoveId::kSplash);
-  static const battle::TrainerTeam kTeam(6, battle::Format::kSingle,
-      {kFish, kFish, kFish, kFish, kFish, kFish});
+static void StartDebugBattle() {
+  static const battle::TrainerTeam kTeam(1, battle::Format::kSingle,
+      {battle::TrainerOpponent(static_cast<SpeciesId>(730))  // Popplio
+           .WithLevel(50)
+           .WithItem(ItemId::kEverstone)  // No evolution in the middle.
+           .WithMoves(MoveId::kWaterPulse)});
   static bool is_ready = false;
   if (!is_ready) {
     is_ready = true;
-    battle::TrainerTeams::Add(static_cast<TrainerId>(1), &kTeam);
-    script::NativeScript::Register(static_cast<ScriptId>(30999), TemptestBattle);
+    battle::TrainerTeams::Add(static_cast<TrainerId>(303), &kTeam);
+    script::NativeScript::Register(static_cast<ScriptId>(30999), DebugBattle);
   }
   auto* lead = savedata::PokemonTeam::GetInstance().Get(0);
   if (lead != nullptr) {
     pokemon::EditPokemon edit(*lead);
-    edit->species = static_cast<SpeciesId>(810);
+    edit->species = static_cast<SpeciesId>(911);  // Fuecoco
     edit->form = static_cast<FormId>(0);
     edit->ResetNickname();
-    edit->experience =
-        pokemon::Utils::GetExperienceFromLevel(edit->species, edit->form, 40) - 1;
+    pokemon::AdjustAbilityToSpecies(*edit);
+    edit->item = ItemId::kEverstone;
+    edit->moves[0] = MoveId::kEnergyBall;
+    edit->moves[1] = MoveId::kFlamethrower;
+    edit->moves[2] = MoveId::kEmber;
+    edit->moves[3] = MoveId::kNone;
+    for (u32 i = 0; i < 3; i++) edit->pp[i] = 15;
+    edit->tera_type = static_cast<u8>(TypeId::kGrass) + 1;
+    edit->experience = pokemon::Utils::GetExperienceFromLevel(edit->species, edit->form, 50);
   }
+  savedata::PokemonTeam::GetInstance().HealAllPokemons();
   PlayerShow::StartScript(static_cast<ScriptId>(30999));
 }
-// TEMPTEST end
+} // namespace
 
 void TallGrass::UpdateBattleKey() {
-  if (!GetInstance().battle_key || !core::ProcessManager::IsOverworldActive()) {
-    return;
-  }
-  if (sys::Controller::GetInstance().IsKeyPressed(sys::Key::kL)) {
-    TemptestPrepare(); // TEMPTEST
-  }
+  if (!core::ProcessManager::IsOverworldActive()) return;
+  if (sys::Controller::GetInstance().IsKeyPressed(sys::Key::kL)) StartDebugBattle();
 }
+#endif
 
 bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
                                 ShinyRoll shiny, s32 background, s32 ground) {

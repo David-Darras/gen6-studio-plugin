@@ -48,6 +48,10 @@ class Dynamax {
 public:
   static void Initialize();
 
+  /// Draws the L and R marks on the two sides of the button of the move choice,
+  /// when L and R can change the button. Call it once in each frame.
+  static void DrawBottom();
+
   /// Gives the reactions of Dynamax to a Pokémon of the player: the game calls
   /// this when it registers the ability listener of the Pokémon. Dynamax starts
   /// at the start of the turn after the player touched the button, and the
@@ -71,6 +75,9 @@ public:
   /// The lights of the game change: if this is outside a battle, Dynamax is
   /// forgotten (a battle that ended during Dynamax).
   static void OnLightChange();
+
+  /// Writes the color of the sky of a battle for this frame.
+  static void SetSkyColor(f32 r, f32 g, f32 b);
 
   /// True while the Pokémon is big. The camera does not move then (no zoom).
   static bool IsActive();

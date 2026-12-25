@@ -24,6 +24,7 @@
 #include "renderer/patch/texture_editor.h"
 #include "battle/patch/battle_evolution.h"
 #include "battle/patch/dynamax.h"
+#include "battle/patch/terastallize.h"
 #include "battle/patch/choreography/effect_style.h"
 #include "core/hook.h"
 #include "core/native/process_manager.h"
@@ -170,6 +171,7 @@ bool IsAnimated(TextureFilter filter) {
     case TextureFilter::kFoil:
     case TextureFilter::kAura:
     case TextureFilter::kDynamaxAura:
+    case TextureFilter::kTeraCrystal:
     case TextureFilter::kLava:
     case TextureFilter::kGalaxy:
     case TextureFilter::kDisco:
@@ -257,6 +259,18 @@ f32 Wave(f32 seconds, f32 period) {
   return part < 0.5f ? part * 2.0f : 2.0f - part * 2.0f;
 }
 
+/// True when the place of the battle is dark around one Pokémon.
+bool IsStageDark() {
+  return battle::Dynamax::GetBigModel() != 0 || battle::Terastallize::GetModel() != 0;
+}
+
+/// The white of a change of shape (battle evolution, Terastallization).
+f32 ShapeGlow() {
+  const f32 tera = battle::Terastallize::GetModel() != 0 ? battle::Terastallize::GetGlow() : 0.0f;
+  const f32 evolution = battle::BattleEvolution::GetGlow();
+  return tera > evolution ? tera : evolution;
+}
+
 /// The colors of a filter. `material` is the material that they are for: only
 /// the disco filter gives each one its own.
 FilterLook LookOf(TextureFilter filter, s32 material = 0) {
@@ -308,6 +322,24 @@ FilterLook LookOf(TextureFilter filter, s32 material = 0) {
     case TextureFilter::kDynamaxAura: {
       const f32 power = 0.65f + 0.35f * Wave(seconds, 0.8f);
       add(Color{power, 0.08f * power, 0.60f * power, 1.0f});
+      break;
+    }
+    case TextureFilter::kEvolutionGlow: {
+      const f32 glow = ShapeGlow();
+      add(Color{glow, glow, glow, 1.0f});
+      break;
+    }
+    case TextureFilter::kTeraCrystal: {
+      // A light of the type over the whole body, and its edges that sparkle.
+      const Color type = battle::Terastallize::GetColor();
+      const f32 wave = Wave(seconds, 1.6f);
+      const f32 body = 0.05f + 0.07f * wave;
+      add(Color{type.r * body + 0.05f, type.g * body + 0.05f, type.b * body + 0.05f, 1.0f});
+      const f32 edge = 0.75f + 0.25f * wave;
+      add(Color{type.r * edge, type.g * edge, type.b * edge, 1.0f});
+      // The end of the change of shape.
+      const f32 white = battle::Terastallize::GetGlow();
+      add(Color{white, white, white, 1.0f});
       break;
     }
     case TextureFilter::kAura: {
@@ -524,7 +556,7 @@ void PrepareModel(H3dModel* model, TextureFilter filter) {
 } // namespace
 
 bool ModelFilter::IsDynamaxSky(const H3dModel* model, Color& color) {
-  if (!IsInBattle() || battle::Dynamax::GetBigModel() == 0) return false;
+  if (!IsInBattle() || !IsStageDark()) return false;
   if (*(const u32*)model == address::kH3dPokemonShaderModelVtable
       || IsBattlePokemonModel(model)) {
     return false;
@@ -541,7 +573,8 @@ bool ModelFilter::IsDynamaxSky(const H3dModel* model, Color& color) {
       return false;
     }
   }
-  color = Color{0.42f, 0.14f, 0.52f, 1.0f};
+  color = battle::Terastallize::GetModel() != 0 ? Color{0.22f, 0.22f, 0.38f, 1.0f}
+                                                : Color{0.42f, 0.14f, 0.52f, 1.0f};
   return true;
 }
 
@@ -665,6 +698,12 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
         reinterpret_cast<const battle::BaseModel*>(big)->h3d_model == model) {
       filter = TextureFilter::kDynamaxAura;
     }
+    const uptr crystal = battle::Terastallize::GetModel();
+    if (crystal != 0 &&
+        reinterpret_cast<const battle::BaseModel*>(crystal)->h3d_model == model) {
+      filter = battle::Terastallize::IsCrystal() ? TextureFilter::kTeraCrystal
+                                                 : TextureFilter::kEvolutionGlow;
+    }
     const uptr glowing = battle::BattleEvolution::GetGlowModel();
     if (glowing != 0 &&
         reinterpret_cast<const battle::BaseModel*>(glowing)->h3d_model == model) {
@@ -683,7 +722,7 @@ bool ModelFilter::FilterOf(const H3dModel* model, TextureFilter& filter) {
   // The trainers and the environment are plain models of the game: the filters
   // that need the shader of the Pokémon models only change their colors.
   // During a Dynamax, the scene is dark around the Pokémon.
-  if (battle::Dynamax::GetBigModel() != 0) other = TextureFilter::kDarker;
+  if (IsStageDark()) other = TextureFilter::kDarker;
   filter = other;
   return true;
 }
@@ -802,14 +841,13 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
   // battle.
   TextureFilter filter;
   if (FilterOf(h3d_model, filter)) {
-    if (filter > TextureFilter::kEvolutionGlow || filter == TextureFilter::kCount) {
+    if (filter > TextureFilter::kTeraCrystal || filter == TextureFilter::kCount) {
       return;
     }
     PrepareModel(h3d_model, filter);
     if (filter == TextureFilter::kEvolutionGlow) {
       // White is added to the colors: at full strength only the shape shows.
-      const f32 glow = battle::BattleEvolution::GetGlow();
-      h3d_model->SetFilterColor(5, Color{glow, glow, glow, 1.0f});
+      h3d_model->SetFilterColor(5, LookOf(filter).color[0]);
       h3d_model->ConfigureStage(5, ADD, PREVIOUS, COLOR, CONSTANT, COLOR);
       return;
     }
@@ -821,9 +859,11 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
     }
     // The ground takes the purple of the sky, and stays light.
     if (filter == TextureFilter::kDarker && IsInBattle()
-        && battle::Dynamax::GetBigModel() != 0
+        && IsStageDark()
         && !IsBattlePokemonModel(h3d_model)) {
-      h3d_model->ApplyTint(Color{0.90f, 0.55f, 1.0f, 1.0f});
+      h3d_model->ApplyTint(battle::Terastallize::GetModel() != 0
+                               ? Color{0.62f, 0.62f, 0.82f, 1.0f}
+                               : Color{0.90f, 0.55f, 1.0f, 1.0f});
       return;
     }
     const FilterLook look = LookOf(filter);
@@ -885,6 +925,11 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
         break;
       case TextureFilter::kAura:
       case TextureFilter::kDynamaxAura: h3d_model->ApplyAura(color); break;
+      case TextureFilter::kTeraCrystal:
+        h3d_model->ApplyCrystal(color, look.color[1]);
+        h3d_model->SetFilterColor(5, look.color[2], 2);
+        h3d_model->ConfigureStage(5, ADD, PREVIOUS, COLOR, CONSTANT, COLOR);
+        break;
       case TextureFilter::kLava: h3d_model->ApplyLava(color); break;
       case TextureFilter::kThermal:
         h3d_model->ApplyThermal(color, look.color[1], look.color[2]);

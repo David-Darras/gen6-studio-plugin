@@ -15,11 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "ui/log.h"
 #include "battle/patch/choreography/move_choreography.h"
 #include "core/module.h"
 #include "battle/patch/battle.h"
 #include "battle/patch/battle_evolution.h"
+#include "battle/patch/terastallize.h"
 #include "battle/patch/dynamax.h"
 #include "battle/patch/choreography/ground.h"
 #include "battle/patch/choreography/idle_effect.h"
@@ -416,6 +416,7 @@ void Battle::UpdateViewHook(uptr self) {
   RestCamera::Update();
   Dynamax::Update(self);
   BattleEvolution::Update(self);
+  Terastallize::Update(self);
   KeepViewAngle(self, false);
   update_view_hook(self);
   KeepViewAngle(self, true);
@@ -436,7 +437,6 @@ void Battle::LockCamera(Vec3* position, Vec3* up, Vec3* target) {
   if (IsSamePlace(*position, camera.position) &&
       IsSamePlace(*target, camera.target)) {
     camera.is_locked = ++camera.rest >= kRestUpdates;
-    if (camera.is_locked) ui::Log::Print(u"camera: kept");
   } else {
     camera.rest = 0;
   }

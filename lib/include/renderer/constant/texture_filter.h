@@ -67,6 +67,8 @@ enum class TextureFilter : u8 {
   kDynamaxAura,
   /// The white glow of a Pokémon that evolves in battle. It is not in the menus.
   kEvolutionGlow,
+  /// The crystal shine of a Terastallized Pokémon. It is not in the menus.
+  kTeraCrystal,
 };
 
 } // namespace renderer

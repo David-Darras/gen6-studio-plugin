@@ -64,6 +64,7 @@ struct BattleSettings {
   bool level_caps = false; ///< The Pokémon of the player gain no experience above a level that depends on the badges (17, 19, 28, 38, 42, 50, 62, 67, 80 for 0 to 8 badges), until the game is finished.
   bool one_catch_per_zone = false; ///< Nuzlocke rule: the player can catch one Pokémon on each map. The maps are remembered in the save data (the photo bits of the PSS profile).
   bool permadeath = false; ///< Nuzlocke rule: a Pokémon that fainted leaves the party when the player is back in the overworld.
+  bool terastallize = false; ///< The move choice has a Tera button (L and R choose the button): the first Pokémon of the player takes its Tera Type until the battle ends.
   bool evolve_in_battle = false; ///< A Pokémon of the player that reached the level of an evolution evolves at the start of its turn.
   bool dynamax = false; ///< The move choice has a Dynamax button (the Mega Evolution button moves left): the first Pokémon of the player grows for three turns (Dynamax). ORAS only.
 };

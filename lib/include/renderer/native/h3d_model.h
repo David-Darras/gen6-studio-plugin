@@ -520,6 +520,18 @@ struct H3dModel {
                          SCALE_1, PREVIOUS, COLOR);
   }
 
+  /// A crystal: a light added to the colors, a strong gloss and bright edges.
+  void ApplyCrystal(const Color& light, const Color& edges) {
+    this->EnableGloss();
+    this->EnableEdgeLight();
+    this->SetShine(1.6f, 1.6f, 70.0f, 3.0f);
+    this->SetFilterColor(3, light, 0);
+    this->ConfigureStage(3, ADD, PREVIOUS, COLOR, CONSTANT, COLOR);
+    this->SetFilterColor(4, edges, 1);
+    this->ConfigureStage(4, MULTIPLY_ADD, CONSTANT, COLOR, PRIMARY_COLOR, ALPHA,
+                         SCALE_1, PREVIOUS, COLOR);
+  }
+
   /// Ice: the colors turn to `ice` (its alpha says how much), the edges are
   /// white and the gloss is strong.
   void ApplyFrozen(const Color& ice, const Color& frost) {

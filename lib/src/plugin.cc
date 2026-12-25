@@ -31,6 +31,7 @@
 #include "ui/script_log.h"
 #include "ui/tile_info.h"
 #include "ui/performance_overlay.h"
+#include "battle/patch/dynamax.h"
 #include "ui/screenshot_mode.h"
 #include "ui/splash.h"
 #include "core/event.h"
@@ -251,7 +252,9 @@ void UpdateFrame() {
   battle::Battle::UpdateZone();
   overworld::PlacedDecorations::Update();
   overworld::WildSpawns::Update();
+#ifdef GEN6_DEBUG_BATTLE
   overworld::TallGrass::UpdateBattleKey();
+#endif
 #ifdef GAME_ORAS
   overworld::TallGrass::Update();
   battle::XyBackground::Update();
@@ -306,6 +309,7 @@ void DrawFrame() {
     sys::Graphics::EnableScissor(0, 0, 320, 240);
     sys::Graphics::BeginRender(bottom_buffer);
     application->DrawBottom(graphics);
+    battle::Dynamax::DrawBottom();
     core::Problems::DrawBottom();
     core::FrameTrace::OnScreenDrawn(false);
     sys::Graphics::DisableScissor();

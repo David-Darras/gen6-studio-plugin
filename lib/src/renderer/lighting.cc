@@ -18,6 +18,7 @@
 #include "renderer/patch/lighting.h"
 
 #include "battle/patch/dynamax.h"
+#include "battle/patch/terastallize.h"
 #include "core/hook.h"
 #include "renderer/address.h"
 
@@ -46,6 +47,9 @@ constexpr f32 kGameOutlineWidth = 1.0f;
 /// not dark.
 /// The settings of the player do not change.
 Color SceneColor(const Color& color) {
+  if (battle::Terastallize::GetModel() != 0) {
+    return Color(color.r * 0.70f, color.g * 0.70f, color.b * 0.85f, color.a);
+  }
   if (battle::Dynamax::GetBigModel() == 0) return color;
   return Color(color.r, color.g * 0.82f, color.b, color.a);
 }

@@ -42,7 +42,8 @@ namespace battle {
  *   Pokémon, in percent of its height.
  * A line that starts with `#` is a comment.
  *
- * There is no setting: a species that has a line shows its effect. ORAS only.
+ * There is no setting: a species that has a line shows its effect. A
+ * Terastallized Pokémon shows small stars in place of the effect of its line.
  */
 class IdleEffects {
 public:
