@@ -38,21 +38,21 @@ constexpr uptr kMapBlockVtable =
 constexpr uptr kGetMapTile =
     GAME_ADDRESS(0x003E28D8, 0x003E28D8, 0x00403DB4, 0x00403DAC);
 constexpr uptr kGetPlayerMovement =
-    GAME_ADDRESS(0x007338E4, 0x007338E4, 0x00782A8C, 0x00782A8C);
+    GAME_ADDRESS(0x007338E4, 0x007338EC, 0x00782A8C, 0x00782A8C);
 /// Checks if the player can walk to the next tile with the D-pad.
 /// Returns the hit bits: the map limit, the tile attribute, an object, the
 /// height, or the end of the map.
-constexpr uptr kPlayerHitCheckGrid = GAME_ADDRESS(0x00709F68, 0x00709F68, 0x00757698, 0x00757698);
+constexpr uptr kPlayerHitCheckGrid = GAME_ADDRESS(0x00709F68, 0x00709F6C, 0x00757698, 0x00757698);
 /// The same check for the walk with the Circle Pad (ORAS only).
 constexpr uptr kPlayerHitCheckAnalog =
-    GAME_ADDRESS(0x007088B4, 0x007088B4, 0x00755C58, 0x00755C58);
+    GAME_ADDRESS(0x007088B4, 0x007088B8, 0x00755C58, 0x00755C58);
 /// Starts the command of an action of the player (a walk, a run...), by its
 /// number (ORAS only). Parameters: the player, the command, the direction.
-constexpr uptr kPlayerSetCommand = GAME_ADDRESS(0x0071AAFC, 0x0071AAFC, 0x0076A6F4, 0x0076A6F4);
+constexpr uptr kPlayerSetCommand = GAME_ADDRESS(0x0071AAFC, 0x0071AB00, 0x0076A6F4, 0x0076A6F4);
 /// Gives a model of the resident resources of the field (the grass, the
 /// shadows, the particles...) by its number in the pack of the field. The
 /// first parameter is the object that keeps these resources (ORAS only).
-constexpr uptr kGetResidentModel = GAME_ADDRESS(0x0070D080, 0x0070D080, 0x0075B450, 0x0075B450);
+constexpr uptr kGetResidentModel = GAME_ADDRESS(0x0070D080, 0x0070D084, 0x0075B450, 0x0075B450);
 constexpr uptr kLoadMapData =
     GAME_ADDRESS(0x003BCFA0, 0x003BCFA0, 0x003D9BD8, 0x003D9BD4);
 /// The size of the table of the settings of all the maps, in bytes: a number in
@@ -111,7 +111,7 @@ constexpr uptr kGetDrawModel =
 /// Returns the chance (in percent) of a wild encounter at each step.
 constexpr uptr kGetEncounterChance = GAME_ADDRESS(0x006ACC40, 0x006ACC40, 0x006F7620, 0x006F7620);
 constexpr uptr kCallStaticEncounter =
-    GAME_ADDRESS(0x0074A810, 0x0074A810, 0x0077D0C4, 0x0077D0C4);
+    GAME_ADDRESS(0x0074A810, 0x0074A818, 0x0077D0C4, 0x0077D0C4);
 /// Starts a trainer battle (game manager, parameter). The parameter has 16
 /// bytes: see page_battle.cc.
 constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0x003BD404, 0x003BD404, 0x003DA0A0, 0x003DA09C);
@@ -119,7 +119,7 @@ constexpr uptr kStartTrainerBattle = GAME_ADDRESS(0x003BD404, 0x003BD404, 0x003D
 /// character that talks or null, then four parameters). ORAS only.
 constexpr uptr kStartScript = GAME_ADDRESS(0x003BEBBC, 0x003BEBBC, 0x003DC118, 0x003DC114);
 constexpr uptr kTradePokemon =
-    GAME_ADDRESS(0x0073D180, 0x0073D180, 0x0074AC64, 0x0074AC64);
+    GAME_ADDRESS(0x0073D180, 0x0073D188, 0x0074AC64, 0x0074AC64);
 constexpr uptr kFlyCheck = GAME_ADDRESS(0, 0, 0x003EF8CC, 0x003EF8C4);
 constexpr uptr kSimulateButtonPress =
     GAME_ADDRESS(0x006D7A74, 0x006D7A74, 0x00715C48, 0x00715C48);
@@ -129,7 +129,7 @@ constexpr uptr kPlayerCheckPushEvent =
 constexpr uptr kPlayerCallSwimOnEvent =
     GAME_ADDRESS(0x006C6644, 0x006C6644, 0x0070B9E0, 0x0070B9E0);
 constexpr uptr kPlayerIsSwimOn =
-    GAME_ADDRESS(0x00733E94, 0x00733E94, 0x00783008, 0x00783008);
+    GAME_ADDRESS(0x00733E94, 0x00733E9C, 0x00783008, 0x00783008);
 constexpr uptr kMoveModelGetFacing =
     GAME_ADDRESS(0x006AA0A0, 0x006AA0A0, 0x006F3C30, 0x006F3C30);
 constexpr uptr kPartyGetMember =

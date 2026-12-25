@@ -116,13 +116,13 @@ constexpr uptr kScriptNativesBase =
 constexpr uptr kScriptWaitKeyPress0 =
     GAME_ADDRESS(0x0070189C, 0x0070189C, 0x0073E86C, 0x0073E86C);
 constexpr uptr kScriptWaitKeyPress1 =
-    GAME_ADDRESS(0x007076DC, 0x007076DC, 0x007449E0, 0x007449E0);
+    GAME_ADDRESS(0x007076DC, 0x007076E0, 0x007449E0, 0x007449E0);
 constexpr uptr kScriptWaitKeyPress2 =
     GAME_ADDRESS(0x003F6F0C, 0x003F6F0C, 0x0041998C, 0x00419984);
 constexpr uptr kScriptWaitKeyPress3 =
     GAME_ADDRESS(0x003F6E28, 0x003F6E28, 0x004198A0, 0x00419898);
 constexpr uptr kScriptPlayCutscene =
-    GAME_ADDRESS(0x0073E3C8, 0x0073E3C8, 0x0074BE5C, 0x0074BE5C);
+    GAME_ADDRESS(0x0073E3C8, 0x0073E3D0, 0x0074BE5C, 0x0074BE5C);
 
 /// XY: the function has four parameters, the fifth of the hook is not read.
 constexpr uptr kLoadShopItems =

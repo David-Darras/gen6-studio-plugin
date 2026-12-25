@@ -132,7 +132,7 @@ constexpr uptr kPokemonModelSettings =
 constexpr uptr kPokemonModelFrameBox =
     GAME_ADDRESS(0x00450778, 0x00450778, 0x0048007C, 0x00480074);
 constexpr uptr kEncounterSetPokemon =
-    GAME_ADDRESS(0x0071E034, 0x0071E034, 0x0078DB30, 0x0078DB30);
+    GAME_ADDRESS(0x0071E034, 0x0071E038, 0x0078DB30, 0x0078DB30);
 constexpr uptr kItemDataInitialize =
     GAME_ADDRESS(0x003A0DE8, 0x003A0DE8, 0x003B7B9C, 0x003B7B9C);
 /// The two functions that the Bag calls to use a medicine on a Pokémon: the

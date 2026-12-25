@@ -234,7 +234,7 @@ INLINE uptr DateTime() { return core::GameVariable(kDateTimeWord); }
 constexpr uptr kGetSystemDateTime =
     GAME_ADDRESS(0x00146F78, 0x00146F78, 0x001463DC, 0x001463DC);
 constexpr uptr kCheckAppRequest =
-    GAME_ADDRESS(0x00770584, 0x00770584, 0x007BDE50, 0x007BDE50);
+    GAME_ADDRESS(0x00770584, 0x0077058C, 0x007BDE50, 0x007BDE50);
 constexpr uptr kMainProcessLoop =
     GAME_ADDRESS(0x00394E88, 0x00394E88, 0x003AB62C, 0x003AB62C);
 constexpr uptr kMainEventLoop =
