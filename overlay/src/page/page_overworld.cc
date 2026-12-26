@@ -31,6 +31,7 @@
 #include "overworld/patch/overworld.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/player/healer_follower.h"
+#include "overworld/patch/map/arrival_place.h"
 #include "overworld/patch/map/map_character.h"
 #include "overworld/patch/map/map_data_loader.h"
 #include "overworld/patch/map/map_graft.h"
@@ -437,12 +438,30 @@ Vec3 target_tile = Vec3(20.0f, 0.0f, 20.0f);
 constexpr f32 kUnitsPerTile = 18.0f;
 constexpr f32 kUnitsPerHeight = 9.0f;
 bool is_target_set = false;
+// The map that the destination is for: the place changes with the map.
+u32 placed_map = 0;
 
 // Takes the map and the place of the player as the destination.
 void TakeCurrentPlace() {
   target_map = static_cast<u32>(overworld::MapManager::GetInstance().GetMap());
   target_tile =
       overworld::ModelManager::GetInstance().GetPlayer().map_pos.coords;
+  placed_map = target_map;
+}
+
+// Runs after each change on the page. A new map gives its own place: the one
+// where Fly lands, or the entrance of the map.
+void UpdateTargetPlace(void*) {
+  if (target_map == placed_map) return;
+  placed_map = target_map;
+  Vec3 place;
+  if (!overworld::ArrivalPlace::Find(target_map, &place)) {
+    ui::Log::Print(u"map %u has no place to land: set Tile X and Tile Z",
+                   target_map);
+    return;
+  }
+  target_tile = Vec3(place.x / kUnitsPerTile - 0.5f, place.y / kUnitsPerHeight,
+                     place.z / kUnitsPerTile - 0.5f);
 }
 
 // The entry "Use My Place": the page builds itself again with the new values.
@@ -477,6 +496,17 @@ void Teleport(void*) {
 }
 
 #ifndef GAME_XY
+// Sends the player to the place where Fly lands on a map.
+void GoToMap(u32 map) {
+  Vec3 place;
+  if (overworld::ArrivalPlace::Find(map, &place)) {
+    GoTo(map, place.x, place.y, place.z);
+  } else {
+    ui::Log::Print(u"map %u has no place to land: use Map, Tile X and Tile Z",
+                   map);
+  }
+}
+
 // The towns and the cities where Fly lands: the maps of the game that are
 // numbered 6 to 22, and the Battle Resort. The place is the one that the game
 // uses for Fly: it is in the settings of the map.
@@ -486,13 +516,7 @@ const c8* fly_spot_names[SIZE(kFlySpotMaps)];
 u32 fly_spot = 0;
 
 void GoToFlySpot(void*) {
-  const overworld::MapSettings* table =
-      overworld::MapGraft::GetSettingsTable();
-  if (table == nullptr) return;
-  const u16 map = kFlySpotMaps[fly_spot];
-  const overworld::MapSettings& settings = table[map];
-  GoTo(map, static_cast<f32>(settings.fly_x), static_cast<f32>(settings.fly_y),
-       static_cast<f32>(settings.fly_z));
+  GoToMap(kFlySpotMaps[fly_spot]);
 }
 
 // The routes: the maps of the game that are numbered 23 to 63 (Route 101 to
@@ -502,26 +526,8 @@ constexpr u16 kRouteMapCount = 41;
 const c8* route_names[kRouteMapCount];
 u32 route_spot = 0;
 
-// A route has no town place to land: the code takes the Fly place of the map
-// when it has one, and the start place of the map if not.
 void GoToRoute(void*) {
-  const overworld::MapSettings* table =
-      overworld::MapGraft::GetSettingsTable();
-  if (table == nullptr) return;
-  const u16 map = kRouteFirstMap + static_cast<u16>(route_spot);
-  const overworld::MapSettings& settings = table[map];
-  if (settings.fly_x != 0 || settings.fly_y != 0 || settings.fly_z != 0) {
-    GoTo(map, static_cast<f32>(settings.fly_x),
-         static_cast<f32>(settings.fly_y), static_cast<f32>(settings.fly_z));
-  } else if (settings.start_x != 0 || settings.start_y != 0 ||
-             settings.start_z != 0) {
-    GoTo(map, static_cast<f32>(settings.start_x),
-         static_cast<f32>(settings.start_y),
-         static_cast<f32>(settings.start_z));
-  } else {
-    ui::Log::Print(u"map %u has no place to land: use Map, Tile X and Tile Z",
-                   static_cast<u32>(map));
-  }
+  GoToMap(kRouteFirstMap + route_spot);
 }
 #endif
 } // namespace
@@ -541,6 +547,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
   auto& map_manager = overworld::MapManager::GetInstance();
   auto& player = overworld::ModelManager::GetInstance().GetPlayer();
 
+  app.OnChange(UpdateTargetPlace);
   app.AddSection("Teleport To");
 #ifndef GAME_XY
   for (u32 i = 0; i < SIZE(kFlySpotMaps); i++) {
@@ -556,11 +563,12 @@ void LoadLocationPage(MainApplication& app, void* args) {
   app.Add("Route", route_spot)
      .WithArray(route_names, SIZE(route_names))
      .Add("Go To Route", GoToRoute)
-     .WithDescription("Goes to the start place of the route. If the map has "
-         "no such place, use Map, Tile X and Tile Z below.");
+     .WithDescription("Goes to the start place of the route.");
 #endif
   app.Add("Map", target_map)
      .WithArray(kMapNames, GetMapNameCount())
+     .WithDescription("A new map sets Tile X, Tile Z and Height: the place "
+         "where Fly lands, or the entrance of the map.")
      .Add("Tile X", target_tile.x)
      .Add("Tile Z", target_tile.z)
      .Add("Height", target_tile.y)

@@ -97,7 +97,7 @@ constexpr uptr kLoadWorldLayout =
 constexpr uptr kMapSettingsTableWord =
     GAME_ADDRESS(0x00112D4C, 0x00112D4C, 0x00112C00, 0x00112C00);
 INLINE uptr MapSettingsTable() { return core::GameVariable(kMapSettingsTableWord); }
-constexpr u32 kMapSettingsTableCount = 536;
+constexpr u32 kMapSettingsTableCount = GAME_CONSTANT(360, 536);
 
 constexpr uptr kLoadMapCharacters =
     GAME_ADDRESS(0x003BE640, 0x003BE640, 0x003DBB50, 0x003DBB4C);

@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "core/game.h"
 #include "core/types.h"
 
 namespace overworld {
@@ -37,12 +38,27 @@ struct MapSettings {
   u16 camera_area_id;
   u16 unique_sequence_id;
   u32 flag_bits;
+#ifdef GAME_XY
+  /// The place where the player arrives, in world units. Fly uses it too.
+  /// When IsOnPath() is true, the values are a place on a path and not a
+  /// place in the world.
+  s32 start_x;
+  s32 start_y;
+  s32 start_z;
+
+  /// Returns true when the player of this map walks on paths (some parts of
+  /// Lumiose City).
+  INLINE bool IsOnPath() const { return (flag_bits & (1 << 20)) != 0; }
+#else
+  /// The place where Fly lands, in world units, sometimes on a different map.
   s16 fly_x;
   s16 fly_y;
   s16 fly_z;
+  /// The place where the player arrives, in world units.
   s16 start_x;
   s16 start_y;
   s16 start_z;
+#endif
 };
 
 static_assert(sizeof(MapSettings) == 56,

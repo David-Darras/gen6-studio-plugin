@@ -43,6 +43,7 @@
 #include "overworld/patch/files/berry_tree_files.h"
 #include "overworld/patch/files/hidden_item_files.h"
 #include "overworld/patch/files/training_bag_files.h"
+#include "pokemon/patch/dna_splicers.h"
 #include "pokemon/patch/egg_design.h"
 #include "pokemon/patch/machine_moves.h"
 #include "pokemon/patch/model/smooth_icons.h"
@@ -327,6 +328,7 @@ void StudioFiles::ReloadTables(u32 counter) {
       {"berry_tree/", overworld::BerryTreeFiles::Reload},
       {"training/", overworld::TrainingBagFiles::Reload},
       {"species/egg_designs", pokemon::EggDesign::Reload},
+      {"species/fusions", pokemon::DnaSplicers::Reload},
       {"player/colors", core::StudioCharacterColors::Reload},
       {"species/icon/", pokemon::SmoothIcons::Load},
   };

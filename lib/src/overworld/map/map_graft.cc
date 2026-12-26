@@ -205,8 +205,12 @@ void MapGraft::OffsetSettings(MapSettings& settings, s32 dx,
                             s32 dz) {
   const s32 ux = dx * static_cast<s32>(WorldLayout::kUnitsPerTile);
   const s32 uz = dz * static_cast<s32>(WorldLayout::kUnitsPerTile);
+#ifdef GAME_XY
+  if (settings.IsOnPath()) return;
+#else
   settings.fly_x += ux;
   settings.fly_z += uz;
+#endif
   settings.start_x += ux;
   settings.start_z += uz;
 }

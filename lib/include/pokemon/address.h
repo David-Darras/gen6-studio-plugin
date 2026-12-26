@@ -165,6 +165,10 @@ constexpr uptr kCoreEvolve =
 /// gender and the stats follow.
 constexpr uptr kCoreChangeForm =
     GAME_ADDRESS(0x0039D56C, 0x0039D56C, 0x003B4458, 0x003B4458);
+/// Changes the species of a Pokémon (the Pokémon, the species, the form): the
+/// ability, the gender, the name and the stats follow.
+constexpr uptr kCoreChangeSpecies =
+    GAME_ADDRESS(0x0039D730, 0x0039D730, 0x0011F5FC, 0x0011F5FC);
 /// The species and the form of the data of a Pokémon (the data is at +12 of
 /// the Pokémon).
 constexpr uptr kAccessorGetSpecies =
@@ -179,6 +183,7 @@ constexpr uptr kGetMegaEvolvedFormNo =
 /// byte at +21 has the gender in the bits 1 and 2 and the form in the 5 high bits.
 constexpr uptr kAccessorGetBlock = GAME_ADDRESS(0x0016B57C, 0x0016B57C, 0x0016BC00, 0x0016BC00);
 constexpr uptr kCoreDataGetSpecies = GAME_ADDRESS(0x001532B4, 0x001532B4, 0x00153310, 0x00153310);
+constexpr uptr kCoreDataGetForm = GAME_ADDRESS(0x0015327C, 0x0015327C, 0x001532D8, 0x001532D8);
 constexpr uptr kCoreDataGetItem = GAME_ADDRESS(0x004A314C, 0x004A314C, 0x004D309C, 0x004D3094);
 /// Returns true when the Pokémon knows a move (the Pokémon, the move).
 constexpr uptr kCoreDataHasMove = GAME_ADDRESS(0x004A3534, 0x004A3534, 0x004D3484, 0x004D347C);

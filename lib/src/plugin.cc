@@ -93,6 +93,7 @@
 #include "studio/features.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "pokemon/patch/custom_shop.h"
+#include "pokemon/patch/dna_splicers.h"
 #include "pokemon/patch/evolution.h"
 #include "pokemon/patch/item_customizer.h"
 #include "pokemon/patch/mega_evolution.h"
@@ -187,6 +188,7 @@ void InitializeEngine() {
   pokemon::SpeciesTable::Initialize();
   randomizer::Randomizer::Initialize();
   pokemon::Evolution::Initialize();
+  pokemon::DnaSplicers::Initialize();
   overworld::GiftPokemon::Initialize();
   overworld::StaticRandomizer::Initialize();
   overworld::Trade::Initialize();
