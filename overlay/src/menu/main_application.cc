@@ -2447,7 +2447,6 @@ void MainApplication::Close() {
 }
 
 void MainApplication::Refresh() {
-  MenuContext& ctx = GetContext();
   entries_count_ = 0;
   is_quick_access_ = 0;
   is_pie_ = 0;

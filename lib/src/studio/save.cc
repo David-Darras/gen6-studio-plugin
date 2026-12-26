@@ -16,6 +16,7 @@
  */
 
 #include "studio/save.h"
+#include "studio/files.h"
 #include "core/patch/files/box_banks.h"
 #include "core/game.h"
 
@@ -62,20 +63,7 @@ u8 party_bytes[kPartySize];
 
 u32 Padded(u32 size) { return (size + 3) & ~3u; }
 
-/// Opens a file to read. The SD card is mounted at the first miss.
-bool OpenFile(sys::File* file, const c16* path) {
-  static bool mounted = false;
-  file->Open(path, sys::File::kRead);
-  if (file->IsOpen()) return true;
-  if (!mounted) {
-    mounted = true;
-    sys::File::MountSdmc();
-    file->Open(path, sys::File::kRead);
-  }
-  return file->IsOpen();
-}
-
-bool OpenChanges(sys::File* file) { return OpenFile(file, kPath); }
+bool OpenChanges(sys::File* file) { return file->OpenForRead(kPath); }
 
 /// Writes the Pokémon of the block of the party in the party of the player.
 void WriteLiveParty() {
@@ -127,7 +115,7 @@ bool StudioSave::LoadMainFile(const c16* path, u32 alignment) {
     total += (size + mask) & ~mask;
   }
   sys::File file;
-  if (!OpenFile(&file, path)) return false;
+  if (!file.OpenForRead(path)) return false;
   // The file has all its bytes before the first block is written.
   u8 last = 0;
   if (file.Read(&last, 1, total - 1) != 1) return false;
@@ -164,7 +152,10 @@ void StudioSave::Load() { plugin::AddFrameListener(Update); }
 
 void StudioSave::Update() {
   auto& self = GetInstance();
-  if (++self.frame_ % kPollFrames != 0) return;
+  // The look is halfway between two looks at reload.bin: two files that open in
+  // the same frame are a longer stop of the game.
+  const u32 poll_frames = StudioFiles::PollFrames();
+  if (++self.frame_ % poll_frames != poll_frames / 2) return;
   sys::File file;
   if (!self.is_started_) {
     // The changes of an earlier run are in the save file that the game read.

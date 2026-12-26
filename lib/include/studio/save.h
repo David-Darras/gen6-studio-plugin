@@ -66,9 +66,6 @@ public:
   static bool LoadMainFile(const c16* path, u32 alignment);
 
 private:
-  /// The frames between two looks at the file (about two looks a second).
-  static constexpr u32 kPollFrames = 30;
-
   /// The first values of the file.
   struct Header {
     u32 signature;

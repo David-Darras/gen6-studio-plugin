@@ -20,6 +20,8 @@
 #include "pokemon/patch/model/model_loader.h"
 
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 #include "core/constant/archive_id.h"
 #include "core/native/process_manager.h"
@@ -73,6 +75,63 @@ void* g_light_and_set[2] = {};
 // The archive objects of the game that the loader opened (by archive id).
 constexpr u32 kMaxArchiveIds = 512;
 void* g_archives[kMaxArchiveIds] = {};
+
+// A copy of the last files of the Pokémon models, after decompression. A model
+// goes away at each talk, door and battle, and comes back after it: without the
+// copy, the game reads and decompresses its four files again and stops for a
+// moment each time.
+struct CachedFile {
+  u8* bytes;
+  u32 file_id;
+  u32 size;
+  u32 last_use;
+};
+constexpr u32 kMaxCachedFiles = 8;
+// The heap of the plugin has about 3 MB.
+constexpr u32 kMaxCachedBytes = 1024 * 1024;
+CachedFile g_files[kMaxCachedFiles] = {};
+u32 g_file_uses = 0;
+
+CachedFile* FindCachedFile(u32 file_id) {
+  for (CachedFile& file : g_files) {
+    if (file.bytes != nullptr && file.file_id == file_id) return &file;
+  }
+  return nullptr;
+}
+
+void ForgetCachedFile(CachedFile& file) {
+  std::free(file.bytes);
+  file = CachedFile{};
+}
+
+// Keeps a copy of a file. The files that were not used for the longest time go
+// away when there is no more room.
+void KeepFile(u32 file_id, const void* bytes, u32 size) {
+  if (size == 0 || size > kMaxCachedBytes) return;
+  while (true) {
+    u32 total = 0;
+    CachedFile* free_place = nullptr;
+    CachedFile* oldest = nullptr;
+    for (CachedFile& file : g_files) {
+      if (file.bytes == nullptr) {
+        free_place = &file;
+        continue;
+      }
+      total += file.size;
+      if (oldest == nullptr || file.last_use < oldest->last_use) oldest = &file;
+    }
+    if (free_place != nullptr && total + size <= kMaxCachedBytes) {
+      free_place->bytes = static_cast<u8*>(std::malloc(size));
+      if (free_place->bytes == nullptr) return;
+      std::memcpy(free_place->bytes, bytes, size);
+      free_place->file_id = file_id;
+      free_place->size = size;
+      free_place->last_use = ++g_file_uses;
+      return;
+    }
+    ForgetCachedFile(*oldest);
+  }
+}
 } // namespace
 
 bool ModelLoader::LoadOverworldModel(LoadedModel* out, ModelId model_id,
@@ -443,18 +502,35 @@ void* ModelLoader::OpenArchive(ArchiveId archive_id) {
 
 void* ModelLoader::ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
                             u32* out_size) {
-  void* archive = OpenArchive(archive_id);
-  if (archive == nullptr) return nullptr;
-
   void* device_heap = DeviceHeap();
   u32 size = 0;
   void* buffer = nullptr;
+  const bool is_cached = compressed && archive_id == ArchiveId::kPokemonModel;
+  if (is_cached && device_heap != nullptr) {
+    CachedFile* file = FindCachedFile(file_id);
+    if (file != nullptr) {
+      buffer = core::GameFunction<void*(void*, u32, u32)>::Call(
+          sys::address::kHeapAlloc, device_heap, file->size, 128);
+      if (buffer == nullptr) return nullptr;
+      std::memcpy(buffer, file->bytes, file->size);
+      // The graphics chip reads this memory without the cache.
+      svcFlushProcessDataCache(CUR_PROCESS_HANDLE,
+                               reinterpret_cast<u32>(buffer), file->size);
+      file->last_use = ++g_file_uses;
+      if (out_size != nullptr) *out_size = file->size;
+      return buffer;
+    }
+  }
+
+  void* archive = OpenArchive(archive_id);
+  if (archive == nullptr) return nullptr;
 
   if (compressed) {
     buffer = core::GameFunction<void*(void*, u32, void*, void*, s32,
                                       u32*)>::Call(
         sys::address::kArchiveLoadCompressedFile, archive, file_id, Heap(),
         device_heap, 128, &size);
+    if (is_cached && buffer != nullptr) KeepFile(file_id, buffer, size);
   } else {
     size = core::GameFunction<u32(void*, u32)>::Call(
         sys::address::kArchiveGetFileSize, archive, file_id);
@@ -468,6 +544,13 @@ void* ModelLoader::ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
 
   if (out_size != nullptr) *out_size = size;
   return buffer;
+}
+
+void ModelLoader::ForgetFiles() {
+  for (CachedFile& file : g_files) ForgetCachedFile(file);
+  // The list of the models can have new entries. The memory of the old list
+  // goes with the scene: the scene owns the heap.
+  GetInstance().pokemon_table_ = nullptr;
 }
 
 renderer::H3dResource* ModelLoader::AttachPackEntry(void* pack, u32 index) {
@@ -637,10 +720,7 @@ void ModelLoader::Act(LoadedModel* entry, bool use_amie) {
 
 void ModelLoader::UpdateMotions() {
   auto& context = GetInstance();
-  static u32 frame = 0;
   UpdatePokemonLight();
-  if (++frame % 60 == 0) {
-  }
   for (u32 i = 0; i < context.loaded_count_; ++i) {
     LoadedModel* entry = context.loaded_[i];
     if (entry == nullptr || entry->motion == nullptr || entry->model == nullptr) {

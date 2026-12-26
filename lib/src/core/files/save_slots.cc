@@ -95,19 +95,6 @@ u32 GetFileSize(u32 alignment) {
   return total;
 }
 
-/// Opens a file for reading. The SD card is mounted at the first miss.
-bool OpenForRead(sys::File* file, const c16* path) {
-  static bool mounted = false;
-  file->Open(path, sys::File::kRead);
-  if (file->IsOpen()) return true;
-  if (!mounted) {
-    mounted = true;
-    sys::File::MountSdmc();
-    file->Open(path, sys::File::kRead);
-  }
-  return file->IsOpen();
-}
-
 void MakeFolders(u32 slot) {
   sys::File::CreateDirectory(kFolder);
   sys::File::CreateDirectory(kSlotFolders[slot]);
@@ -166,11 +153,11 @@ bool SaveSlots::Read(u32 slot, c8* date) {
   if (slot >= kSlotCount) return false;
   if (slot == 0) return true;
   sys::File file;
-  if (!OpenForRead(&file, kSlotFiles[slot])) return false;
+  if (!file.OpenForRead(kSlotFiles[slot])) return false;
   file.Close();
   if (date != nullptr) {
     sys::File text;
-    if (OpenForRead(&text, kDateFiles[slot])) {
+    if (text.OpenForRead(kDateFiles[slot])) {
       const s32 read = text.Read(date, kDateSize - 1);
       date[read > 0 ? read : 0] = '\0';
     }
@@ -183,7 +170,7 @@ bool SaveSlots::ReadSlot(u32 slot) {
   const u32 total = GetFileSize(kAlignment);
   if (total == 0) return false;
   sys::File file;
-  if (!OpenForRead(&file, kSlotFiles[slot])) return false;
+  if (!file.OpenForRead(kSlotFiles[slot])) return false;
   // The file must have all its bytes before the save in memory changes.
   u8 last = 0;
   if (file.Read(&last, 1, total - 1) != 1) return false;

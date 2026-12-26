@@ -18,6 +18,8 @@
 #include "studio/files.h"
 #include "core/game.h"
 
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include "studio/abilities.h"
@@ -37,10 +39,19 @@
 #include "pokemon/native/movepool.h"
 #include "pokemon/native/species_data.h"
 #include "studio/formulas.h"
+#include "studio/character_colors.h"
+#include "overworld/patch/files/berry_tree_files.h"
+#include "overworld/patch/files/hidden_item_files.h"
+#include "overworld/patch/files/training_bag_files.h"
+#include "pokemon/patch/egg_design.h"
+#include "pokemon/patch/machine_moves.h"
+#include "pokemon/patch/model/smooth_icons.h"
 #include "pokemon/patch/species_editor.h"
 #include "pokemon/patch/species_packs.h"
+#include "pokemon/patch/model/model_loader.h"
 #include "pokemon/patch/species_table.h"
 #include "plugin.h"
+#include "randomizer/randomizer.h"
 #include "savedata/native/pokemon_team.h"
 #include "system/native/file.h"
 #include "system/native/graphics.h"
@@ -75,24 +86,10 @@ u8 reload_bytes[kHeaderSize + 256 * 64 + 8 + kMaxRecent * kRecentSize];
 
 u32 frame = 0;
 
-/// Opens a file of the SD card for a read. The SD card is mounted at the
-/// first miss.
-bool OpenStudio(sys::File* file, const c16* path) {
-  static bool mounted = false;
-  file->Open(path, sys::File::kRead);
-  if (file->IsOpen()) return true;
-  if (!mounted) {
-    mounted = true;
-    sys::File::MountSdmc();
-    file->Open(path, sys::File::kRead);
-  }
-  return file->IsOpen();
-}
-
 u32 StudioFileSize(const c16* path) {
   sys::File file;
-  if (!OpenStudio(&file, path)) return 0;
-  u8 chunk[512];
+  if (!file.OpenForRead(path)) return 0;
+  static u8 chunk[4096];
   u32 size = 0;
   while (true) {
     const s32 read = file.Read(chunk, sizeof(chunk));
@@ -159,6 +156,86 @@ void RefreshWholeParty() {
   }
 }
 
+/// The data of the game for a species that a file changes: when the file is
+/// gone, the species has this data again.
+struct GameSpecies {
+  GameSpecies* next;
+  u16 species;
+  u8 form;
+  u8 data[sizeof(pokemon::SpeciesData)];
+};
+GameSpecies* game_species = nullptr;
+
+GameSpecies* FindGameSpecies(u32 species, u32 form) {
+  for (GameSpecies* at = game_species; at != nullptr; at = at->next) {
+    if (at->species == species && at->form == form) return at;
+  }
+  return nullptr;
+}
+
+void KeepGameSpecies(u32 species, u32 form, const pokemon::SpeciesData& data) {
+  if (FindGameSpecies(species, form) != nullptr) return;
+  auto* kept = static_cast<GameSpecies*>(std::malloc(sizeof(GameSpecies)));
+  if (kept == nullptr) return;
+  kept->next = game_species;
+  kept->species = static_cast<u16>(species);
+  kept->form = static_cast<u8>(form);
+  std::memcpy(kept->data, &data, sizeof(kept->data));
+  game_species = kept;
+}
+
+/// Writes the data of a species. The places of the forms (and of their models)
+/// belong to the table of the plugin: the plugin can move the forms (for
+/// example for the forms that it adds).
+void WriteSpecies(u32 species, u32 form, const void* bytes) {
+  using pokemon::SpeciesData;
+  auto& entry = SpeciesData::GetInstance(static_cast<SpeciesId>(species),
+                                         static_cast<FormId>(form));
+  const u16 form_index = entry.form_index;
+  const u16 form_model_index = entry.form_model_index;
+  const u8 total_form_count = entry.total_form_count;
+  std::memcpy(&entry, bytes, sizeof(SpeciesData));
+  entry.form_index = form_index;
+  entry.form_model_index = form_model_index;
+  entry.total_form_count = total_form_count;
+}
+
+/// The files that a frame of the first load reads.
+constexpr u32 kFilesPerFrame = 8;
+
+/// Reads the next files of a folder of data, from the list of the folder: the
+/// number of files, then the number and the size of each one. The number of a
+/// species has its form in the high 16 bits. False when nothing is left.
+bool LoadDataFolder(const c8* folder, bool has_forms, u32 part,
+                    void (*apply)(const c8* path)) {
+  c8 path[64];
+  std::snprintf(path, sizeof(path), "%sindex.bin", folder);
+  c16 full[96];
+  FullPath(path, full, 96);
+  sys::File file;
+  if (!file.OpenForRead(full)) return false;
+  u32 count = 0;
+  u32 entries[kFilesPerFrame * 2];
+  const u32 first = part * kFilesPerFrame;
+  s32 read = 0;
+  if (file.Read(&count, 4) == 4 && first < count) {
+    read = file.Read(entries, sizeof(entries), first * 8);
+  }
+  file.Close();
+  for (u32 i = 0; read >= 8 && i < static_cast<u32>(read) / 8 &&
+                  first + i < count; i++) {
+    const u32 number = entries[i * 2];
+    if (has_forms) {
+      std::snprintf(path, sizeof(path), "%s%lu_%lu.bin", folder,
+                    number & 0xFFFF, number >> 16);
+    } else {
+      std::snprintf(path, sizeof(path), "%s%lu.bin", folder, number);
+    }
+    apply(path);
+  }
+  return read > 0 && first + kFilesPerFrame < count;
+}
+
 } // namespace
 
 void StudioFiles::Load() {
@@ -168,7 +245,7 @@ void StudioFiles::Load() {
 
 bool StudioFiles::ReadCounter(u32* counter) {
   sys::File file;
-  if (!OpenStudio(&file, kReloadPath)) return false;
+  if (!file.OpenForRead(kReloadPath)) return false;
   u8 header[kHeaderSize];
   const s32 read = file.Read(header, kHeaderSize);
   file.Close();
@@ -181,17 +258,25 @@ bool StudioFiles::ReadCounter(u32* counter) {
 
 void StudioFiles::Update() {
   overworld::StudioMap::Update();
-  if (++frame % kPollFrames != 0) return;
   auto& self = GetInstance();
+  if (self.first_part_ != kNoPart) {
+    self.LoadFirstPart();
+    return;
+  }
+  if (++frame % PollFrames() != 0) return;
   u32 counter = 0;
   const bool listed = ReadCounter(&counter);
   // The lists of the replaced files, at any time: a list with an old size makes
   // the game read a changed file badly.
   if (listed && counter != self.list_counter_) {
     // The first look is the start of the game: nothing changed.
-    if (self.has_looked_) self.TellChanges(self.list_counter_);
+    if (self.has_looked_) {
+      self.TellChanges(self.list_counter_);
+      ReloadTables(self.list_counter_);
+    }
     self.list_counter_ = counter;
     Archive::ReloadSdLists();
+    pokemon::ModelLoader::ForgetFiles();
     // After the lists: the map reads its new file.
     overworld::StudioMap::OnStudioChange();
     // The game keeps some files in memory: it must read them again.
@@ -212,28 +297,191 @@ void StudioFiles::Update() {
   pokemon::StudioFormulas::RefreshLanguage();
   if (!listed) return;
   if (self.loaded_ && counter == self.counter_) return;
-  const bool first_load = !self.loaded_;
-  self.loaded_ = true;
+  const u32 since = self.counter_;
   self.counter_ = counter;
-  // reload.bin keeps the last paths only: the first load reads every ability
-  // file, so an old ability is not forgotten.
-  if (first_load) {
-    battle::StudioTypes::LoadAll();
-    battle::StudioAbilities::LoadAll();
-    battle::StudioStatus::LoadAll();
-    battle::StudioMoves::LoadAll();
-    battle::StudioItems::LoadAll();
-    pokemon::StudioFormulas::LoadAll();
-    core::StudioFonts::LoadAll();
+  // There are about 200 numbers of files to try. One frame for all of them
+  // stops the game for a moment: each frame takes some of them.
+  if (!self.loaded_) {
+    self.loaded_ = true;
+    self.first_part_ = 0;
+    return;
   }
-  LoadAll();
+  self.LoadChanges(since);
+}
+
+void StudioFiles::ReloadTables(u32 counter) {
+  // Only the tables whose file changed: the other tables can have a change that
+  // the player made in the menu.
+  using Reload = void (*)();
+  struct Table {
+    const c8* path;
+    Reload reload;
+  };
+  static const Table kTables[] = {
+      {"machine/",
+       [] {
+         pokemon::MachineMoves::Reload();
+         randomizer::Randomizer::ForgetMachines();
+       }},
+      {"hidden_item/", overworld::HiddenItemFiles::Reload},
+      {"berry_tree/", overworld::BerryTreeFiles::Reload},
+      {"training/", overworld::TrainingBagFiles::Reload},
+      {"species/egg_designs", pokemon::EggDesign::Reload},
+      {"player/colors", core::StudioCharacterColors::Reload},
+      {"species/icon/", pokemon::SmoothIcons::Load},
+  };
+  for (const Table& table : kTables) {
+    if (HasChanged(table.path, counter)) table.reload();
+  }
+}
+
+bool StudioFiles::HasChanged(const c8* start, u32 counter) {
+  // TellChanges() read the file in `reload_bytes` just before.
+  u32 now = 0;
+  u32 paths = 0;
+  std::memcpy(&now, reload_bytes + 4, 4);
+  std::memcpy(&paths, reload_bytes + 8, 4);
+  // The file keeps the last changes only: with more changes, or with a new
+  // file, any path can have changed.
+  if (now < counter || now - counter > kMaxRecent || paths > kMaxPaths) {
+    return true;
+  }
+  u32 at = kHeaderSize + paths * kPathSize;
+  u32 signature = 0;
+  u32 count = 0;
+  std::memcpy(&signature, reload_bytes + at, 4);
+  std::memcpy(&count, reload_bytes + at + 4, 4);
+  if (signature != kRecentSignature || count > kMaxRecent) return true;
+  at += 8;
+  for (u32 i = 0; i < count; i++, at += kRecentSize) {
+    u32 change = 0;
+    std::memcpy(&change, reload_bytes + at, 4);
+    if (change <= counter) continue;
+    const c8* path = reinterpret_cast<const c8*>(reload_bytes + at + 4);
+    if (std::strncmp(path, start, std::strlen(start)) == 0) return true;
+  }
+  return false;
+}
+
+void StudioFiles::LoadFirstPart() {
+  // The changes write in the tables of the game: they wait until these tables
+  // are ready.
+  if (!pokemon::SpeciesChanges::IsReady()) return;
+  // The loads in their order. Each one gives false when nothing is left.
+  using Load = bool (*)(u32 part);
+  static const Load kLoads[] = {
+      [](u32) -> bool {
+        // The files of the species come after, over the data of the game and
+        // of the packs. The data to keep can change with the packs.
+        while (game_species != nullptr) {
+          GameSpecies* kept = game_species;
+          game_species = kept->next;
+          WriteSpecies(kept->species, kept->form, kept->data);
+          std::free(kept);
+        }
+        pokemon::SpeciesTable::ReloadPackData();
+        battle::StudioMoves::ForgetChanges();
+        battle::StudioItems::ForgetChanges();
+        battle::StudioTypes::LoadAll();
+        return false;
+      },
+      LoadListedPart,
+      [](u32 part) -> bool {
+        return LoadDataFolder(kSpeciesFolder, true, part, Apply);
+      },
+      [](u32 part) -> bool {
+        return LoadDataFolder("move/data/", false, part, Apply);
+      },
+      [](u32 part) -> bool {
+        return LoadDataFolder("item/data/", false, part, Apply);
+      },
+      battle::StudioAbilities::LoadPart,
+      [](u32) -> bool {
+        battle::StudioStatus::LoadAll();
+        return false;
+      },
+      battle::StudioMoves::LoadPart,
+      battle::StudioItems::LoadPart,
+      [](u32) -> bool {
+        pokemon::StudioFormulas::LoadAll();
+        core::StudioFonts::LoadAll();
+        return false;
+      },
+  };
+  if (first_load_ < SIZE(kLoads)) {
+    if (kLoads[first_load_](first_part_)) {
+      first_part_++;
+    } else {
+      first_load_++;
+      first_part_ = 0;
+    }
+    return;
+  }
+  first_load_ = 0;
+  first_part_ = kNoPart;
+  Finish();
+}
+
+void StudioFiles::LoadChanges(u32 since) {
+  const u32 size =
+      sys::File::ReadAll(kReloadPath, reload_bytes, sizeof(reload_bytes));
+  if (size < kHeaderSize) return;
+  u32 now = 0;
+  std::memcpy(&now, reload_bytes + 4, 4);
+  // The file tells the last changes only. After more changes, or a change of the
+  // packs, everything is read again, some files at each frame.
+  if (now < since || now - since > kMaxRecent ||
+      HasChanged("species/table.bin", since) ||
+      HasChanged("species/form_moves.bin", since) ||
+      HasChanged("species/gigantamax.bin", since)) {
+    first_load_ = 0;
+    first_part_ = 0;
+    return;
+  }
+  const u32 paths = ReadCount();
+  u32 at = kHeaderSize + paths * kPathSize;
+  u32 count = 0;
+  std::memcpy(&count, reload_bytes + at + 4, 4);
+  at += 8;
+  for (u32 i = 0; i < count && at + kRecentSize <= size; i++, at += kRecentSize) {
+    u32 change = 0;
+    std::memcpy(&change, reload_bytes + at, 4);
+    if (change <= since) continue;
+    c8 path[kRecentSize - 4 + 1];
+    std::memcpy(path, reload_bytes + at + 4, kRecentSize - 4);
+    path[kRecentSize - 4] = 0;
+    Apply(path);
+  }
+  Finish();
+}
+
+void StudioFiles::Finish() {
   // After the files: the game takes the new data at its next request of a move.
   pokemon::MoveData::ForgetLoaded();
   // After the files: the natures and the formulas are the new ones.
   RefreshWholeParty();
 }
 
+u32 StudioFiles::PollFrames() {
+  // The emulators answer this request, the console gives an error. Gen6 Studio
+  // changes the files of a running game only next to an emulator: a console has
+  // no need of a quick answer, and its SD card is slow.
+  constexpr u32 kEmulatorInformation = 0x20000;
+  static u32 frames = 0;
+  if (frames == 0) {
+    s64 is_emulator = 0;
+    const bool has_answer =
+        R_SUCCEEDED(svcGetSystemInfo(&is_emulator, kEmulatorInformation, 0));
+    frames = has_answer && is_emulator != 0 ? kEmulatorPollFrames
+                                            : kConsolePollFrames;
+  }
+  return frames;
+}
+
 void StudioFiles::TellChanges(u32 counter) {
+  // Without the old bytes: HasChanged() must not use them when the file does
+  // not open.
+  std::memset(reload_bytes, 0, kHeaderSize);
   const u32 size =
       sys::File::ReadAll(kReloadPath, reload_bytes, sizeof(reload_bytes));
   if (size < kHeaderSize) return;
@@ -298,26 +546,32 @@ void StudioFiles::DrawTop() {
   sys::Graphics::DrawText(4, 3, self.message_, Color(1, 1, 1, 1));
 }
 
-void StudioFiles::LoadAll() {
-  // The table of the packs first: a file of one species comes over it.
-  pokemon::SpeciesTable::ReloadPackData();
-  const u32 size =
-      sys::File::ReadAll(kReloadPath, reload_bytes, sizeof(reload_bytes));
-  if (size < kHeaderSize) return;
+u32 StudioFiles::ReadCount() {
   u32 count = 0;
   std::memcpy(&count, reload_bytes + 8, 4);
-  const u32 listed = (size - kHeaderSize) / kPathSize;
-  if (count > listed) count = listed;
-  if (count > kMaxPaths) count = kMaxPaths;
-  for (u32 i = 0; i < count; i++) {
+  return count > kMaxPaths ? kMaxPaths : count;
+}
+
+bool StudioFiles::LoadListedPart(u32 part) {
+  if (part == 0) {
+    std::memset(reload_bytes, 0, kHeaderSize);
+    sys::File::ReadAll(kReloadPath, reload_bytes, sizeof(reload_bytes));
+  }
+  const u32 count = ReadCount();
+  const u32 first = part * kFilesPerFrame;
+  for (u32 i = first; i < first + kFilesPerFrame && i < count; i++) {
     c8 path[kPathSize + 1];
     std::memcpy(path, reload_bytes + kHeaderSize + i * kPathSize, kPathSize);
     path[kPathSize] = 0;
     Apply(path);
   }
+  return first + kFilesPerFrame < count;
 }
 
 void StudioFiles::Apply(const c8* path) {
+  // The lists of the folders are for the first load.
+  const c8* name = std::strrchr(path, '/');
+  if (name != nullptr && std::strcmp(name, "/index.bin") == 0) return;
   const u32 folder_length = sizeof(kSpeciesFolder) - 1;
   if (std::memcmp(path, kSpeciesFolder, folder_length) == 0) {
     ApplySpeciesData(path);
@@ -392,25 +646,23 @@ void StudioFiles::ApplySpeciesData(const c8* path) {
   FullPath(path, full, 96);
   u8 bytes[sizeof(SpeciesData) + 4];
   const u32 size = sys::File::ReadAll(full, bytes, sizeof(bytes));
-  // A file that is gone stays in the list of the studio: the species has its
-  // own data again at the next start.
-  if (size == 0) return;
+  // A file that is gone: the species has the data of the game again.
+  if (size == 0) {
+    const GameSpecies* kept = FindGameSpecies(species, form);
+    if (kept == nullptr) return;
+    WriteSpecies(species, form, kept->data);
+    RefreshParty(static_cast<SpeciesId>(species), static_cast<FormId>(form));
+    return;
+  }
   if (size != sizeof(SpeciesData)) {
     Problems::Add(u"studio: the file of the species %u has %u bytes", species,
                   size);
     return;
   }
-  auto& entry = SpeciesData::GetInstance(static_cast<SpeciesId>(species),
-                                         static_cast<FormId>(form));
-  // The places of the forms (and of their models) belong to the table of the plugin: the plugin
-  // can move the forms (for example for the forms that it adds).
-  const u16 form_index = entry.form_index;
-  const u16 form_model_index = entry.form_model_index;
-  const u8 total_form_count = entry.total_form_count;
-  std::memcpy(&entry, bytes, sizeof(SpeciesData));
-  entry.form_index = form_index;
-  entry.form_model_index = form_model_index;
-  entry.total_form_count = total_form_count;
+  KeepGameSpecies(species, form,
+                  SpeciesData::GetInstance(static_cast<SpeciesId>(species),
+                                           static_cast<FormId>(form)));
+  WriteSpecies(species, form, bytes);
   RefreshParty(static_cast<SpeciesId>(species), static_cast<FormId>(form));
 }
 

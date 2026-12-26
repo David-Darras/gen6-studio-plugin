@@ -32,6 +32,9 @@ class StudioCharacterColors {
  public:
   /// Reads the file and changes the colors. Without the file, the game keeps its colors. X and Y only.
   static void Load();
+  /// Reads the file again, after a change of Gen6 Studio. Without the file, the
+  /// colors of the game come back.
+  static void Reload();
 };
 
 } // namespace core

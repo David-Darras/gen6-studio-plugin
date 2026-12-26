@@ -20,6 +20,7 @@
 
 #include "core/text/line_reader.h"
 #include "core/memory.h"
+#include "core/table_copy.h"
 #include "pokemon/native/technical_machine_table.h"
 #include "ui/log.h"
 
@@ -51,18 +52,21 @@ void SetTutorMove(s32 index, u16 move) {
 
 namespace {
 bool is_loaded = false;
-} // namespace
 
-bool MachineMoves::IsLoaded() { return is_loaded; }
+core::TableCopy machine_copy;
+core::TableCopy tutor_copies[kTutorTableCount];
 
-void MachineMoves::Update() {
-  static bool is_done = false;
-  if (is_done) return;
-  is_done = true;
-  is_loaded = true;
+void ReadFile() {
   core::LineReader reader;
   if (!reader.Open(GEN6_STUDIO_FOLDER u"/machine/moves.csv")) return;
   MoveId* table = TechnicalMachineTable::GetTable();
+  machine_copy.Keep(table, kMachineCount * sizeof(MoveId));
+  if (kTutorCount != 0) {
+    for (u32 i = 0; i < kTutorTableCount; i++) {
+      tutor_copies[i].Keep(reinterpret_cast<const void*>(kTutorTables[i]),
+                           kTutorLengths[i] * sizeof(u16));
+    }
+  }
   c8 line[48];
   while (reader.Next(line, sizeof(line))) {
     const c8* p = line;
@@ -85,6 +89,27 @@ void MachineMoves::Update() {
       SetTutorMove(number - kMachineCount - 1, static_cast<u16>(move));
     }
   }
+}
+} // namespace
+
+bool MachineMoves::IsLoaded() { return is_loaded; }
+
+void MachineMoves::Update() {
+  static bool is_done = false;
+  if (is_done) return;
+  is_done = true;
+  is_loaded = true;
+  ReadFile();
+}
+
+void MachineMoves::Reload() {
+  // The first read did not run yet: it reads the new file.
+  if (!is_loaded) return;
+  machine_copy.PutBack(TechnicalMachineTable::GetTable());
+  for (u32 i = 0; i < kTutorTableCount; i++) {
+    tutor_copies[i].PutBack(reinterpret_cast<void*>(kTutorTables[i]));
+  }
+  ReadFile();
 }
 
 } // namespace pokemon

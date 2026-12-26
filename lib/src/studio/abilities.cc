@@ -24,7 +24,7 @@
 #include "battle/native/listener.h"
 #include "battle/native/reaction_table.h"
 #include "battle/patch/extension/game_extension.h"
-#include "studio/rules.h"
+#include "studio/rule_files.h"
 #include "core/debug/problems.h"
 #include "system/constant/language.h"
 #include "system/native/core.h"
@@ -52,27 +52,7 @@ Entry entries[StudioAbilities::kMaxAbilities];
 u8 file_buffer[kMaxFileSize];
 sys::Language loaded_language = sys::Language::kNone;
 
-Entry* FindEntry(u32 id) {
-  for (Entry& entry : entries) {
-    if (entry.used && entry.id == id) return &entry;
-  }
-  return nullptr;
-}
-
-/// The reaction of the rule number kRule of an ability of the studio. The
-/// listener keeps the id of the ability.
-template <u32 kRule>
-void RunRule(Listener* self, Controller* controller, UID owner,
-             s32* local_state) {
-  const Entry* entry = FindEntry(self->source_id);
-  if (entry == nullptr || kRule >= entry->rule_count) return;
-  studio::Execute(entry->rules, kRule, controller, owner, local_state);
-}
-
-const Reaction kReactions[StudioAbilities::kMaxRules] = {
-    RunRule<0>, RunRule<1>, RunRule<2>, RunRule<3>,
-    RunRule<4>, RunRule<5>, RunRule<6>, RunRule<7>,
-};
+Entry* FindEntry(u32 id) { return studio::FindById(entries, id); }
 
 /// Puts the entry in the list of the abilities of the game: the first time it
 /// registers the ability, then it updates it.
@@ -134,12 +114,7 @@ void Load(u32 id) {
     return;
   }
   if (entry == nullptr) {
-    for (Entry& slot : entries) {
-      if (!slot.used) {
-        entry = &slot;
-        break;
-      }
-    }
+    entry = studio::FindFree(entries);
     if (entry == nullptr) {
       core::Problems::Add(u"ability %u: more than %u abilities of the studio",
                           id, StudioAbilities::kMaxAbilities);
@@ -163,10 +138,7 @@ void Load(u32 id) {
                         id);
     return;
   }
-  for (u32 i = 0; i < fresh.rule_count; i++) {
-    fresh.table[i].moment = static_cast<MomentKind>(fresh.rules[i].moment);
-    fresh.table[i].reaction = kReactions[i];
-  }
+  studio::FillTable<Entry, FindEntry>(&fresh);
   *entry = fresh;
   if (IsGameId(id)) {
     PublishGame(entry);
@@ -179,40 +151,27 @@ void Load(u32 id) {
 /// layout: the text "SAGL", the version 1, 3 bytes 0, then one bit for each
 /// ability (bit `id % 8` of the byte `id / 8`).
 void LoadGameAbilities() {
-  static const c16 kListPath[] = GEN6_STUDIO_FOLDER u"/ability/game.bin";
-  constexpr u32 kListHeader = 8;
-  constexpr u32 kListSize = kListHeader + 32;
-  u8 list[kListSize] = {};
-  const u32 size = sys::File::ReadAll(kListPath, list, kListSize);
-  if (size < kListSize || std::memcmp(list, "SAGL", 4) != 0 ||
-      list[4] != kVersion) {
-    return;
-  }
-  for (u32 id = StudioAbilities::kFirstGameId;
-       id <= StudioAbilities::kLastGameId; id++) {
-    if ((list[kListHeader + id / 8] >> (id % 8)) & 1) Load(id);
-  }
+  studio::LoadIdList(GEN6_STUDIO_FOLDER u"/ability/game.bin", "SAGL", 32,
+                     StudioAbilities::kFirstGameId,
+                     StudioAbilities::kLastGameId, Load);
 }
 
 } // namespace
 
-void StudioAbilities::LoadAll() {
-  loaded_language = sys::Core::GetInstance().GetLanguage();
-  for (u32 id = kFirstId; id <= kLastId; id++) Load(id);
+bool StudioAbilities::LoadPart(u32 part) {
+  if (part == 0) loaded_language = sys::Core::GetInstance().GetLanguage();
+  if (studio::LoadIdPart(part, kFirstId, kLastId, Load)) return true;
   LoadGameAbilities();
+  return false;
 }
 
 void StudioAbilities::Apply(const c8* path) {
   // The path is "ability/<id>.bin".
-  const c8* at = path + 8;
+  const c8* name = path + 8;
+  // The list of the abilities of the game ("game.bin") is here too.
+  if (*name < '0' || *name > '9') return;
   u32 id = 0;
-  if (*at < '0' || *at > '9') return;
-  while (*at >= '0' && *at <= '9') {
-    id = id * 10 + static_cast<u32>(*at - '0');
-    if (id > 1000) return;
-    at++;
-  }
-  if (std::strcmp(at, ".bin") != 0 || !IsFileId(id)) {
+  if (!studio::ReadFileId(name, &id) || !IsFileId(id)) {
     core::Problems::Add(u"studio: an ability file has a wrong name");
     return;
   }

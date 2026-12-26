@@ -195,7 +195,7 @@ $(PRODUCTS):
 
 clean:
 	@echo clean ...
-	@rm -fr $(foreach p,$(PRODUCTS),release-$(p) debug-$(p)) release debug dist *.elf *.3gx
+	@rm -fr $(foreach p,$(PRODUCTS),release-$(p) debug-$(p) release-$(p)-* debug-$(p)-*) release debug dist *.elf *.3gx *.game
 
 # `make release-pack` builds the overlay for Alpha Sapphire and puts it in
 # dist/Gen6-Studio-Plugin-<version>.zip with a README.txt.
@@ -280,22 +280,27 @@ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L $(dir)/lib)
 
 export PSF
 
-.PHONY: all release-$(PRODUCT) debug-$(PRODUCT)
+# One build directory for each game: a change of GAME does not build all the
+# files again.
+RELEASE_DIR	:=	release-$(PRODUCT)-$(GAME)
+DEBUG_DIR	:=	debug-$(PRODUCT)-$(GAME)
+
+.PHONY: all $(RELEASE_DIR) $(DEBUG_DIR)
 
 #---------------------------------------------------------------------------------
 all: $(TARGET)-release.3gx
 
-release-$(PRODUCT) debug-$(PRODUCT):
+$(RELEASE_DIR) $(DEBUG_DIR):
 	@[ -d $@ ] || mkdir -p $@
 
-$(TARGET)-release.3gx : release-$(PRODUCT)
-	@$(MAKE) BUILD=release-$(PRODUCT) OUTPUT=$(CURDIR)/$@ BUILD_LIBS="-lctru" WL=--strip-discarded,--strip-debug, \
-	BUILD_CFLAGS="-DNDEBUG=1 -Os -fomit-frame-pointer $(LTO_FLAGS)" DEPSDIR=$(CURDIR)/release-$(PRODUCT) \
-	--no-print-directory -C release-$(PRODUCT) -f $(CURDIR)/Makefile
+$(TARGET)-release.3gx : $(RELEASE_DIR)
+	@$(MAKE) BUILD=$(RELEASE_DIR) OUTPUT=$(CURDIR)/$@ BUILD_LIBS="-lctru" WL=--strip-discarded,--strip-debug, \
+	BUILD_CFLAGS="-DNDEBUG=1 -Os -fomit-frame-pointer $(LTO_FLAGS)" DEPSDIR=$(CURDIR)/$(RELEASE_DIR) \
+	--no-print-directory -C $(RELEASE_DIR) -f $(CURDIR)/Makefile
 
-$(TARGET)-debug.3gx : debug-$(PRODUCT)
-	@$(MAKE) BUILD=debug-$(PRODUCT) OUTPUT=$(CURDIR)/$@ BUILD_LIBS="-lctrud" BUILD_CFLAGS="-DDEBUG=1 -Og" G=-g \
-	DEPSDIR=$(CURDIR)/debug-$(PRODUCT) --no-print-directory -C debug-$(PRODUCT) -f $(CURDIR)/Makefile
+$(TARGET)-debug.3gx : $(DEBUG_DIR)
+	@$(MAKE) BUILD=$(DEBUG_DIR) OUTPUT=$(CURDIR)/$@ BUILD_LIBS="-lctrud" BUILD_CFLAGS="-DDEBUG=1 -Og" G=-g \
+	DEPSDIR=$(CURDIR)/$(DEBUG_DIR) --no-print-directory -C $(DEBUG_DIR) -f $(CURDIR)/Makefile
 
 #---------------------------------------------------------------------------------
 else
@@ -341,7 +346,13 @@ $(PLUGIN_USERS): plugin.flag
 
 
 $(OUTPUT) : $(basename $(OUTPUT)).elf
-$(basename $(OUTPUT)).elf : $(OFILES)
+$(basename $(OUTPUT)).elf : $(OFILES) $(basename $(OUTPUT)).game
+
+# The plugins of all the games have the same file name: a change of GAME must
+# link again, also when no object file changed.
+$(basename $(OUTPUT)).game: FORCE
+	@echo '$(GAME)' | cmp -s - $@ || echo '$(GAME)' > $@
+
 #---------------------------------------------------------------------------------
 # you need a rule like this for each extension you use as binary data
 #---------------------------------------------------------------------------------

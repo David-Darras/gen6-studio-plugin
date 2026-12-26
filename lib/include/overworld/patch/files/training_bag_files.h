@@ -34,6 +34,9 @@ struct TrainingBagFiles {
   /// for each frame.
   static void Update();
 
+  /// Reads the file again, after a change of Gen6 Studio.
+  static void Reload();
+
   /// Writes the lines in the table of the overworld. Overworld::PatchLoad()
   /// calls it when the overworld loads: the table does not exist before.
   static void PatchLoad();

@@ -44,7 +44,6 @@ namespace renderer {
 
 namespace {
 core::Hook<bool(uptr, H3dModel*, u32)> add_h3d_model_hook;
-core::Hook<void(Particle*, uptr, uptr, uptr, uptr)> on_particle_create_hook;
 core::Hook<void(uptr, uptr, uptr, uptr, u32, u32)> attach_buffer_hook;
 core::Hook<void(H3dModel*, s32, s32, const Color&)> set_color_hook;
 #ifdef GAME_ORAS
@@ -580,7 +579,6 @@ bool ModelFilter::IsDynamaxSky(const H3dModel* model, Color& color) {
 
 void ModelFilter::Initialize() {
   add_h3d_model_hook.Install(address::kSceneRegister0, AddH3dModel);
-  on_particle_create_hook.Install(address::kParticleCreate, OnParticleCreate);
   attach_buffer_hook.Install(address::kResourceAttachBufferAndSetup,
                              OnResourceAttachBufferAndSetup);
   set_color_hook.Install(address::kH3dModelSetColorConstant,
@@ -732,6 +730,18 @@ void ModelFilter::UpdateOverworld() {
   // models.
   static u32 frame = 0;
   const bool is_turn = ++frame % 3 == 0;
+  // Without a filter there is nothing to do for the models of the map: this
+  // stops the search of up to 256 models in each frame. One more pass after the
+  // last filter gives the models their own settings back.
+  static bool has_filtered = false;
+  const ModelFilter& ctx = GetInstance();
+  const bool has_filter = ctx.map_filter != TextureFilter::kNormal ||
+                          ctx.character_filter != TextureFilter::kNormal;
+  if (!has_filter && !has_filtered) {
+    searched_scene_count = 0xFFFFFFFFu;
+    return;
+  }
+  has_filtered = has_filter;
   RefreshCharacterModels();
   for (u32 i = 0; i < scene_model_count; ++i) {
     H3dModel* model = scene_models[i];
@@ -807,15 +817,6 @@ bool ModelFilter::IsBattleEnvironmentModel(const H3dModel* h3d_model) {
          || grp.environment->unknow_1 == h3d_model
          || grp.environment->landscape == h3d_model
          || grp.environment->ground == h3d_model;
-}
-
-void ModelFilter::OnParticleCreate(Particle* self, uptr heap_alloc,
-                               uptr device_alloc, uptr resource, uptr desc) {
-  bool in_battle = IsInBattle();
-
-  on_particle_create_hook(self, heap_alloc, device_alloc, resource, desc);
-
-  if (!in_battle || self == nullptr) return;
 }
 
 void ModelFilter::OnResourceAttachBufferAndSetup(uptr self, uptr allocator,

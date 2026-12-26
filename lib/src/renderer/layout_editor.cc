@@ -244,8 +244,18 @@ void LayoutEditor::Update() {
   }
 
   uptr vtable = 0;
-  const c8* name = core::Utils::Unmangle(
-      core::ProcessManager::GetInstance().GetCurrentProcessName(vtable));
+  const c8* mangled =
+      core::ProcessManager::GetInstance().GetCurrentProcessName(vtable);
+  // The same screen as in the last frame.
+  static const c8* last_mangled = nullptr;
+  static c8 last_start[sizeof(self.screen_)];
+  if (mangled == last_mangled &&
+      strncmp(mangled, last_start, sizeof(last_start) - 1) == 0) {
+    return;
+  }
+  last_mangled = mangled;
+  strncpy(last_start, mangled, sizeof(last_start) - 1);
+  const c8* name = core::Utils::Unmangle(mangled);
   strncpy(self.screen_, name, sizeof(self.screen_) - 1);
   self.screen_[sizeof(self.screen_) - 1] = '\0';
   self.screen_hash_ = Hash(self.screen_);

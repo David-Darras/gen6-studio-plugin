@@ -19,6 +19,7 @@
 #include "core/game.h"
 #include "core/module.h"
 
+#include "core/native/process_manager.h"
 #include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "overworld/address.h"
@@ -38,6 +39,7 @@ struct Bag {
 
 Bag bags[TrainingBagFiles::kCount + 1];
 bool has_bag[TrainingBagFiles::kCount + 1];
+bool is_read = false;
 
 /// Reads the whole numbers of a line, then the decimal number. Gives true when
 /// the line is complete.
@@ -99,10 +101,19 @@ void ReadBags() {
 } // namespace
 
 void TrainingBagFiles::Update() {
-  static bool is_done = false;
-  if (is_done) return;
-  is_done = true;
+  if (is_read) return;
+  is_read = true;
   ReadBags();
+}
+
+void TrainingBagFiles::Reload() {
+  // The first read did not run yet: it reads the new file.
+  if (!is_read) return;
+  for (bool& has : has_bag) has = false;
+  ReadBags();
+  // A bag that has the values of the game again changes at the next load of
+  // the overworld.
+  if (core::ProcessManager::IsOverworldActive()) PatchLoad();
 }
 
 void TrainingBagFiles::PatchLoad() {

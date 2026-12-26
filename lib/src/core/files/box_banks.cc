@@ -77,21 +77,9 @@ const c16* PathOf(u32 bank, const char* extension) {
   return path_text;
 }
 
-bool OpenForRead(sys::File* file, const c16* path) {
-  static bool mounted = false;
-  file->Open(path, sys::File::kRead);
-  if (file->IsOpen()) return true;
-  if (!mounted) {
-    mounted = true;
-    sys::File::MountSdmc();
-    file->Open(path, sys::File::kRead);
-  }
-  return file->IsOpen();
-}
-
 bool Exists(const c16* path) {
   sys::File file;
-  return OpenForRead(&file, path);
+  return file.OpenForRead(path);
 }
 
 void Remove(const c16* path) {
@@ -116,7 +104,7 @@ bool GetBlocks(Blocks* out) {
 /// True when the file is a bank of this game with all its bytes.
 bool IsBank(const c16* path, const Blocks& blocks) {
   sys::File file;
-  if (!OpenForRead(&file, path)) return false;
+  if (!file.OpenForRead(path)) return false;
   Header header = {};
   if (file.Read(&header, sizeof(header)) != sizeof(header)) return false;
   if (header.signature != kSignature || header.version != kVersion ||
@@ -147,7 +135,7 @@ bool WriteBank(const c16* path, const Blocks& blocks) {
 /// Copies a file of a bank that is not in use yet over its `.bin` file.
 bool Keep(u32 bank) {
   sys::File from;
-  if (!OpenForRead(&from, PathOf(bank, "new"))) return false;
+  if (!from.OpenForRead(PathOf(bank, "new"))) return false;
   Remove(PathOf(bank, "bin"));
   sys::File to;
   to.Open(PathOf(bank, "bin"));
@@ -182,7 +170,7 @@ void BoxBanks::ReadCurrent() {
   auto& self = GetInstance();
   self.current_ = 1;
   sys::File file;
-  if (!OpenForRead(&file, PathOf(0, ""))) return;
+  if (!file.OpenForRead(PathOf(0, ""))) return;
   c8 digit = 0;
   if (file.Read(&digit, 1) == 1 && digit >= '1' &&
       digit <= static_cast<c8>('0' + kBankCount)) {
@@ -225,7 +213,7 @@ bool BoxBanks::Change(u32 bank) {
   if (!WriteBank(PathOf(used, "new"), blocks)) return false;
   if (has_file) {
     sys::File file;
-    if (!OpenForRead(&file, PathOf(bank, extension))) return false;
+    if (!file.OpenForRead(PathOf(bank, extension))) return false;
     if (file.Read(blocks.boxes, blocks.box_size, sizeof(Header)) !=
             static_cast<s32>(blocks.box_size) ||
         file.Read(blocks.names, blocks.name_size) !=

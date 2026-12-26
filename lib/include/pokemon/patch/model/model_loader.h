@@ -102,6 +102,9 @@ public:
    */
   static void* ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
                         u32* out_size = nullptr);
+  /// Removes the copies of the last model files. Call it when the files of the
+  /// SD card changed, or when no model needs them any more.
+  static void ForgetFiles();
   static void Drop(LoadedModel* entry);
   static void Untrack(LoadedModel* entry);
   static void DropAll();

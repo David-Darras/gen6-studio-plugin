@@ -41,25 +41,47 @@ constexpr u32 kCodeStart = 0x00100000;
 constexpr u32 kCodeEnd = 0x005AA000;
 constexpr u32 kCopies = 2;
 
+/// The places of the copies of the colors, and the colors of the game.
+u32 places[kCopies] = {};
+u32 place_count = 0;
+u8 game_colors[kSize];
+
+/// Looks for the copies. The signature is there only until the first change.
+void FindPlaces() {
+  if (place_count != 0) return;
+  for (u32 address = kCodeStart;
+       address + kSize <= kCodeEnd && place_count < kCopies; ++address) {
+    const u8* code = reinterpret_cast<const u8*>(address);
+    if (code[0] != kSignature[0] ||
+        std::memcmp(code, kSignature, sizeof(kSignature)) != 0) {
+      continue;
+    }
+    if (place_count == 0) std::memcpy(game_colors, code, kSize);
+    places[place_count++] = address;
+    address += kSize - 1;
+  }
+}
+
+void WriteColors(const u8* colors) {
+  for (u32 i = 0; i < place_count; i++) {
+    MEMORY_SCOPE(places[i], kSize);
+    std::memcpy(reinterpret_cast<void*>(places[i]), colors, kSize);
+  }
+}
+
 } // namespace
 
 void StudioCharacterColors::Load() {
   static u8 colors[kSize];
   if (sys::File::ReadAll(kPath, colors, kSize) != kSize) return;
 
-  u32 found = 0;
-  for (u32 address = kCodeStart; address + kSize <= kCodeEnd && found < kCopies;
-       ++address) {
-    const u8* code = reinterpret_cast<const u8*>(address);
-    if (code[0] != kSignature[0] ||
-        std::memcmp(code, kSignature, sizeof(kSignature)) != 0) {
-      continue;
-    }
-    MEMORY_SCOPE(address, kSize);
-    std::memcpy(reinterpret_cast<void*>(address), colors, kSize);
-    ++found;
-    address += kSize - 1;
-  }
+  FindPlaces();
+  WriteColors(colors);
+}
+
+void StudioCharacterColors::Reload() {
+  WriteColors(game_colors);
+  Load();
 }
 
 } // namespace core
@@ -69,6 +91,7 @@ void StudioCharacterColors::Load() {
 namespace core {
 
 void StudioCharacterColors::Load() {}
+void StudioCharacterColors::Reload() {}
 
 } // namespace core
 

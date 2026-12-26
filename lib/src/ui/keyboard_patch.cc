@@ -104,7 +104,6 @@ void KeyboardPatch::PatchLoad() {
 
   // Disable the word filter of the keyboard. The player can then type all
   // the words and the phone numbers.
-  svcInvalidateEntireInstructionCache();
   ARM_MOV(address::kKeyboardWordFilter, 0, 0);
   ARM_RET(address::kKeyboardWordFilterReturn);
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address::kKeyboardWordFilter, 4);
@@ -129,6 +128,7 @@ void KeyboardPatch::PatchLoad() {
   self.is_opened = true;
   self.page = 0;
   self.first_character = 0;
+  svcInvalidateEntireInstructionCache();
 }
 
 void KeyboardPatch::DrawTop() {

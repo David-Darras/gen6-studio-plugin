@@ -37,9 +37,9 @@ void FieldMove::PatchFlyCheck() {
   const u32 wanted = GetInstance().fly_anywhere ? core::arm::kNop : fly_check;
   // Nothing is written as long as the setting stays off.
   if (READ32(address::kFlyCheck) == wanted) return;
-  svcInvalidateEntireInstructionCache();
   WRITE32(address::kFlyCheck, wanted);
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address::kFlyCheck, 4);
+  svcInvalidateEntireInstructionCache();
 }
 
 void FieldMove::Execute(FieldMoveId move) {

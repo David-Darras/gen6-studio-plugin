@@ -18,6 +18,8 @@
 #include "renderer/patch/texture_editor.h"
 #include "core/data_folder.h"
 
+#include <algorithm>
+#include <iterator>
 #include <3ds.h>
 
 #include "core/utils.h"
@@ -382,9 +384,13 @@ void TextureEditor::Initialize() {
 
 void TextureEditor::OnModelAdded(const H3dModel* model) {
 #ifdef GAME_ORAS
+  // Nothing to compare: no changed texture and no saved texture.
+  const bool has_applied = std::any_of(
+      std::begin(applied), std::end(applied),
+      [](const Applied& entry) { return entry.pixels != nullptr; });
   // The game made new textures for this model: the hashes of the old ones are
   // not valid for the new pixels.
-  const u32 materials = ModelViewer::GetMaterialCount(model);
+  const u32 materials = has_applied ? ModelViewer::GetMaterialCount(model) : 0;
   for (u32 material = 0; material < materials; material++) {
     for (u32 unit = 0; unit < 3; unit++) {
       TextureTarget target;

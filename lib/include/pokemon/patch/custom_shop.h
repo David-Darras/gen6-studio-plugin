@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "pokemon/constant/shiny_roll.h"
 #include "common.h"
 #include "core/game.h"
 #include "core/fixed_list.h"
@@ -91,6 +92,9 @@ public:
                           u32 shop_id = kDefaultShopId);
   /// Writes the name of the selected Pokémon instead of the item name.
   static bool PatchItemName(ItemId item, String* output);
+  /// Gives a Pokémon to the player, with random IVs, nature and ability.
+  static bool Give(SpeciesId species, FormId form, u32 level, ShinyRoll shiny,
+                   s32 item);
   /// Gives a level 100 Pokémon that holds `item`.
   static bool GiveMega(SpeciesId species, ItemId item = ItemId::kLifeOrb);
   /// Gives a Pokémon of the list.

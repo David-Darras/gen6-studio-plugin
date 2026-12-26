@@ -92,6 +92,10 @@ public:
   /// calls it.
   static void DrawTop();
 
+  /// The frames between two looks at the files that Gen6 Studio writes while
+  /// the game runs.
+  static u32 PollFrames();
+
 private:
   /// The frames that the message of a change stays on the screen.
   static constexpr u32 kMessageFrames = 180;
@@ -100,6 +104,11 @@ private:
 
   /// Makes the message: the folders that changed after `counter`.
   void TellChanges(u32 counter);
+  /// Reads again the files that the plugin keeps in a table, when they changed
+  /// after `counter`.
+  static void ReloadTables(u32 counter);
+  /// True when a path that begins with `start` changed after `counter`.
+  static bool HasChanged(const c8* start, u32 counter);
 
   /// true after the first look at reload.bin.
   bool has_looked_ = false;
@@ -109,14 +118,28 @@ private:
   static constexpr u32 kPathSize = 64;
   /// The most paths in reload.bin.
   static constexpr u32 kMaxPaths = 256;
-  /// The frames between two looks at reload.bin (about two looks a second).
-  static constexpr u32 kPollFrames = 30;
+  /// See PollFrames().
+  static constexpr u32 kEmulatorPollFrames = 30;
+  static constexpr u32 kConsolePollFrames = 240;
+  /// The value of `first_part_` when the first load does not run.
+  static constexpr u32 kNoPart = 0xFFFFFFFF;
 
   /// Reads the counter of reload.bin. False when there is no right file.
   static bool ReadCounter(u32* counter);
   /// Looks at reload.bin, and loads the files when the counter changed.
   static void Update();
-  static void LoadAll();
+  /// Reads some files of the first load. Update() calls it at each frame until
+  /// all the files are read.
+  void LoadFirstPart();
+  /// Loads the files that changed after the counter `since`.
+  void LoadChanges(u32 since);
+  /// Loads some of the files whose path is in reload.bin. False when nothing is
+  /// left.
+  static bool LoadListedPart(u32 part);
+  /// The number of paths in the reload.bin that was read last.
+  static u32 ReadCount();
+  /// Tells the game to take the new data.
+  static void Finish();
   /// Loads one file from its path in reload.bin.
   static void Apply(const c8* path);
   /// Loads the data of one species or form
@@ -125,8 +148,11 @@ private:
   /// Tells core::Archive the size of the Pokédex data file of the studio.
   static void RefreshPokedexData();
 
-  /// True after the first load.
+  /// True after the start of the first load.
   bool loaded_ = false;
+  /// The load that runs in the first load, and its part.
+  u32 first_load_ = 0;
+  u32 first_part_ = kNoPart;
   /// The counter of reload.bin at the last load.
   u32 counter_ = 0;
   /// The counter of reload.bin when the lists of the replaced files were last

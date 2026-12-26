@@ -54,7 +54,7 @@ private:
   bool NextByte(c8* c);
 
   sys::File file_;
-  c8 chunk_[128];
+  c8 chunk_[512];
   s32 chunk_size_;
   s32 chunk_position_;
   u32 line_number_;
@@ -69,5 +69,9 @@ private:
  * @return false when the text has no number here.
  */
 bool ParseInt(const c8*& p, s32& value, bool allow_negative = true);
+
+/// Reads the numbers of a line ("1, 2, 3"), without a sign. Returns the number
+/// of values that the line has, `max` at most.
+u32 ParseList(const c8* p, s32* values, u32 max);
 
 } // namespace core

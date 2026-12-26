@@ -55,9 +55,6 @@ static bool FileStartAsyncReadHook(void* file, void* heap, const c16* filename,
                                    void* buffer, u32 priority, void* callback,
                                    void* work);
 
-namespace {
-} // namespace
-
 // The entry of the hook of kArchiveGetInfo: it adds the object of the caller
 // (the register r4) to the arguments. The place of the call stays in lr.
 extern "C" __attribute__((used, noinline)) void Gen6ArchiveGetInfo(
@@ -96,18 +93,6 @@ void Archive::Initialize() {
     seek_hook.Install(sys::address::kArchiveSeek, SeekHook);
     read_next_hook.Install(sys::address::kArchiveReadNext, ReadNextHook);
   }
-}
-
-static bool OpenSd(sys::File* file, const c16* path) {
-  static bool mounted = false;
-  file->Open(path, sys::File::kRead);
-  if (file->IsOpen()) return true;
-  if (!mounted) {
-    mounted = true;
-    sys::File::MountSdmc();
-    file->Open(path, sys::File::kRead);
-  }
-  return file->IsOpen();
 }
 
 struct OverrideEntry {
@@ -305,10 +290,12 @@ static constexpr u32 kMaxCutsceneSequences = 96;
 // the files have the bytes of the files of the archive (compressed).
 static constexpr u32 kPictureToken = 0x1A000000;
 static constexpr u32 kMaxPictures = 2048;
-// True for the fake offset of a small archive: the token has no bit in the
-// four high bits alone (a real offset of these archives is far smaller).
+// True for a token that is valid only with its own archive: a token that uses
+// more than the four high bits. The offsets of the model archive (1 GB) take
+// all the values below 0x40000000, and a token such as 0x41000000 has the high
+// bits of the token of the overworld models.
 static constexpr bool IsSmallToken(u32 token) {
-  return token != 0 && token < 0x40000000;
+  return token != 0 && (token < 0x40000000 || (token & 0x0F000000) != 0);
 }
 static constexpr u32 kTokenMask = 0xF0000000;
 static constexpr u32 kFileIdMask = ~kTokenMask;
@@ -319,8 +306,9 @@ static OverrideEntry background_entries[128];
 static constexpr u32 kMaxItemIcons = 128;
 static OverrideEntry item_icon_entries[kMaxItemIcons];
 static c16 item_icon_paths[kMaxItemIcons][96];
-// The data of the new items: RegisterItemData() fills this list.
-static constexpr u32 kMaxItemData = 128;
+// The data of the new items and of the changed items (Gen6 Studio can change all
+// of them): RegisterItemData() fills this list.
+static constexpr u32 kMaxItemData = 896;
 static OverrideEntry item_data_entries[kMaxItemData];
 static u8 item_data_raw[kMaxItemData][Archive::kItemDataFileSize];
 // The Pokédex data file of Gen6 Studio: SetPokedexDataFile() fills this list.
@@ -330,7 +318,7 @@ static const c16 kStudioPokedexPath[] =
 static OverrideEntry studio_pokedex_entries[1];
 // The icons of the species that Gen6 Studio changed: the index file lists them.
 static constexpr u32 kMaxSpeciesIcons = 1280;
-static constexpr u32 kMaxStudioFiles = 512;
+static constexpr u32 kMaxStudioFiles = 1024;
 static constexpr u32 kMaxMegaEvolutionFiles = 128;
 static OverrideEntry mega_evolution_entries[kMaxMegaEvolutionFiles];
 static constexpr u32 kMaxGrowthFiles = 16;
@@ -770,7 +758,7 @@ static void LoadOverrideIndex(OverrideSet& set) {
   set.loaded = true;
   set.count = 0;
   sys::File file;
-  if (!OpenSd(&file, set.index_path)) return;
+  if (!file.OpenForRead(set.index_path)) return;
   u32 count = 0;
   if (file.Read(&count, 4) != 4) count = 0;
   if (count > set.capacity) count = set.capacity;
@@ -853,7 +841,7 @@ static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   c16 path[64];
   Utils::Format(path, set.file_format, file_id);
   sys::File file;
-  if (!OpenSd(&file, path)) {
+  if (!file.OpenForRead(path)) {
     return;
   }
   u32 raw = 0;
@@ -863,6 +851,24 @@ static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   const u32 header = 0x11 | (raw << 8);
   std::memcpy(out, &header, 4);
   out += 4;
+  if (raw != 0 && size >= LzStoreSize(raw)) {
+    // One read for the whole file: the SD card is slow for each read, not for
+    // each byte. The data goes to the end of the buffer, then moves to its
+    // place from the start. The place to write never passes the place to read:
+    // the free space before the data has one byte for each group of 8.
+    const u8* in = (u8*)buffer + LzStoreSize(raw) - raw;
+    file.Read(const_cast<u8*>(in), raw);
+    file.Close();
+    for (u32 left = raw; left > 0;) {
+      const u32 count = left < 8 ? left : 8;
+      *out++ = 0;
+      std::memmove(out, in, count);
+      out += count;
+      in += count;
+      left -= count;
+    }
+    return;
+  }
   u8 chunk[512];
   u32 left = raw;
   while (left > 0 && out < end) {
@@ -877,7 +883,6 @@ static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
     }
   }
   file.Close();
-  // The size of the data in the file and the bytes written to the buffer.
 }
 
 static OverrideSet& GetItemIconSet() {
@@ -946,7 +951,7 @@ static void ServeFile(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   }
   if (set.token == kStudioToken) {
     sys::File file;
-    if (OpenSd(&file, kStudioPokedexPath)) {
+    if (file.OpenForRead(kStudioPokedexPath)) {
       file.Read(buffer, size);
       file.Close();
     }
@@ -957,7 +962,7 @@ static void ServeFile(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   const c16* open_path = path;
   HatchEggFile(set, file_id, open_path);
   sys::File file;
-  if (!OpenSd(&file, open_path)) return;
+  if (!file.OpenForRead(open_path)) return;
   file.Read(buffer, size);
   file.Close();
   if (set.archive == ArchiveId::kBattleMoveChoreography) {
@@ -990,7 +995,7 @@ static void ServePart(OverrideSet& set, u32 file_id, u32 position, void* buffer,
   const c16* open_path = path;
   HatchEggFile(set, file_id, open_path);
   sys::File file;
-  if (!OpenSd(&file, set.token == kStudioToken ? kStudioPokedexPath : open_path)) {
+  if (!file.OpenForRead(set.token == kStudioToken ? kStudioPokedexPath : open_path)) {
     return;
   }
   file.Read(buffer, size, position);
@@ -1063,14 +1068,16 @@ static bool raw_loaded = false;
 // The caller holds the lock of the lists.
 static void LoadRawTable() {
   if (raw_loaded) return;
+  // Try once: without the file, each request of the game would open it again.
+  // ReloadSdLists() asks for a new try.
+  raw_loaded = true;
   sys::File file;
-  if (!OpenSd(&file, GEN6_STUDIO_FOLDER u"/species/model/0.raw")) return;
+  if (!file.OpenForRead(GEN6_STUDIO_FOLDER u"/species/model/0.raw")) return;
   u32 size = 0;
   file.Read(&size, 4);
   if (size != 0 && size <= kMaxRawSize) {
     file.Read(raw_table, size);
     raw_size = size;
-    raw_loaded = true;
   }
   file.Close();
 }
@@ -1129,50 +1136,43 @@ static u32 RemapItemFile(const u32* archive, u32 file_id,
 static u32 ReplacedSize(OverrideSet* set, u32 file_id) {
   if (set == nullptr) return 0;
   if (set->archive == ArchiveId::kPokemonModel &&
-      file_id == kSpeciesTableFile && RawSize()) {
-    return RawSize();
+      file_id == kSpeciesTableFile) {
+    const u32 table_size = RawSize();
+    if (table_size != 0) return table_size;
   }
   const u32 size = OverrideSize(*set, file_id);
   if (size == 0) return 0;
   return set->whole_file ? size : LzStoreSize(size);
 }
 
-u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
+u32 Archive::FinalFile(const u32* archive, u32 file_id) {
   file_id = RemapItemFile(archive, file_id);
   file_id = ReplacedStreamFile(archive, file_id);
-  file_id = RateWithTable(archive, file_id);
+  return RateWithTable(archive, file_id);
+}
+
+u32 Archive::PluginFileSize(u32* archive, u32 file_id) {
   if (IsArchive(archive, ArchiveId::kBattleMoveChoreography)) {
     const u32 patched = battle::MoveChoreographies::PatchedSize(archive, file_id);
     if (patched) return patched;
   }
-  OverrideSet* set = FindSet(archive, file_id);
-  const u32 replaced = ReplacedSize(set, file_id);
-  if (replaced) {
-    return replaced;
-  }
-  return get_file_size_hook(archive, file_id);
+  return ReplacedSize(FindSet(archive, file_id), file_id);
+}
+
+u32 Archive::GetFileSizeHook(u32* archive, u32 file_id) {
+  file_id = FinalFile(archive, file_id);
+  const u32 size = PluginFileSize(archive, file_id);
+  return size != 0 ? size : get_file_size_hook(archive, file_id);
 }
 
 u32 Archive::GetFileSizeHook2(u32* archive, u32 file_id) {
-  file_id = RemapItemFile(archive, file_id);
-  file_id = ReplacedStreamFile(archive, file_id);
-  file_id = RateWithTable(archive, file_id);
-  if (IsArchive(archive, ArchiveId::kBattleMoveChoreography)) {
-    const u32 patched = battle::MoveChoreographies::PatchedSize(archive, file_id);
-    if (patched) return patched;
-  }
-  OverrideSet* set = FindSet(archive, file_id);
-  const u32 replaced = ReplacedSize(set, file_id);
-  if (replaced) {
-    return replaced;
-  }
-  return get_file_size2_hook(archive, file_id);
+  file_id = FinalFile(archive, file_id);
+  const u32 size = PluginFileSize(archive, file_id);
+  return size != 0 ? size : get_file_size2_hook(archive, file_id);
 }
 
 void Archive::GetInfoHook(u32* archive, u32 file_id, u32* info) {
-  file_id = RemapItemFile(archive, file_id);
-  file_id = ReplacedStreamFile(archive, file_id);
-  file_id = RateWithTable(archive, file_id);
+  file_id = FinalFile(archive, file_id);
   OverrideSet* set = FindSet(archive, file_id);
   const u32 replaced = info != nullptr ? ReplacedSize(set, file_id) : 0;
   if (replaced) {
@@ -1324,9 +1324,7 @@ void Archive::ReadHook(u32* archive, u32 offset, u32 size,
 }
 
 u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
-  file_id = RemapItemFile(archive, file_id);
-  file_id = ReplacedStreamFile(archive, file_id);
-  file_id = RateWithTable(archive, file_id);
+  file_id = FinalFile(archive, file_id);
   if (IsArchive(archive, ArchiveId::kBattleMoveChoreography)) {
     u32 patched = 0;
     if (battle::MoveChoreographies::Serve(archive, file_id, buffer, &patched)) {
@@ -1344,9 +1342,9 @@ u32 Archive::LoadDataHook2(u32* archive, u32 file_id, void* buffer) {
   }
   if (set != nullptr && !set->whole_file) {
     if (set->archive == ArchiveId::kPokemonModel &&
-        file_id == kSpeciesTableFile && RawSize() &&
-        ServeRaw(buffer, RawSize())) {
-      return RawSize();
+        file_id == kSpeciesTableFile) {
+      const u32 table_size = RawSize();
+      if (table_size != 0 && ServeRaw(buffer, table_size)) return table_size;
     }
     const u32 size = OverrideSize(*set, file_id);
     if (size) {
@@ -1377,7 +1375,7 @@ void* Archive::LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
         c16 path[64];
         Utils::Format(path, set->file_format, file_id);
         sys::File file;
-        if (OpenSd(&file, path)) {
+        if (file.OpenForRead(path)) {
           u32 raw = 0;
           file.Read(&raw, 4);
           // The data of the file is the decompressed data: `raw` bytes.
@@ -1562,6 +1560,19 @@ bool Archive::RegisterItemData(u32 item_id, const u8* data) {
   std::memcpy(item_data_raw[place], data, kItemDataFileSize);
   set.count++;
   return true;
+}
+
+void Archive::ForgetItemData(u32 item_id) {
+  OverrideSet& set = GetItemDataSet();
+  u32 place = 0;
+  while (place < set.count && set.entries[place].file_id != item_id) place++;
+  if (place == set.count) return;
+  set.count--;
+  for (; place < set.count; place++) {
+    set.entries[place] = set.entries[place + 1];
+    std::memcpy(item_data_raw[place], item_data_raw[place + 1],
+                kItemDataFileSize);
+  }
 }
 
 bool Archive::HasSdFile(ArchiveId archive_id, u32 file_id) {

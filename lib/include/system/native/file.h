@@ -86,6 +86,20 @@ public:
         address::kFileOpen, &handle_, filename, mode);
   }
 
+  /// Opens a file to read it. The SD card is mounted at the first file that
+  /// does not open. Returns false when the file does not exist.
+  bool OpenForRead(const c16* filename) {
+    static bool is_mounted = false;
+    Open(filename, kRead);
+    if (IsOpen()) return true;
+    if (!is_mounted) {
+      is_mounted = true;
+      MountSdmc();
+      Open(filename, kRead);
+    }
+    return IsOpen();
+  }
+
   INLINE bool IsOpen() const { return handle_ != nullptr; }
 
   /// Closes the file. The destructor also closes it.

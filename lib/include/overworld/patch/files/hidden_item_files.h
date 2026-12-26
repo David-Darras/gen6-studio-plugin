@@ -31,5 +31,8 @@ struct HiddenItemFiles {
   /// Reads the files one time, at the first call. plugin::DrawFrame() calls it
   /// for each frame.
   static void Update();
+
+  /// Reads the files again, after a change of Gen6 Studio.
+  static void Reload();
 };
 } // namespace overworld

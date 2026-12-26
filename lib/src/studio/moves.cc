@@ -24,7 +24,7 @@
 #include "battle/native/listener.h"
 #include "battle/native/reaction_table.h"
 #include "battle/patch/extension/game_extension.h"
-#include "studio/rules.h"
+#include "studio/rule_files.h"
 #include "core/debug/problems.h"
 #include "pokemon/native/move_data.h"
 #include "system/constant/language.h"
@@ -81,47 +81,17 @@ u8 file_buffer[kMaxFileSize];
 sys::Language loaded_language = sys::Language::kNone;
 bool is_listening = false;
 
-Entry* FindEntry(u32 id) {
-  for (Entry& entry : entries) {
-    if (entry.used && entry.id == id) return &entry;
-  }
-  return nullptr;
-}
+Entry* FindEntry(u32 id) { return studio::FindById(entries, id); }
 
-/// The reaction of the rule number kRule of a new move. The listener keeps the
-/// id of the move.
-template <u32 kRule>
-void RunRule(Listener* self, Controller* controller, UID owner,
-             s32* local_state) {
-  const Entry* entry = FindEntry(self->source_id);
-  if (entry == nullptr || kRule >= entry->rule_count) return;
-  studio::Execute(entry->rules, kRule, controller, owner, local_state);
+/// Returns the number of an entry, or StudioMoves::kMaxMoves for null.
+u32 SlotOf(const Entry* entry) {
+  return entry == nullptr ? StudioMoves::kMaxMoves
+                          : static_cast<u32>(entry - entries);
 }
-
-const Reaction kReactions[studio::kMaxRules] = {
-    RunRule<0>, RunRule<1>, RunRule<2>, RunRule<3>,
-    RunRule<4>, RunRule<5>, RunRule<6>, RunRule<7>,
-};
 
 GameRules* FindGameRules(u32 id) {
-  for (GameRules& entry : game_rules) {
-    if (entry.used && entry.id == id) return &entry;
-  }
-  return nullptr;
+  return studio::FindById(game_rules, id);
 }
-
-template <u32 kRule>
-void RunGameRule(Listener* self, Controller* controller, UID owner,
-                 s32* local_state) {
-  const GameRules* entry = FindGameRules(self->source_id);
-  if (entry == nullptr || kRule >= entry->rule_count) return;
-  studio::Execute(entry->rules, kRule, controller, owner, local_state);
-}
-
-const Reaction kGameReactions[studio::kMaxRules] = {
-    RunGameRule<0>, RunGameRule<1>, RunGameRule<2>, RunGameRule<3>,
-    RunGameRule<4>, RunGameRule<5>, RunGameRule<6>, RunGameRule<7>,
-};
 
 /// Gives the data of the studio to a new move. The function of a slot knows
 /// its entry: the game calls it without the id.
@@ -188,10 +158,7 @@ void LoadCustom(u32 id) {
   studio::MakePath(kFolder, id, kSuffix, path);
   const u32 size = sys::File::ReadAll(path, file_buffer, kMaxFileSize);
 
-  u32 slot = StudioMoves::kMaxMoves;
-  for (u32 i = 0; i < StudioMoves::kMaxMoves; i++) {
-    if (entries[i].used && entries[i].id == id) slot = i;
-  }
+  u32 slot = SlotOf(FindEntry(id));
   if (size == 0) {
     if (slot < StudioMoves::kMaxMoves && entries[slot].rule_count != 0) {
       entries[slot].rule_count = 0;
@@ -208,12 +175,7 @@ void LoadCustom(u32 id) {
     return;
   }
   if (slot == StudioMoves::kMaxMoves) {
-    for (u32 i = 0; i < StudioMoves::kMaxMoves; i++) {
-      if (!entries[i].used) {
-        slot = i;
-        break;
-      }
-    }
+    slot = SlotOf(studio::FindFree(entries));
     if (slot == StudioMoves::kMaxMoves) {
       core::Problems::Add(u"move %u: more than %u moves of the studio", id,
                           StudioMoves::kMaxMoves);
@@ -239,10 +201,7 @@ void LoadCustom(u32 id) {
     return;
   }
   std::memcpy(fresh.data, data, kDataSize);
-  for (u32 i = 0; i < fresh.rule_count; i++) {
-    fresh.table[i].moment = static_cast<MomentKind>(fresh.rules[i].moment);
-    fresh.table[i].reaction = kReactions[i];
-  }
+  studio::FillTable<Entry, FindEntry>(&fresh);
   entries[slot] = fresh;
   Listen();
   Publish(slot);
@@ -257,10 +216,7 @@ void LoadChange(u32 id) {
   u8 bytes[kDataSize + 4];
   const u32 size = sys::File::ReadAll(path, bytes, sizeof(bytes));
 
-  Change* change = nullptr;
-  for (Change& slot : changes) {
-    if (slot.used && slot.id == id) change = &slot;
-  }
+  Change* change = studio::FindById(changes, id);
   if (size == 0) {
     // A file that is gone: the move has its own data again at the next load.
     if (change != nullptr) change->used = false;
@@ -271,12 +227,7 @@ void LoadChange(u32 id) {
     return;
   }
   if (change == nullptr) {
-    for (Change& slot : changes) {
-      if (!slot.used) {
-        change = &slot;
-        break;
-      }
-    }
+    change = studio::FindFree(changes);
     if (change == nullptr) {
       core::Problems::Add(u"move %u: too many changed moves", id);
       return;
@@ -314,12 +265,7 @@ void LoadGameRules(u32 id) {
     return;
   }
   if (entry == nullptr) {
-    for (GameRules& slot : game_rules) {
-      if (!slot.used) {
-        entry = &slot;
-        break;
-      }
-    }
+    entry = studio::FindFree(game_rules);
     if (entry == nullptr) {
       core::Problems::Add(u"move %u: more than %u moves of the game with rules",
                           id, StudioMoves::kMaxGameRules);
@@ -339,10 +285,7 @@ void LoadGameRules(u32 id) {
                         id);
     return;
   }
-  for (u32 i = 0; i < fresh.rule_count; i++) {
-    fresh.table[i].moment = static_cast<MomentKind>(fresh.rules[i].moment);
-    fresh.table[i].reaction = kGameReactions[i];
-  }
+  studio::FillTable<GameRules, FindGameRules>(&fresh);
   *entry = fresh;
   if (entry->keeps_game_code) {
     GameExtension::AddGameMoveReactions(static_cast<MoveId>(id), entry->table,
@@ -357,41 +300,21 @@ void LoadGameRules(u32 id) {
 /// layout: the text "SMLS", the version 1, 3 bytes 0, then one bit for each
 /// move (bit `id % 8` of the byte `id / 8`), for the ids 0 to 1023.
 void LoadGameRulesList() {
-  static const c16 kListPath[] = GEN6_STUDIO_FOLDER u"/move/rules/list.bin";
-  constexpr u32 kListHeader = 8;
-  constexpr u32 kListSize = kListHeader + 128;
-  u8 list[kListSize] = {};
-  const u32 size = sys::File::ReadAll(kListPath, list, kListSize);
-  if (size < kListSize || std::memcmp(list, "SMLS", 4) != 0 ||
-      list[4] != kVersion) {
-    return;
-  }
-  for (u32 id = 1; id < StudioMoves::kFirstId; id++) {
-    if ((list[kListHeader + id / 8] >> (id % 8)) & 1) LoadGameRules(id);
-  }
-}
-
-/// Reads the number of a path: "<folder>/<id>.bin". Gives false for a wrong
-/// path.
-bool ReadId(const c8* at, u32* id) {
-  u32 out = 0;
-  if (*at < '0' || *at > '9') return false;
-  while (*at >= '0' && *at <= '9') {
-    out = out * 10 + static_cast<u32>(*at - '0');
-    if (out > 10000) return false;
-    at++;
-  }
-  if (std::strcmp(at, ".bin") != 0) return false;
-  *id = out;
-  return true;
+  studio::LoadIdList(GEN6_STUDIO_FOLDER u"/move/rules/list.bin", "SMLS", 128, 1,
+                     StudioMoves::kFirstId - 1, LoadGameRules);
 }
 
 } // namespace
 
-void StudioMoves::LoadAll() {
-  loaded_language = sys::Core::GetInstance().GetLanguage();
-  for (u32 id = kFirstId; id <= kLastId; id++) LoadCustom(id);
+void StudioMoves::ForgetChanges() {
+  for (Change& change : changes) change.used = false;
+}
+
+bool StudioMoves::LoadPart(u32 part) {
+  if (part == 0) loaded_language = sys::Core::GetInstance().GetLanguage();
+  if (studio::LoadIdPart(part, kFirstId, kLastId, LoadCustom)) return true;
   LoadGameRulesList();
+  return false;
 }
 
 void StudioMoves::Apply(const c8* path) {
@@ -400,14 +323,14 @@ void StudioMoves::Apply(const c8* path) {
   static const c8 kRules[] = "move/rules/";
   u32 id = 0;
   if (std::memcmp(path, kCustom, sizeof(kCustom) - 1) == 0) {
-    if (!ReadId(path + sizeof(kCustom) - 1, &id) || id < kFirstId ||
+    if (!studio::ReadFileId(path + sizeof(kCustom) - 1, &id) || id < kFirstId ||
         id > kLastId) {
       core::Problems::Add(u"studio: a move file has a wrong name");
       return;
     }
     LoadCustom(id);
   } else if (std::memcmp(path, kData, sizeof(kData) - 1) == 0) {
-    if (!ReadId(path + sizeof(kData) - 1, &id) || id == 0 || id >= kFirstId) {
+    if (!studio::ReadFileId(path + sizeof(kData) - 1, &id) || id == 0 || id >= kFirstId) {
       core::Problems::Add(u"studio: a move file has a wrong name");
       return;
     }
@@ -416,7 +339,7 @@ void StudioMoves::Apply(const c8* path) {
     const c8* name = path + sizeof(kRules) - 1;
     // The list changes with the files: each file comes with its own path.
     if (std::strcmp(name, "list.bin") == 0) return;
-    if (!ReadId(name, &id) || id == 0 || id >= kFirstId) {
+    if (!studio::ReadFileId(name, &id) || id == 0 || id >= kFirstId) {
       core::Problems::Add(u"studio: a move rules file has a wrong name");
       return;
     }

@@ -28,7 +28,8 @@ public:
   static constexpr u32 kLastId = 995;
   /// The most new items that the studio can add at the same time.
   static constexpr u32 kMaxItems = 96;
-  static constexpr u32 kMaxChanges = 64;
+  /// The most items of the game that the studio can change: all of them.
+  static constexpr u32 kMaxChanges = 776;
   /// The most held items of the game whose code the rules of the studio
   /// replace.
   static constexpr u32 kMaxGameRules = 16;
@@ -37,9 +38,13 @@ public:
   static constexpr u32 kDescriptionSize = 160;
   static constexpr u32 kMessageSize = 64;
 
-  /// Reads the files `item/custom/900.bin` to `item/custom/995.bin`. Call it
-  /// one time after the SD card is ready.
-  static void LoadAll();
+  /// Reads the files `item/custom/900.bin` to `item/custom/995.bin`. Each call
+  /// reads some of them, so that the game does not stop: call it with the parts
+  /// 0, 1, 2... until it returns false.
+  static bool LoadPart(u32 part);
+
+  /// Gives the data of the game back to the changed items of the game.
+  static void ForgetChanges();
 
   /// Reads one file again. `path` is the path in reload.bin, for example
   /// "item/custom/900.bin" or "item/data/30.bin".

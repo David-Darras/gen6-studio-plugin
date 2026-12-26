@@ -66,7 +66,6 @@ void ItemCustomizer::UpdateLimitPatch() {
   auto& feat = GetInstance();
   if (feat.remove_limit == feat.is_limit_removed_) return;
 
-  svcInvalidateEntireInstructionCache();
   for (u32 i = 0; i < kLimitPatchCount; i++) {
     const uptr address = kLimitPatches[i].address;
     if (address == 0) continue;
@@ -74,6 +73,7 @@ void ItemCustomizer::UpdateLimitPatch() {
                                        : feat.original_limits_[i]);
     svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address, 4);
   }
+  svcInvalidateEntireInstructionCache();
   feat.is_limit_removed_ = feat.remove_limit;
 }
 

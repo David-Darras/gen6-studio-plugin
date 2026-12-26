@@ -73,4 +73,15 @@ bool ParseInt(const c8*& p, s32& value, bool allow_negative) {
   return true;
 }
 
+u32 ParseList(const c8* p, s32* values, u32 max) {
+  u32 count = 0;
+  while (count < max && ParseInt(p, values[count], false)) {
+    count++;
+    while (*p == ' ') p++;
+    if (*p != ',') break;
+    p++;
+  }
+  return count;
+}
+
 } // namespace core

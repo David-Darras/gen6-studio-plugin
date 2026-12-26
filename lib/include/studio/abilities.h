@@ -85,9 +85,10 @@ public:
   static constexpr u32 kDescriptionSize = 96;
 
   /// Reads the files `ability/192.bin` to `ability/255.bin`, and the files of
-  /// the abilities of the game that `ability/game.bin` lists. Call it one time
-  /// after the SD card is ready.
-  static void LoadAll();
+  /// the abilities of the game that `ability/game.bin` lists. Each call reads
+  /// some of them, so that the game does not stop: call it with the parts 0, 1,
+  /// 2... until it returns false.
+  static bool LoadPart(u32 part);
 
   /// Reads one file again. `path` is the path in reload.bin, for example
   /// "ability/230.bin". A file that is gone removes the reactions of the

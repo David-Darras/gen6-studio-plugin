@@ -460,6 +460,13 @@ bool Randomizer::IsChangingTypeChart() {
   return GetInstance().type_chart != Mode::kOff;
 }
 
+void Randomizer::ForgetMachines() {
+#ifdef GAME_ORAS
+  has_machine_backup = false;
+  GetInstance().applied_machine_signature_ = 0;
+#endif
+}
+
 void Randomizer::UpdateMachines() {
 #ifdef GAME_ORAS
   auto& self = GetInstance();

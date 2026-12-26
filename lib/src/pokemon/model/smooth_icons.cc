@@ -99,12 +99,15 @@ void ModelHook(const Image* image, void* heap) {
 
 void SmoothIcons::Load() {
 #ifdef GAME_ORAS
+  static bool is_installed = false;
+  if (is_installed) return;
   // Without icons of the studio, the game stays as it is.
   // plugin::InitializeEngine() mounted the SD card.
   sys::File file;
   file.Open(kIconList, sys::File::kRead);
   if (!file.IsOpen()) return;
   file.Close();
+  is_installed = true;
   dark_hook.Install(address::kExpandDarkIcon, DarkHook);
   model_hook.Install(address::kExpandModelIcon, ModelHook);
 #endif

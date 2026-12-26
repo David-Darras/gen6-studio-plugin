@@ -61,7 +61,8 @@ public:
   static constexpr u32 kLastId = 931;
   /// The most new moves that the studio can add at the same time.
   static constexpr u32 kMaxMoves = 32;
-  static constexpr u32 kMaxChanges = 96;
+  /// The most moves of the game that the studio can change: all of them.
+  static constexpr u32 kMaxChanges = 624;
   /// The most moves of the game whose code the rules of the studio replace.
   static constexpr u32 kMaxGameRules = 16;
   static constexpr u32 kNameSize = 28;
@@ -69,9 +70,13 @@ public:
 
   /// Reads the files `move/custom/900.bin` to `move/custom/931.bin`, and the
   /// files `move/rules/<id>.bin` that `move/rules/list.bin` lists (the rules
-  /// that replace the code of a move of the game). Call it one time after the
-  /// SD card is ready.
-  static void LoadAll();
+  /// that replace the code of a move of the game). Each call reads some of
+  /// them, so that the game does not stop: call it with the parts 0, 1, 2...
+  /// until it returns false.
+  static bool LoadPart(u32 part);
+
+  /// Gives the data of the game back to the changed moves of the game.
+  static void ForgetChanges();
 
   /// Reads one file again. `path` is the path in reload.bin, for example
   /// "move/custom/900.bin", "move/data/85.bin" or "move/rules/506.bin".

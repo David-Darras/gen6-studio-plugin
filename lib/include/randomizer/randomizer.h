@@ -77,6 +77,9 @@ public:
   static bool IsChangingSpecies();
   static bool IsChangingMoves();
   static bool IsChangingMachines();
+  /// A file of Gen6 Studio wrote new moves in the machines: they are the moves
+  /// to change now.
+  static void ForgetMachines();
   static bool IsChangingTypeChart();
 
   /// Applies the changes of the settings to the table of the species. Call it

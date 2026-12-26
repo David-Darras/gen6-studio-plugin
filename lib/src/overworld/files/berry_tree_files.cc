@@ -19,6 +19,8 @@
 #include "core/game.h"
 #include "core/module.h"
 
+#include "core/native/process_manager.h"
+#include "core/table_copy.h"
 #include "core/text/line_reader.h"
 #include "core/memory.h"
 #include "overworld/address.h"
@@ -34,21 +36,12 @@ struct DefaultBerry {
   u8 reserved;
 };
 
-/// Reads the numbers of a line. Gives the count that the line has.
-u32 ReadNumbers(const c8* p, s32* out, u32 max) {
-  u32 count = 0;
-  while (count < max && core::ParseInt(p, out[count], false)) {
-    count++;
-    while (*p == ' ') p++;
-    if (*p != ',') break;
-    p++;
-  }
-  return count;
-}
-
 /// The places that the file gave, written in the table of the game each time that the overworld loads.
 BerryTreeLocation places[BerryTreeFiles::kCount];
 bool has_place[BerryTreeFiles::kCount];
+
+core::TableCopy default_copy;
+bool is_read = false;
 
 void ReadTrees() {
   core::LineReader reader;
@@ -57,10 +50,11 @@ void ReadTrees() {
   MEMORY_SCOPE(address::kBerryDefaultTable,
                BerryTreeFiles::kCount * sizeof(DefaultBerry));
   auto* defaults = reinterpret_cast<DefaultBerry*>(address::kBerryDefaultTable);
+  default_copy.Keep(defaults, BerryTreeFiles::kCount * sizeof(DefaultBerry));
   c8 line[96];
   while (reader.Next(line, sizeof(line))) {
     s32 n[7];
-    if (ReadNumbers(line, n, 7) != 7 || n[0] < 1 ||
+    if (core::ParseList(line, n, 7) != 7 || n[0] < 1 ||
         n[0] > static_cast<s32>(BerryTreeFiles::kCount) || n[1] < 0 ||
         n[1] > 0xFFFF || n[2] < 0 || n[2] > 255 || n[3] < 0 || n[3] > 0xFFFF ||
         n[4] < 0 || n[4] > 0xFFFF || n[6] < 0 || n[6] > 0xFFFF) {
@@ -83,10 +77,25 @@ void ReadTrees() {
 
 void BerryTreeFiles::Update() {
 #ifdef GAME_ORAS
-  static bool is_done = false;
-  if (is_done) return;
-  is_done = true;
+  if (is_read) return;
+  is_read = true;
   ReadTrees();
+#endif
+}
+
+void BerryTreeFiles::Reload() {
+#ifdef GAME_ORAS
+  // The first read did not run yet: it reads the new file.
+  if (!is_read) return;
+  {
+    MEMORY_SCOPE(address::kBerryDefaultTable, kCount * sizeof(DefaultBerry));
+    default_copy.PutBack(reinterpret_cast<void*>(address::kBerryDefaultTable));
+  }
+  for (bool& has : has_place) has = false;
+  ReadTrees();
+  // A tree that has its place of the game again moves at the next load of the
+  // overworld.
+  if (core::ProcessManager::IsOverworldActive()) PatchLoad();
 #endif
 }
 

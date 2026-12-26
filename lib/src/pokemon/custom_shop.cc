@@ -135,19 +135,20 @@ const ShopPokemon* CustomShop::GetSelectedPokemon() {
   return GetPokemon(shop.pokemon_data, index);
 }
 
-bool CustomShop::GivePokemon(const ShopPokemon& entry) {
+bool CustomShop::Give(SpeciesId species, FormId form, u32 level,
+                      ShinyRoll shiny, s32 item) {
   using Gift = GiftPokemonData;
 
   auto& param = Gift::GetInstance(kParamSlot);
   const Gift backup = param;
 
-  param.species = entry.species;
-  param.form = entry.form;
-  param.level = entry.level;
-  param.shiny = ShinyRoll::kRandom;
+  param.species = species;
+  param.form = form;
+  param.level = level;
+  param.shiny = shiny;
   param.ability_slot = Gift::kRandomAbility;
   param.nature = Gift::kRandomNature;
-  param.item = Gift::kRandomItem;
+  param.item = item;
   param.gender = GenderRoll::kRandom;
 #ifndef GAME_XY
   param.egg_place = Gift::kNotAnEgg;
@@ -166,35 +167,14 @@ bool CustomShop::GivePokemon(const ShopPokemon& entry) {
   return given;
 }
 
+bool CustomShop::GivePokemon(const ShopPokemon& entry) {
+  return Give(entry.species, entry.form, entry.level, ShinyRoll::kRandom,
+              GiftPokemonData::kRandomItem);
+}
+
 bool CustomShop::GiveMega(SpeciesId species, ItemId item) {
-  using Gift = GiftPokemonData;
-
-  auto& param = Gift::GetInstance(kParamSlot);
-  const Gift backup = param;
-
-  param.species = species;
-  param.form = FormId::kNormal;
-  param.level = 100;
-  param.shiny = ShinyRoll::kNotShiny;
-  param.ability_slot = Gift::kRandomAbility;
-  param.nature = Gift::kRandomNature;
-  param.item = static_cast<s32>(item);
-  param.gender = GenderRoll::kRandom;
-#ifndef GAME_XY
-  param.egg_place = Gift::kNotAnEgg;
-  param.move = MoveId::kNone;
-#endif
-  for (u32 i = 0; i < SIZE(param.iv); i++) {
-    param.iv[i] = Gift::kRandomIv;
-#ifndef GAME_XY
-    param.contest[i] = 0;
-#endif
-  }
-
-  bool given = AddPokemonToTeam(kParamSlot);
-
-  param = backup;
-  return given;
+  return Give(species, FormId::kNormal, 100, ShinyRoll::kNotShiny,
+              static_cast<s32>(item));
 }
 
 bool CustomShop::AddPokemonToTeam(u32 slot) {

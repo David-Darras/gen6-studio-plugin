@@ -89,11 +89,11 @@ void HookBase::Enable(bool force) {
     is_initialized_ = true;
   }
 
-  svcInvalidateEntireInstructionCache();
-
   WRITE32(address_, core::arm::kJump);
   WRITE32(address_ + 4, function_); // .word function
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address_, 8);
+  // After the write: the processor must not keep the old instructions.
+  svcInvalidateEntireInstructionCache();
 
   if (unlock) MemoryManager::ToggleProtection(address_, false);
   is_enabled_ = true;
@@ -105,11 +105,10 @@ void HookBase::Disable() {
   const bool unlock = has_process_ && !IsWritable(address_);
   if (unlock) MemoryManager::ToggleProtection(address_, true);
 
-  svcInvalidateEntireInstructionCache();
-
   WRITE32(address_, original_code_[0]);
   WRITE32(address_ + 4, original_code_[1]);
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address_, 8);
+  svcInvalidateEntireInstructionCache();
 
   if (unlock) MemoryManager::ToggleProtection(address_, false);
   is_enabled_ = false;

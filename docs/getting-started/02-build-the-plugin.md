@@ -89,7 +89,9 @@ You do not need to know this to use the project. Read it when you add a product.
 
 - The `Makefile` builds one plugin for each product.
 - Each product uses the sources of `lib/` and the sources of its own folder.
-- Each product has its own build folder: `release-overlay/`, `release-myhack/`...
+- Each product has its own build folder: `release-overlay-AS/`,
+  `release-myhack-AS/`... The end of the name is the game, so a change of `GAME`
+  does not build all the files again.
 - The game of the build is a define: `-DGAME_X`, `-DGAME_Y`, `-DGAME_OMEGA_RUBY` or
   `-DGAME_ALPHA_SAPPHIRE`. The family is a define too: `-DGAME_XY` or `-DGAME_ORAS`.
   The macro `GAME_ADDRESS(x, y, omega_ruby, alpha_sapphire)` uses them to select the addresses.

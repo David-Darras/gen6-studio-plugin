@@ -39,7 +39,7 @@ u32 StudioMap::Hash(u32 map) {
   if (!file.IsOpen()) return 0;
   // The FNV-1a hash of the bytes of the file.
   u32 hash = 2166136261u;
-  u8 part[512];
+  static u8 part[4096];
   while (true) {
     const s32 read = file.Read(part, sizeof(part));
     if (read <= 0) break;
@@ -76,10 +76,18 @@ u32 StudioMap::TableSize() {
   u32 size = 0;
   // File::Read() jumps from the end of the last read: the entries follow the number.
   if (file.Read(&count, sizeof(count)) == sizeof(count) && count <= 4096) {
-    for (u32 i = 0; i < count; i++) {
-      u32 entry[2];
-      if (file.Read(entry, sizeof(entry)) != sizeof(entry)) break;
-      if (entry[0] == kTableFile) size = entry[1];
+    // Many entries in one read: the SD card is slow for each read.
+    static u32 entries[256][2];
+    for (u32 left = count; left > 0;) {
+      const u32 wanted = left < SIZE(entries) ? left : SIZE(entries);
+      const s32 read = file.Read(entries, wanted * sizeof(entries[0]));
+      const u32 complete =
+          read > 0 ? static_cast<u32>(read) / sizeof(entries[0]) : 0;
+      for (u32 i = 0; i < complete; i++) {
+        if (entries[i][0] == kTableFile) size = entries[i][1];
+      }
+      if (complete < wanted) break;
+      left -= wanted;
     }
   }
   file.Close();

@@ -106,6 +106,8 @@ public:
   /// changed (for example "use in the Bag"). `item_id` must be above the files
   /// of the archive.
   static bool RegisterItemData(u32 item_id, const u8* data);
+  /// Gives the data of the game back to the item `item_id`.
+  static void ForgetItemData(u32 item_id);
 
   /// Makes the game read the Pokédex data file that Gen6 Studio wrote
   /// (sdmc:/gen6-studio/species/pokedex_data.bin) in place of the file of
@@ -129,6 +131,12 @@ private:
     u32 to;
   };
 
+  /// Returns the file that the game gets when it asks for `file_id`, after all
+  /// the replacements of the plugin.
+  static u32 FinalFile(const u32* archive, u32 file_id);
+  /// Returns the size of a file that the plugin gives in place of the one of
+  /// the game, or 0 when the game reads its own file.
+  static u32 PluginFileSize(u32* archive, u32 file_id);
   static u32 ReplacedStreamFile(const u32* archive, u32 file_id);
   static u32 ReplacedQueuedFile(const ArchiveInput* input, u32 file_id);
 

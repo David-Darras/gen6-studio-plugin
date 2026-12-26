@@ -24,7 +24,7 @@
 #include "battle/native/listener.h"
 #include "battle/native/reaction_table.h"
 #include "battle/patch/extension/item_extension.h"
-#include "studio/rules.h"
+#include "studio/rule_files.h"
 #include "core/patch/files/archive.h"
 #include "core/debug/problems.h"
 #include "pokemon/native/ability_slot.h"
@@ -112,47 +112,17 @@ Change changes[StudioItems::kMaxChanges];
 u8 file_buffer[kMaxFileSize];
 sys::Language loaded_language = sys::Language::kNone;
 
-Entry* FindEntry(u32 id) {
-  for (Entry& entry : entries) {
-    if (entry.used && entry.id == id) return &entry;
-  }
-  return nullptr;
-}
+Entry* FindEntry(u32 id) { return studio::FindById(entries, id); }
 
-/// The reaction of the rule number kRule of a new item that a Pokémon holds.
-/// The listener keeps the id of the item.
-template <u32 kRule>
-void RunRule(Listener* self, Controller* controller, UID owner,
-             s32* local_state) {
-  const Entry* entry = FindEntry(self->source_id);
-  if (entry == nullptr || kRule >= entry->rule_count) return;
-  studio::Execute(entry->rules, kRule, controller, owner, local_state);
+/// Returns the number of an entry, or StudioItems::kMaxItems for null.
+u32 SlotOf(const Entry* entry) {
+  return entry == nullptr ? StudioItems::kMaxItems
+                          : static_cast<u32>(entry - entries);
 }
-
-const Reaction kReactions[studio::kMaxRules] = {
-    RunRule<0>, RunRule<1>, RunRule<2>, RunRule<3>,
-    RunRule<4>, RunRule<5>, RunRule<6>, RunRule<7>,
-};
 
 GameRules* FindGameRules(u32 id) {
-  for (GameRules& entry : game_rules) {
-    if (entry.used && entry.id == id) return &entry;
-  }
-  return nullptr;
+  return studio::FindById(game_rules, id);
 }
-
-template <u32 kRule>
-void RunGameRule(Listener* self, Controller* controller, UID owner,
-                 s32* local_state) {
-  const GameRules* entry = FindGameRules(self->source_id);
-  if (entry == nullptr || kRule >= entry->rule_count) return;
-  studio::Execute(entry->rules, kRule, controller, owner, local_state);
-}
-
-const Reaction kGameReactions[studio::kMaxRules] = {
-    RunGameRule<0>, RunGameRule<1>, RunGameRule<2>, RunGameRule<3>,
-    RunGameRule<4>, RunGameRule<5>, RunGameRule<6>, RunGameRule<7>,
-};
 
 /// Reads the rules of a held item of the game ("item/rules/<id>.bin"): the
 /// text "SIRL", the version 1, the 16-bit id, the number of rules, then the
@@ -178,12 +148,7 @@ void LoadGameRules(u32 id) {
     return;
   }
   if (entry == nullptr) {
-    for (GameRules& slot : game_rules) {
-      if (!slot.used) {
-        entry = &slot;
-        break;
-      }
-    }
+    entry = studio::FindFree(game_rules);
     if (entry == nullptr) {
       core::Problems::Add(u"item %u: more than %u items of the game with rules",
                           id, StudioItems::kMaxGameRules);
@@ -202,10 +167,7 @@ void LoadGameRules(u32 id) {
                         id);
     return;
   }
-  for (u32 i = 0; i < fresh.rule_count; i++) {
-    fresh.table[i].moment = static_cast<MomentKind>(fresh.rules[i].moment);
-    fresh.table[i].reaction = kGameReactions[i];
-  }
+  studio::FillTable<GameRules, FindGameRules>(&fresh);
   *entry = fresh;
   ItemExtension::ReplaceGameItem(static_cast<ItemId>(id), entry->table,
                                  entry->rule_count);
@@ -215,18 +177,8 @@ void LoadGameRules(u32 id) {
 /// The layout: the text "SILS", the version 1, 3 bytes 0, then one bit for
 /// each item (bit `id % 8` of the byte `id / 8`), for the ids 0 to 1023.
 void LoadGameRulesList() {
-  static const c16 kListPath[] = GEN6_STUDIO_FOLDER u"/item/rules/list.bin";
-  constexpr u32 kListHeader = 8;
-  constexpr u32 kListSize = kListHeader + 128;
-  u8 list[kListSize] = {};
-  const u32 size = sys::File::ReadAll(kListPath, list, kListSize);
-  if (size < kListSize || std::memcmp(list, "SILS", 4) != 0 ||
-      list[4] != kVersion) {
-    return;
-  }
-  for (u32 id = 1; id < ItemExtension::kGameItemCount; id++) {
-    if ((list[kListHeader + id / 8] >> (id % 8)) & 1) LoadGameRules(id);
-  }
+  studio::LoadIdList(GEN6_STUDIO_FOLDER u"/item/rules/list.bin", "SILS", 128, 1,
+                     ItemExtension::kGameItemCount - 1, LoadGameRules);
 }
 
 // ---------------------------------------------------------------------------
@@ -445,17 +397,9 @@ void Publish(u32 slot) {
 /// item whose file the user removed; the Bag needs data for it, or the game
 /// stops.
 void SetPlaceholder(u32 id) {
-  u32 slot = StudioItems::kMaxItems;
-  for (u32 i = 0; i < StudioItems::kMaxItems; i++) {
-    if (entries[i].used && entries[i].id == id) slot = i;
-  }
+  u32 slot = SlotOf(FindEntry(id));
   if (slot == StudioItems::kMaxItems) {
-    for (u32 i = 0; i < StudioItems::kMaxItems; i++) {
-      if (!entries[i].used) {
-        slot = i;
-        break;
-      }
-    }
+    slot = SlotOf(studio::FindFree(entries));
   }
   if (slot == StudioItems::kMaxItems) return;
   if (entries[slot].used && entries[slot].placeholder) return;
@@ -480,10 +424,7 @@ void LoadCustom(u32 id) {
   studio::MakePath(kFolder, id, kSuffix, path);
   const u32 size = sys::File::ReadAll(path, file_buffer, kMaxFileSize);
 
-  u32 slot = StudioItems::kMaxItems;
-  for (u32 i = 0; i < StudioItems::kMaxItems; i++) {
-    if (entries[i].used && entries[i].id == id) slot = i;
-  }
+  u32 slot = SlotOf(FindEntry(id));
   if (size == 0) {
     SetPlaceholder(id);
     return;
@@ -497,12 +438,7 @@ void LoadCustom(u32 id) {
     return;
   }
   if (slot == StudioItems::kMaxItems) {
-    for (u32 i = 0; i < StudioItems::kMaxItems; i++) {
-      if (!entries[i].used) {
-        slot = i;
-        break;
-      }
-    }
+    slot = SlotOf(studio::FindFree(entries));
     if (slot == StudioItems::kMaxItems) {
       core::Problems::Add(u"item %u: more than %u items of the studio", id,
                           StudioItems::kMaxItems);
@@ -539,7 +475,7 @@ void LoadCustom(u32 id) {
   }
   for (u32 i = 0; i < fresh.bag_action_count; i++) {
     const u8* raw = reader.Take(kBagActionSize);
-    if (raw == nullptr || raw[0] < kChangeHp || raw[0] > kAddEv) {
+    if (raw == nullptr || raw[0] < kChangeHp || raw[0] > kRestorePp) {
       core::Problems::Add(u"item %u: wrong action of the Bag", id);
       return;
     }
@@ -552,10 +488,7 @@ void LoadCustom(u32 id) {
     core::Problems::Add(u"item %u: the rules have a wrong value", id);
     return;
   }
-  for (u32 i = 0; i < fresh.rule_count; i++) {
-    fresh.table[i].moment = static_cast<MomentKind>(fresh.rules[i].moment);
-    fresh.table[i].reaction = kReactions[i];
-  }
+  studio::FillTable<Entry, FindEntry>(&fresh);
   studio::MakePath(kFolder, id, kIconSuffix, fresh.icon_path);
   entries[slot] = fresh;
   Publish(slot);
@@ -568,22 +501,21 @@ void LoadChange(u32 id) {
   studio::MakePath(kFolder, id, kSuffix, path);
   u8 bytes[kDataSize + 4];
   const u32 size = sys::File::ReadAll(path, bytes, sizeof(bytes));
-  if (size == 0) return;
+  Change* change = studio::FindById(changes, id);
+  if (size == 0) {
+    // A file that is gone: the item has its own data again.
+    if (change != nullptr) {
+      change->used = false;
+      core::Archive::ForgetItemData(id);
+    }
+    return;
+  }
   if (size != kDataSize) {
     core::Problems::Add(u"item %u: the file has %u bytes", id, size);
     return;
   }
-  Change* change = nullptr;
-  for (Change& slot : changes) {
-    if (slot.used && slot.id == id) change = &slot;
-  }
   if (change == nullptr) {
-    for (Change& slot : changes) {
-      if (!slot.used) {
-        change = &slot;
-        break;
-      }
-    }
+    change = studio::FindFree(changes);
     if (change == nullptr) {
       core::Problems::Add(u"item %u: too many changed items", id);
       return;
@@ -595,25 +527,20 @@ void LoadChange(u32 id) {
   core::Archive::RegisterItemData(id, change->data);
 }
 
-bool ReadId(const c8* at, u32* id) {
-  u32 out = 0;
-  if (*at < '0' || *at > '9') return false;
-  while (*at >= '0' && *at <= '9') {
-    out = out * 10 + static_cast<u32>(*at - '0');
-    if (out > 10000) return false;
-    at++;
-  }
-  if (std::strcmp(at, ".bin") != 0) return false;
-  *id = out;
-  return true;
-}
-
 } // namespace
 
-void StudioItems::LoadAll() {
-  loaded_language = sys::Core::GetInstance().GetLanguage();
-  for (u32 id = kFirstId; id <= kLastId; id++) LoadCustom(id);
+void StudioItems::ForgetChanges() {
+  for (Change& change : changes) {
+    if (change.used) core::Archive::ForgetItemData(change.id);
+    change.used = false;
+  }
+}
+
+bool StudioItems::LoadPart(u32 part) {
+  if (part == 0) loaded_language = sys::Core::GetInstance().GetLanguage();
+  if (studio::LoadIdPart(part, kFirstId, kLastId, LoadCustom)) return true;
   LoadGameRulesList();
+  return false;
 }
 
 void StudioItems::Apply(const c8* path) {
@@ -623,14 +550,14 @@ void StudioItems::Apply(const c8* path) {
   u32 id = 0;
   if (std::memcmp(path, kCustom, sizeof(kCustom) - 1) == 0) {
     // The icons ("<id>.bclim") are read by the game when it needs them.
-    if (!ReadId(path + sizeof(kCustom) - 1, &id)) return;
+    if (!studio::ReadFileId(path + sizeof(kCustom) - 1, &id)) return;
     if (id < kFirstId || id > kLastId) {
       core::Problems::Add(u"studio: an item file has a wrong name");
       return;
     }
     LoadCustom(id);
   } else if (std::memcmp(path, kData, sizeof(kData) - 1) == 0) {
-    if (!ReadId(path + sizeof(kData) - 1, &id) || id == 0 ||
+    if (!studio::ReadFileId(path + sizeof(kData) - 1, &id) || id == 0 ||
         id >= ItemExtension::kGameItemCount) {
       return;
     }
@@ -639,7 +566,7 @@ void StudioItems::Apply(const c8* path) {
     const c8* name = path + sizeof(kRules) - 1;
     // The list changes with the files: each file comes with its own path.
     if (std::strcmp(name, "list.bin") == 0) return;
-    if (!ReadId(name, &id) || id == 0 || id >= ItemExtension::kGameItemCount) {
+    if (!studio::ReadFileId(name, &id) || id == 0 || id >= ItemExtension::kGameItemCount) {
       core::Problems::Add(u"studio: an item rules file has a wrong name");
       return;
     }
