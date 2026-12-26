@@ -1323,6 +1323,7 @@ void LoadSavePage(MainApplication& app, void* args) {
      .Add("O-Power", LoadSaveDataOPowerPage)
      .Add("Super Training", LoadSaveDataTrainingBagPage)
      .Add("PSS", LoadSavePssPage)
-     .Add("Slots", LoadSaveSlotsPage);
+     .Add("Slots", LoadSaveSlotsPage)
+     .Add("Box Banks", LoadBoxBanksPage);
 }
 } // namespace ui

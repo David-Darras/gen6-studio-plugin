@@ -16,6 +16,7 @@
  */
 
 #include "core/patch/files/save_slots.h"
+#include "core/patch/files/box_banks.h"
 #include "core/game.h"
 
 #include <3ds/os.h>
@@ -154,6 +155,8 @@ void SaveSlots::Update() {
     return;
   }
   ctx.active_ = slot;
+  // The boxes are the ones of the slot now.
+  BoxBanks::Reset();
 }
 
 u32 SaveSlots::GetActive() { return active_; }
@@ -237,6 +240,10 @@ bool SaveSlots::WriteSlot(u32 slot, bool from_menu) {
 
 u32 SaveSlots::LoadHook(uptr control, uptr file, uptr total, uptr heap) {
   auto& ctx = GetInstance();
+#ifndef GAME_XY
+  // The changes of bank that the game did not save are dropped.
+  BoxBanks::Reset();
+#endif
   const u32 slot = ctx.GetActive();
   if (slot != 0) {
     if (ReadSlot(slot)) return kResultOk;
@@ -250,7 +257,9 @@ u32 SaveSlots::SaveHook(uptr control, uptr file, uptr total, uptr heap) {
   auto& ctx = GetInstance();
   const u32 slot = ctx.GetActive();
   if (slot != 0) return WriteSlot(slot, false) ? kResultOk : kResultError;
-  return save_hook(control, file, total, heap);
+  const u32 result = save_hook(control, file, total, heap);
+  if (result == kResultOk) BoxBanks::Commit();
+  return result;
 }
 
 bool SaveSlots::Save(u32 slot) {

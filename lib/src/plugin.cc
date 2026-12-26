@@ -54,6 +54,7 @@
 #include "net/remote_avatars.h"
 #include "pokemon/patch/model/smooth_icons.h"
 #include "core/patch/audio/mixer.h"
+#include "core/patch/files/box_banks.h"
 #include "core/patch/files/save_slots.h"
 #include "core/patch/audio/music_lock.h"
 #include "overworld/patch/player/auto_surf.h"
@@ -167,6 +168,7 @@ void InitializeEngine() {
   core::MusicLock::Initialize();
   core::Mixer::Initialize();
   core::SaveSlots::Initialize();
+  core::BoxBanks::Initialize();
   battle::ShinyEntry::Initialize();
   overworld::PlayerCheats::Initialize();
   core::ProcessPatch::Initialize();
