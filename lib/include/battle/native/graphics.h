@@ -35,6 +35,14 @@ public:
     return Manager::GetInstance().GetGraphics();
   }
 
+  /// Returns null out of a battle and while the battle loads.
+  STATIC_INLINE Graphics* GetInstanceOrNull() {
+    if (!core::ProcessManager::IsBattleActive()) return nullptr;
+    if (!Process::GetInstance().HasManager()) return nullptr;
+    Manager& manager = Manager::GetInstance();
+    return manager.HasGraphics() ? &manager.GetGraphics() : nullptr;
+  }
+
   overworld::StereoCamera& GetStereoCamera() {
     return *(overworld::StereoCamera*)((uptr)this + 0x1F0);
   }

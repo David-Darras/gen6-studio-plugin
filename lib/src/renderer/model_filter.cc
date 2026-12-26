@@ -561,7 +561,9 @@ bool ModelFilter::IsDynamaxSky(const H3dModel* model, Color& color) {
     return false;
   }
   // All the scene but the ground under the Pokémon.
-  auto& graphics = battle::Graphics::GetInstance();
+  const auto* battle_graphics = battle::Graphics::GetInstanceOrNull();
+  if (battle_graphics == nullptr) return false;
+  const auto& graphics = *battle_graphics;
   if (graphics.environment != nullptr && graphics.environment->ground == model) {
     return false;
   }
@@ -594,8 +596,10 @@ void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
   const s32 n = H3dModel::kFilterConstant - no;
   TextureFilter filter = TextureFilter::kNormal;
   Color dark;
-  if (n == 0 && (IsBattlePlatformModel(h3d_model) || IsBattleEnvironmentModel(h3d_model))
-      && IsDynamaxSky(h3d_model, dark)) {
+  // The game sets colors on all its screens: IsDynamaxSky() first, it is false
+  // at once out of a battle.
+  if (n == 0 && IsDynamaxSky(h3d_model, dark)
+      && (IsBattlePlatformModel(h3d_model) || IsBattleEnvironmentModel(h3d_model))) {
     set_color_hook(h3d_model, material, no, dark);
     return;
   }
@@ -634,7 +638,9 @@ void ModelFilter::Update() {
     kept_model_count = 0;
     return;
   }
-  auto& graphics = battle::Graphics::GetInstance();
+  auto* battle_graphics = battle::Graphics::GetInstanceOrNull();
+  if (battle_graphics == nullptr) return;
+  auto& graphics = *battle_graphics;
   for (u32 i = 0; i < 6; i++) {
     auto* battle_model = graphics.pokemon_model[i];
     if (battle_model == nullptr) continue;
@@ -771,7 +777,9 @@ bool ModelFilter::IsInBattle() {
 }
 
 bool ModelFilter::IsBattlePokemonModel(const H3dModel* h3d_model) {
-  auto& grp = battle::Graphics::GetInstance();
+  const auto* graphics = battle::Graphics::GetInstanceOrNull();
+  if (graphics == nullptr) return false;
+  const auto& grp = *graphics;
   for (u32 i = 0; i < 6; i++) {
     auto* battle_model = grp.pokemon_model[i];
     if (battle_model == nullptr) continue;
@@ -781,7 +789,9 @@ bool ModelFilter::IsBattlePokemonModel(const H3dModel* h3d_model) {
 }
 
 bool ModelFilter::IsBattleTrainerModel(const H3dModel* h3d_model) {
-  auto& grp = battle::Graphics::GetInstance();
+  const auto* graphics = battle::Graphics::GetInstanceOrNull();
+  if (graphics == nullptr) return false;
+  const auto& grp = *graphics;
   for (u32 i = 0; i < 4; i++) {
     auto* battle_model = grp.trainer_model[i];
     if (battle_model == nullptr) continue;
@@ -791,7 +801,9 @@ bool ModelFilter::IsBattleTrainerModel(const H3dModel* h3d_model) {
 }
 
 bool ModelFilter::IsBattlePlatformModel(const H3dModel* h3d_model) {
-  auto& grp = battle::Graphics::GetInstance();
+  const auto* graphics = battle::Graphics::GetInstanceOrNull();
+  if (graphics == nullptr) return false;
+  const auto& grp = *graphics;
   for (u32 i = 0; i < 6; i++) {
     auto* battle_model = grp.platform_model[i];
     if (battle_model == nullptr) continue;
@@ -811,7 +823,9 @@ bool ModelFilter::IsBattlePlatformModel(const H3dModel* h3d_model) {
 }
 
 bool ModelFilter::IsBattleEnvironmentModel(const H3dModel* h3d_model) {
-  auto& grp = battle::Graphics::GetInstance();
+  const auto* graphics = battle::Graphics::GetInstanceOrNull();
+  if (graphics == nullptr) return false;
+  const auto& grp = *graphics;
   if (grp.environment == nullptr) return false;
   return grp.environment->unknow_0 == h3d_model
          || grp.environment->unknow_1 == h3d_model

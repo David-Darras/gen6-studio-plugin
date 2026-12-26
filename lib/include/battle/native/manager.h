@@ -48,6 +48,8 @@ public:
   }
 
   INLINE Graphics& GetGraphics() { return *graphics_; }
+  /// false during the first frames of a battle.
+  INLINE bool HasGraphics() const { return graphics_ != nullptr; }
 
   /// Returns a Pokémon of a team.
   static Pokemon* GetPokemon(bool is_server, u32 team_idx, u32 pkm_idx) {
