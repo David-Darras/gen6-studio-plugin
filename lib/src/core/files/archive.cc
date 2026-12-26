@@ -317,7 +317,7 @@ static const c16 kStudioPokedexPath[] =
     GEN6_STUDIO_FOLDER u"/species/pokedex_data.bin";
 static OverrideEntry studio_pokedex_entries[1];
 // The icons of the species that Gen6 Studio changed: the index file lists them.
-static constexpr u32 kMaxSpeciesIcons = 1280;
+static constexpr u32 kMaxSpeciesIcons = 2048;
 static constexpr u32 kMaxStudioFiles = 1024;
 static constexpr u32 kMaxMegaEvolutionFiles = 128;
 static OverrideEntry mega_evolution_entries[kMaxMegaEvolutionFiles];

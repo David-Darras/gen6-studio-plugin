@@ -25,9 +25,13 @@
  * is: the game copies the colors in a texture of the format that the file
  * gives. Two parts of the game expect the format of the game, and this class
  * corrects them:
- * - the dark icon of a Pokémon in the Pokédex;
+ * - the dark icon of a Pokémon in the Pokédex (ORAS);
  * - the screens that draw an icon on a 3D model (the machine of the Pokémon
  *   Center, the contests).
+ *
+ * The menus cannot show the two formats in the same place one after the other
+ * (a fusion in the Bag, a move in the boxes). So the icons of the game also
+ * change to RGBA4 when the game loads them.
  */
 
 #pragma once
@@ -40,7 +44,7 @@ namespace pokemon {
 class SmoothIcons {
 public:
   /// Corrects the game, when the SD card has icons of Gen6 Studio. Call it
-  /// once at the start. Alpha Sapphire only: the other games do nothing.
+  /// at the start, and again when the icons change: it does its work once.
   static void Load();
 };
 

@@ -55,7 +55,7 @@ public:
   static constexpr u32 kMaxPackSpecies = SpeciesPacks::kMaxSpecies;
   /// The number of entries for the forms of the packs. A form of a species
   /// that has forms also copies them, so this is more than the forms.
-  static constexpr u32 kFormSlots = 384;
+  static constexpr u32 kFormSlots = 512;
   /// The number of species that a product can add.
   static constexpr u32 kMaxNewSpecies = 64;
   /// The number of entries between the species of the game and their forms.

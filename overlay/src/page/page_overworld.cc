@@ -548,8 +548,21 @@ void LoadLocationPage(MainApplication& app, void* args) {
   auto& player = overworld::ModelManager::GetInstance().GetPlayer();
 
   app.OnChange(UpdateTargetPlace);
-  app.AddSection("Teleport To");
+  // Teleport and Map are together at the top: to go to many maps, the player
+  // goes from one to the other in one press.
+  app.AddSection("Teleport To")
+     .Add("Teleport", Teleport)
+     .WithDescription("Goes to the map and to the tile below.")
+     .Add("Map", target_map)
+     .WithArray(kMapNames, GetMapNameCount())
+     .WithDescription("A new map sets Tile X, Tile Z and Height: the place "
+         "where Fly lands, or the entrance of the map.")
+     .Add("Tile X", target_tile.x)
+     .Add("Tile Z", target_tile.z)
+     .Add("Height", target_tile.y)
+     .Add("Use My Place", UseCurrentPlace);
 #ifndef GAME_XY
+  app.AddSection("Fly Spots And Routes");
   for (u32 i = 0; i < SIZE(kFlySpotMaps); i++) {
     fly_spot_names[i] = kMapNames[kFlySpotMaps[i]];
   }
@@ -565,16 +578,6 @@ void LoadLocationPage(MainApplication& app, void* args) {
      .Add("Go To Route", GoToRoute)
      .WithDescription("Goes to the start place of the route.");
 #endif
-  app.Add("Map", target_map)
-     .WithArray(kMapNames, GetMapNameCount())
-     .WithDescription("A new map sets Tile X, Tile Z and Height: the place "
-         "where Fly lands, or the entrance of the map.")
-     .Add("Tile X", target_tile.x)
-     .Add("Tile Z", target_tile.z)
-     .Add("Height", target_tile.y)
-     .Add("Use My Place", UseCurrentPlace)
-     .Add("Teleport", Teleport)
-     .WithDescription("Goes to the map and to the tile above.");
   app.AddSection("Current Place")
      .Add("Reload Map", RefreshMap)
      .Add("Map", map_manager.GetMapId())

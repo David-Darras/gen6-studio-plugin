@@ -89,7 +89,7 @@ public:
   /// The most species and forms that the plugin keeps. Gen6 Studio refuses a
   /// pack that does not fit (the same numbers are in module/pack/src/library.rs).
   static constexpr u32 kMaxSpecies = 384;
-  static constexpr u32 kMaxForms = 256;
+  static constexpr u32 kMaxForms = 384;
   static constexpr u32 kMaxGigantamax = 48;
   /// The file of the cry of the first species of a pack, in the archive of
   /// the cries: the file of a species is this number plus its place. The files

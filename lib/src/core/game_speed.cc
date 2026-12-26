@@ -17,7 +17,10 @@
 
 #include "core/patch/game_speed.h"
 #include "core/hook.h"
+#include "core/module.h"
+#include "core/native/event_manager.h"
 #include "core/native/game_manager.h"
+#include "core/native/process_manager.h"
 #include "ui/menu_state.h"
 #include "ui/screenshot_mode.h"
 #include "core/address.h"
@@ -50,6 +53,28 @@ static void ForceFrameRate(u8 frame_rate) {
 #endif
 }
 
+// The game looks for the events of the overworld (a trigger on the ground, a
+// warp, a trainer, a wild Pokémon) one time for each real frame, before it
+// updates the process. It must see the exact frame where a step ends: without
+// this check before each extra update, it does not see all the steps.
+// Returns true when an event waits for its start.
+static bool CheckEvents(ProcessManager& processes) {
+  // The place of the function that looks for the events in the table of the
+  // functions of a process.
+  static constexpr u32 kCheckEventsFunction = 8;
+  if (EventManager::GetInstance().GetGameEvent() != nullptr) return false;
+  BaseProcess* process = processes.GetCurrentProcess();
+  if (process == nullptr ||
+      processes.GetMainHandle().state_ != ProcessState::kRunning ||
+      !processes.IsCurrentProcess(Module::Field().process_vtable())) {
+    return false;
+  }
+  const uptr* functions = reinterpret_cast<const uptr*>(process->vtable);
+  reinterpret_cast<void (*)(BaseProcess*, GameManager*)>(
+      functions[kCheckEventsFunction])(process, processes.game_manager_);
+  return EventManager::GetInstance().GetGameEvent() != nullptr;
+}
+
 s32 GameSpeed::UpdateFrameHook(uptr addr) {
   auto& ctx = GetInstance();
   ctx.frame_count++;
@@ -64,8 +89,13 @@ s32 GameSpeed::UpdateFrameHook(uptr addr) {
   ForceFrameRate(ctx.frame_rate);
 
   if (ctx.game_speed >= 1) {
-    s32 res = 0;
-    for (s32 i = 0; i < ctx.game_speed; i++) {
+    auto& processes = ProcessManager::GetInstance();
+    const bool is_main = addr == reinterpret_cast<uptr>(&processes);
+    s32 res = update_frame_hook(addr);
+    for (s32 i = 1; i < ctx.game_speed; i++) {
+      // A new event starts at the next real frame: the player must not walk
+      // more before it.
+      if (is_main && CheckEvents(processes)) break;
       res = update_frame_hook(addr);
     }
     return res;

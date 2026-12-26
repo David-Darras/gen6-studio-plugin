@@ -82,7 +82,10 @@ constexpr uptr kGetPictureFile = GAME_ADDRESS(0, 0, 0x004583E8, 0x004583E0);
 /// The function that changes an icon with a palette into pixels, with a work
 /// buffer: the image, the buffer and its size. XY: not known.
 constexpr uptr kExpandIcon = GAME_ADDRESS(0x00339BBC, 0x00339BBC, 0x0034FC18, 0x0034FC18);
-/// The same, with darker colors: the Pokédex. XY: not known.
+/// The function that makes a texture from an image file in memory: the texture,
+/// the file, its size and the flags.
+constexpr uptr kCreateTexture = GAME_ADDRESS(0x00135594, 0x00135594, 0x00134AD8, 0x00134AD8);
+/// The same as kExpandIcon, with darker colors: the Pokédex. XY: not known.
 constexpr uptr kExpandDarkIcon = GAME_ADDRESS(0, 0, 0x0034FDA8, 0x0034FDA8);
 /// The same, with a work buffer of a heap, for the screens that draw an icon
 /// on a 3D model: the image and the heap. XY: not known.
