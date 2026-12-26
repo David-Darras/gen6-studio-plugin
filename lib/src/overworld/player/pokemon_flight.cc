@@ -21,8 +21,10 @@
 #include <cmath>
 #include <cstring>
 
+#include "core/hook.h"
 #include "core/native/event_manager.h"
 #include "core/native/process_manager.h"
+#include "overworld/address.h"
 #include "overworld/constant/action_command.h"
 #include "overworld/constant/facing.h"
 #include "overworld/constant/ride_offset.h"
@@ -77,7 +79,91 @@ Facing ToFacing(f32 heading) {
                                    Facing::kRight,     Facing::kUpRight};
   return kOrder[octant];
 }
+
+#ifdef GAME_XY
+core::Hook<bool(DrawModel*, u32, bool, bool, f32)> set_motion_hook;
+
+// The motions of the player on a Pokémon. The boy and the girl have the same
+// numbers.
+constexpr u32 kRideMotion = 46;    // On a Gogoat, the body moves a little.
+constexpr u32 kRideRunMotion = 39; // On a Rhyhorn that walks, bent forward.
+constexpr f32 kRideMixFrames = 6.0f;
+// The hips of the player in these motions are at 18 and 21 units over the
+// ground, and they must be 10 units over the seat.
+constexpr f32 kRideLift = 10.0f - 18.0f;
+constexpr f32 kRideRunLift = 10.0f - 21.0f;
+#endif
 } // namespace
+
+#ifdef GAME_XY
+void PokemonFlight::Initialize() {
+  set_motion_hook.Install(address::kSetMotion, SetMotionHook,
+                          address::kVtable);
+}
+
+// While the player rides, the walk and the run of the game do not play. The
+// plugin keeps the last one, to give it back when the player gets off.
+bool PokemonFlight::SetMotionHook(DrawModel* model, u32 motion, bool is_forced,
+                                  bool is_repeated, f32 mix_frames) {
+  auto& self = GetInstance();
+  if (model == nullptr || model != self.sitting_model_) {
+    return set_motion_hook(model, motion, is_forced, is_repeated, mix_frames);
+  }
+  self.game_motion_ = motion;
+  self.is_game_motion_repeated_ = is_repeated;
+  self.has_game_motion_ = true;
+  return false;
+}
+
+void PokemonFlight::SitOnMount(Model& player, DrawModel* draw_model,
+                               f32 seat_height) {
+  if (sitting_model_ != draw_model) {
+    sitting_model_ = draw_model;
+    game_motion_ = draw_model->GetMotion();
+    is_game_motion_repeated_ = true;
+    has_game_motion_ = true;
+  }
+  // The game writes the speed after each motion that it asks for.
+  if (has_game_motion_) {
+    game_motion_speed_ = draw_model->MotionSpeed();
+    has_game_motion_ = false;
+  }
+  const bool is_running = model_.is_walking && model_.walk.is_running;
+  const u32 motion = is_running ? kRideRunMotion : kRideMotion;
+  if (draw_model->GetMotion() != motion) {
+    set_motion_hook(draw_model, motion, false, true, kRideMixFrames);
+  }
+  core::GameFunction<void(DrawModel*, f32)>::Call(address::kSetMotionSpeed,
+                                                  draw_model, 1.0f);
+  // Only the drawing goes up: the player stays on the ground for the game.
+  const f32 wanted = seat_height + (is_running ? kRideRunLift : kRideLift);
+  is_lifted_ = true;
+  player.event_offset.y += (wanted - player.event_offset.y) * 0.3f;
+}
+
+void PokemonFlight::LeaveMount() {
+  const DrawModel* sitting_model = sitting_model_;
+  sitting_model_ = nullptr;
+  if (!is_lifted_) return;
+  // The characters are not there in a battle or in a menu: the player gets its
+  // height back when the overworld is there again.
+  if (!core::ProcessManager::IsOverworldActive() ||
+      MapManager::GetInstanceOrNull() == nullptr) {
+    return;
+  }
+  auto& player = ModelManager::GetInstance().GetPlayer();
+  DrawModel* draw_model = player.GetDrawModelOrNull();
+  if (draw_model == nullptr) return;
+  player.event_offset.y = 0.0f;
+  is_lifted_ = false;
+  // A new model of the player already has the motion of the game.
+  if (draw_model != sitting_model) return;
+  set_motion_hook(draw_model, game_motion_, true, is_game_motion_repeated_,
+                  kRideMixFrames);
+  core::GameFunction<void(DrawModel*, f32)>::Call(
+      address::kSetMotionSpeed, draw_model, game_motion_speed_);
+}
+#endif
 
 f32 PokemonFlight::GetRideHeight() const {
   const RideOffset* entry = FindRideOffset(ride_species);
@@ -160,7 +246,13 @@ bool PokemonFlight::CanChangeMount() {
 }
 
 void PokemonFlight::Stop() {
+#ifdef GAME_XY
+  LeaveMount();
+  const bool is_sitting = !is_riding_;
+#else
   renderer::SkeletonEditor::ClearSeatPose();
+  const bool is_sitting = true;
+#endif
   if (model_.IsLoaded()) {
     if (core::ProcessManager::IsOverworldActive()) {
       pokemon::ModelLoader::Drop(&model_);
@@ -178,7 +270,7 @@ void PokemonFlight::Stop() {
     }
     FollowingPokemonSwitch() = was_following_;
     is_active_ = false;
-    if (core::ProcessManager::IsOverworldActive() &&
+    if (is_sitting && core::ProcessManager::IsOverworldActive() &&
         MapManager::GetInstanceOrNull() != nullptr) {
       PlayAction(&ModelManager::GetInstance().GetPlayer(),
                  ActionCommand::kSitStand, ToFacing(heading_));
@@ -199,7 +291,11 @@ void PokemonFlight::Stop() {
 }
 
 void PokemonFlight::LeaveScene(bool is_scene_alive) {
+#ifdef GAME_XY
+  LeaveMount();
+#else
   renderer::SkeletonEditor::ClearSeatPose();
+#endif
   if (model_.IsLoaded()) {
     if (is_scene_alive) {
       pokemon::ModelLoader::Drop(&model_);
@@ -304,8 +400,15 @@ void PokemonFlight::MoveModel(f32 player_x, f32 player_y, f32 player_z) {
                               : raw;
     has_offset_ = true;
   }
-  const f32 step = WrapAngle(heading_ - yaw_offset_ - yaw_) * kTurnSmoothing;
-  yaw_ += step > 0.15f ? 0.15f : (step < -0.15f ? -0.15f : step);
+#ifdef GAME_XY
+  const f32 smoothing = is_riding_ ? 0.5f : kTurnSmoothing;
+  const f32 limit = is_riding_ ? 0.5f : 0.15f;
+#else
+  constexpr f32 smoothing = kTurnSmoothing;
+  constexpr f32 limit = 0.15f;
+#endif
+  const f32 step = WrapAngle(heading_ - yaw_offset_ - yaw_) * smoothing;
+  yaw_ += step > limit ? limit : (step < -limit ? -limit : step);
 
   const f32 lift = SeatLift();
   // The ride: the player sits behind the bone, so the model goes forward.
@@ -333,12 +436,18 @@ void PokemonFlight::Ride() {
     last_x_ = player.draw_pos.x;
     last_z_ = player.draw_pos.z;
   }
+#ifdef GAME_XY
+  // The game turns the player at once: the Pokémon follows fast.
+  constexpr f32 kHeadingSmoothing = 0.6f;
+#else
   if (needs_sit_) SitDown();
+  constexpr f32 kHeadingSmoothing = 0.3f;
+#endif
 
   // The Pokémon looks where the player looks.
   if (has_facing) {
     heading_ = WrapAngle(heading_ + WrapAngle(std::atan2(facing.x, facing.z) -
-                                              heading_) * 0.3f);
+                                              heading_) * kHeadingSmoothing);
   }
 
   // The legs swing while the player moves.
@@ -367,13 +476,21 @@ void PokemonFlight::Ride() {
   const f32 player_seat = seat_height > kMaxPlayerSeat  ? kMaxPlayerSeat
                           : seat_height < -kMaxPlayerSeat ? -kMaxPlayerSeat
                                                           : seat_height;
+#ifdef GAME_XY
+  // The draw model has the lift of the last frame: the ground is in the model.
+  const f32 ground = player.draw_pos.y + player.draw_offset.y +
+                     player.ground_offset.y;
+  SitOnMount(player, draw_model, player_seat);
+#else
+  const f32 ground = draw_model->position.y;
   renderer::SkeletonEditor::SetSeatPose(
       draw_model, sizeof(DrawModel), &player, sizeof(Model),
       reinterpret_cast<const renderer::H3dModel*>(model_.model),
       std::sin(yaw_ + yaw_offset_), std::cos(yaw_ + yaw_offset_),
       model_.is_walking, player_seat,
       ride_spread, draw_model->position.y);
-  MoveModel(draw_model->position.x, draw_model->position.y + seat_height,
+#endif
+  MoveModel(draw_model->position.x, ground + seat_height,
             draw_model->position.z);
 }
 
@@ -482,6 +599,10 @@ void PokemonFlight::Fly() {
 void PokemonFlight::Update() {
   auto& self = GetInstance();
   self.frame_++;
+#ifdef GAME_XY
+  // The end of a battle or of a menu: the player gets its height back.
+  if (!IsRiding()) self.LeaveMount();
+#endif
 
   const bool is_combo = self.ReadMountCombo();
   if (!self.is_enabled && !self.is_ride_enabled) {

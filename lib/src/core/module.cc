@@ -22,6 +22,7 @@
 
 #include "battle/address.h"
 #include "overworld/address.h"
+#include "savedata/address.h"
 #include "ui/log.h"
 
 namespace core {
@@ -29,6 +30,7 @@ namespace {
 
 constexpr char kBattleClassName[] = "N3btl14BattleMainProcE";
 constexpr char kFieldClassName[] = "N5field12FieldmapProcE";
+constexpr char kBoxClassName[] = "N3app3box4ProcE";
 
 /// The modules of the game are in this part of the memory.
 constexpr uptr kModuleMemoryStart = 0x00600000;
@@ -48,16 +50,24 @@ Module& Module::Field() {
   return module;
 }
 
+Module& Module::Box() {
+  static Module module(kBoxClassName, sizeof(kBoxClassName),
+                       savedata::address::kBoxScreenVtable);
+  return module;
+}
+
 void Module::OnProcessLoad(uptr vtable) {
   if (vtable == 0) return;
   if (Battle().Locate(vtable)) return;
-  Field().Locate(vtable);
+  if (Field().Locate(vtable)) return;
+  Box().Locate(vtable);
 }
 
 Module* Module::FindByUsualVtable(uptr usual_vtable) {
   if (usual_vtable == 0) return nullptr;
   if (Battle().usual_vtable_ == usual_vtable) return &Battle();
   if (Field().usual_vtable_ == usual_vtable) return &Field();
+  if (Box().usual_vtable_ == usual_vtable) return &Box();
   return nullptr;
 }
 

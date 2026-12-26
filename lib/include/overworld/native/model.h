@@ -68,6 +68,12 @@ struct Model {
   Position world_pos; ///< The position in world units.
   Vec3 draw_pos;
   Vec3 draw_offset;
+#ifdef GAME_XY
+  /// Two more offsets of the drawn character: the one that the events of the
+  /// game give, and the one of the ground (tall grass, sand).
+  Vec3 event_offset;
+  Vec3 ground_offset;
+#endif
 };
 
 } // namespace overworld

@@ -34,6 +34,17 @@ struct DrawModel {
   u32 flags;
 
   static constexpr u32 kDirty = 0x800;
+
+#ifdef GAME_XY
+  /// The number of the motion that the character plays.
+  INLINE u16 GetMotion() const {
+    return *reinterpret_cast<const u16*>(reinterpret_cast<uptr>(this) + 0x4E);
+  }
+  /// The speed of the motion that the game asked for.
+  INLINE f32& MotionSpeed() {
+    return *reinterpret_cast<f32*>(reinterpret_cast<uptr>(this) + 0x1E0);
+  }
+#endif
 };
 
 } // namespace overworld

@@ -22,6 +22,9 @@
 #include "pokemon/patch/model/model_loader.h"
 
 namespace overworld {
+struct DrawModel;
+struct Model;
+
 
 /**
  * @brief The player flies on a flying Pokémon (page Cheats).
@@ -76,6 +79,11 @@ public:
   /// The direction of the flight as a Facing number: the sit order uses it.
   static u32 GetSitDirection();
 
+#ifdef GAME_XY
+  /// Installs the hook of the motions of the player.
+  static void Initialize();
+#endif
+
 private:
   static constexpr f32 kMaxAltitude = 1500.0f;
   static constexpr u32 kReadyDelayFrames = 20;
@@ -105,6 +113,15 @@ private:
   void LeaveScene(bool is_scene_alive);
   bool Spawn();
   void SitDown();
+#ifdef GAME_XY
+  /// X and Y have the motions of the player on a Gogoat: the player plays them
+  /// on the Pokémon, at the height `seat_height` over the ground.
+  void SitOnMount(Model& player, DrawModel* draw_model, f32 seat_height);
+  /// Gives the motion and the height of the game back to the player.
+  void LeaveMount();
+  static bool SetMotionHook(DrawModel* model, u32 motion, bool is_forced,
+                            bool is_repeated, f32 mix_frames);
+#endif
   void MoveModel(f32 player_x, f32 player_y, f32 player_z);
   f32 SeatLift() const { return (is_riding_ ? GetRideHeight() : kSeatLift) * Scale(); }
   /// The height and the back of the seat for the species (the table of
@@ -145,6 +162,14 @@ private:
   u32 frame_ = 0;
   u32 ready_frame_ = 0;
   u32 last_map_ = 0xFFFFFFFF;
+#ifdef GAME_XY
+  DrawModel* sitting_model_ = nullptr; ///< The player with the ride motion.
+  bool is_lifted_ = false; ///< true: the player is drawn over the ground.
+  u32 game_motion_ = 0; ///< The motion that the game wants for the player.
+  bool is_game_motion_repeated_ = true;
+  f32 game_motion_speed_ = 1.0f;
+  bool has_game_motion_ = false; ///< true: the game asked for a motion.
+#endif
 };
 
 } // namespace overworld

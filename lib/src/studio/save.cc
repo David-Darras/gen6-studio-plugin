@@ -17,7 +17,6 @@
 
 #include "studio/save.h"
 #include "studio/files.h"
-#include "core/patch/files/box_banks.h"
 #include "core/game.h"
 
 #include <cstring>
@@ -166,9 +165,6 @@ void StudioSave::Update() {
     }
     return;
   }
-  // After a change of bank, the files of Studio are for the bank before: they
-  // wait for the save of the game, which drops them.
-  if (BoxBanks::IsChanged()) return;
   if (!OpenChanges(&file)) return;
   Header header;
   const s32 read = file.Read(&header, sizeof(header));

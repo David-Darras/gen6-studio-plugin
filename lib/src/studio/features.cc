@@ -60,6 +60,7 @@
 #include "pokemon/patch/mega_evolution.h"
 #include "pokemon/patch/shiny.h"
 #include "randomizer/randomizer.h"
+#include "savedata/patch/extra_boxes.h"
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
 #include "ui/patch/app_status.h"
@@ -323,6 +324,8 @@ const Setting kSettings[] = {
     GEN6_FEATURE("pokemon.shiny_percent", pokemon::Shiny::GetInstance().percent),
     GEN6_FEATURE("pokemon.summary_editor",
                   ui::AppStatus::GetInstance().is_enabled),
+    GEN6_FEATURE("pokemon.extra_boxes",
+                  savedata::ExtraBoxes::GetInstance().is_enabled),
     GEN6_FEATURE("pokemon.instant_egg_hatch",
                   overworld::DayCare::GetInstance().instant_egg_hatch),
     GEN6_FEATURE("overworld.fishing_instant_bite",

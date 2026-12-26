@@ -108,6 +108,14 @@ constexpr uptr kGetModelArchiveIndex =
 
 constexpr uptr kGetDrawModel =
     GAME_ADDRESS(0x004ACAC8, 0x004ACAC8, 0x004E3F98, 0x004E3F90);
+#ifdef GAME_XY
+/// Starts a motion of a character. Arguments: draw model, number of the motion,
+/// start it again when it plays already, repeat, frames of the mix with the
+/// motion before. It is in the code of the overworld.
+constexpr uptr kSetMotion = GAME_ADDRESS(0x007247A4, 0x007247A8, 0, 0);
+/// Sets the speed of the motion of a draw model (1 is 30 frames per second).
+constexpr uptr kSetMotionSpeed = 0x003AAA98;
+#endif
 /// Returns the chance (in percent) of a wild encounter at each step.
 constexpr uptr kGetEncounterChance = GAME_ADDRESS(0x006ACC40, 0x006ACC40, 0x006F7620, 0x006F7620);
 constexpr uptr kCallStaticEncounter =

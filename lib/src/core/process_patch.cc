@@ -29,6 +29,7 @@
 #include "core/native/process_manager.h"
 #include "pokemon/patch/species_table.h"
 #include "randomizer/randomizer.h"
+#include "savedata/patch/extra_boxes.h"
 #include "battle/address.h"
 #include "core/address.h"
 #include "overworld/address.h"
@@ -70,7 +71,7 @@ void ProcessPatch::OnLoad(uptr vtable) {
   feat.on_process_load.Emit(vtable);
   ui::NewGame::OnProcessLoad(vtable);
 
-  // Find the battle and overworld modules before the hooks of their processes.
+  // Find the battle, overworld and box modules before the hooks of their processes.
   core::Module::OnProcessLoad(vtable);
 
   // The keyboard module is not always at the same address: the game loads it
@@ -94,6 +95,8 @@ void ProcessPatch::OnLoad(uptr vtable) {
     battle::Battle::PatchLoad();
   } else if (vtable == core::Module::Field().process_vtable()) {
     overworld::Overworld::PatchLoad();
+  } else if (vtable == core::Module::Box().process_vtable()) {
+    savedata::ExtraBoxes::OnScreenLoad();
   } else if (vtable == ui::address::kAppStatusVtable) {
     ui::AppStatus::PatchLoad();
   } else if (vtable == address::kSelectStarterVtable) {

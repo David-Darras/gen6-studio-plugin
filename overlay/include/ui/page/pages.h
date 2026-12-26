@@ -115,7 +115,6 @@ void LoadItemDataPage(MainApplication& app, void* args);
 
 // The save data, one page for each part.
 void LoadSaveSlotsPage(MainApplication& app, void* args);
-void LoadBoxBanksPage(MainApplication& app, void* args);
 /// The save file and the slots.
 void LoadSavePage(MainApplication& app, void* args);
 /// The tables of the game and the rules for the Pokemon.

@@ -54,7 +54,7 @@
 #include "net/remote_avatars.h"
 #include "pokemon/patch/model/smooth_icons.h"
 #include "core/patch/audio/mixer.h"
-#include "core/patch/files/box_banks.h"
+#include "savedata/patch/extra_boxes.h"
 #include "core/patch/files/save_slots.h"
 #include "core/patch/audio/music_lock.h"
 #include "overworld/patch/player/auto_surf.h"
@@ -153,6 +153,9 @@ void InitializeEngine() {
   overworld::Overworld::Initialize();
   overworld::MapDataLoader::Initialize();
   overworld::WildEncounter::Initialize();
+#ifdef GAME_XY
+  overworld::PokemonFlight::Initialize();
+#endif
   core::Archive::Initialize();
   script::NativeScript::Initialize();
   script::StudioEvents::Initialize();
@@ -170,7 +173,7 @@ void InitializeEngine() {
   core::MusicLock::Initialize();
   core::Mixer::Initialize();
   core::SaveSlots::Initialize();
-  core::BoxBanks::Initialize();
+  savedata::ExtraBoxes::Initialize();
   battle::ShinyEntry::Initialize();
   overworld::PlayerCheats::Initialize();
   core::ProcessPatch::Initialize();

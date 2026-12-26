@@ -16,7 +16,6 @@
  */
 
 #include "core/patch/files/save_slots.h"
-#include "core/patch/files/box_banks.h"
 #include "core/game.h"
 
 #include <3ds/os.h>
@@ -31,6 +30,7 @@
 #include "overworld/native/model_manager.h"
 #include "plugin.h"
 #include "savedata/native/savedata.h"
+#include "savedata/patch/extra_boxes.h"
 #include "system/address.h"
 #include "system/native/file.h"
 
@@ -143,7 +143,7 @@ void SaveSlots::Update() {
   }
   ctx.active_ = slot;
   // The boxes are the ones of the slot now.
-  BoxBanks::Reset();
+  savedata::ExtraBoxes::Reset();
 }
 
 u32 SaveSlots::GetActive() { return active_; }
@@ -227,25 +227,34 @@ bool SaveSlots::WriteSlot(u32 slot, bool from_menu) {
 
 u32 SaveSlots::LoadHook(uptr control, uptr file, uptr total, uptr heap) {
   auto& ctx = GetInstance();
-#ifndef GAME_XY
-  // The changes of bank that the game did not save are dropped.
-  BoxBanks::Reset();
-#endif
   const u32 slot = ctx.GetActive();
   if (slot != 0) {
-    if (ReadSlot(slot)) return kResultOk;
+    if (ReadSlot(slot)) {
+      savedata::ExtraBoxes::Reset();
+      return kResultOk;
+    }
     // The file is not good: go back to the save file of the game.
     ctx.active_ = 0;
   }
-  return load_hook(control, file, total, heap);
+  if (!savedata::ExtraBoxes::IsBoxSave(total)) {
+    return load_hook(control, file, total, heap);
+  }
+  const u32 mark = savedata::ExtraBoxes::GetSaveMark();
+  const u32 result = load_hook(control, file, total, heap);
+  savedata::ExtraBoxes::AfterLoad(savedata::ExtraBoxes::GetSaveMark() != mark);
+  return result;
 }
 
 u32 SaveSlots::SaveHook(uptr control, uptr file, uptr total, uptr heap) {
   auto& ctx = GetInstance();
   const u32 slot = ctx.GetActive();
   if (slot != 0) return WriteSlot(slot, false) ? kResultOk : kResultError;
+  if (!savedata::ExtraBoxes::IsBoxSave(total)) {
+    return save_hook(control, file, total, heap);
+  }
+  savedata::ExtraBoxes::BeforeSave();
   const u32 result = save_hook(control, file, total, heap);
-  if (result == kResultOk) BoxBanks::Commit();
+  savedata::ExtraBoxes::AfterSave(result == kResultOk);
   return result;
 }
 

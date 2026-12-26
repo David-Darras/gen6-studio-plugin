@@ -43,6 +43,8 @@ class Module {
 public:
   static Module& Battle();
   static Module& Field();
+  /// The module of the PC box screen.
+  static Module& Box();
 
   /// Looks for the modules in the process that the game just loaded. Call it
   /// at each load of a process, before the hooks of the processes.
