@@ -273,6 +273,10 @@ static constexpr u32 kMegaEvolutionToken = 0x21000000;
 // character). The files have the bytes of the files of the archives.
 static constexpr u32 kPlayerIconToken = 0x1F000000;
 static constexpr u32 kSoaringModelToken = 0x1E000000;
+#ifdef GAME_XY
+static constexpr u32 kClothesToken = 0x39000000;
+static constexpr u32 kBattleClothesToken = 0x14000000;
+#endif
 // The sky map with its islands, ship and birds (the archive 251) and the
 // effects of the flight (the archive 253) that Gen6 Studio replaces. The files
 // have the bytes of the files of the archives (compressed).
@@ -391,6 +395,19 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kTrainerModel, GEN6_STUDIO_FOLDER u"/trainer/xy_model/index.bin",
      GEN6_STUDIO_FOLDER u"/trainer/xy_model/%d.bin", kTrainerModelToken, true,
      nullptr, 256, 0, false},
+#ifdef GAME_XY
+    // The clothes of the character, on the maps and in battle, that the Player
+    // page of Gen6 Studio changes: the files have the bytes of the files of the
+    // archives.
+    {ArchiveId::kOverworldCustomizationData,
+     GEN6_STUDIO_FOLDER u"/player/clothes/index.bin",
+     GEN6_STUDIO_FOLDER u"/player/clothes/%d.bin", kClothesToken, true, nullptr,
+     512, 0, false},
+    {ArchiveId::kBattleCustomizationData,
+     GEN6_STUDIO_FOLDER u"/player/battle_clothes/index.bin",
+     GEN6_STUDIO_FOLDER u"/player/battle_clothes/%d.bin", kBattleClothesToken,
+     true, nullptr, 512, 0, false},
+#endif
     // The introductions and the background of the trainers of X and Y: new
     // files of the archive of the battle animations and of the layouts of the
     // intros. The game gets them with the replacements of the extension.

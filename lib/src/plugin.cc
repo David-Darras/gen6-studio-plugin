@@ -101,6 +101,7 @@
 #include "randomizer/randomizer.h"
 #include "pokemon/patch/model/model_replacement.h"
 #include "pokemon/patch/shiny.h"
+#include "studio/character_colors.h"
 #include "studio/formulas.h"
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
@@ -206,6 +207,7 @@ void InitializeEngine() {
   core::HookBase::InstallAll();
   core::StudioFiles::Load();
   core::StudioSave::Load();
+  core::StudioCharacterColors::Load();
   pokemon::SmoothIcons::Load();
 #ifdef GAME_ORAS
   net::RemoteAvatars::Initialize();
