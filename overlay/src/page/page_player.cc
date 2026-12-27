@@ -24,6 +24,7 @@
 #include "overworld/patch/player/player_cheats.h"
 #include "overworld/patch/player/player_show.h"
 #include "overworld/patch/player/run_animation.h"
+#include "savedata/native/trainer_status.h"
 #include "ui/main_application.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
@@ -131,6 +132,22 @@ void PlaySelectedMotion(void*) {
 void PlaySelectedEffect(void*) {
   overworld::PlayerShow::PlayEffect(effects[selected_effect]);
 }
+
+#ifdef GAME_XY
+// Takes off the hat and its accessory: a field with 0 has no piece of clothing.
+// The two characters do not use the same bits.
+void TakeOffHat(void*) {
+  auto& status = savedata::TrainerStatus::GetInstance();
+  auto* style = reinterpret_cast<u32*>(status.style);
+  if (status.gender == pokemon::Gender::kFemale) {
+    style[0] &= ~(0x3Fu << 11); // The hat.
+    style[2] &= ~(0x1Fu << 5);  // The accessory of the hat.
+  } else {
+    style[0] &= ~(0x1Fu << 11);
+    style[1] &= ~(0xFu << 23);
+  }
+}
+#endif
 } // namespace
 
 void LoadPlayerPage(MainApplication& app, void* args) {
@@ -152,6 +169,13 @@ void LoadPlayerPage(MainApplication& app, void* args) {
      .WithArray(kStepFrames, SIZE(kStepFrames))
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
      .WithDescription("Surf starts when you walk into water.");
+
+#ifdef GAME_XY
+  app.AddSection("Outfit")
+     .Add("Take Off Hat", TakeOffHat)
+     .WithDescription("Enter a building or change the map to see it. "
+                      "Save the game to keep it.");
+#endif
 
   BuildShowLists();
   app.AddSection("Motion")

@@ -22,12 +22,23 @@
 #include "overworld/patch/wild/trade.h"
 #include "pokemon/patch/shiny.h"
 #include "pokemon/patch/item_customizer.h"
+#include "core/game.h"
+#include "core/memory.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
 #include "ui/patch/app_status.h"
 #include "ui/patch/starter_choice.h"
 
 namespace ui {
+namespace {
+// The Move Reminder skips the moves above the level of the Pokémon: this is the
+// branch that skips them.
+constexpr uptr kReminderLevelCheck =
+    GAME_ADDRESS(0x0043E2A4, 0x0043E2A4, 0x0046B930, 0x0046B928);
+
+void RemindAllMoves(void*) { ARM_NOP(kReminderLevelCheck); }
+} // namespace
+
 void LoadShinyPage(MainApplication& app, void* args) {
   auto& shiny = pokemon::Shiny::GetInstance();
 
@@ -51,6 +62,9 @@ void LoadTeamPage(MainApplication& app, void* args) {
      .Add("Whole Party", LoadSaveDataWholeTeamPage)
      .WithDescription("The count, the heal, the HP and the changes of all "
                       "the team.")
+     .Add("Remind All Moves", RemindAllMoves)
+     .WithDescription("The Move Reminder also gives the moves above the level "
+                      "of the Pokémon, until the game restarts.")
      .AddSection("Other Places");
   AddSavePokemonExtras(app);
 }

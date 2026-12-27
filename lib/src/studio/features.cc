@@ -572,6 +572,41 @@ Ini output;
 u8 defaults[kSettingCount][kMaxValueSize];
 bool is_default_known = false;
 
+// The values at the last read or write of the file. A setting that still has
+// its value did not change in the plugin: the line of the file is right, also
+// when Gen6 Studio wrote it a moment ago.
+u8 synced[kSettingCount][kMaxValueSize];
+bool synced_cheats[sizeof(kCheatKeys) / sizeof(kCheatKeys[0])];
+
+// The light of the game goes in these colors while the player does not choose
+// them: they are not settings then.
+bool IsGameLight(const void* variable) {
+  const auto& light = renderer::Lighting::GetInstance();
+  return (variable == &light.ambient_color && !light.use_ambient_light) ||
+         (variable == &light.diffuse_color && !light.use_diffuse_light);
+}
+
+bool IsCheatOn(const CheatKey& cheat) {
+  CheatCode* code = CheatCodeManager::GetInstance().Get(cheat.id);
+  return code != nullptr && code->IsEnabled();
+}
+
+void KeepSynced() {
+  for (u32 i = 0; i < kSettingCount; i++) {
+    u32 size = 0;
+    const void* variable = kSettings[i].variable(&size);
+    if (IsGameLight(variable)) {
+      // No color has these bytes: the color goes in the file when the player
+      // chooses it.
+      std::memset(synced[i], 0xFF, size);
+    } else {
+      std::memcpy(synced[i], variable, size);
+    }
+  }
+  u32 at = 0;
+  for (const CheatKey& cheat : kCheatKeys) synced_cheats[at++] = IsCheatOn(cheat);
+}
+
 u32 GetChecksum() {
   u32 hash = 2166136261u;
   const auto add = [&hash](const void* bytes, u32 size) {
@@ -581,11 +616,11 @@ u32 GetChecksum() {
   };
   for (u32 i = 0; i < kSettingCount; i++) {
     u32 size = 0;
-    add(kSettings[i].variable(&size), size);
+    const void* variable = kSettings[i].variable(&size);
+    if (!IsGameLight(variable)) add(variable, size);
   }
   for (const CheatKey& cheat : kCheatKeys) {
-    CheatCode* code = CheatCodeManager::GetInstance().Get(cheat.id);
-    const u8 is_on = code != nullptr && code->IsEnabled() ? 1 : 0;
+    const u8 is_on = IsCheatOn(cheat) ? 1 : 0;
     add(&is_on, 1);
   }
   return hash;
@@ -643,20 +678,32 @@ void StudioFeatures::Update() {
   }
   for (u32 i = 0; i < kSettingCount; i++) {
     u32 size = 0;
-    if (std::memcmp(kSettings[i].variable(&size), defaults[i], size) == 0) {
+    const void* variable = kSettings[i].variable(&size);
+    if (IsGameLight(variable)) continue;
+    if (is_loaded && std::memcmp(variable, synced[i], size) == 0) {
+      const c8* line = ini.Get(kSection, kSettings[i].key);
+      if (line != nullptr) output.Set(kSettings[i].key, line);
       continue;
     }
+    if (std::memcmp(variable, defaults[i], size) == 0) continue;
     c8 text[24];
     kSettings[i].write(text, sizeof(text));
     output.Set(kSettings[i].key, text);
   }
+  u32 cheat_index = 0;
   for (const CheatKey& cheat : kCheatKeys) {
-    CheatCode* code = CheatCodeManager::GetInstance().Get(cheat.id);
-    if (code != nullptr && code->IsEnabled()) output.Set(cheat.key, "1");
+    const bool is_on = IsCheatOn(cheat);
+    if (is_loaded && is_on == synced_cheats[cheat_index++]) {
+      const c8* line = ini.Get(kSection, cheat.key);
+      if (line != nullptr) output.Set(cheat.key, line);
+    } else if (is_on) {
+      output.Set(cheat.key, "1");
+    }
   }
   sys::File::CreateDirectory(u"sdmc:/gen6-studio");
   sys::File::CreateDirectory(GEN6_STUDIO_FOLDER);
   output.Save(kPath);
+  KeepSynced();
 }
 
 s32 StudioFeatures::ResetAll() {
@@ -769,6 +816,7 @@ void StudioFeatures::Apply() {
     camera.overworld_state = overworld::CameraState::kIdle;
   }
   // What the file gave is not a change to write again.
+  KeepSynced();
   saved_checksum = GetChecksum();
   pending_checksum = saved_checksum;
 }
