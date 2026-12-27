@@ -285,6 +285,10 @@ static constexpr u32 kTitleSequenceToken = 0x1B000000;
 // archive 162 (the opening, the truck, the evolution, the hatching, the trades...).
 // The title screen is two of them.
 static constexpr u32 kMaxCutsceneSequences = 96;
+// The models and the motions of the sequences: the ones of the game that Gen6
+// Studio changes, and the new ones (their numbers come after the last file of
+// the archive).
+static constexpr u32 kMaxCutsceneFiles = 1024;
 // The pictures of the Pokémon that the Pokédex shows (the archive 263), that
 // Gen6 Studio writes in sdmc:/gen6-studio/species/picture. Like the icons,
 // the files have the bytes of the files of the archive (compressed).
@@ -335,7 +339,6 @@ static constexpr u32 kMaxStudioItemIcons = 1024;
 static constexpr u32 kMaxPlayerIcons = 320;
 static OverrideEntry soaring_model_entries[4];
 static OverrideEntry intro_entries[2];
-static OverrideEntry title_data_entries[16];
 static OverrideEntry title_sequence_entries[kMaxCutsceneSequences];
 static constexpr u32 kMaxTextFiles = 128;
 // The texts of the story (the archives 79 to 86): a game has 636 files in each
@@ -538,11 +541,12 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kIntroMovie, GEN6_STUDIO_FOLDER u"/player/intro/index.bin",
      GEN6_STUDIO_FOLDER u"/player/intro/%d.bin", kIntroToken, true,
      intro_entries, 2, 0, false},
-    // The title screen. The pictures of the logo are layouts: the set of the
-    // layouts of the same archive has them.
+    // The models and the motions of the sequences. The pictures of the logo of
+    // the title screen are layouts: the set of the layouts of the same archive
+    // has them.
     {ArchiveId::kCutsceneData, GEN6_STUDIO_FOLDER u"/title/data/index.bin",
      GEN6_STUDIO_FOLDER u"/title/data/%d.bin", kTitleDataToken, true,
-     title_data_entries, 16, 0, false},
+     nullptr, kMaxCutsceneFiles, 0, false},
     {ArchiveId::kCutsceneSequence, GEN6_STUDIO_FOLDER u"/title/sequence/index.bin",
      GEN6_STUDIO_FOLDER u"/title/sequence/%d.bin", kTitleSequenceToken, true,
      title_sequence_entries, kMaxCutsceneSequences, 0, false},
