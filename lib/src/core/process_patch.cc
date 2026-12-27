@@ -63,6 +63,8 @@ void ProcessPatch::OnUpdate(uptr vtable) {
     ui::AppStatus::PatchUpdate();
   } else if (vtable == core::Module::Battle().process_vtable()) {
     battle::Battle::PatchUpdate();
+  } else if (vtable == address::kSelectStarterVtable) {
+    ui::StarterChoice::OnShown();
   }
 }
 

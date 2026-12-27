@@ -38,8 +38,8 @@ public:
    * The species (when `randomize_species` is on), the shininess and the gender are
    * drawn here and stored in the gift data. The starter selection screen shows this
    * result and the gift gives the same Pokémon: the screen and the battle never differ.
-   * Call it each time the screen loads: it draws again.
-   * @param idx The gift of the starter (0 to 2).
+   * Call it one time for each screen: it draws again.
+   * @param idx The gift of the starter (0 to 2, and 3 to 5 for the Kanto starters of X and Y).
    */
   static void PrepareStarter(u32 idx);
 

@@ -33,6 +33,10 @@ constexpr uptr kSelectStarterVtable =
     GAME_ADDRESS(0x006AF8C4, 0x006AF8C4, 0x006FA8DC, 0x006FA8DC);
 constexpr uptr kStarter = GAME_ADDRESS(0, 0, 0x0804F3F0, 0x0804F3F0);
 constexpr uptr kStarterModel = GAME_ADDRESS(0, 0, 0x08249898, 0x08249898);
+/// X and Y: the two words of the code of the starter screen that hold the places of its
+/// tables, the one of Kalos and the one of Kanto. The game fills them when it loads the code.
+constexpr uptr kStarterTablePointer = GAME_ADDRESS(0x006AB464, 0x006AB464, 0, 0);
+constexpr uptr kKantoStarterTablePointer = GAME_ADDRESS(0x006AB468, 0x006AB468, 0, 0);
 
 /// The state function of the title event (the event, the manager). It
 /// returns 0 while the event goes on.

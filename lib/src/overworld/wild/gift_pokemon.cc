@@ -52,12 +52,13 @@ void GiftPokemon::RandomizeSpecies(u32 idx) {
 }
 
 namespace {
-constexpr u32 kStarterCount = 3;
-bool is_prepared[kStarterCount] = {false, false, false};
+// The gifts that a choice screen shows. X and Y have two screens: Kalos, then Kanto.
+constexpr u32 kStarterCount = GAME_CONSTANT(6, 3);
+bool is_prepared[kStarterCount] = {};
 // What the game data says before the first draw: the draw starts from it each time.
 ShinyRoll saved_shiny[kStarterCount];
 GenderRoll saved_gender[kStarterCount];
-bool is_saved[kStarterCount] = {false, false, false};
+bool is_saved[kStarterCount] = {};
 } // namespace
 
 bool GiftPokemon::IsStarterPrepared(u32 idx) {

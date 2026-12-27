@@ -39,12 +39,22 @@ public:
   /// choices are drawn when the screen opens). false: the screen of the game.
   bool show_real_pokemon = false;
 
+  /// Puts the real Pokémon on the screen. The game calls it for each frame of the loading.
   static void PatchLoad();
+  /// The screen is loaded: the next loading draws the random choices again.
+  static void OnShown();
 
 private:
+  bool is_drawn_ = false; ///< true: the random choices of this screen are drawn.
+
   static constexpr u32 kViewStride = 0x54;
   static constexpr u32 kModelStride = 0x170;
 
+#ifdef GAME_XY
+  /// Changes one table of the screen: `table_pointer` holds its place, `first_species` is the first
+  /// Pokémon of the game in it and `first_gift` is the gift of this Pokémon.
+  static void ApplyTable(uptr table_pointer, SpeciesId first_species, u32 first_gift);
+#endif
   static void Apply(PokeInfo* info, const pokemon::GiftPokemonData& gift);
 };
 
