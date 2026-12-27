@@ -29,6 +29,7 @@
 #include "core/debug/problems.h"
 #include "pokemon/patch/egg_design.h"
 #include "pokemon/patch/species_table.h"
+#include "renderer/patch/model_filter.h"
 #include "core/utils.h"
 #include "system/native/file.h"
 #include "system/address.h"
@@ -754,6 +755,44 @@ static OverrideSet* FindSetByToken(u32 offset) {
 // file is not on the SD card, or takes a wrong size.
 static LightLock override_index_lock = 1;
 
+// The Pokémon that have a second model for the screens that are not a battle
+// (Mega Gengar of X and Y): the first file of each model. The program of its
+// skin makes the parts near the ground glow, and only a battle has its ground
+// at the height that the program knows.
+static constexpr u32 kMaxMenuModels = 4;
+static u32 menu_models[kMaxMenuModels];
+static u32 menu_model_count = 0;
+
+static void LoadMenuModels() {
+  menu_model_count = 0;
+  sys::File file;
+  if (!file.OpenForRead(GEN6_STUDIO_FOLDER u"/species/model/menu.bin")) return;
+  u32 count = 0;
+  if (file.Read(&count, 4) != 4) count = 0;
+  if (count > kMaxMenuModels) count = kMaxMenuModels;
+  const s32 read = file.Read(menu_models, count * sizeof(u32));
+  file.Close();
+  menu_model_count = read > 0 ? static_cast<u32>(read) / sizeof(u32) : 0;
+}
+
+// The path of a file of a set. The second model of a Pokémon has the same
+// sizes as the first one: only the path changes.
+static void FormatPath(c16 (&path)[64], const OverrideSet& set, u32 file_id) {
+  if (set.token == kPokemonToken) {
+    for (u32 i = 0; i < menu_model_count; i++) {
+      // The model (0) and its pictures, normal (2) and shiny (3).
+      const u32 file = file_id - menu_models[i];
+      if ((file == 0 || file == 2 || file == 3) &&
+          !renderer::ModelFilter::IsInBattle()) {
+        Utils::Format(path, GEN6_STUDIO_FOLDER u"/species/model/%d.menu.pc",
+                      file_id);
+        return;
+      }
+    }
+  }
+  Utils::Format(path, set.file_format, file_id);
+}
+
 // Reads the list of a set, once. The caller holds the lock.
 static void LoadOverrideIndex(OverrideSet& set) {
   if (set.loaded) return;
@@ -761,6 +800,7 @@ static void LoadOverrideIndex(OverrideSet& set) {
   // reads, and a new try on the SD card each time makes the game freeze.
   set.loaded = true;
   set.count = 0;
+  if (set.token == kPokemonToken) LoadMenuModels();
   sys::File file;
   if (!file.OpenForRead(set.index_path)) return;
   u32 count = 0;
@@ -843,7 +883,7 @@ static constexpr u32 kSpeciesTableFile = 0;
 
 static void ServeLz(OverrideSet& set, u32 file_id, void* buffer, u32 size) {
   c16 path[64];
-  Utils::Format(path, set.file_format, file_id);
+  FormatPath(path, set, file_id);
   sys::File file;
   if (!file.OpenForRead(path)) {
     return;
@@ -1377,7 +1417,7 @@ void* Archive::LoadCompressedHook(u32* archive, u32 file_id, void* heap_work,
           sys::address::kHeapAlloc, heap_data, size, align ? align : 4);
       if (buffer != nullptr) {
         c16 path[64];
-        Utils::Format(path, set->file_format, file_id);
+        FormatPath(path, *set, file_id);
         sys::File file;
         if (file.OpenForRead(path)) {
           u32 raw = 0;
