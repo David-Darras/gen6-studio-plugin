@@ -21,6 +21,7 @@
 
 namespace renderer {
 struct H3dModel;
+struct BoneParent;
 }
 
 namespace pokemon {
@@ -84,14 +85,14 @@ struct ModelWalk {
   void Advance(bool is_walking);
 
   /// Swings the legs and moves the body. Call it after the game wrote the
-  /// bones of the model, before the draw. ORAS only.
+  /// bones of the model, before the draw.
   void Apply(renderer::H3dModel* model);
 
 private:
   /// Reads the direction of the face from the bones.
   void UpdateForward(const f32* worlds, u32 count);
   /// Finds the face, the legs of the skeleton, and the kind of walk.
-  void Search(renderer::H3dModel* model, const f32* worlds, const u16* parents,
+  void Search(renderer::H3dModel* model, const f32* worlds, const renderer::BoneParent* parents,
               u32 count);
 };
 

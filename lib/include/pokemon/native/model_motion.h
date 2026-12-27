@@ -29,10 +29,13 @@ namespace pokemon {
  * Pokémon (the battle animations). Motion 0 of the data is the idle loop.
  */
 struct ModelMotion {
-  // The object of X and Y is 4 bytes longer: every field after the offset 0x40
-  // is 4 bytes further.
+  // The object of X and Y is 4 bytes longer: every field after the offset 0x10
+  // is 4 bytes farther.
   static constexpr u32 kSize = GAME_CONSTANT(0x1AC, 0x1A8);
   static constexpr s32 kFirstMotion = 2;
+  static constexpr u32 kFrameOffset = GAME_CONSTANT(0x18, 0x14);
+  static constexpr u32 kFrameCountOffset = GAME_CONSTANT(0x20, 0x1C);
+  static constexpr u32 kSpeedOffset = GAME_CONSTANT(0x24, 0x20);
   static constexpr u32 kAttributeOffset = GAME_CONSTANT(0x144, 0x140);
   static constexpr u32 kScaleFlagsOffset = GAME_CONSTANT(0x14F, 0x14B);
   static constexpr u32 kRootPositionOffset = GAME_CONSTANT(0x154, 0x150);
@@ -46,20 +49,29 @@ struct ModelMotion {
   /// Makes a motion for a model. Returns null when the data or the model
   /// are not valid. @a heap_base is the heap of the game for the object.
   static void* Create(void* heap_base, void* motion_data, void* model) {
+    (void)model;
     void* motion = core::GameFunction<void*(u32, void*)>::Call(
         address::kHeapNew, kSize, heap_base);
     if (motion == nullptr) return nullptr;
     u8* bytes = static_cast<u8*>(motion);
     for (u32 i = 0; i < kSize; ++i) bytes[i] = 0;
     *(uptr*)bytes = address::kMotionVtable;
-    *(f32*)(bytes + 0x20) = 1.0f; // The speed of the frames.
+    *(f32*)(bytes + kSpeedOffset) = 1.0f; // The speed of the frames.
     // The scale of the root, and the scale of the last frame: 1 for all axes.
     for (u32 i = 0; i < 3; ++i) {
       *(f32*)(bytes + kRootScaleOffset + i * 4) = 1.0f;
       *(f32*)(bytes + kLastScaleOffset + i * 4) = 1.0f;
     }
+#ifdef GAME_XY
+    // On X and Y the function reads the bones of a different kind of model
+    // object: with this one it reads wrong addresses. Apply() finds the bones
+    // by their names, so the motion does not need the model here.
+    void* const bone_model = nullptr;
+#else
+    void* const bone_model = model;
+#endif
     core::GameFunction<void(void*, void*, void*, void*, void*)>::Call(
-        address::kMotionInitialize, motion, motion_data, heap_base, model,
+        address::kMotionInitialize, motion, motion_data, heap_base, bone_model,
         nullptr);
     *(u32*)(bytes + kAttributeOffset) |= kNoCorrection | kLoop;
     bytes[kScaleFlagsOffset] = 1;
@@ -83,8 +95,8 @@ struct ModelMotion {
 
   /// Returns true when the motion is at its last frame.
   static bool IsFinished(void* motion) {
-    const f32 frame = *(f32*)((u8*)motion + 0x14);
-    const f32 count = *(f32*)((u8*)motion + 0x1C);
+    const f32 frame = *(f32*)((u8*)motion + kFrameOffset);
+    const f32 count = *(f32*)((u8*)motion + kFrameCountOffset);
     return frame >= count - 1.01f;
   }
 
@@ -119,7 +131,7 @@ struct ModelMotion {
   }
 
   static void SetSpeed(void* motion, f32 speed) {
-    *(f32*)((u8*)motion + 0x20) = speed;
+    *(f32*)((u8*)motion + kSpeedOffset) = speed;
   }
 
   static void Destroy(void* motion) {

@@ -100,7 +100,7 @@ bool IsBody(const c8* name) {
          Contains(name, "head");
 }
 
-void MarkTree(const u16* parents, u32 count, u32 bone, bool* is_in_tree) {
+void MarkTree(const renderer::BoneParent* parents, u32 count, u32 bone, bool* is_in_tree) {
   for (u32 i = 0; i < count; i++) is_in_tree[i] = false;
   is_in_tree[bone] = true;
   for (u32 pass = 0; pass < 16; pass++) {
@@ -165,7 +165,7 @@ struct Candidate {
 };
 
 // The top of a leg: some bones above the foot or the hand, but not the body.
-u32 FindLegTop(renderer::H3dModel* model, const u16* parents, u32 count,
+u32 FindLegTop(renderer::H3dModel* model, const renderer::BoneParent* parents, u32 count,
                u32 tip, u32 steps) {
   u32 top = tip;
   for (u32 step = 0; step < steps; step++) {
@@ -240,7 +240,7 @@ void ModelWalk::UpdateForward(const f32* worlds, u32 count) {
 }
 
 void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
-                       const u16* parents, u32 count) {
+                       const renderer::BoneParent* parents, u32 count) {
   is_searched = true;
 
   // The face: a bone in front of the head. The first of these names that is
@@ -438,9 +438,8 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
 }
 
 void ModelWalk::Apply(renderer::H3dModel* model) {
-#ifdef GAME_ORAS
   u32 count = 0;
-  const u16* parents = nullptr;
+  const renderer::BoneParent* parents = nullptr;
   f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(model, &count,
                                                            &parents);
   if (worlds == nullptr || count > kMaxBones) return;
@@ -612,9 +611,6 @@ void ModelWalk::Apply(renderer::H3dModel* model) {
     Translate(worlds, count, is_marked, 0.0f,
               -kFootPlant * length * (1.0f - std::cos(angle)), 0.0f);
   }
-#else
-  (void)model;
-#endif
 }
 
 } // namespace pokemon

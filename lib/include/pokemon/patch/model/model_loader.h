@@ -83,7 +83,7 @@ public:
   static void UpdateMotions();
   /// Writes the bones of the animation to a model, if the model is one of the
   /// Pokémon models. The renderer calls it when the game starts to draw a
-  /// mesh, after the game calculated the bones. ORAS only.
+  /// mesh, after the game calculated the bones.
   static void ApplyMotion(const void* model);
   static void* ReadSdPack(const c16* path, u32 capacity);
   static renderer::H3dResource* LoadPackResource(void* pack, u32 index);

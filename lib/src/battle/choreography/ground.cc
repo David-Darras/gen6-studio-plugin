@@ -101,7 +101,7 @@ bool Measure(uptr model, f32 applied, f32* height, f32* scale) {
   if (!(bottom > kFlyingBottom && bottom < 1000.0f)) return false;
 
   u32 count = 0;
-  const u16* parents = nullptr;
+  const renderer::BoneParent* parents = nullptr;
   const f32* worlds =
       renderer::SkeletonEditor::GetWorldMatrices(h3d, &count, &parents);
   if (worlds == nullptr || count == 0) return false;

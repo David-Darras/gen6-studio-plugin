@@ -135,10 +135,11 @@ void PokemonFlight::SitOnMount(Model& player, DrawModel* draw_model,
   }
   core::GameFunction<void(DrawModel*, f32)>::Call(address::kSetMotionSpeed,
                                                   draw_model, 1.0f);
-  // Only the drawing goes up: the player stays on the ground for the game.
+  // Only the drawing goes up: the player stays on the ground for the game. The
+  // seat goes up and down with the steps of the Pokémon, and the player too.
   const f32 wanted = seat_height + (is_running ? kRideRunLift : kRideLift);
   is_lifted_ = true;
-  player.event_offset.y += (wanted - player.event_offset.y) * 0.3f;
+  player.event_offset.y += (wanted - player.event_offset.y) * 0.6f;
 }
 
 void PokemonFlight::LeaveMount() {
@@ -355,7 +356,7 @@ void PokemonFlight::MoveModel(f32 player_x, f32 player_y, f32 player_z) {
 
   // The seat: a bone of the back, read on the bones of the last frame.
   u32 count = 0;
-  const u16* parents = nullptr;
+  const renderer::BoneParent* parents = nullptr;
   f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(h3d, &count,
                                                            &parents);
   if (worlds != nullptr) {

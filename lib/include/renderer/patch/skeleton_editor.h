@@ -22,6 +22,18 @@
 namespace renderer {
 struct H3dModel;
 
+/// The parent of a bone, as the game keeps it. X and Y use 4 bytes for each
+/// bone and write only the first 2. Omega Ruby and Alpha Sapphire use 2 bytes.
+struct BoneParent {
+  u16 index;
+#ifdef GAME_XY
+  u16 unused;
+#endif
+
+  operator u32() const { return index; }
+};
+static_assert(sizeof(BoneParent) == GAME_CONSTANT(4, 2), "BoneParent size");
+
 /// The change of one bone: a move, a turn and a scale, in the space of the bone.
 struct BoneChange {
   f32 translate[3] = {0, 0, 0};
@@ -70,7 +82,7 @@ public:
   /// each bone: 3 rows of 4) and the parent of each bone. Returns null when the
   /// model has no readable skeleton. @a count gets the number of bones.
   static f32* GetWorldMatrices(const H3dModel* model, u32* count,
-                               const u16** parents);
+                               const BoneParent** parents);
 
   static const BoneChange* GetChange(const H3dModel* model, u32 bone);
 
@@ -164,7 +176,7 @@ private:
   /// true: the model is the character with the sit pose.
   bool IsSeatModel(const H3dModel* model, u32 count);
   /// Bends the legs of the model. Returns false when no legs are found.
-  bool ApplySeatPose(const H3dModel* model, f32* worlds, const u16* parents,
+  bool ApplySeatPose(const H3dModel* model, f32* worlds, const BoneParent* parents,
                      u32 count);
   u32 GetSkeleton(const H3dModel* model);
   Edit* Find(u32 skeleton, u32 bone);

@@ -242,7 +242,7 @@ bool MeasureBody(uptr model, f32* middle, f32* radius) {
   const renderer::H3dModel* h3d = reinterpret_cast<const BaseModel*>(model)->h3d_model;
   if (h3d == nullptr) return false;
   u32 count = 0;
-  const u16* parents = nullptr;
+  const renderer::BoneParent* parents = nullptr;
   const f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(h3d, &count, &parents);
   if (worlds == nullptr) return false;
   f32 low[3] = {0.0f, 0.0f, 0.0f};

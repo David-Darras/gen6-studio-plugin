@@ -44,7 +44,7 @@ constexpr u32 kMaxBones = 512;
 
 // The state of the skeleton starts at the byte 0x38 of the model. The matrices
 // of the bones in the world are an array of 48 bytes (12 floats) for each bone.
-// The parents of the bones (16 bits each) are at the byte 0x3C of the model,
+// The parents of the bones (BoneParent) are at the byte 0x3C of the model,
 // the number of bones is at 0x40, and the matrices at 0x4C.
 constexpr u32 kStateOffset = 0x38;
 constexpr u32 kParentsOffset = 0x3C;
@@ -183,7 +183,7 @@ void MakeTurn(const Vector& from, const Vector& to, f32 out[9]) {
   out[8] = cosine + axis.z * axis.z * t;
 }
 
-void TurnBranch(f32* worlds, const u16* parents, u32 count, u32 bone,
+void TurnBranch(f32* worlds, const BoneParent* parents, u32 count, u32 bone,
                 const f32 turn[9]) {
   bool is_in_tree[128] = {};
   if (count > 128) return;
@@ -222,7 +222,7 @@ void TurnBranch(f32* worlds, const u16* parents, u32 count, u32 bone,
 }
 
 // The bones from @a bone up to the root: the length of the path.
-u32 GetPath(const u16* parents, u32 count, u32 bone, u16* path) {
+u32 GetPath(const BoneParent* parents, u32 count, u32 bone, u16* path) {
   u32 length = 0;
   while (bone < count && length < count) {
     path[length++] = static_cast<u16>(bone);
@@ -275,7 +275,7 @@ bool SkeletonEditor::IsSeatModel(const H3dModel* model, u32 count) {
 }
 
 bool SkeletonEditor::ApplySeatPose(const H3dModel* model, f32* worlds,
-                                   const u16* parents, u32 count) {
+                                   const BoneParent* parents, u32 count) {
   if (count < 8 || count > 128) return false;
 
   // The legs of the character: a thigh, a lower leg, a foot and the toes, on
@@ -511,7 +511,7 @@ void SkeletonEditor::MeshDrawHook(void* mesh, void* helper, void* state,
 }
 
 f32* SkeletonEditor::GetWorldMatrices(const H3dModel* model, u32* count,
-                                      const u16** parents) {
+                                      const BoneParent** parents) {
   const u32 bones = GetBoneCount(model);
   if (bones == 0) return nullptr;
   const uptr base = reinterpret_cast<uptr>(model);
@@ -525,7 +525,7 @@ f32* SkeletonEditor::GetWorldMatrices(const H3dModel* model, u32* count,
     return nullptr;
   }
   *count = bones;
-  *parents = reinterpret_cast<const u16*>(parents_address);
+  *parents = reinterpret_cast<const BoneParent*>(parents_address);
   return reinterpret_cast<f32*>(worlds_address);
 }
 
@@ -691,7 +691,7 @@ void SkeletonEditor::ApplyToModel(const H3dModel* model) {
       !sys::Graphics::IsDataAddress(parents_address) || state_count < count) {
     return;
   }
-  const u16* parents = reinterpret_cast<const u16*>(parents_address);
+  const BoneParent* parents = reinterpret_cast<const BoneParent*>(parents_address);
   f32* worlds = reinterpret_cast<f32*>(worlds_address);
   const u32 bytes = count * 12 * sizeof(f32);
   const bool is_seat_model = IsSeatModel(model, count);

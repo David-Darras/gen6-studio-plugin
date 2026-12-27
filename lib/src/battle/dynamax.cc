@@ -227,7 +227,7 @@ f32 Part() {
 /// Measures the big Pokémon with the places of its bones in the world. The sizes only grow: the camera does not shake.
 void Measure(const renderer::H3dModel* model) {
   u32 count = 0;
-  const u16* parents = nullptr;
+  const renderer::BoneParent* parents = nullptr;
   const f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(model, &count, &parents);
   if (worlds == nullptr) return;
   big_root[0] = worlds[3];
