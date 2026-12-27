@@ -95,6 +95,16 @@ constexpr uptr kBoxScreenScroll = GAME_ADDRESS(0x0083FC1C, 0x0083FC1C, 0x00898E3
 constexpr uptr kBoxScreenOpenList = GAME_ADDRESS(0x008406A0, 0x008406A0, 0x008997D4, 0x008997D4);
 /// Closes the list of all the boxes.
 constexpr uptr kBoxScreenCloseList = GAME_ADDRESS(0x00849DC4, 0x00849DC4, 0x008A2EC4, 0x008A2EC4);
+/// Reads the buttons and the touch screen in the three modes with L and R:
+/// organize the boxes, take a Pokémon and move the items. Each function returns
+/// the number of the action of the player.
+constexpr uptr kBoxScreenReadOrganize = GAME_ADDRESS(0x0084C99C, 0x0084C99C, 0x008A5A9C, 0x008A5A9C);
+constexpr uptr kBoxScreenReadWithdraw = GAME_ADDRESS(0x0084D0CC, 0x0084D0CC, 0x008A61CC, 0x008A61CC);
+constexpr uptr kBoxScreenReadItems = GAME_ADDRESS(0x0084D590, 0x0084D590, 0x008A6690, 0x008A6690);
+/// Where these functions return when the player holds nothing.
+constexpr uptr kBoxScreenOrganizeReturn = GAME_ADDRESS(0x00834FA8, 0x00834FA8, 0x0088E11C, 0x0088E11C);
+constexpr uptr kBoxScreenWithdrawReturn = GAME_ADDRESS(0x0083A7D8, 0x0083A7D8, 0x008939A8, 0x008939A8);
+constexpr uptr kBoxScreenItemsReturn = GAME_ADDRESS(0x0083BC78, 0x0083BC78, 0x00894E50, 0x00894E50);
 
 } // namespace address
 } // namespace savedata
