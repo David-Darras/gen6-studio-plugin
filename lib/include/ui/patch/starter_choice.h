@@ -52,8 +52,8 @@ private:
 
 #ifdef GAME_XY
   /// Changes one table of the screen: `table_pointer` holds its place, `first_species` is the first
-  /// Pokémon of the game in it and `first_gift` is the gift of this Pokémon.
-  static void ApplyTable(uptr table_pointer, SpeciesId first_species, u32 first_gift);
+  /// Pokémon of the game in it and `first_gift` is the gift of this Pokémon. Returns false when the table is not there yet.
+  static bool ApplyTable(uptr table_pointer, SpeciesId first_species, u32 first_gift);
 #endif
   static void Apply(PokeInfo* info, const pokemon::GiftPokemonData& gift);
 };

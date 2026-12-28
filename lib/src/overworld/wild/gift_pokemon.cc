@@ -17,6 +17,7 @@
 
 #include "overworld/patch/wild/gift_pokemon.h"
 #include "core/module.h"
+#include "core/memory.h"
 #include "core/hook.h"
 #include "pokemon/native/gift_pokemon_data.h"
 #include "pokemon/native/species_data.h"
@@ -24,6 +25,7 @@
 #include "core/utils.h"
 #include "overworld/address.h"
 #include "pokemon/address.h"
+#include <cstring>
 
 namespace overworld {
 
@@ -54,32 +56,49 @@ void GiftPokemon::RandomizeSpecies(u32 idx) {
 namespace {
 // The gifts that a choice screen shows. X and Y have two screens: Kalos, then Kanto.
 constexpr u32 kStarterCount = GAME_CONSTANT(6, 3);
+// The table of the gifts is in the module of the overworld. The game can remove this module while
+// the choice screen is open, so the plugin works on copies.
+bool is_saved = false;
+pokemon::GiftPokemonData saved[kStarterCount]; // What the table says before a draw.
 bool is_prepared[kStarterCount] = {};
-// What the game data says before the first draw: the draw starts from it each time.
-ShinyRoll saved_shiny[kStarterCount];
-GenderRoll saved_gender[kStarterCount];
-bool is_saved[kStarterCount] = {};
+pokemon::GiftPokemonData prepared[kStarterCount]; // What the last draw gives.
+
+bool IsSame(const pokemon::GiftPokemonData& a, const pokemon::GiftPokemonData& b) {
+  return memcmp(&a, &b, sizeof(a)) == 0;
+}
 } // namespace
 
 bool GiftPokemon::IsStarterPrepared(u32 idx) {
   return idx < kStarterCount && is_prepared[idx];
 }
 
-void GiftPokemon::PrepareStarter(u32 idx) {
-  if (idx >= kStarterCount) return;
-  auto& entry = pokemon::GiftPokemonData::GetInstance(idx);
-  if (!is_saved[idx]) {
-    saved_shiny[idx] = entry.shiny;
-    saved_gender[idx] = entry.gender;
-    is_saved[idx] = true;
-  }
-  if (GetInstance().randomize_species) RandomizeSpecies(idx);
+const pokemon::GiftPokemonData& GiftPokemon::GetStarter(u32 idx) { return prepared[idx]; }
 
-  entry.shiny = saved_shiny[idx];
+void GiftPokemon::UpdateStarters(bool is_enabled) {
+  const uptr table = core::Module::Field().Real(pokemon::address::kGiftPokemonTable);
+  const u32 size = sizeof(pokemon::GiftPokemonData) * kStarterCount;
+  if (!core::Module::CanRead(table, size)) return;
+  MEMORY_SCOPE(table, size);
+  auto* entries = reinterpret_cast<pokemon::GiftPokemonData*>(table);
+  for (u32 i = 0; i < kStarterCount; i++) {
+    // The loading takes some frames: the table can have the result of the draw already.
+    if (!is_prepared[i] || !IsSame(entries[i], prepared[i])) saved[i] = entries[i];
+    if (!is_enabled) is_prepared[i] = false;
+    if (is_prepared[i]) entries[i] = prepared[i];
+  }
+  is_saved = true;
+}
+
+bool GiftPokemon::PrepareStarter(u32 idx) {
+  if (idx >= kStarterCount || !is_saved) return false;
+  pokemon::GiftPokemonData entry = saved[idx];
+  if (GetInstance().randomize_species) {
+    entry.species = core::Utils::GetRandomEnum<SpeciesId>();
+    entry.form = FormId::kNormal;
+  }
   if (entry.shiny == ShinyRoll::kRandom) {
     entry.shiny = pokemon::Shiny::Roll() ? ShinyRoll::kShiny : ShinyRoll::kNotShiny;
   }
-  entry.gender = saved_gender[idx];
   if (entry.gender == GenderRoll::kRandom) {
     const u8 ratio = pokemon::SpeciesData::GetInstance(entry.species, entry.form).gender_ratio;
     if (ratio == 0) {
@@ -91,7 +110,21 @@ void GiftPokemon::PrepareStarter(u32 idx) {
                                                               : GenderRoll::kMale;
     }
   }
+
+  // When the overworld is still loaded, its table must change now: it does not load again. The
+  // comparison makes sure that the table is really there.
+  const uptr address = core::Module::Field().Real(pokemon::address::kGiftPokemonTable) +
+                       sizeof(entry) * idx;
+  if (core::Module::CanRead(address, sizeof(entry))) {
+    auto& in_table = *reinterpret_cast<pokemon::GiftPokemonData*>(address);
+    if (IsSame(in_table, saved[idx]) || (is_prepared[idx] && IsSame(in_table, prepared[idx]))) {
+      MEMORY_SCOPE(address, sizeof(entry));
+      in_table = entry;
+    }
+  }
+  prepared[idx] = entry;
   is_prepared[idx] = true;
+  return true;
 }
 
 s32 GiftPokemon::ScriptAddPokemonToTeamHook(u32* a1, u32* a2) {

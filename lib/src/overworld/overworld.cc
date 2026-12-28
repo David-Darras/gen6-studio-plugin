@@ -30,6 +30,8 @@
 #include "overworld/patch/files/training_bag_files.h"
 #include "system/address.h"
 #include "battle/patch/dynamax.h"
+#include "overworld/patch/wild/gift_pokemon.h"
+#include "ui/patch/starter_choice.h"
 
 namespace overworld {
 
@@ -53,6 +55,7 @@ void Overworld::PatchLoad() {
   BerryTreeFiles::PatchLoad();
   TrainingBagFiles::PatchLoad();
   FixedPokemon::Update();
+  GiftPokemon::UpdateStarters(ui::StarterChoice::GetInstance().show_real_pokemon);
   FieldMove::PatchFlyCheck();
 
   if (core::Module::Field().Real(address::kSimulateButtonPress)) {
