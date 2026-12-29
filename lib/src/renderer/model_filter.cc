@@ -16,6 +16,7 @@
  */
 
 #include "renderer/patch/model_filter.h"
+#include "renderer/patch/lighting.h"
 #include "core/module.h"
 #include <3ds.h>
 #include <string.h>
@@ -46,9 +47,7 @@ namespace {
 core::Hook<bool(uptr, H3dModel*, u32)> add_h3d_model_hook;
 core::Hook<void(uptr, uptr, uptr, uptr, u32, u32)> attach_buffer_hook;
 core::Hook<void(H3dModel*, s32, s32, const Color&)> set_color_hook;
-#ifdef GAME_ORAS
 core::Hook<uptr(uptr, uptr, uptr, uptr, uptr, uptr)> trainer_to_scene_hook;
-#endif
 
 /// The models of a battle that the lists of the game do not give: the parts of
 /// the trainers. They are kept when the game adds them to the scene, and
@@ -219,14 +218,12 @@ H3dModel* GrassOf(const battle::BaseModel* platform) {
 #endif
 }
 
-#ifdef GAME_ORAS
 uptr OnTrainerToScene(uptr a, uptr b, uptr c, uptr d, uptr e, uptr f) {
   is_adding_trainer = true;
   const uptr result = trainer_to_scene_hook(a, b, c, d, e, f);
   is_adding_trainer = false;
   return result;
 }
-#endif
 
 /// The colors of a filter, and how strong its sparks are. Several move with the
 /// time.
@@ -517,6 +514,31 @@ void PutBack(const SavedModel& saved, H3dModel* model) {
   }
 }
 
+/// The colors of the frozen lights change almost nothing on the Pokemon and the
+/// trainers of a battle: these models get them as a tint. Returns false when
+/// this model takes no tint.
+bool LightTint(const H3dModel* model, Color& tint) {
+  const Lighting& light = Lighting::GetInstance();
+  if (!light.use_ambient_light && !light.use_diffuse_light) return false;
+  if (!ModelFilter::IsInBattle()) return false;
+  if (!ModelFilter::IsBattlePokemonModel(model) &&
+      !ModelFilter::IsBattleTrainerModel(model) && !IsKept(model)) {
+    return false;
+  }
+  tint = Color(1.0f, 1.0f, 1.0f, 1.0f);
+  if (light.use_diffuse_light) {
+    tint.r *= light.diffuse_color.r;
+    tint.g *= light.diffuse_color.g;
+    tint.b *= light.diffuse_color.b;
+  }
+  if (light.use_ambient_light) {
+    tint.r *= light.ambient_color.r;
+    tint.g *= light.ambient_color.g;
+    tint.b *= light.ambient_color.b;
+  }
+  return true;
+}
+
 /// Called before a filter is applied to a model: it keeps the settings of the
 /// game the first time, and puts them back when the filter is another one.
 void PrepareModel(H3dModel* model, TextureFilter filter) {
@@ -585,10 +607,8 @@ void ModelFilter::Initialize() {
                              OnResourceAttachBufferAndSetup);
   set_color_hook.Install(address::kH3dModelSetColorConstant,
                          OnSetColorConstant);
-#ifdef GAME_ORAS
   trainer_to_scene_hook.Install(battle::address::kTrainerPartsToScene,
                                 OnTrainerToScene);
-#endif
 }
 
 void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
@@ -611,6 +631,12 @@ void ModelFilter::OnSetColorConstant(H3dModel* h3d_model, s32 material, s32 no,
       set_color_hook(h3d_model, material, no, look.color[n]);
       return;
     }
+  }
+  // The game must not take the tint of the lights away.
+  if (n == 0 && filter == TextureFilter::kNormal
+      && LightTint(h3d_model, dark)) {
+    set_color_hook(h3d_model, material, no, dark);
+    return;
   }
   set_color_hook(h3d_model, material, no, color);
 }
@@ -859,6 +885,14 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
     if (filter > TextureFilter::kTeraCrystal || filter == TextureFilter::kCount) {
       return;
     }
+    // A filter comes before the tint of the lights. kCount stands for "tinted"
+    // in the saved settings: they come back when the lights stop.
+    Color tint;
+    if (filter == TextureFilter::kNormal && LightTint(h3d_model, tint)) {
+      PrepareModel(h3d_model, TextureFilter::kCount);
+      h3d_model->ApplyTint(tint);
+      return;
+    }
     PrepareModel(h3d_model, filter);
     if (filter == TextureFilter::kEvolutionGlow) {
       // White is added to the colors: at full strength only the shape shows.
@@ -975,10 +1009,8 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
 
 bool ModelFilter::AddH3dModel(uptr scene, H3dModel* model, u32 idx) {
   if (is_adding_trainer && model != nullptr && IsInBattle()) Keep(model);
-#ifdef GAME_ORAS
-  // The list needs the hook that tells when the game removes a model (ORAS).
+  // ModelViewer tells when the game removes a model of this list.
   if (model != nullptr && IsInOverworld()) AddSceneModel(model);
-#endif
   ModelViewer::OnModelAdded(model);
   TextureEditor::OnModelAdded(model);
   UpdateH3dModel(model);

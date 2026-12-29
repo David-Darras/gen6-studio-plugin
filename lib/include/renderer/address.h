@@ -254,7 +254,7 @@ constexpr uptr kLayoutRefreshImage = GAME_ADDRESS(0x003115D0, 0x003115D0, 0x0032
 constexpr uptr kLayoutGetImage = GAME_ADDRESS(0x0049959C, 0x0049959C, 0x004C8FF8, 0x004C8FF0);
 constexpr uptr kLayoutMakeImage = GAME_ADDRESS(0x00135594, 0x00135594, 0x00134AD8, 0x00134AD8);
 /// The function that removes a model from a scene (the game calls it before it
-/// destroys the model). ORAS only.
+/// destroys the model).
 constexpr uptr kSceneRemoveModel = GAME_ADDRESS(0x0037AC84, 0x0037AC84, 0x003917D0, 0x003917D0);
 constexpr uptr kH3dModelDestroy =
     GAME_ADDRESS(0x003843B0, 0x003843B0, 0x0039AED4, 0x0039AED4);
