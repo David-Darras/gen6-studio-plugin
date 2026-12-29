@@ -136,6 +136,7 @@ constexpr u32 kViewCameraOffset = 0x1F4;
 
 uptr kept_angle_view = 0; ///< The view that has the kept angle (0: none).
 f32 kept_angle = 0.0f;    ///< The field of view that stays.
+uptr kept_camera = 0;     ///< The camera of this view.
 
 /// The camera of the game counts as at rest after this number of updates at the
 /// same place.
@@ -175,6 +176,7 @@ void KeepViewAngle(uptr view, bool is_after_update) {
     kept_angle = core::GameFunction<f32(uptr)>::Call(
         renderer::address::kCameraGetFovY, camera);
     kept_angle_view = view;
+    kept_camera = camera;
   } else if (is_after_update && kept_angle_view == view) {
     core::GameFunction<void(uptr, f32)>::Call(renderer::address::kCameraSetFovY,
                                               camera, kept_angle);
@@ -421,6 +423,16 @@ void Battle::UpdateViewHook(uptr self) {
   KeepViewAngle(self, true);
   Dynamax::AfterUpdate(self);
   Ground::Update(self);
+}
+
+void Battle::HoldViewAngle(uptr camera, f32* angle) {
+  // Only in the battle: later, another camera can be at the same address.
+  if (kept_angle_view == 0 || camera != kept_camera || !HasPluginCamera() ||
+      !core::ProcessManager::GetInstance().IsCurrentProcess(
+          core::Module::Battle().process_vtable())) {
+    return;
+  }
+  *angle = kept_angle;
 }
 
 void Battle::LockCamera(Vec3* position, Vec3* up, Vec3* target) {

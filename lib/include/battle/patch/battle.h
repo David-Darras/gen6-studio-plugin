@@ -111,6 +111,11 @@ public:
   /// puts it at rest.
   static void LockCamera(Vec3* position, Vec3* up, Vec3* target);
 
+  /// While the camera of the battle is one of the plugin, replaces `angle`,
+  /// a new field of view of `camera`, with the kept one: the motions of the
+  /// game cannot zoom.
+  static void HoldViewAngle(uptr camera, f32* angle);
+
 private:
   static constexpr u16 kShinyAnimationId = 621;
   static constexpr u32 kCameraOffset = 408;

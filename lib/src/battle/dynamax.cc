@@ -142,7 +142,12 @@ core::Hook<void(uptr, f32)> set_angle_hook;
 // The game sets its own angle again at some moments (the choice of a move): one
 // frame would be drawn closer. The wider angle stays.
 void SetAngleHook(uptr camera, f32 angle) {
-  if (camera == wide_camera && wide_camera != 0) angle = wide_angle;
+  if (camera == wide_camera && wide_camera != 0) {
+    angle = wide_angle;
+  } else {
+    // The free camera and the fixed camera keep their angle in the same way.
+    Battle::HoldViewAngle(camera, &angle);
+  }
   set_angle_hook(camera, angle);
 }
 f32 normal_angle = 0.0f; ///< Its angle of view from the game.
