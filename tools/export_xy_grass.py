@@ -9,7 +9,7 @@ the library SPICA.dll of the program SPICA (Windows only, see
 tools/convert_bch.ps1), and writes one pack, grass.pc.
 
 Copy the pack to sdmc:/gen6-studio/<title id>/plugin/grass/grass.pc. In the game, the page
-Overworld > Tall Grass places the grass on the tiles in front of the player.
+World > Encounters > 3D Tall Grass Settings places the grass on the tiles in front of the player.
 
 These files are data of the game: do not share them.
 """

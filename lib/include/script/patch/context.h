@@ -509,8 +509,8 @@ public:
    * @brief Sends the player to a map, then continues the script there.
    *
    * The screen fades out and in, and the game shows the name of the map.
-   * Find the position in the menu: Overworld > Characters (Tile X, Tile Z and
-   * Height of the player).
+   * Find the position in the menu: World > Location (Tile X, Tile Z and
+   * Height).
    */
   void Warp(MapId map, u16 tile_x, u16 tile_z, u16 height,
             overworld::Facing facing = overworld::Facing::kDown) {

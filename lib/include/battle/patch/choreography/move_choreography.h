@@ -18,8 +18,6 @@
 /**
  * @file move_choreography.h
  * @brief Changes the move choreographies, or makes new ones.
- *
- * @see docs/tutorials/06-make-a-move-choreography.md
  */
 
 #pragma once

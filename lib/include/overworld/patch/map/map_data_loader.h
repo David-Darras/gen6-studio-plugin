@@ -29,7 +29,7 @@ class MapDataLoader {
   MAKE_SINGLETON(MapDataLoader)
 
 public:
-  bool is_contact_enabled = true;
+  bool no_contact = false;
 
   static void Initialize();
   static bool LoadMapData(MapData* map_data);

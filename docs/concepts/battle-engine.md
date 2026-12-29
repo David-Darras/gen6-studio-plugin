@@ -116,8 +116,3 @@ The engine of Alpha Sapphire is the engine of generation VI.
 Some later mechanics do not exist. For example, there is no Psychic Terrain
 (`TerrainKind` has only Grassy, Misty and Electric).
 A new ability can only use the mechanics of the engine.
-
-## Related pages
-
-- [Add a move](../tutorials/04-add-a-move.md)
-- [Add an ability](../tutorials/05-add-an-ability.md)

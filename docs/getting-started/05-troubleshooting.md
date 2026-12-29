@@ -40,8 +40,8 @@ Make sure that the size of each member is correct. Read [Game structures](../con
 
 The library checks your ROM hack when the game starts. A few seconds after the
 start, the bottom screen shows the problems that it found. Press **A** or **B**,
-or touch the screen, to close the list. The log of the plugin (**Settings > Log**) also shows them.
-**Settings > Problems** shows the list again.
+or touch the screen, to close the list. The log of the plugin (**Plugin > Log**) also shows them.
+**Plugin > Problems** shows the list again.
 
 | Problem | Cause | Solution |
 |---|---|---|
@@ -88,7 +88,7 @@ that is almost empty, points to the cause.
 ## Find the cause of a problem
 
 - Use the log window. Add `ui::Log::Print(u"value: %d", value);` to your code.
-  Open **Settings > Log** in the menu to read the log.
+  Open **Plugin > Log** in the menu to read the log.
 - Remove changes one at a time. Build and test after each change.
 - On Azahar, the log console of the emulator shows the crashes.
   Enable it in **Emulation > Configure > Debug**.

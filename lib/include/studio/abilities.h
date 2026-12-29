@@ -53,8 +53,6 @@
  * A condition is its kind (1 byte) and a signed 16-bit argument. An action is
  * its kind (1 byte), its target (1 byte), two signed 16-bit arguments `a` and
  * `b`, and its flags (1 byte; bit 0 shows the banner of the ability).
- *
- * @see docs/tutorials/05-add-an-ability.md
  */
 
 #pragma once

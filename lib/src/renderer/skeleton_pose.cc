@@ -15,30 +15,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "renderer/patch/skeleton_editor.h"
-#include "core/data_folder.h"
+#include "renderer/patch/skeleton_pose.h"
 #include "pokemon/patch/model/model_loader.h"
 
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "core/hook.h"
-#include "core/text/ini.h"
-#include "core/text/parse_float.h"
 #include "renderer/address.h"
 #include "renderer/native/h3d_model.h"
-#include "system/native/file.h"
 #include "system/native/graphics.h"
 
 namespace renderer {
 
 namespace {
 core::Hook<void(void*, void*, void*, void*)> mesh_draw_hook;
-core::Ini ini;
-
-const c16* const kPath = GEN6_DATA_PATH(u"settings.bin");
 
 constexpr u32 kMaxBones = 512;
 
@@ -60,28 +52,6 @@ u32 HashText(const c8* text, u32 hash) {
     hash = (hash ^ static_cast<u8>(*text)) * 16777619u;
   }
   return (hash ^ 0xFF) * 16777619u;
-}
-
-// The matrix of a change: the scale, then the turn (X, then Y, then Z), then
-// the move. 3 rows and 4 columns, as the matrices of the game.
-void MakeMatrix(const BoneChange& change, f32 out[12]) {
-  const f32 to_radians = 3.14159265f / 180.0f;
-  const f32 sx = sinf(change.rotate[0] * to_radians);
-  const f32 cx = cosf(change.rotate[0] * to_radians);
-  const f32 sy = sinf(change.rotate[1] * to_radians);
-  const f32 cy = cosf(change.rotate[1] * to_radians);
-  const f32 sz = sinf(change.rotate[2] * to_radians);
-  const f32 cz = cosf(change.rotate[2] * to_radians);
-  // R = Rz * Ry * Rx
-  const f32 r[3][3] = {
-      {cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx},
-      {sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx},
-      {-sy, cy * sx, cy * cx},
-  };
-  for (u32 i = 0; i < 3; i++) {
-    for (u32 j = 0; j < 3; j++) out[i * 4 + j] = r[i][j] * change.scale[j];
-    out[i * 4 + 3] = change.translate[i];
-  }
 }
 
 // Returns the inverse of a matrix of 3 rows and 4 columns, or false when the
@@ -235,7 +205,7 @@ u32 GetPath(const BoneParent* parents, u32 count, u32 bone, u16* path) {
 } // namespace
 
 // A pointer of the character objects to the model, one or two levels deep.
-bool SkeletonEditor::IsSeatModel(const H3dModel* model, u32 count) {
+bool SkeletonPose::IsSeatModel(const H3dModel* model, u32 count) {
   if (!has_seat_pose_ || model == seat_excluded_ || count < 20) return false;
   if (model == seat_model_) return true;
   for (u32 i = 0; i < seat_checked_count_; i++) {
@@ -274,7 +244,7 @@ bool SkeletonEditor::IsSeatModel(const H3dModel* model, u32 count) {
   return is_found;
 }
 
-bool SkeletonEditor::ApplySeatPose(const H3dModel* model, f32* worlds,
+bool SkeletonPose::ApplySeatPose(const H3dModel* model, f32* worlds,
                                    const BoneParent* parents, u32 count) {
   if (count < 8 || count > 128) return false;
 
@@ -445,7 +415,7 @@ bool SkeletonEditor::ApplySeatPose(const H3dModel* model, f32* worlds,
   return true;
 }
 
-void SkeletonEditor::SetSeatPose(const void* draw_model, u32 draw_model_size,
+void SkeletonPose::SetSeatPose(const void* draw_model, u32 draw_model_size,
                                  const void* character, u32 character_size,
                                  const H3dModel* excluded, f32 forward_x,
                                  f32 forward_z, bool is_moving, f32 raise,
@@ -477,7 +447,7 @@ void SkeletonEditor::SetSeatPose(const void* draw_model, u32 draw_model_size,
   self.seat_excluded_ = excluded;
 }
 
-void SkeletonEditor::ClearSeatPose() {
+void SkeletonPose::ClearSeatPose() {
   auto& self = GetInstance();
   if (!self.has_seat_pose_) return;
   self.has_seat_pose_ = false;
@@ -487,30 +457,27 @@ void SkeletonEditor::ClearSeatPose() {
   self.version_++;
 }
 
-void SkeletonEditor::Initialize() {
+void SkeletonPose::Initialize() {
   // The hook also plays the animations of the Pokémon models of the overworld.
   mesh_draw_hook.Install(address::kMeshDrawCommand, MeshDrawHook);
-#ifdef GAME_ORAS
-  Load();
-#endif
 }
 
 // The game calls this function to write the draw commands of a mesh. Its third
 // argument is the state of the skeleton of the model.
-void SkeletonEditor::MeshDrawHook(void* mesh, void* helper, void* state,
+void SkeletonPose::MeshDrawHook(void* mesh, void* helper, void* state,
                                   void* extra) {
   auto& self = GetInstance();
   // The animation of a Pokémon model goes first: the changes of the editor come after.
   pokemon::ModelLoader::ApplyMotion(
       reinterpret_cast<const void*>(reinterpret_cast<uptr>(state) - kStateOffset));
-  if (self.edit_count_ != 0 || self.has_runtime_ || self.has_seat_pose_) {
+  if (self.has_runtime_ || self.has_seat_pose_) {
     self.ApplyToModel(reinterpret_cast<const H3dModel*>(
         reinterpret_cast<uptr>(state) - kStateOffset));
   }
   mesh_draw_hook(mesh, helper, state, extra);
 }
 
-f32* SkeletonEditor::GetWorldMatrices(const H3dModel* model, u32* count,
+f32* SkeletonPose::GetWorldMatrices(const H3dModel* model, u32* count,
                                       const BoneParent** parents) {
   const u32 bones = GetBoneCount(model);
   if (bones == 0) return nullptr;
@@ -529,7 +496,7 @@ f32* SkeletonEditor::GetWorldMatrices(const H3dModel* model, u32* count,
   return reinterpret_cast<f32*>(worlds_address);
 }
 
-u32 SkeletonEditor::GetBoneCount(const H3dModel* model) {
+u32 SkeletonPose::GetBoneCount(const H3dModel* model) {
   const s32 count = core::GameFunction<s32(const H3dModel*)>::Call(
       address::kH3dModelGetBonesCount, model);
   return count > 0 && count <= static_cast<s32>(kMaxBones)
@@ -537,7 +504,7 @@ u32 SkeletonEditor::GetBoneCount(const H3dModel* model) {
              : 0;
 }
 
-const c8* SkeletonEditor::GetBoneName(const H3dModel* model, u32 bone) {
+const c8* SkeletonPose::GetBoneName(const H3dModel* model, u32 bone) {
   if (bone >= GetBoneCount(model)) return "";
   const c8* name = core::GameFunction<const c8*(const H3dModel*, s32)>::Call(
       address::kH3dModelGetBonesName, model, bone);
@@ -550,7 +517,7 @@ const c8* SkeletonEditor::GetBoneName(const H3dModel* model, u32 bone) {
 
 // The hash of the names of all the bones: it tells the skeletons apart. The
 // editor keeps it for each model that it saw. 0: the names are not readable.
-u32 SkeletonEditor::GetSkeleton(const H3dModel* model) {
+u32 SkeletonPose::GetSkeleton(const H3dModel* model) {
   const u32 count = GetBoneCount(model);
   for (ModelInfo& info : models_) {
     if (info.model == model && info.bone_count == count) return info.skeleton;
@@ -571,7 +538,7 @@ u32 SkeletonEditor::GetSkeleton(const H3dModel* model) {
   return hash;
 }
 
-void SkeletonEditor::OnModelRemoved(const H3dModel* model) {
+void SkeletonPose::OnModelRemoved(const H3dModel* model) {
   auto& self = GetInstance();
   for (ModelInfo& info : self.models_) {
     if (info.model == model) info.model = nullptr;
@@ -581,7 +548,7 @@ void SkeletonEditor::OnModelRemoved(const H3dModel* model) {
   }
 }
 
-bool SkeletonEditor::Runtime::Reserve(u32 bones) {
+bool SkeletonPose::Runtime::Reserve(u32 bones) {
   if (capacity >= bones && original != nullptr) return true;
   std::free(original);
   std::free(edited);
@@ -601,7 +568,7 @@ bool SkeletonEditor::Runtime::Reserve(u32 bones) {
   return true;
 }
 
-void SkeletonEditor::Runtime::Release() {
+void SkeletonPose::Runtime::Release() {
   std::free(original);
   std::free(edited);
   original = nullptr;
@@ -611,74 +578,10 @@ void SkeletonEditor::Runtime::Release() {
   is_valid = false;
 }
 
-SkeletonEditor::Edit* SkeletonEditor::Find(u32 skeleton, u32 bone) {
-  for (Edit& edit : edits_) {
-    if (edit.is_used && edit.skeleton == skeleton && edit.bone == bone) {
-      return &edit;
-    }
-  }
-  return nullptr;
-}
-
-const BoneChange* SkeletonEditor::GetChange(const H3dModel* model, u32 bone) {
-  auto& self = GetInstance();
-  const Edit* edit = self.Find(self.GetSkeleton(model), bone);
-  return edit != nullptr ? &edit->change : nullptr;
-}
-
-bool SkeletonEditor::SetChange(const H3dModel* model, u32 bone,
-                               const BoneChange& change) {
-  auto& self = GetInstance();
-  const u32 skeleton = self.GetSkeleton(model);
-  if (skeleton == 0) return false;
-  Edit* edit = self.Find(skeleton, bone);
-  if (edit == nullptr) {
-    for (Edit& slot : self.edits_) {
-      if (!slot.is_used) {
-        edit = &slot;
-        break;
-      }
-    }
-    if (edit == nullptr) return false;
-    edit->is_used = true;
-    edit->skeleton = skeleton;
-    edit->bone = bone;
-    strncpy(edit->name, GetBoneName(model, bone), kMaxNameLength - 1);
-    edit->name[kMaxNameLength - 1] = '\0';
-    self.edit_count_++;
-  }
-  edit->change = change;
-  self.version_++;
-  return true;
-}
-
-void SkeletonEditor::RemoveChange(const H3dModel* model, u32 bone) {
-  auto& self = GetInstance();
-  Edit* edit = self.Find(self.GetSkeleton(model), bone);
-  if (edit == nullptr) return;
-  edit->is_used = false;
-  self.edit_count_--;
-  self.version_++;
-}
-
-void SkeletonEditor::RemoveAll(const H3dModel* model) {
-  auto& self = GetInstance();
-  const u32 skeleton = self.GetSkeleton(model);
-  for (Edit& edit : self.edits_) {
-    if (edit.is_used && edit.skeleton == skeleton) {
-      edit.is_used = false;
-      self.edit_count_--;
-    }
-  }
-  self.version_++;
-}
-
-u32 SkeletonEditor::GetChangeCount() { return GetInstance().edit_count_; }
-
 // Gives the changes to the matrices of a model. The game draws a model many
 // times in a frame (each mesh, each eye): the editor changes the matrices only
 // when the game wrote new ones, or when the changes changed.
-void SkeletonEditor::ApplyToModel(const H3dModel* model) {
+void SkeletonPose::ApplyToModel(const H3dModel* model) {
   const u32 count = GetBoneCount(model);
   if (count == 0 || count > kMaxRuntimeBones) return;
   const uptr base = reinterpret_cast<uptr>(model);
@@ -698,8 +601,8 @@ void SkeletonEditor::ApplyToModel(const H3dModel* model) {
   // The names of the bones can be unreadable: the pose does not need them.
   const u32 skeleton = GetSkeleton(model);
   if (skeleton == 0 && !is_seat_model) return;
-  // A character that has no sit pose and no change stays as the game made it.
-  if (edit_count_ == 0 && !is_seat_model && !has_runtime_) return;
+  // A model that has no sit pose stays as the game made it.
+  if (!is_seat_model && !has_runtime_) return;
 
   Runtime* runtime = nullptr;
   for (Runtime& entry : runtimes_) {
@@ -761,39 +664,6 @@ void SkeletonEditor::ApplyToModel(const H3dModel* model) {
     memcpy(runtime->original, worlds, bytes);
   }
 
-  for (const Edit& edit : edits_) {
-    if (!edit.is_used || edit.skeleton != skeleton || edit.bone >= count) {
-      continue;
-    }
-    // The bone gets world * D. Each bone under it gets W * world, with
-    // W = world * D * inverse(world) of the bone: the bones under it follow.
-    f32* world = worlds + edit.bone * 12;
-    f32 inverse[12];
-    if (!Invert(world, inverse)) continue;
-    f32 delta[12];
-    MakeMatrix(edit.change, delta);
-    f32 moved[12];
-    Multiply(world, delta, moved);
-    f32 correction[12];
-    Multiply(moved, inverse, correction);
-
-    // The bones under this bone: a bone is in the tree when its parent is.
-    bool is_in_tree[kMaxRuntimeBones] = {};
-    is_in_tree[edit.bone] = true;
-    for (u32 pass = 0; pass < 4; pass++) {
-      for (u32 i = 0; i < count; i++) {
-        const u32 parent = parents[i];
-        if (!is_in_tree[i] && parent < count && parent != i &&
-            is_in_tree[parent]) {
-          is_in_tree[i] = true;
-        }
-      }
-    }
-    for (u32 i = 0; i < count; i++) {
-      if (is_in_tree[i]) Multiply(correction, worlds + i * 12, worlds + i * 12);
-    }
-  }
-
   if (is_seat_model) ApplySeatPose(model, worlds, parents, count);
 
   memcpy(runtime->edited, worlds, bytes);
@@ -802,87 +672,6 @@ void SkeletonEditor::ApplyToModel(const H3dModel* model) {
   runtime->skeleton = skeleton;
   runtime->version = version_;
   has_runtime_ = true;
-}
-
-bool SkeletonEditor::Save() {
-  auto& self = GetInstance();
-  ini.Clear();
-  ini.AddSection("skeleton");
-  u32 number = 0;
-  for (const Edit& edit : self.edits_) {
-    if (!edit.is_used) continue;
-    c8 key[16];
-    c8 value[200];
-    snprintf(key, sizeof(key), "bone%lu", (unsigned long)++number);
-    const BoneChange& c = edit.change;
-    snprintf(value, sizeof(value),
-             "%08lX|%lu|%s|%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",
-             (unsigned long)edit.skeleton, (unsigned long)edit.bone, edit.name,
-             (double)c.translate[0], (double)c.translate[1],
-             (double)c.translate[2], (double)c.rotate[0], (double)c.rotate[1],
-             (double)c.rotate[2], (double)c.scale[0], (double)c.scale[1],
-             (double)c.scale[2]);
-    ini.Set(key, value);
-  }
-  core::MakeDataFolder();
-  return ini.Save(kPath, "skeleton");
-}
-
-bool SkeletonEditor::Load() {
-  auto& self = GetInstance();
-  if (!ini.Load(kPath, "skeleton")) return false;
-  for (u32 number = 1; number <= kMaxEdits; number++) {
-    c8 key[16];
-    snprintf(key, sizeof(key), "bone%lu", (unsigned long)number);
-    const c8* value = ini.Get("skeleton", key);
-    if (value == nullptr) continue;
-
-    // "hash|index|name|values"
-    c8 line[200];
-    strncpy(line, value, sizeof(line) - 1);
-    line[sizeof(line) - 1] = '\0';
-    c8* index = strchr(line, '|');
-    if (index == nullptr) continue;
-    *index++ = '\0';
-    c8* name = strchr(index, '|');
-    if (name == nullptr) continue;
-    *name++ = '\0';
-    c8* values = strchr(name, '|');
-    if (values == nullptr) continue;
-    *values++ = '\0';
-
-    BoneChange change;
-    f32* numbers[9] = {&change.translate[0], &change.translate[1],
-                       &change.translate[2], &change.rotate[0],
-                       &change.rotate[1],    &change.rotate[2],
-                       &change.scale[0],     &change.scale[1],
-                       &change.scale[2]};
-    c8* cursor = values;
-    bool is_valid = true;
-    for (u32 i = 0; i < 9; i++) {
-      c8* end = nullptr;
-      *numbers[i] = core::ParseFloat(cursor, &end);
-      if (end == cursor) {
-        is_valid = false;
-        break;
-      }
-      cursor = *end == ',' ? end + 1 : end;
-    }
-    if (!is_valid) continue;
-
-    for (Edit& slot : self.edits_) {
-      if (slot.is_used) continue;
-      slot.is_used = true;
-      slot.skeleton = strtoul(line, nullptr, 16);
-      slot.bone = strtoul(index, nullptr, 10);
-      strncpy(slot.name, name, kMaxNameLength - 1);
-      slot.name[kMaxNameLength - 1] = '\0';
-      slot.change = change;
-      self.edit_count_++;
-      break;
-    }
-  }
-  return true;
 }
 
 } // namespace renderer

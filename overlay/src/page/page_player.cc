@@ -26,6 +26,7 @@
 #include "overworld/patch/player/run_animation.h"
 #include "savedata/native/trainer_status.h"
 #include "ui/main_application.h"
+#include "ui/page/enum_names.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
 
@@ -150,6 +151,65 @@ void TakeOffHat(void*) {
 #endif
 } // namespace
 
+namespace {
+using overworld::Model;
+using overworld::ModelManager;
+
+// Returns the entry of the list of the models that describes the model of a
+// character, or kMaxModels. Two characters with the same code share it.
+u32 FindResource(Model& model) {
+  auto& manager = ModelManager::GetInstance();
+  const u16 code = model.GetModelResource().code;
+  for (u32 i = 0; i < ModelManager::kMaxModels; i++) {
+    if (manager.GetResource(i).code == code) return i;
+  }
+  return ModelManager::kMaxModels;
+}
+
+#ifdef GAME_XY
+Model* skin_model = nullptr; ///< The character that AddModelEntries() shows.
+
+// The draw code reads the copy of the model resource of the character, not the
+// list. Copy the change into the list too, then load the map again.
+void ApplyModel(void*) {
+  auto& manager = ModelManager::GetInstance();
+  Model& model = *skin_model;
+  const u32 resource_index = FindResource(model);
+  if (resource_index < ModelManager::kMaxModels) {
+    auto& resource = manager.GetResource(resource_index);
+    resource.model_id = model.GetModelResource().model_id;
+    resource.uses_outfit = model.GetModelResource().uses_outfit;
+  }
+  RefreshMap(nullptr);
+}
+#endif
+} // namespace
+
+/// Adds the model entries of a character (its model, and its outfit in X and Y).
+static void AddModelEntries(MainApplication& app, overworld::Model& model) {
+#ifdef GAME_XY
+  skin_model = &model;
+  auto& own_resource = model.GetModelResource();
+  app.Add("Model", own_resource.model_id)
+     .WithArray(kModelNames, SIZE(kModelNames))
+     .Add("Use Outfit", own_resource.uses_outfit)
+     .WithBounds(0, 1)
+     .Add("Apply Model", ApplyModel)
+     .WithDescription("Loads the map again. Every character with the same "
+                      "model code changes.");
+#else
+  auto& manager = ModelManager::GetInstance();
+  const u32 resource_index = FindResource(model);
+  if (resource_index < ModelManager::kMaxModels) {
+    app.Add("Model", manager.GetResource(resource_index).model_id)
+       .WithArray(kModelNames, SIZE(kModelNames))
+       .Add("Apply Model", RefreshMap)
+       .WithDescription("Loads the map again. Every character with the same "
+                        "model code changes.");
+  }
+#endif
+}
+
 void LoadPlayerPage(MainApplication& app, void* args) {
   if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
@@ -169,6 +229,11 @@ void LoadPlayerPage(MainApplication& app, void* args) {
      .WithArray(kStepFrames, SIZE(kStepFrames))
      .Add("Auto Surf", overworld::AutoSurf::GetInstance().is_enabled)
      .WithDescription("Surf starts when you walk into water.");
+#ifdef GAME_ORAS
+  app.Add("Run Animation For Everyone",
+          overworld::RunAnimation::GetInstance().enabled)
+     .WithDescription("A character without a run animation walks faster.");
+#endif
 
 #ifdef GAME_XY
   app.AddSection("Outfit")

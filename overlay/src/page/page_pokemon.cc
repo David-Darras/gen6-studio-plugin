@@ -24,6 +24,10 @@
 #include "pokemon/patch/item_customizer.h"
 #include "core/game.h"
 #include "core/memory.h"
+#include "overworld/patch/files/day_care.h"
+#include "randomizer/randomizer.h"
+#include "savedata/patch/box_cursor.h"
+#include "savedata/patch/extra_boxes.h"
 #include "ui/main_application.h"
 #include "ui/page/pages.h"
 #include "ui/patch/app_status.h"
@@ -59,6 +63,9 @@ void LoadTeamPage(MainApplication& app, void* args) {
      .Add("Battle Box", LoadSaveDataBattleBoxPage)
      .Add("Day Care", LoadSaveDataDayCarePage)
      .AddSection("Tools")
+     .Add("Rules", LoadRulesPage)
+     .WithDescription("The shiny chance, the EV limit, the Summary editor "
+                      "and the Eggs.")
      .Add("Whole Party", LoadSaveDataWholeTeamPage)
      .WithDescription("The count, the heal, the HP and the changes of all "
                       "the team.")
@@ -69,8 +76,17 @@ void LoadTeamPage(MainApplication& app, void* args) {
   AddSavePokemonExtras(app);
 }
 
-// The randomizers: gift Pokemon, static encounters, trades.
-void LoadRandomizerPage(MainApplication& app, void* args) {
+// The choices of a setting of the randomizer (randomizer::Mode).
+static const c8* kRandomModeNames[] = {"Off", "Fixed Seed", "New At Each Start"};
+
+// Adds a setting of the randomizer with its three choices.
+static void AddRandomMode(MainApplication& app, const c8* name,
+                          randomizer::Mode& mode) {
+  app.Add(name, mode).WithArray(kRandomModeNames, SIZE(kRandomModeNames));
+}
+
+// The gift Pokemon, the static encounters, the trades and the starters.
+static void LoadRandomGiftsPage(MainApplication& app, void* args) {
   app.Add("Randomize Gift Pokémon",
           overworld::GiftPokemon::GetInstance().randomize_species)
      .Add("Randomize Static Encounters",
@@ -81,6 +97,66 @@ void LoadRandomizerPage(MainApplication& app, void* args) {
           ui::StarterChoice::GetInstance().show_real_pokemon);
 }
 
+static void LoadRandomSpeciesPage(MainApplication& app, void* args) {
+  static const c8* kStatsMethodNames[] = {"Another Order", "Same Total",
+                                          "New Total"};
+  auto& random = randomizer::Randomizer::GetInstance();
+  AddRandomMode(app, "Base Stats", random.stats);
+  app.Add("How The Stats Change", random.stats_method)
+     .WithArray(kStatsMethodNames, SIZE(kStatsMethodNames));
+  AddRandomMode(app, "Types", random.types);
+  AddRandomMode(app, "Abilities", random.abilities);
+  AddRandomMode(app, "Leveling Rate", random.growth);
+  AddRandomMode(app, "Catch Rate", random.catch_rate);
+  AddRandomMode(app, "Evolutions", random.evolutions);
+}
+
+static void LoadRandomMovesPage(MainApplication& app, void* args) {
+  auto& random = randomizer::Randomizer::GetInstance();
+  AddRandomMode(app, "Moves", random.moves);
+  app.Add("Keep The Type", random.keep_move_types)
+     .Add("Keep The Power", random.keep_move_power)
+     .Add("Keep The Accuracy", random.keep_move_accuracy)
+     .Add("Keep The PP", random.keep_move_pp);
+  AddRandomMode(app, "Learnsets", random.learnsets);
+  AddRandomMode(app, "TM Moves", random.machines);
+  app.Add("HM Moves Too", random.machine_hms)
+     .WithDescription("The story can need the HMs: a new move can block the "
+                      "game.");
+}
+
+static void LoadRandomTrainersPage(MainApplication& app, void* args) {
+  auto& random = randomizer::Randomizer::GetInstance();
+  AddRandomMode(app, "Trainer Pokémon", random.trainers);
+  app.Add("Any Strength", random.any_trainer_strength)
+     .Add("New Moves", random.trainer_moves)
+     .Add("New Held Items", random.trainer_items);
+}
+
+static void LoadRandomWorldPage(MainApplication& app, void* args) {
+  static const c8* kWildStyleNames[] = {"For Each Place", "For Each Species"};
+  auto& random = randomizer::Randomizer::GetInstance();
+  AddRandomMode(app, "Wild Pokémon", random.wild);
+  app.Add("How The Species Change", random.wild_style)
+     .WithArray(kWildStyleNames, SIZE(kWildStyleNames))
+     .Add("Legendary Pokémon", random.wild_legendaries);
+  AddRandomMode(app, "Weather", random.weather);
+  AddRandomMode(app, "Shops", random.shops);
+  AddRandomMode(app, "Type Chart", random.type_chart);
+}
+
+// The randomizers: a folder for each subject, and the seed of the fixed values.
+void LoadRandomizerPage(MainApplication& app, void* args) {
+  app.Add("Seed", randomizer::Randomizer::GetInstance().seed)
+     .WithBounds(0, 999999999)
+     .WithDescription("Used by every setting on Fixed Seed.")
+     .Add("Gifts And Trades", LoadRandomGiftsPage)
+     .Add("Species", LoadRandomSpeciesPage)
+     .Add("Moves", LoadRandomMovesPage)
+     .Add("Trainers", LoadRandomTrainersPage)
+     .Add("World", LoadRandomWorldPage);
+}
+
 void LoadRulesPage(MainApplication& app, void* args) {
   app.OnChange(AppStatus::Apply)
      .Add("No EV Limit", pokemon::ItemCustomizer::GetInstance().remove_limit)
@@ -88,9 +164,18 @@ void LoadRulesPage(MainApplication& app, void* args) {
      .WithDescription("On: the summary screen of the party has the Pokémon "
                       "editor ({Y} starts it). Off: the summary screen is the "
                       "one of the game.")
-     .Add("Legal Summary Editor", AppStatus::GetInstance().is_restricted)
-     .WithDescription("On: the summary editor changes only the nature, the "
+     .Add("Summary Editor Changes All", AppStatus::GetInstance().is_unrestricted)
+     .WithDescription("Off: the summary editor changes only the nature, the "
                       "ability, the form, the IVs, the EVs and the contest "
-                      "values. Off: it changes all the values.");
+                      "values. On: it changes all the values.")
+     .Add("Instant Egg Hatch",
+          overworld::DayCare::GetInstance().instant_egg_hatch);
+  app.AddSection("PC")
+     .Add("More PC Boxes", savedata::ExtraBoxes::GetInstance().is_enabled)
+     .WithDescription("248 boxes. The new ones are on the SD card.")
+     .Add("L And R Show The Next Pokémon",
+          savedata::BoxCursor::GetInstance().is_enabled);
+  app.AddSection("Shiny");
+  LoadShinyPage(app, nullptr);
 }
 } // namespace ui

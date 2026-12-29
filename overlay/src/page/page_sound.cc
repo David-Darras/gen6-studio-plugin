@@ -73,6 +73,7 @@ void LoadSoundPage(MainApplication& app, void* args) {
       .WithMax(2)
       .WithFactor(0.1f)
       .WithDescription(kVolumeDescription)
+      .Add("No Music From The SD Card", files.is_disabled)
       .Add("Pokémon Cries Volume", mixer.cries)
       .WithMin(0)
       .WithMax(2)

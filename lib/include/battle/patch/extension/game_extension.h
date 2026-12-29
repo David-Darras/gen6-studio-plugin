@@ -27,9 +27,6 @@
  *
  * Your product registers its moves and abilities in its Initialize()
  * function, with AddMove() and AddAbility().
- *
- * @see docs/tutorials/04-add-a-move.md
- * @see docs/tutorials/05-add-an-ability.md
  */
 
 #pragma once

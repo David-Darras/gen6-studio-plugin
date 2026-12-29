@@ -21,8 +21,7 @@
 
 #include "renderer/constant/texture_format.h"
 #include "renderer/native/h3d_model.h"
-#include "renderer/patch/model_viewer.h"
-#include "renderer/patch/texture_editor.h"
+#include "renderer/patch/texture_pixels.h"
 #include "system/native/graphics.h"
 
 namespace renderer {
@@ -167,17 +166,22 @@ void ShadePixels(const TextureTarget& target, const Color& color) {
   for (u32 y = 0; y < target.height; y++) {
     for (u32 x = 0; x < target.width; x++) {
       u8 rgba[4];
-      TextureEditor::ReadPixel(target, x, y, rgba);
+      TexturePixels::ReadPixel(target, x, y, rgba);
       const f32 shade = Facet(x / 4, y / 4, cell);
       const f32 channels[3] = {color.r, color.g, color.b};
       for (u32 c = 0; c < 3; c++) {
         rgba[c] = static_cast<u8>(Shade(rgba[c] / 255.0f, channels[c], shade) * 255.0f);
       }
-      TextureEditor::WritePixel(target, x, y, rgba);
+      TexturePixels::WritePixel(target, x, y, rgba);
     }
   }
-  TextureEditor::Flush(target);
+  TexturePixels::Flush(target);
 }
+u32 GetMaterialCount(const H3dModel* model) {
+  const s32 count = const_cast<H3dModel*>(model)->GetMaterialCount();
+  return count > 0 && count < 512 ? static_cast<u32>(count) : 0;
+}
+
 } // namespace
 
 void CrystalTexture::Reset() {
@@ -192,7 +196,7 @@ void CrystalTexture::Apply(const H3dModel* model, const Color& color) {
     return;
   }
   wait = kWait;
-  const u32 materials = ModelViewer::GetMaterialCount(model);
+  const u32 materials = GetMaterialCount(model);
   if (model != reported) {
     reported = model;
     table_offset = FindTable(model, materials);
@@ -208,7 +212,7 @@ void CrystalTexture::Apply(const H3dModel* model, const Color& color) {
     if (levels == 0 || levels > 8) levels = 1;
     u8* pixels = ToCpuAddress(words[1]);
     const bool is_etc = format >= static_cast<u8>(TextureFormat::kEtc1);
-    if (!is_etc && !TextureEditor::IsFormatSupported(format)) continue;
+    if (!is_etc && !TexturePixels::IsFormatSupported(format)) continue;
     TextureTarget target;
     target.width = width;
     target.height = height;

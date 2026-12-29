@@ -235,7 +235,3 @@ Outside a script, use `savedata::HackSave::GetFlag()`, `SetFlag()`,
   `save: an other ROM hack wrote this save data`, and
   `HackSave::IsFromOtherHack()` returns true.
 - Alpha Sapphire only. In X, the functions do nothing.
-
-## Related pages
-
-- [Write an overworld script](../tutorials/07-write-an-overworld-script.md)

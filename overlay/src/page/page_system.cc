@@ -133,7 +133,7 @@ static void LoadSystemDiagnosticsPage(MainApplication& app, void* args) {
 // their first state.
 static void RemoveEverything() {
   const s32 removed = core::StudioFeatures::ResetAll();
-  // The menu itself: the look, the shortcuts, the files of the editors.
+  // The menu itself: the look and the shortcuts.
   MainApplication::GetInstance().ResetSettings();
   PerformanceOverlay::GetInstance().is_enabled = false;
   if (removed < 0) {
@@ -159,9 +159,9 @@ static void LoadUtilsPage(MainApplication& app, void* args) {
      .Add("Reset Everything", ResetEverything)
      .WithConfirm()
      .WithDescription("Removes every file of Gen6 Studio on the SD card, "
-         "takes every feature back to the game, and takes the menu settings, "
-         "the shortcuts and the editors back to their first state. The logs "
-         "stay. The save slots go too.");
+         "takes every feature back to the game, and takes the menu settings "
+         "and the shortcuts back to their first state. The logs stay. The "
+         "save slots go too.");
 }
 
 void AddPluginFolders(MainApplication& app) {

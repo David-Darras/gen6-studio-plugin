@@ -36,27 +36,20 @@
 
 namespace ui {
 // The first page: a circle of eight buttons, the first one on top, then
-// clockwise. The first five are what the player uses most: the helpers, the
-// Pokemon, the sound, the places and the battles. Then the graphics, everything
-// that the save file holds, and the plugin itself. X opens the pinned
-// entries from any page.
+// clockwise. Gen6 Studio has the same subjects in the same order on its page
+// Features: the game, the player, the world, the battles, the Pokemon and the
+// look. Then everything that the save file holds, and the plugin itself. X
+// opens the pinned entries from any page.
 void LoadTopPage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Gameplay", LoadGameplayPage)
-     .Add("Pokémon", LoadTeamPage)
-     .Add("Sound", LoadSoundPage)
-     .Add("Overworld", LoadOverworldPage)
+     .Add("Player", LoadPlayerMenuPage)
+     .Add("World", LoadOverworldPage)
      .Add("Battle", LoadBattlePage)
-     .Add("Graphics", LoadGraphicsPage)
+     .Add("Pokémon", LoadTeamPage)
+     .Add("Look", LoadGraphicsPage)
      .Add("Save Data", LoadSavePage)
      .Add("Plugin", LoadToolsPage);
-}
-
-// The tables of the game (the species, the moves, the items, the types).
-// They are in Gen6 Studio: the menu does not show them.
-void LoadDatabasePage(MainApplication& app, void* args) {
-  app.AsPie();
-  LoadGameDataPage(app, args);
 }
 
 // The plugin itself: a circle of folders. The menu settings, what the screen

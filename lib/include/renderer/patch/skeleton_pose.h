@@ -34,20 +34,6 @@ struct BoneParent {
 };
 static_assert(sizeof(BoneParent) == GAME_CONSTANT(4, 2), "BoneParent size");
 
-/// The change of one bone: a move, a turn and a scale, in the space of the bone.
-struct BoneChange {
-  f32 translate[3] = {0, 0, 0};
-  f32 rotate[3] = {0, 0, 0}; ///< In degrees.
-  f32 scale[3] = {1, 1, 1};
-
-  bool IsIdentity() const {
-    for (u32 i = 0; i < 3; i++) {
-      if (translate[i] != 0 || rotate[i] != 0 || scale[i] != 1) return false;
-    }
-    return true;
-  }
-};
-
 /**
  * @brief Changes the bones of the 3D models.
  *
@@ -63,11 +49,9 @@ struct BoneChange {
  * hash of the names of the bones. The file sdmc:/gen6-studio/<title id>/plugin/settings.bin keeps the
  * changes, and the editor reads it at the start. ORAS only.
  */
-class SkeletonEditor {
-  MAKE_SINGLETON(SkeletonEditor)
+class SkeletonPose {
+  MAKE_SINGLETON(SkeletonPose)
 public:
-  static constexpr u32 kMaxEdits = 32;
-  static constexpr u32 kMaxNameLength = 24;
 
   /// Installs the hook and reads the saved changes.
   static void Initialize();
@@ -83,18 +67,6 @@ public:
   /// model has no readable skeleton. @a count gets the number of bones.
   static f32* GetWorldMatrices(const H3dModel* model, u32* count,
                                const BoneParent** parents);
-
-  static const BoneChange* GetChange(const H3dModel* model, u32 bone);
-
-  static bool SetChange(const H3dModel* model, u32 bone,
-                        const BoneChange& change);
-
-  static void RemoveChange(const H3dModel* model, u32 bone);
-
-  static void RemoveAll(const H3dModel* model);
-
-  /// The number of changes of all the skeletons.
-  static u32 GetChangeCount();
 
   /**
    * @brief Puts the legs of a character in a sit pose, until ClearSeatPose().
@@ -122,21 +94,10 @@ public:
   /// The legs go back to the animation of the game.
   static void ClearSeatPose();
 
-  /// Writes the changes to sdmc:/gen6-studio/<title id>/plugin/settings.bin. Returns true on success.
-  static bool Save();
-
 private:
   static constexpr u32 kMaxModels = 48;
   static constexpr u32 kMaxRuntimeBones = 128;
   static constexpr u32 kMaxRuntimes = 8;
-
-  struct Edit {
-    bool is_used;
-    u32 skeleton; ///< The hash of the names of the bones.
-    u32 bone;
-    c8 name[kMaxNameLength];
-    BoneChange change;
-  };
 
   /// A model that the editor saw: its skeleton, to find the changes fast.
   struct ModelInfo {
@@ -169,7 +130,6 @@ private:
   };
 
   static void MeshDrawHook(void* mesh, void* helper, void* state, void* extra);
-  static bool Load();
   /// Gives the changes to the matrices of a model, one time for each
   /// calculation of the game.
   void ApplyToModel(const H3dModel* model);
@@ -179,14 +139,11 @@ private:
   bool ApplySeatPose(const H3dModel* model, f32* worlds, const BoneParent* parents,
                      u32 count);
   u32 GetSkeleton(const H3dModel* model);
-  Edit* Find(u32 skeleton, u32 bone);
 
-  Edit edits_[kMaxEdits] = {};
   ModelInfo models_[kMaxModels] = {};
   Runtime runtimes_[kMaxRuntimes] = {};
   u32 next_model_ = 0;
   u32 next_runtime_ = 0;
-  u32 edit_count_ = 0;
   u32 version_ = 1; ///< It changes when a change changes: the matrices follow.
   bool has_runtime_ = false;
   bool has_seat_pose_ = false;

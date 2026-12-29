@@ -20,16 +20,10 @@
 #include "common.h"
 #include "pokemon/patch/model/model_loader.h"
 
-/// The models of the page of the model loader (a character and a Pokémon). The
-/// update below removes them when the scene changes.
-extern pokemon::LoadedModel g_overworld_model;
-extern pokemon::LoadedModel g_pokemon_model;
-
 namespace pokemon {
 struct FollowingModel {
-  /// The place of a new model: the player, moved on the x axis by Distance().
+  /// The place of a new model: the player.
   static Vec3 SpawnPosition();
-  static f32& Distance();
   /// Changes the size of a loaded model (1 keeps it).
   static void ApplyScale(const LoadedModel& loaded, f32 scale);
   static bool Spawn();

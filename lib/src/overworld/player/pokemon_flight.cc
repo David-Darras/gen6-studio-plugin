@@ -35,7 +35,7 @@
 #include "pokemon/constant/form.h"
 #include "renderer/address.h"
 #include "renderer/native/h3d_shader_model.h"
-#include "renderer/patch/skeleton_editor.h"
+#include "renderer/patch/skeleton_pose.h"
 #include "script/native/engine.h"
 #include "system/native/controller.h"
 #include "system/native/stick.h"
@@ -251,7 +251,7 @@ void PokemonFlight::Stop() {
   LeaveMount();
   const bool is_sitting = !is_riding_;
 #else
-  renderer::SkeletonEditor::ClearSeatPose();
+  renderer::SkeletonPose::ClearSeatPose();
   const bool is_sitting = true;
 #endif
   if (model_.IsLoaded()) {
@@ -295,7 +295,7 @@ void PokemonFlight::LeaveScene(bool is_scene_alive) {
 #ifdef GAME_XY
   LeaveMount();
 #else
-  renderer::SkeletonEditor::ClearSeatPose();
+  renderer::SkeletonPose::ClearSeatPose();
 #endif
   if (model_.IsLoaded()) {
     if (is_scene_alive) {
@@ -357,7 +357,7 @@ void PokemonFlight::MoveModel(f32 player_x, f32 player_y, f32 player_z) {
   // The seat: a bone of the back, read on the bones of the last frame.
   u32 count = 0;
   const renderer::BoneParent* parents = nullptr;
-  f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(h3d, &count,
+  f32* worlds = renderer::SkeletonPose::GetWorldMatrices(h3d, &count,
                                                            &parents);
   if (worlds != nullptr) {
     if (seat_bone_ == 0xFFFF) {
@@ -365,7 +365,7 @@ void PokemonFlight::MoveModel(f32 player_x, f32 player_y, f32 player_z) {
                                              "Waist", "Hips"};
       for (const c8* wanted : kSeatNames) {
         for (u32 bone = 0; bone < count && seat_bone_ == 0xFFFF; bone++) {
-          if (std::strcmp(renderer::SkeletonEditor::GetBoneName(h3d, bone),
+          if (std::strcmp(renderer::SkeletonPose::GetBoneName(h3d, bone),
                           wanted) == 0) {
             seat_bone_ = static_cast<u16>(bone);
           }
@@ -484,7 +484,7 @@ void PokemonFlight::Ride() {
   SitOnMount(player, draw_model, player_seat);
 #else
   const f32 ground = draw_model->position.y;
-  renderer::SkeletonEditor::SetSeatPose(
+  renderer::SkeletonPose::SetSeatPose(
       draw_model, sizeof(DrawModel), &player, sizeof(Model),
       reinterpret_cast<const renderer::H3dModel*>(model_.model),
       std::sin(yaw_ + yaw_offset_), std::cos(yaw_ + yaw_offset_),

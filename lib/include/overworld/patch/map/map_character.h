@@ -26,8 +26,6 @@
  *         .WithFacing(overworld::Facing::kDown)
  *         .WithScript(kCandyGiver));
  * @endcode
- *
- * @see docs/tutorials/07-write-an-overworld-script.md
  */
 
 #pragma once
@@ -97,7 +95,7 @@ public:
   }
 
   /// The position in tiles, and the height (Tile X, Tile Z and Height in
-  /// Overworld > Location).
+  /// World > Location).
   Character& At(u16 tile_x, u16 tile_z, f32 height = 0.0f) {
     request_.tile_x = tile_x;
     request_.tile_z = tile_z;
@@ -149,7 +147,6 @@ public:
   /// The number of characters that the product can add, on all the maps.
   /// A map shows 32 characters at most: the characters of the game first.
   static constexpr u32 kMaxRequests = 128;
-  bool is_logging_enabled = false;
 
   static void Initialize();
   /// Adds a character. Returns false when the list is full.
@@ -193,14 +190,12 @@ private:
                             bool p5);
 #endif
   static u32 LoadMapCharacters(MapEventData* events, u32 buffer_id);
-  static void MoveGraftedEvents(MapEventData* events);
   static void CompleteRegionModelList(CharacterManager* manager,
                                       u32 player_sex,
                                       const CharacterPlacement* placements,
                                       u32 placement_count,
                                       void* player_outfit,
                                       void* character_outfits);
-  void LogShippedCharacters(const MapEventData* events) const;
   void PlaceCharacters(MapEventData* events);
   bool IsEmptied(MapId map_id) const;
   static void BuildPlacement(const MapCharacterRequest& request, u16 local_id,

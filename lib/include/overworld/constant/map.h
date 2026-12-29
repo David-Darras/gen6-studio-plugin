@@ -20,7 +20,7 @@
  * @brief The ids of the maps.
  *
  * A map is one place of the overworld: a route, a town, a building, a floor.
- * The overlay shows the id of the current map: Overworld > Map Id.
+ * The overlay shows the id of the current map: World > Location > Map ID.
  */
 
 #pragma once

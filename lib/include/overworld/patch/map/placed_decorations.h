@@ -55,7 +55,6 @@ public:
   static void Initialize();
   /// Adds a decoration. Returns false when the list is full.
   static bool Add(const DecorationRequest& request);
-  static bool AddInFrontOfPlayer(DecorationId decoration, bool is_talkable);
   static void Clear();
   static u32 GetCount();
   static void Update();

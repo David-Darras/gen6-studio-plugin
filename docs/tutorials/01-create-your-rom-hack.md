@@ -101,8 +101,8 @@ The library calls the functions of your product (see `lib/include/hack.h`):
 
 ### The data folder
 
-Your ROM hack has its own folder on the SD card: `sdmc:/gen6-studio/<title id>/plugin/myhack`. The
-editors of the menu write their files there (`maps/`,
+Your ROM hack has its own folder on the SD card: `sdmc:/gen6-studio/<title id>/plugin/myhack`. Put
+the files of your ROM hack there (`maps/`,
 `translations/`...), and the icons of your types and items go there. The files of
 the overlay (`sdmc:/gen6-studio/<title id>/plugin`) do not change your ROM hack.
 

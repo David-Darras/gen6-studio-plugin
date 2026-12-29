@@ -18,8 +18,6 @@
 /**
  * @file move_data.h
  * @brief The data of one move.
- *
- * @see docs/tutorials/04-add-a-move.md (the table of the values)
  */
 
 #pragma once

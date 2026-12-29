@@ -145,8 +145,10 @@ void LoadTitleScreenPage(MainApplication& app, void* args) {
   app.AddSection("Start of the Game")
      .Add("Skip Title Screen", title_screen.skip_screen)
      .WithDescription("The game loads the save without the title screen and "
-                      "the title menu. Restart the game to apply it.")
-     .AddSection("Title Screen")
+                      "the title menu. Restart the game to apply it.");
+#ifdef GAME_ORAS
+  // The title screen of X and Y has no video: nothing else to change there.
+  app.AddSection("Title Screen")
      .Add("No Delay", title_screen.no_delay)
      .WithDescription("The title screen of the game is the one with the "
                       "videos 3 and 86, and the cry of Kyogre.")
@@ -162,8 +164,7 @@ void LoadTitleScreenPage(MainApplication& app, void* args) {
      .AddSpecies("Pokémon Cry", title_screen.pokemon_cry_species)
      .Add("Pokémon Cry Volume", title_screen.pokemon_cry_volume)
      .WithFactor(0.1f)
-     .WithBounds(0, 1)
-     .AddSection("New Game")
-     .Add("New Game", LoadNewGamePage);
+     .WithBounds(0, 1);
+#endif
 }
 } // namespace ui

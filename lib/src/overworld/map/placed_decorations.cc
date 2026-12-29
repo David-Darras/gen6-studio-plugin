@@ -29,7 +29,7 @@
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/wild/static_randomizer.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "renderer/native/h3d_shader_model.h"
 #include "script/patch/native_script.h"
 #include "ui/log.h"
@@ -171,64 +171,6 @@ bool PlacedDecorations::Add(const DecorationRequest& request) {
   entry.width = is_sideways ? depth : width;
   entry.depth = is_sideways ? width : depth;
   ctx.count_++;
-  return true;
-}
-
-bool PlacedDecorations::AddInFrontOfPlayer(DecorationId decoration,
-                                           bool is_talkable) {
-  auto& player = ModelManager::GetInstance().GetPlayer();
-  const s32 player_x = static_cast<s32>(player.map_pos.coords.x);
-  const s32 player_z = static_cast<s32>(player.map_pos.coords.z);
-
-  s32 step_x = 0;
-  s32 step_z = 0;
-  const Vec3& look = player.facing_direction;
-  if (std::fabs(look.x) > std::fabs(look.z)) {
-    step_x = look.x > 0 ? 1 : -1;
-  } else {
-    step_z = look.z > 0 ? 1 : -1;
-  }
-
-  Facing facing = Facing::kDown;
-  if (step_z > 0) facing = Facing::kUp;
-  if (step_x > 0) facing = Facing::kLeft;
-  if (step_x < 0) facing = Facing::kRight;
-
-  u8 width = 1;
-  u8 depth = 1;
-  bool blocks_movement = false;
-  if (!ReadDecorationInfo(static_cast<u16>(decoration), &width, &depth,
-                          &blocks_movement)) {
-    return false;
-  }
-  if (IsSideways(facing)) {
-    const u8 previous_width = width;
-    width = depth;
-    depth = previous_width;
-  }
-
-  s32 tile_x = player_x + step_x;
-  s32 tile_z = player_z + step_z;
-  if (step_z != 0) tile_x -= (width - 1) / 2;
-  if (step_x != 0) tile_z -= (depth - 1) / 2;
-  if (step_z < 0) tile_z -= depth - 1;
-  if (step_x < 0) tile_x -= width - 1;
-
-  DecorationRequest request;
-  request.map_id = MapManager::GetInstance().GetMap();
-  request.decoration = decoration;
-  request.tile_x = static_cast<s16>(tile_x);
-  request.tile_z = static_cast<s16>(tile_z);
-  request.ground_height = player.GetDrawModel().position.y;
-  request.facing = facing;
-  request.is_talkable = is_talkable;
-  if (!Add(request)) {
-    ui::Log::Print(u"decorations: list full (max %u)",
-                              kMaxDecorations);
-    return false;
-  }
-
-  if (is_talkable) ReloadMap();
   return true;
 }
 
@@ -457,15 +399,15 @@ void PlacedDecorations::OnWildPokemonRolled(WildPokemon* pokemons, u32 count) {
 }
 
 void PlacedDecorations::ApplyTileChanges(Entry& entry) {
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  const u32 count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
+  const u32 count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   if (count == 0) return;
 
   for (u32 z = 0; z < entry.depth; z++) {
     for (u32 x = 0; x < entry.width; x++) {
       const u32 index = z * entry.width + x;
       if (index >= kMaxFootprintTiles) continue;
-      u32* attr_slot = TileEditor::Slot(blocks, count, entry.request.tile_x + x,
+      u32* attr_slot = TileGrid::Slot(blocks, count, entry.request.tile_x + x,
                                         entry.request.tile_z + z);
       if (attr_slot == nullptr) continue;
       if ((entry.saved_tile_mask & (1u << index)) == 0) {
@@ -490,8 +432,8 @@ void PlacedDecorations::ApplyTileChanges(Entry& entry) {
 
 void PlacedDecorations::RestoreTiles(Entry& entry) {
   if (entry.saved_tile_mask == 0) return;
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  const u32 count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
+  const u32 count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   if (count == 0) return;
 
   for (u32 z = 0; z < entry.depth; z++) {
@@ -499,7 +441,7 @@ void PlacedDecorations::RestoreTiles(Entry& entry) {
       const u32 index = z * entry.width + x;
       if (index >= kMaxFootprintTiles) continue;
       if ((entry.saved_tile_mask & (1u << index)) == 0) continue;
-      u32* attr_slot = TileEditor::Slot(blocks, count, entry.request.tile_x + x,
+      u32* attr_slot = TileGrid::Slot(blocks, count, entry.request.tile_x + x,
                                         entry.request.tile_z + z);
       if (attr_slot != nullptr) *attr_slot = entry.original_tile_attrs[index];
     }

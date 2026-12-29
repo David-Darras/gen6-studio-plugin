@@ -24,7 +24,7 @@
 #include "overworld/native/model_manager.h"
 #include "overworld/native/weather_manager.h"
 #include "overworld/native/world_layout.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/patch/map/map_event_changes.h"
 #include "system/native/graphics.h"
 #include "ui/menu_state.h"
@@ -106,10 +106,10 @@ void TileInfo::DrawTop() {
                       (unsigned long)MapManager::GetInstance().GetMapId(),
                       (long)x, (long)z, (long)ground);
 
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  const u32 count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
+  const u32 count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   Tile tile;
-  if (!TileEditor::Read(blocks, count, x, z, &tile)) {
+  if (!TileGrid::Read(blocks, count, x, z, &tile)) {
     core::Utils::Format(lines[1], u"Tile: unknown");
   } else if (tile.is_impassable) {
     core::Utils::Format(lines[1], u"Tile: wall");

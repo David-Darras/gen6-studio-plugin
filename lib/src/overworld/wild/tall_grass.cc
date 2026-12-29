@@ -34,7 +34,7 @@
 #include "overworld/native/world_layout.h"
 #include "savedata/native/pokemon_team.h"
 #include "overworld/patch/map/placed_decorations.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "renderer/native/h3d_model.h"
 #include "renderer/native/h3d_shader_model.h"
 #include "system/native/file.h"
@@ -540,14 +540,14 @@ TallGrass::Patch* TallGrass::StealFarPatch(Kind kind, s32 player_x,
 
 namespace {
 // The blocks of the map while Refresh() runs: Release() gives the tiles back.
-const TileEditor::Block* g_blocks = nullptr;
+const TileGrid::Block* g_blocks = nullptr;
 u32 g_block_count = 0;
 
 // Turns the encounters of a tile on or off in the data of the map (not saved).
 // Returns true when the bit is as asked.
-bool SetEncounters(const TileEditor::Block* blocks, u32 count, s32 x, s32 z,
+bool SetEncounters(const TileGrid::Block* blocks, u32 count, s32 x, s32 z,
                    bool on) {
-  u32* slot = TileEditor::Slot(blocks, count, x, z);
+  u32* slot = TileGrid::Slot(blocks, count, x, z);
   if (slot == nullptr) return false;
   Tile tile;
   std::memcpy(&tile, slot, sizeof(tile));
@@ -576,9 +576,9 @@ void TallGrass::Refresh() {
   const s32 radius =
       static_cast<s32>(ctx.radius > kMaxRadius ? kMaxRadius : ctx.radius);
 
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
   const u32 block_count =
-      TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+      TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   g_blocks = blocks;
   g_block_count = block_count;
   struct Reset {
@@ -610,7 +610,7 @@ void TallGrass::Refresh() {
       if (FindPatch(tile_x, tile_z) != nullptr) continue;
 
       Tile tile;
-      if (!TileEditor::Read(blocks, block_count, tile_x, tile_z, &tile)) {
+      if (!TileGrid::Read(blocks, block_count, tile_x, tile_z, &tile)) {
         continue;
       }
       if (tile.is_impassable || tile.is_water) continue;
@@ -699,11 +699,11 @@ void TallGrass::UpdateBattles() {
   // starts the battle. The tile that the plugin opened is ours.
   const Patch* here = FindPatch(player_x, player_z);
   if (here == nullptr || !here->is_marked) {
-    TileEditor::Block blocks[TileEditor::kMaxBlocks];
+    TileGrid::Block blocks[TileGrid::kMaxBlocks];
     const u32 block_count =
-        TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+        TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
     Tile under;
-    if (TileEditor::Read(blocks, block_count, player_x, player_z, &under) &&
+    if (TileGrid::Read(blocks, block_count, player_x, player_z, &under) &&
         under.permits_encounters) {
       return;
     }
@@ -879,8 +879,8 @@ void TallGrass::Update() {
     ctx.mix = old_mix;
     ctx.battle_chance = old_chance;
     // The tiles of the grass go back to their own properties.
-    TileEditor::Block blocks[TileEditor::kMaxBlocks];
-    const u32 count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+    TileGrid::Block blocks[TileGrid::kMaxBlocks];
+    const u32 count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
     for (u32 i = 0; i < kMaxPatches; i++) {
       Patch& patch = ctx.patches_[i];
       if (!patch.is_marked) continue;

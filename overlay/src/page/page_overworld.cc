@@ -35,10 +35,9 @@
 #include "overworld/patch/map/arrival_place.h"
 #include "overworld/patch/map/map_character.h"
 #include "overworld/patch/map/map_data_loader.h"
-#include "overworld/patch/map/map_graft.h"
 #include "overworld/constant/decoration.h"
 #include "overworld/patch/map/placed_decorations.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/patch/weather/weather_override.h"
 #include "overworld/patch/weather/weather_states.h"
 #include "overworld/patch/map/world_overlay.h"
@@ -53,7 +52,6 @@
 #include "ui/page/enum_names.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
-#include "ui/tile_editor_application.h"
 #include "overworld/address.h"
 
 namespace ui {
@@ -140,223 +138,13 @@ void LoadOverworldEncounterPage(MainApplication& app, void* args) {
 
   auto& state = overworld::EncounterState::GetInstance();
 
-  app.Add("Contact Encounters",
-          overworld::MapDataLoader::GetInstance().is_contact_enabled)
+  app.Add("No Contact Encounters",
+          overworld::MapDataLoader::GetInstance().no_contact)
      .AddSection("Current State")
      .Add("Walk Count", state.walk_count)
      .Add("Encounter Rate", state.encounter_rate)
      .Add("Fishing Chain", state.fishing_chain_count);
 }
-
-void LoadPropModelPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
-  auto& manager = overworld::PropModelManager::GetInstance();
-  if (manager.count == 0) {
-    app.Add("There is no prop on this map.");
-    return;
-  }
-
-  static const char* PROP_SOUND_EFFECTS[] = {
-      "None",
-      "Normal Door",
-      "Push Door",
-      "Double Door",
-      "Automatic Door",
-      "Pokémon Center",
-      "Big Double Door",
-      "Temple Door",
-      "Metal Door",
-      "Elite Four Door"
-  };
-
-  static u32 choice = 0;
-
-  if (choice >= manager.count) choice = 0;
-  app.Add("Prop", choice)
-     .WithBounds(0, manager.count - 1)
-     .WithRefresh();
-
-  auto& prop = manager.prop_models[choice];
-  if (!prop.is_initialized) return;
-
-  auto* shader = manager.prop_models[choice].shader;
-
-  app.Add("Is Visible", shader->_0[0xE4])
-     .WithBounds(0, 1)
-     .Add("Sound Effect", prop.sound_effect)
-     .WithArray(PROP_SOUND_EFFECTS, SIZE(PROP_SOUND_EFFECTS))
-     .AddSection("Scale")
-     .Add("Scale X", shader->scale.x)
-     .WithFactor(0.2f)
-     .Add("Scale Y", shader->scale.y)
-     .WithFactor(0.2f)
-     .Add("Scale Z", shader->scale.z)
-     .WithFactor(0.2f)
-     .AddSection("Rotation")
-     .Add("Rotation X", shader->rotation.x)
-     .WithFactor(M_PI / 12.0f)
-     .Add("Rotation Y", shader->rotation.y)
-     .WithFactor(M_PI / 12.0f)
-     .Add("Rotation Z", shader->rotation.z)
-     .WithFactor(M_PI / 12.0f)
-     .AddSection("Position")
-     .Add("Position X", shader->position.x)
-     .Add("Position Y", shader->position.y)
-     .Add("Position Z", shader->position.z);
-}
-
-void LoadWorldLayoutPage(MainApplication& app, void* args) {
-  app.Folded();
-  using overworld::WorldLayout;
-  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
-
-  static const c8* GRAFT_NAMES[overworld::MapGraft::kMaxRequests] = {
-      "Graft 0", "Graft 1", "Graft 2", "Graft 3",
-      "Graft 4", "Graft 5", "Graft 6", "Graft 7"
-  };
-  static const c8* LINK_NAMES[overworld::MapGraft::kMaxLinks] = {
-      "Link 0", "Link 1", "Link 2", "Link 3",
-      "Link 4", "Link 5", "Link 6", "Link 7"
-  };
-
-  auto& layout = WorldLayout::GetInstance();
-  auto& graft = overworld::MapGraft::GetInstance();
-
-  app.AddSection("Layout")
-     .Add("Layout ID", layout.id)
-     .Add("No Grafts", graft.is_disabled)
-     .Add("Graft Logging", graft.is_logging_enabled)
-     .Add("Character Logging",
-          overworld::MapCharacter::GetInstance().is_logging_enabled)
-     .Add("Apply Grafts (Reload Map)", RefreshMap);
-
-  app.AddSection("Tile Editor");
-#ifdef GEN6_INGAME_EDITORS
-  app.Add("Tile Editor", [](void*) { TileEditorApplication::Open(); });
-#endif
-  app.Add("Ignore Tile Edits", overworld::TileEditor::GetInstance().is_disabled)
-     .Add("Save Tile Edits", [](void*) { overworld::TileEditor::Save(); })
-     .Add("Clear Tile Edits",
-          [](void*) { overworld::TileEditor::ClearEdits(); })
-     .WithConfirm()
-     .WithDescription("Removes all the tile edits. Hold {A} to confirm.");
-
-  for (u32 i = 0; i < overworld::MapGraft::GetCount(); i++) {
-    auto& request = overworld::MapGraft::GetRequest(i);
-    auto& result = overworld::MapGraft::GetResult(i);
-    app.AddSection(GRAFT_NAMES[i])
-       .Add("Is Applied", result.is_applied)
-       .WithReadOnly()
-       .Add("Anchor Map", request.anchor)
-       .WithArray(kMapNames, GetMapNameCount())
-       .Add("Side", request.side)
-       .WithArray(kSideNames, SIZE(kSideNames))
-       .Add("Grafted Map", request.map)
-       .WithArray(kMapNames, GetMapNameCount())
-       .Add("Shift (blocks)", request.shift)
-       .WithMin(-31)
-       .WithMax(31)
-       .Add("Offset X (blocks)", result.offset_x)
-       .Add("Offset Z (blocks)", result.offset_z);
-  }
-
-  for (u32 i = 0; i < overworld::MapGraft::GetLinkCount(); i++) {
-    auto& link = overworld::MapGraft::GetLink(i);
-    app.AddSection(LINK_NAMES[i])
-       .Add("Leaving Map", link.from)
-       .WithArray(kMapNames, GetMapNameCount())
-       .Add("Through Side", link.side)
-       .WithArray(kSideNames, SIZE(kSideNames))
-       .Add("Lands On Map", link.to)
-       .WithArray(kMapNames, GetMapNameCount())
-       .Add("Tile X", link.tile_x)
-       .WithBounds(0, WorldLayout::kMaxWidth * WorldLayout::kTilesPerBlockSide)
-       .Add("Tile Z", link.tile_z)
-       .WithBounds(
-           0, WorldLayout::kMaxHeight * WorldLayout::kTilesPerBlockSide);
-  }
-}
-
-namespace {
-overworld::DecorationId selected_decoration =
-    overworld::DecorationId::kSmallDesk;
-
-void PlaceSelectedDecoration(void*) {
-  overworld::PlacedDecorations::AddInFrontOfPlayer(selected_decoration, false);
-}
-
-void ClearDecorations(void*) { overworld::PlacedDecorations::Clear(); }
-} // namespace
-
-static void LoadDecorationPage(MainApplication& app, void* args) {
-  app.Add("Decoration", selected_decoration)
-     .WithArray(DECORATION_NAMES, SIZE(DECORATION_NAMES))
-     .Add("Place In Front Of Player", PlaceSelectedDecoration)
-     .Add("Remove All", ClearDecorations)
-     .WithConfirm()
-     .WithDescription("Removes all the decorations that the menu placed. "
-         "Hold {A} to confirm.");
-}
-
-void LoadHiddenItemPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
-
-  static u32 hidden_item_index = 0;
-
-  app.Add("Hidden Item", hidden_item_index)
-     .WithBounds(0, overworld::HiddenItem::kCount - 1)
-     .WithRefresh();
-
-  auto& hidden_item = overworld::HiddenItem::GetInstance(hidden_item_index);
-
-  app.AddSection("Item")
-#ifdef GAME_ORAS
-     .AddItem("Item", hidden_item.item_id)
-#endif
-     .Add("UID", hidden_item.uid)
-     .AddSection("Place")
-     .Add("Tile X", hidden_item.tile_x)
-     .Add("Tile Z", hidden_item.tile_z)
-     .Add("Height", hidden_item.height)
-     .Add("Map ID", hidden_item.map_id)
-     .WithArray(kMapNames, GetMapNameCount())
-     .AddSection("Respawn")
-     .Add("Respawn Rate", &hidden_item.flags, 0, 7)
-     .WithBounds(0, 127)
-     .Add("Initially Placed", &hidden_item.flags, 7, 1);
-}
-
-#ifdef GAME_ORAS
-void LoadRandomHiddenItemPage(MainApplication& app, void* args) {
-  app.Folded();
-  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
-
-  static u32 random_hidden_item_index = 0;
-
-  app.Add("Random Hidden Item", random_hidden_item_index)
-     .WithBounds(0, overworld::RandomHiddenItem::kCount - 1)
-     .WithRefresh();
-
-  auto& random_item = overworld::RandomHiddenItem::GetInstance(
-      random_hidden_item_index);
-
-  app.AddSection("Place")
-     .Add("Map ID", random_item.map_id)
-     .WithArray(kMapNames, GetMapNameCount())
-     .Add("UID", &random_item.flags, 0, 15)
-     .Add("Is Mirage Spot", &random_item.flags, 15, 1)
-     .Add("Tile X", random_item.tile_x)
-     .Add("Tile Z", random_item.tile_z)
-     .Add("Height", random_item.height)
-     .AddSection("Possible Items")
-     .AddItem("Item ID 0", random_item.item_id[0])
-     .AddItem("Item ID 1", random_item.item_id[1])
-     .AddItem("Item ID 2", random_item.item_id[2])
-     .AddItem("Item ID 3", random_item.item_id[3])
-     .AddItem("Item ID 4", random_item.item_id[4])
-     .AddItem("Item ID 5", random_item.item_id[5]);
-}
-#endif
 
 static void LoadWorldOverlayPage(MainApplication& app, void* args) {
   app.Folded();
@@ -373,8 +161,8 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithDescription("Orange: the tile blocks the trainers.")
      .Add("Decoration Spots", overlay.show_decoration_spots)
      .WithDescription("Purple: a decoration can stand on the tile.")
-     .Add("Plain Tiles", overlay.show_plain_tiles)
-     .Add("Fill In Perspective", overlay.fill_tiles)
+     .Add("Hide Plain Tiles", overlay.hide_plain_tiles)
+     .Add("Outlines Only", overlay.no_fill)
      .Add("Radius (tiles)", overlay.radius)
      .WithBounds(1, overworld::WorldOverlay::kMaxRadius)
      .Add("Opacity (%)", overlay.opacity)
@@ -389,7 +177,7 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithDescription("Lime: the zones that change the map.")
      .Add("Hide Hidden Items", overlay.hide_hidden_items)
      .WithDescription("A yellow mark on each hidden item of the map.")
-     .Add("Script Numbers", overlay.show_script_numbers)
+     .Add("Hide Script Numbers", overlay.hide_script_numbers)
      .AddSection("Characters")
      .Add("Hide Characters", overlay.hide_characters)
      .WithDescription("A square on each character. Orange: a trainer. Blue: "
@@ -398,33 +186,10 @@ static void LoadWorldOverlayPage(MainApplication& app, void* args) {
      .WithDescription("Orange tiles: where the trainer sees the player. The "
          "line stops at the first wall.")
      .AddSection("Display")
-     .Add("Player", overlay.show_player)
-     .WithDescription("A white mark on the player. If it is not on the "
+     .Add("Hide Player", overlay.hide_player)
+     .WithDescription("Off: a white mark on the player. If it is not on the "
          "player, change Screen Pivot.")
      .Add("Legend", overlay.show_legend)
-     .AddSection("State")
-     .Add("Frames With A Camera", overlay.camera_frames)
-     .WithReadOnly()
-     .WithDescription("0 or not increasing: the overlay does not find the "
-         "camera of the overworld.")
-     .Add("Marks Of The Last Frame", overlay.marks_drawn)
-     .WithReadOnly()
-     .WithDescription("0 with a camera: the points are out of the screen "
-         "(try the other Screen Pivot).")
-     .Add("Strips Of The Last Frame", overlay.strips_drawn)
-     .WithReadOnly()
-     .WithDescription("The thin rectangles that fill the tiles. Many strips "
-         "slow the game: lower the radius.")
-     .Add("Scene Draws Seen", overlay.draws_seen)
-     .WithReadOnly()
-     .WithDescription("How many times the game drew a scene since the start. "
-         "0: the hooks of the overlay are not called.")
-     .Add("Top Cameras Found", overlay.cameras_found)
-     .WithReadOnly()
-     .WithDescription("The cameras with the shape of the top screen. 0 with "
-         "draws: the overlay refuses all the cameras.")
-     .Add("Cameras Refused", overlay.cameras_refused)
-     .WithReadOnly()
      .AddSection("Advanced")
      .Add("Screen Pivot", overlay.pivot)
      .WithArray(PIVOTS, SIZE(PIVOTS));
@@ -603,8 +368,7 @@ void LoadLocationPage(MainApplication& app, void* args) {
 }
 
 // The first circle follows the drawing of the screens: the top, then
-// clockwise. The editors of the characters, the props, the hidden items and
-// the layout of the maps are in Gen6 Studio: the menu does not show them.
+// clockwise.
 #ifdef GAME_XY
 // The value of the Vivillon entry: the page writes it in the save.
 static u32 vivillon_pattern = 0;
@@ -650,9 +414,9 @@ void LoadOverworldPage(MainApplication& app, void* args) {
      .Add("Location", LoadLocationPage)
      .Add("Weather", LoadWeatherPage)
      .Add("Time of Day", LoadTimeOfDayPage)
-     .Add("Camera", LoadOverworldCameraPage)
+     .Add("Encounters", LoadWorldEncountersPage)
+     .Add("Map Marks", LoadWorldOverlayPage)
      .Add("Field Moves", LoadOverworldFieldMovePage)
-     .Add("Encounters", LoadOverworldEncounterPage)
      .Add("Berry Trees", LoadSaveDataBerryTreePage)
      .Add("Applications", LoadAppPage);
 #ifdef GAME_XY
@@ -660,18 +424,4 @@ void LoadOverworldPage(MainApplication& app, void* args) {
 #endif
 }
 
-// The objects of the current map and its layout.
-void LoadMapObjectsPage(MainApplication& app, void* args) {
-  if (app.CheckProcess(core::Module::Field().process_vtable())) return;
-
-  app.AsPie()
-     .Add("Decorations", LoadDecorationPage)
-     .Add("Props", LoadPropModelPage)
-     .Add("Hidden Items", LoadHiddenItemPage)
-#ifdef GAME_ORAS
-     .Add("Random Hidden Items", LoadRandomHiddenItemPage)
-#endif
-     .Add("World Overlay", LoadWorldOverlayPage)
-     .Add("World Layout", LoadWorldLayoutPage);
-}
 } // namespace ui

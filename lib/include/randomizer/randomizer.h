@@ -71,12 +71,6 @@ class Randomizer {
 public:
   static void Initialize();
 
-  /// True while a setting changes the data that the menu shows: then a change
-  /// in the menu must not be written in the files of Gen6 Studio, because it
-  /// would keep the new values by chance.
-  static bool IsChangingSpecies();
-  static bool IsChangingMoves();
-  static bool IsChangingMachines();
   /// A file of Gen6 Studio wrote new moves in the machines: they are the moves
   /// to change now.
   static void ForgetMachines();

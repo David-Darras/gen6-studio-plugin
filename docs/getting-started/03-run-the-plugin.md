@@ -114,7 +114,7 @@ The menu of the plugin is on the top screen.
 You can change the button that opens the menu: **Plugin > Menu Settings > Menu Button**.
 
 Some pages work only in one part of the game.
-For example, the **Overworld** page works only when the player walks in the overworld.
+For example, the **World** page works only when the player walks in the overworld.
 If the part of the game is wrong, the page does not open and you hear an error sound.
 
 ---

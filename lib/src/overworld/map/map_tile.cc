@@ -18,7 +18,7 @@
 #include "overworld/patch/map/map_tile.h"
 
 #include "core/hook.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/address.h"
 
 namespace overworld {
@@ -39,7 +39,7 @@ Tile MapTile::GetOriginalTile(void* data, Vec3* pos) {
 
 Tile MapTile::GetMapTileHook(void* data, Vec3* pos) {
   auto& ctx = GetInstance();
-  TileEditor::OnAttrQuery(data, pos);
+  TileGrid::OnAttrQuery(data, pos);
 
   Tile tile = get_map_tile_hook(data, pos);
 

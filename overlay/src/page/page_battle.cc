@@ -38,7 +38,6 @@
 #include "overworld/patch/player/camera.h"
 #include "ui/free_camera_application.h"
 #include "ui/main_application.h"
-#include "ui/type_chart_application.h"
 #include "ui/page/page_common.h"
 #include "ui/page/pages.h"
 #include "camera_sections.h"
@@ -199,6 +198,9 @@ static void LoadBattleChallengePage(MainApplication& app, void* args) {
      .Add("Dynamax", ctx.dynamax)
      .WithDescription("A Dynamax button in the move choice: the first "
                       "Pokémon of the player grows for three turns.")
+     .Add("Terastallization", ctx.terastallize)
+     .WithDescription("A Tera button in the move choice, once in a battle.")
+     .Add("Evolve During The Battle", ctx.evolve_in_battle)
 #endif
      .AddSection("Level Caps")
      .Add("Level Cap For Each Badge", ctx.level_caps)
@@ -231,74 +233,6 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
      ;
 }
 
-namespace {
-struct TypeChartEdit {
-  TypeId attacking = TypeId::kNormal;
-  TypeId defending = TypeId::kNormal;
-  u8 multiplier = 2; ///< The index in kMultipliers.
-  // The types when the page loaded: the multiplier is for these types.
-  TypeId loaded_attacking = TypeId::kNormal;
-  TypeId loaded_defending = TypeId::kNormal;
-};
-
-TypeChartEdit& GetTypeChartEdit() {
-  static TypeChartEdit edit;
-  return edit;
-}
-
-const battle::TypeMultiplier kMultipliers[] = {
-    battle::TypeMultiplier::k0, battle::TypeMultiplier::k05,
-    battle::TypeMultiplier::k1, battle::TypeMultiplier::k2,
-};
-
-void ApplyTypeChart(void*) {
-  auto& edit = GetTypeChartEdit();
-  // A change of a type selects a different pair: the page then loads the
-  // multiplier of this pair.
-  if (edit.attacking != edit.loaded_attacking ||
-      edit.defending != edit.loaded_defending) {
-    return;
-  }
-  battle::TypeChart::Set(edit.attacking, edit.defending,
-                         kMultipliers[edit.multiplier]);
-  battle::TypeChart::SaveFile();
-}
-} // namespace
-
-void LoadTypeChartPage(MainApplication& app, void* args) {
-  static const c8* MULTIPLIERS[] = {"x0", "x0.5", "x1", "x2"};
-
-  auto& edit = GetTypeChartEdit();
-  edit.loaded_attacking = edit.attacking;
-  edit.loaded_defending = edit.defending;
-  const auto current = battle::TypeChart::Get(edit.attacking, edit.defending);
-  for (u32 i = 0; i < SIZE(kMultipliers); i++) {
-    if (kMultipliers[i] == current) edit.multiplier = i;
-  }
-
-  // 18 is no type: the page can pick the new types (19 and more) after it.
-  u32 type_count = 0;
-  ui::GetTypeNames(&type_count);
-  const u32 last_type = type_count - 1;
-  app.AddSection("Table");
-#ifdef GEN6_INGAME_EDITORS
-  app.Add("Open The Table", [](void*) { TypeChartApplication::Open(); })
-     .WithDescription("The whole type chart on the bottom screen: a row for "
-                      "each attacking type and a column for each defending "
-                      "type. Touch a cell to change it: x0, x1/2, x1, x2.");
-#endif
-  app.AddSection("One Cell")
-     .OnChange(ApplyTypeChart)
-     .AddType("Attacking Type", edit.attacking)
-     .WithBounds(0, last_type)
-     .WithRefresh()
-     .AddType("Defending Type", edit.defending)
-     .WithBounds(0, last_type)
-     .WithRefresh()
-     .AddSeparator()
-     .Add("Multiplier", edit.multiplier)
-     .WithArray(MULTIPLIERS, SIZE(MULTIPLIERS));
-}
 
 static u32 static_encounter_id = 0;
 

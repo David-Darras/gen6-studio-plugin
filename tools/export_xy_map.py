@@ -31,7 +31,7 @@ The tool writes (in <out_dir>):
 Copy the three folders to sdmc:/gen6-studio/<title id>/plugin/ (they replace data of ORAS; delete them
 to get the game back). The maps 0 to 5 of ORAS are empty: the map 0 uses the
 matrix 0, the area 2 and the blocks that the tool writes. In the overlay, use
-Overworld > Go To Map with the map 0.
+World > Location > Teleport with the map 0.
 
 The blocks of ORAS that the tool replaces are the blocks of another map (by
 default the blocks of the matrix given by --matrix-base). Use a matrix of

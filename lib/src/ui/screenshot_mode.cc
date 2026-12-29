@@ -18,7 +18,7 @@
 #include "ui/screenshot_mode.h"
 
 #include "overworld/patch/player/camera.h"
-#include "renderer/patch/layout_editor.h"
+#include "renderer/patch/game_ui.h"
 #include "ui/menu_state.h"
 
 namespace ui {
@@ -27,12 +27,12 @@ void ScreenshotMode::Start() {
   auto& self = GetInstance();
   if (MenuState::IsOpened()) MenuState::ForceClose();
   self.is_active_ = true;
-  renderer::LayoutEditor::SetHideAll(self.hide_game_ui);
+  renderer::GameUi::SetHidden(self.hide_game_ui);
 }
 
 void ScreenshotMode::Stop() {
   GetInstance().is_active_ = false;
-  renderer::LayoutEditor::SetHideAll(false);
+  renderer::GameUi::SetHidden(false);
   overworld::Camera::StopFree();
 }
 
@@ -46,6 +46,6 @@ void ScreenshotMode::Update() {
   }
   // The player can change the setting only in the menu, but the layouts of a
   // new screen need the flag again.
-  renderer::LayoutEditor::SetHideAll(self.hide_game_ui);
+  renderer::GameUi::SetHidden(self.hide_game_ui);
 }
 } // namespace ui

@@ -6,7 +6,7 @@ with the Gen6 Plugin library. You do not need to know reverse engineering.
 **Start with [Gen6 Studio](https://github.com/David-Darras/gen6-studio).** It is a desktop editor for all the data of the game
 (species, moves, abilities, items, types, trainers, maps, wild Pokémon, shops, texts, music, models, scripts)
 and for the features of the plugin. It needs no code. You need some C++ only for a new mechanic that no page of
-Studio can set. Each tutorial and each concept page says which page of Studio does the same work.
+Studio can set.
 
 ## Getting started
 
@@ -29,10 +29,7 @@ Read these pages to understand the code.
 - [The battle engine](concepts/battle-engine.md): moments, reactions and mutations.
 - [Scripts](concepts/scripts.md): the scripts of the game and the C++ scripts.
 - [The menu](concepts/menu.md): pages and entries.
-- [The 2D layouts](concepts/layouts.md): the panes of the menus of the game, and how to change them.
-- [The 3D models](concepts/model-viewer.md): the parts and the materials of the models of the screen.
 - [The texts of the game](concepts/game-text.md): the markers of the colors and the pauses.
-- [The signs and the triggers of the map](concepts/map-events.md): the zones that start a script, and their file.
 - [The world overlay](concepts/world-overlay.md): colors on the ground for the tiles, the events and the trainers.
 - [Settings](concepts/settings.md): the values that change how a feature works.
 
@@ -41,12 +38,11 @@ Read these pages to understand the code.
 Short procedures with code that you can copy.
 See [the list of the tutorials](tutorials/README.md).
 
-| Tutorial | |
-|---|---|
-| [1. Create your ROM hack](tutorials/01-create-your-rom-hack.md) | [5. Add an ability](tutorials/05-add-an-ability.md) |
-| [2. Add a menu page](tutorials/02-add-a-menu-page.md) | [6. Make a move choreography](tutorials/06-make-a-move-choreography.md) |
-| [3. Add a hook](tutorials/03-add-a-hook.md) | [7. Write an overworld script](tutorials/07-write-an-overworld-script.md) |
-| [4. Add a move](tutorials/04-add-a-move.md) | [8. Add an item](tutorials/08-add-an-item.md) |
+| Tutorial |
+|---|
+| [1. Create your ROM hack](tutorials/01-create-your-rom-hack.md) |
+| [2. Add a menu page](tutorials/02-add-a-menu-page.md) |
+| [3. Add a hook](tutorials/03-add-a-hook.md) |
 
 ## Reference
 

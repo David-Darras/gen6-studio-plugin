@@ -39,8 +39,6 @@
 #include "system/native/controller.h"
 
 pokemon::LoadedModel g_my_1st_pokemon;
-pokemon::LoadedModel g_overworld_model;
-pokemon::LoadedModel g_pokemon_model;
 
 namespace {
 bool g_wants_follower = false;
@@ -54,17 +52,10 @@ constexpr u32 kReadyDelayFrames = 20;
 } // namespace
 
 namespace pokemon {
-f32& FollowingModel::Distance() {
-  static f32 distance = 0.0f;
-  return distance;
-}
-
 Vec3 FollowingModel::SpawnPosition() {
   auto& player = overworld::ModelManager::GetInstance().GetPlayer();
   overworld::DrawModel* draw = player.GetDrawModelOrNull();
-  Vec3 position = draw != nullptr ? draw->position : Vec3();
-  position.x += FollowingModel::Distance();
-  return position;
+  return draw != nullptr ? draw->position : Vec3();
 }
 
 void FollowingModel::ApplyScale(const pokemon::LoadedModel& loaded, f32 scale) {
@@ -147,8 +138,6 @@ void UpdateFollowingPokemon() {
   if (!core::ProcessManager::IsOverworldActive()) {
     TraceState(1);
     pokemon::ModelLoader::Discard(&g_my_1st_pokemon);
-    pokemon::ModelLoader::Discard(&g_pokemon_model);
-    pokemon::ModelLoader::Discard(&g_overworld_model);
     // The game unloads the overworld for a menu: its heaps are not the same
     // after the return.
     pokemon::ModelLoader::ForgetGameMemory();
@@ -165,8 +154,6 @@ void UpdateFollowingPokemon() {
     TraceState(3);
     // A new map starts to load: the scene is still there for some frames.
     pokemon::ModelLoader::Drop(&g_my_1st_pokemon);
-    pokemon::ModelLoader::Drop(&g_pokemon_model);
-    pokemon::ModelLoader::Drop(&g_overworld_model);
     pokemon::ModelLoader::ForgetGameMemory();
     pokemon::FollowingPokemon::Reset();
     g_ready_frame = g_frame + kReadyDelayFrames;
@@ -178,8 +165,6 @@ void UpdateFollowingPokemon() {
     g_last_map = map;
     pokemon::ModelLoader::ForgetGameMemory();
     pokemon::ModelLoader::Discard(&g_my_1st_pokemon);
-    pokemon::ModelLoader::Discard(&g_pokemon_model);
-    pokemon::ModelLoader::Discard(&g_overworld_model);
     pokemon::FollowingPokemon::Reset();
     g_ready_frame = g_frame + kReadyDelayFrames;
     return;

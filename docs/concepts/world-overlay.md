@@ -6,7 +6,7 @@ The overlay draws colors on the ground of the overworld, on the top screen. It
 shows what the game knows about the tiles and the events around the player.
 It works with Alpha Sapphire and Omega Ruby only.
 
-Open **Overworld > World Overlay**, turn on **Enabled**, and close the menu.
+Open **World > Map Marks**, turn on **Enabled**, and close the menu.
 Turn on **Legend** to see the list of the colors on the screen.
 
 ## How it draws
@@ -47,9 +47,8 @@ A square on a character is orange for a trainer and blue for another
 character.
 
 **Script Numbers** writes the number of the script over the zones and the
-characters, 20 numbers at most. The zones come from the map event editor (see
-[the signs and the triggers](map-events.md)): the overlay shows also the
-events that you added.
+characters, 20 numbers at most. The overlay also shows the events that you added with Gen6
+Studio.
 
 ## The line of sight of the trainers
 

@@ -134,37 +134,6 @@ void KeepFile(u32 file_id, const void* bytes, u32 size) {
 }
 } // namespace
 
-bool ModelLoader::LoadOverworldModel(LoadedModel* out, ModelId model_id,
-                                     const Vec3& position) {
-  if (out == nullptr || out->IsLoaded()) return false;
-
-  renderer::H3dResource* shader =
-      overworld::ModelManager::GetInstance().GetShaderResource();
-  if (shader == nullptr) {
-    ui::Log::Print(u"shader unavailable");
-    return false;
-  }
-
-  out->model_pack = ReadFile(ArchiveId::kOverworldModel,
-                             static_cast<u32>(model_id), true);
-  out->model_resource = AttachPackEntry(out->model_pack, 0);
-  if (out->model_resource == nullptr) return false;
-
-  void* heap_allocator = HeapAllocator();
-  void* device_allocator = DeviceAllocator();
-  out->model_resource->Setup(heap_allocator, device_allocator, shader);
-  out->model_resource->Setup(heap_allocator, device_allocator, nullptr,
-                             renderer::H3dResource::kCommonDefaultShader);
-  if (!out->model_resource->IsSetup()) {
-    ReportUnresolved(out->model_resource);
-    return false;
-  }
-
-  if (!BuildModel(out, position)) return false;
-  out->model->ApplyOverworldNpcDefaults();
-  return true;
-}
-
 bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
                               bool is_shiny, const Vec3& position,
                               Gender gender) {

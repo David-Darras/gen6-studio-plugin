@@ -17,7 +17,6 @@
 
 #include "overworld/patch/map/map_data_loader.h"
 #include "core/hook.h"
-#include "overworld/patch/map/map_graft.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/native/map_data.h"
 #include "overworld/address.h"
@@ -39,12 +38,6 @@ bool MapDataLoader::LoadMapData(MapData* map_data) {
   const MapId loaded_map_id = map_data->next_map_id != MapId::kNone
                                   ? map_data->next_map_id
                                   : map_data->map_id;
-  s32 dx = 0;
-  s32 dz = 0;
-  if (MapGraft::GetTileOffset(loaded_map_id, dx, dz)) {
-    MapGraft::OffsetSettings(map_data->GetSettings(), dx, dz);
-  }
-
   // The battles read the encounter table of the map from here: the tables
   // of WildEncounter::SetTable() must be in it before the first step.
   WildEncounter::ApplyTables(loaded_map_id, &map_data->GetEncounterData());
@@ -52,7 +45,7 @@ bool MapDataLoader::LoadMapData(MapData* map_data) {
   WildEncounter::UseTable(loaded_map_id, &map_data->GetEncounterData());
 #endif
 
-  if (!GetInstance().is_contact_enabled) {
+  if (GetInstance().no_contact) {
     auto& data = map_data->GetEncounterData();
     for (u8& rate : data.rate) {
       rate = 0;

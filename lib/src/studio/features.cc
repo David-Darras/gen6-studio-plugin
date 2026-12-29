@@ -60,6 +60,8 @@
 #include "overworld/patch/weather/weather_states.h"
 #include "pokemon/patch/mega_evolution.h"
 #include "pokemon/patch/shiny.h"
+#include "core/patch/script_skips.h"
+#include "overworld/patch/map/map_data_loader.h"
 #include "randomizer/randomizer.h"
 #include "savedata/patch/box_cursor.h"
 #include "savedata/patch/extra_boxes.h"
@@ -84,8 +86,7 @@
 #include "overworld/patch/wild/gift_pokemon.h"
 #include "overworld/patch/wild/static_randomizer.h"
 #include "overworld/patch/wild/trade.h"
-#include "overworld/patch/map/map_graft.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "pokemon/patch/item_customizer.h"
 #ifdef GAME_ORAS
 #include "net/remote_avatars.h"
@@ -285,6 +286,8 @@ const Setting kSettings[] = {
                   battle::Battle::GetInstance().always_escape_wild),
     GEN6_FEATURE("battle.escape_from_trainers",
                   battle::Battle::GetInstance().escape_from_trainers),
+    GEN6_FEATURE("battle.sync_team_hp",
+                  battle::Battle::GetInstance().sync_team_hp),
     GEN6_FEATURE("battle.dynamax", battle::Battle::GetInstance().dynamax),
     GEN6_FEATURE("battle.terastallize",
                   battle::Battle::GetInstance().terastallize),
@@ -340,6 +343,8 @@ const Setting kSettings[] = {
     GEN6_FEATURE("pokemon.shiny_percent", pokemon::Shiny::GetInstance().percent),
     GEN6_FEATURE("pokemon.summary_editor",
                   ui::AppStatus::GetInstance().is_enabled),
+    GEN6_FEATURE("pokemon.summary_editor_all_values",
+                  ui::AppStatus::GetInstance().is_unrestricted),
     GEN6_FEATURE("pokemon.extra_boxes",
                   savedata::ExtraBoxes::GetInstance().is_enabled),
     GEN6_FEATURE("pokemon.box_cursor",
@@ -410,6 +415,18 @@ const Setting kSettings[] = {
     GEN6_FEATURE("time.hour", TimeOverride::GetInstance().hour),
     GEN6_FEATURE("time.minute", TimeOverride::GetInstance().minute),
     GEN6_FEATURE("system.game_speed", GameSpeed::GetInstance().game_speed),
+    GEN6_FEATURE("system.no_key_press",
+                  ScriptSkips::GetInstance().no_key_press),
+    GEN6_FEATURE("system.no_cutscene",
+                  ScriptSkips::GetInstance().no_cutscene),
+    GEN6_FEATURE("wild.encounter_mode",
+                  overworld::WildEncounter::GetInstance().mode),
+    GEN6_FEATURE("wild.no_contact",
+                  overworld::MapDataLoader::GetInstance().no_contact),
+    GEN6_FEATURE("overworld.swarm_radius",
+                  overworld::PlayerCheats::GetInstance().radius),
+    GEN6_FEATURE("overworld.swarm_speed",
+                  overworld::PlayerCheats::GetInstance().theta_speed),
     GEN6_FEATURE("system.frame_rate", GameSpeed::GetInstance().frame_rate),
     GEN6_FEATURE("system.no_music_files",
                   MusicFiles::GetInstance().is_disabled),
@@ -501,6 +518,18 @@ const Setting kSettings[] = {
                   overworld::WorldOverlay::GetInstance().radius),
     GEN6_FEATURE("marks.opacity",
                   overworld::WorldOverlay::GetInstance().opacity),
+    GEN6_FEATURE("marks.trainer_blockers",
+                  overworld::WorldOverlay::GetInstance().show_trainer_blockers),
+    GEN6_FEATURE("marks.decoration_spots",
+                  overworld::WorldOverlay::GetInstance().show_decoration_spots),
+    GEN6_FEATURE("marks.hide_plain_tiles",
+                  overworld::WorldOverlay::GetInstance().hide_plain_tiles),
+    GEN6_FEATURE("marks.no_fill",
+                  overworld::WorldOverlay::GetInstance().no_fill),
+    GEN6_FEATURE("marks.hide_script_numbers",
+                  overworld::WorldOverlay::GetInstance().hide_script_numbers),
+    GEN6_FEATURE("marks.hide_player",
+                  overworld::WorldOverlay::GetInstance().hide_player),
     GEN6_FEATURE("camera.mode",
                   overworld::Camera::GetInstance().overworld_state),
     GEN6_FEATURE("camera.distance", overworld::Camera::GetInstance().tps_dist),
@@ -515,10 +544,6 @@ const Setting kSettings[] = {
     GEN6_FEATURE("camera.orbit_height", overworld::Camera::GetInstance().height),
     GEN6_FEATURE("camera.orbit_speed",
                   overworld::Camera::GetInstance().theta_speed),
-    GEN6_FEATURE("maps.ignore_tile_changes",
-                  overworld::TileEditor::GetInstance().is_disabled),
-    GEN6_FEATURE("maps.no_joined_maps",
-                  overworld::MapGraft::GetInstance().is_disabled),
     GEN6_FEATURE("pokemon.no_ev_limit",
                   pokemon::ItemCustomizer::GetInstance().remove_limit),
 #ifdef GAME_ORAS

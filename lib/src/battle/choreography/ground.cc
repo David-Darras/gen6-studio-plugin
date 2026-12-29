@@ -24,7 +24,7 @@
 #include "battle/patch/dynamax.h"
 #include "battle/patch/choreography/idle_effect.h"
 #include "core/memory.h"
-#include "renderer/patch/skeleton_editor.h"
+#include "renderer/patch/skeleton_pose.h"
 #include "ui/log.h"
 
 namespace battle {
@@ -103,7 +103,7 @@ bool Measure(uptr model, f32 applied, f32* height, f32* scale) {
   u32 count = 0;
   const renderer::BoneParent* parents = nullptr;
   const f32* worlds =
-      renderer::SkeletonEditor::GetWorldMatrices(h3d, &count, &parents);
+      renderer::SkeletonPose::GetWorldMatrices(h3d, &count, &parents);
   if (worlds == nullptr || count == 0) return false;
   // The length of the vertical axis of the first bone.
   *scale = __builtin_sqrtf(worlds[1] * worlds[1] + worlds[5] * worlds[5] +
@@ -113,7 +113,7 @@ bool Measure(uptr model, f32 applied, f32* height, f32* scale) {
   const f32 ground = reinterpret_cast<BaseModel*>(model)->position.y;
   f32 lowest = 100000.0f;
   for (u32 i = 0; i < count; i++) {
-    const c8* name = renderer::SkeletonEditor::GetBoneName(h3d, i);
+    const c8* name = renderer::SkeletonPose::GetBoneName(h3d, i);
     if (std::strstr(name, "Foot") == nullptr &&
         std::strstr(name, "Toe") == nullptr) {
       continue;

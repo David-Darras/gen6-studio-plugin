@@ -41,7 +41,7 @@ public:
   /// nature, the ability (from the abilities of the species), the form, the
   /// IVs, the EVs (with the limits of the game) and the contest values.
   /// false: the editor changes all the values.
-  bool is_restricted = true;
+  bool is_unrestricted = false;
 
   static void Initialize();
 

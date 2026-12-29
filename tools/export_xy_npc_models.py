@@ -16,7 +16,7 @@ games: the file "a/0/2/1" of the RomFS. The tool writes:
   <out_dir>/overworld/model/<id>.bin    one model (the id of overworld::ModelId)
 
 Copy the folder "overworld" to sdmc:/gen6-studio/. Then use the id with
-overworld::ModelId, for example in the page Model Loader of the overlay.
+overworld::ModelId.
 
 The models of X and Y have an older 3D format than the models of ORAS. The
 tool converts them with the library SPICA.dll of the program SPICA (Windows
@@ -41,7 +41,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # A model smaller than this (compressed) is a placeholder.
 EMPTY_LIMIT = 20000
 
-
 def read_names():
   """Returns the names of overworld::ModelId, by value."""
   names = {}
@@ -53,7 +52,6 @@ def read_names():
     if match:
       names.setdefault(int(match.group(2), 0), match.group(1))
   return names
-
 
 def convert_models(packs, spica_dir):
   """Converts the 3D models of the packs to the format of ORAS.
@@ -84,7 +82,6 @@ def convert_models(packs, spica_dir):
         path = os.path.join(target, "%d_%d.bch" % (model_id, index))
         if os.path.isfile(path):
           parts[index] = open(path, "rb").read()
-
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__,
@@ -156,7 +153,6 @@ def main():
     for entry in sorted(index):
       f.write(struct.pack("<II", *entry))
   print("%d models written in %s" % (len(index), folder))
-
 
 if __name__ == "__main__":
   main()

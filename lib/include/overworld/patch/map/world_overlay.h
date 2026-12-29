@@ -60,10 +60,10 @@ public:
   bool show_decoration_spots = false;
   /// A pale tint on the plain tiles, so that the ground around the player is
   /// visible. It needs more drawings.
-  bool show_plain_tiles = true;
+  bool hide_plain_tiles = false;
   /// true: the tiles are filled in perspective. false: a small square on each
   /// tile (it needs fewer drawings).
-  bool fill_tiles = true;
+  bool no_fill = false;
 
   // The events.
   bool hide_signs = false;
@@ -73,9 +73,9 @@ public:
 
   bool hide_characters = false;
   bool hide_trainer_sight = false;
-  bool show_script_numbers = true; ///< Writes the script of the zones.
+  bool hide_script_numbers = false; ///< No script number on the zones.
 
-  bool show_player = true; ///< A mark on the player, to check the camera.
+  bool hide_player = false; ///< No mark on the player (it checks the camera).
   bool show_legend = false; ///< A list of the colors at the bottom left.
 
   u8 radius = 5; ///< The tiles around the player (1 to kMaxRadius).

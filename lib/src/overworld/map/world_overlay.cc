@@ -24,7 +24,7 @@
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/map/map_character.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/patch/map/map_event_changes.h"
 #include "renderer/address.h"
 #include "system/native/graphics.h"
@@ -304,10 +304,10 @@ void WorldOverlay::FlushQuads() {
 
 void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
   const bool wants_tiles = !hide_tiles || show_trainer_blockers ||
-                           show_decoration_spots || show_plain_tiles;
+                           show_decoration_spots || !hide_plain_tiles;
   if (!wants_tiles) return;
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  const u32 count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
+  const u32 count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   s32 range = radius;
   if (range < 1) range = 1;
   if (range > static_cast<s32>(kMaxRadius)) range = kMaxRadius;
@@ -315,7 +315,7 @@ void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
 
   auto classify = [&](s32 tile_x, s32 tile_z) -> TileClass {
     Tile tile;
-    if (!TileEditor::Read(blocks, count, tile_x, tile_z, &tile)) return kNone;
+    if (!TileGrid::Read(blocks, count, tile_x, tile_z, &tile)) return kNone;
     if (!hide_tiles) {
       if (tile.is_impassable) return kWall;
       if (tile.is_water) return kWater;
@@ -323,7 +323,7 @@ void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
     }
     if (show_trainer_blockers && tile.blocks_trainer_movement) return kBlocker;
     if (show_decoration_spots && tile.can_place_decorations) return kDecoration;
-    if (show_plain_tiles && !tile.is_impassable && !tile.is_water) return kPlain;
+    if (!hide_plain_tiles && !tile.is_impassable && !tile.is_water) return kPlain;
     return kNone;
   };
 
@@ -333,7 +333,7 @@ void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
     for (s32 dx = -range; dx <= range + 1; dx++) {
       const TileClass tile_class =
           dx <= range ? classify(player_x + dx, player_z + dz) : kNone;
-      if (fill_tiles) {
+      if (!no_fill) {
         if (tile_class != run_class) {
           if (run_class != kNone) {
             AddTileQuad(player_x + run_start, player_z + dz, dx - run_start, 1,
@@ -411,8 +411,8 @@ void WorldOverlay::AddSightQuads(f32 ground) {
   ModelManager* manager = ModelManager::GetInstanceOrNull();
   if (manager == nullptr) return;
   const f32 alpha = (opacity < 10 ? 10 : opacity > 100 ? 100 : opacity) / 100.0f;
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  const u32 block_count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
+  const u32 block_count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
 
   for (u32 i = 0; i < ModelManager::kMaxModels; i++) {
     Model& model = manager->GetModel(i);
@@ -461,7 +461,7 @@ void WorldOverlay::AddSightQuads(f32 ground) {
         Tile tile;
         const s32 x = tile_x + dx * (length + 1);
         const s32 z = tile_z + dz * (length + 1);
-        if (TileEditor::Read(blocks, block_count, x, z, &tile) &&
+        if (TileGrid::Read(blocks, block_count, x, z, &tile) &&
             tile.is_impassable) {
           break;
         }
@@ -477,7 +477,7 @@ void WorldOverlay::AddSightQuads(f32 ground) {
 }
 
 void WorldOverlay::DrawLabel(const Vec3& world, u32 number, Color color) {
-  if (!show_script_numbers || label_count_ >= kMaxLabels) return;
+  if (hide_script_numbers || label_count_ >= kMaxLabels) return;
   s32 x;
   s32 y;
   if (!Project(world, x, y)) return;
@@ -488,7 +488,7 @@ void WorldOverlay::DrawLabel(const Vec3& world, u32 number, Color color) {
 }
 
 void WorldOverlay::DrawEventLabels(f32 ground) {
-  if (!show_script_numbers) return;
+  if (hide_script_numbers) return;
   const f32 unit = static_cast<f32>(WorldLayout::kUnitsPerTile);
   if (!hide_signs) {
     for (u32 i = 0; i < MapEventChanges::GetSignCount(); i++) {
@@ -535,7 +535,7 @@ void WorldOverlay::DrawCharacterMarks(f32 ground) {
                               : Color(0.6f, 0.7f, 1.0f, 0.95f));
     marks_drawn++;
     if (placement != nullptr && static_cast<u32>(placement->script_id) != 0 &&
-        show_script_numbers && label_count_ < kMaxLabels) {
+        !hide_script_numbers && label_count_ < kMaxLabels) {
       c16 text[8];
       FormatNumber(static_cast<u32>(placement->script_id), text);
       DrawTextAtPixel(x, y - 16, text, Color(1.0f, 0.85f, 0.6f, 1.0f), true);
@@ -556,7 +556,7 @@ void WorldOverlay::DrawLegend() {
       {!hide_tiles, ColorOf(kEncounter, 0.9f), u"Wild Pokémon"},
       {show_trainer_blockers, ColorOf(kBlocker, 0.9f), u"Blocks trainers"},
       {show_decoration_spots, ColorOf(kDecoration, 0.9f), u"Decorations"},
-      {show_plain_tiles, Color(1.0f, 1.0f, 0.85f, 0.6f), u"Plain tile"},
+      {!hide_plain_tiles, Color(1.0f, 1.0f, 0.85f, 0.6f), u"Plain tile"},
       {!hide_signs, Color(0.1f, 0.9f, 1.0f, 0.9f), u"Sign"},
       {!hide_triggers, Color(1.0f, 0.2f, 1.0f, 0.9f), u"Trigger"},
       {!hide_warps, Color(0.7f, 1.0f, 0.1f, 0.9f), u"Warp"},
@@ -616,7 +616,7 @@ void WorldOverlay::DrawTop() {
   if (!self.hide_characters) self.DrawCharacterMarks(ground);
   self.DrawEventLabels(ground);
 
-  if (self.show_player && self.Project(player.world_pos.coords, x, y)) {
+  if (!self.hide_player && self.Project(player.world_pos.coords, x, y)) {
     DrawMark(x, y, Color(1, 1, 1, 0.9f));
     self.marks_drawn++;
   }

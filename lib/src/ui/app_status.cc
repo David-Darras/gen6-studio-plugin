@@ -377,7 +377,7 @@ static u8 ability_index = 0;
 static Pane pane_ability
     (true, 38, 40, 0xFF,
      [](pokemon::CoreData& core, u32 value) {
-       if (AppStatus::GetInstance().is_restricted) {
+       if (!AppStatus::GetInstance().is_unrestricted) {
          PREV(ability_index, 1, 3);
          pokemon::SetAbilitySlot(core, ability_index);
        } else {
@@ -385,7 +385,7 @@ static Pane pane_ability
          pokemon::SyncAbilityFlags(core);
        }
      }, [](pokemon::CoreData& core, u32 value) {
-       if (AppStatus::GetInstance().is_restricted) {
+       if (!AppStatus::GetInstance().is_unrestricted) {
          NEXT(ability_index, 1, 3);
          pokemon::SetAbilitySlot(core, ability_index);
        } else {
@@ -819,7 +819,7 @@ void AppStatus::PatchLoad() {
       &pane_level, &pane_gender, &pane_shiny, &pane_move_0, &pane_move_1,
       &pane_move_2, &pane_move_3, &pane_species, &pane_item_ball};
   for (Pane* pane : locked_panes) {
-    pane->SetEnabled(!GetInstance().is_restricted);
+    pane->SetEnabled(GetInstance().is_unrestricted);
   }
 }
 

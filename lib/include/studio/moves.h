@@ -44,8 +44,6 @@
  * The reactions of the move run the rules. core::StudioFiles calls this
  * feature, so it works in the overlay and in every product that calls
  * core::StudioFiles::Load(). ORAS only.
- *
- * @see docs/tutorials/04-add-a-move.md
  */
 
 #pragma once

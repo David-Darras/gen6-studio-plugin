@@ -17,14 +17,13 @@
 
 /**
  * @file page_gameplay.cc
- * @brief The menu page Gameplay: the helpers of the game. What the player uses
- *        most is at the top. The rest is in folders.
+ * @brief The menu pages Gameplay and Player, and the page of the wild Pokemon
+ *        of the World page.
  */
 
 #include "pokemon/patch/model/following_model.h"
 #include "overworld/patch/player/auto_surf.h"
 #include "overworld/patch/player/fishing_help.h"
-#include "overworld/patch/files/day_care.h"
 #include "overworld/patch/player/field_move.h"
 #include "overworld/patch/player/healer_follower.h"
 #include "overworld/patch/player/player_cheats.h"
@@ -35,8 +34,10 @@
 #include "core/patch/game_speed.h"
 #include "core/patch/script_skips.h"
 #include "ui/patch/keyboard_patch.h"
-#include "ui/patch/title_screen.h"
 #include "overworld/patch/wild/wild_encounter.h"
+#ifdef GAME_ORAS
+#include "net/remote_avatars.h"
+#endif
 #include "ui/main_application.h"
 #include "ui/page/enum_names.h"
 #include "ui/page/pages.h"
@@ -44,9 +45,28 @@
 namespace ui {
 static const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
 
-// The folder of the wild Pokemon: how often they appear, how often they are
-// shiny, and the helpers of the grass and of the fishing.
-static void LoadEncountersPage(MainApplication& app, void* args) {
+#ifdef GAME_ORAS
+// The 3D tall grass around the player.
+static void LoadTallGrassPage(MainApplication& app, void* args) {
+  static const c8* kGrassNames[] = {"All", "Green", "Ferns", "Ash"};
+  auto& grass = overworld::TallGrass::GetInstance();
+  app.Add("3D Tall Grass", grass.is_enabled)
+     .WithDescription("It needs the grass models on the SD card.")
+     .Add("Kinds Of Grass", grass.mix)
+     .WithArray(kGrassNames, SIZE(kGrassNames))
+     .Add("Distance", grass.radius)
+     .WithBounds(1, 100)
+     .Add("Density (%)", grass.density)
+     .WithBounds(0, 100)
+     .Add("Wild Battles In The Grass", grass.starts_battles)
+     .Add("Chance Of A Battle (%)", grass.battle_chance)
+     .WithBounds(1, 100);
+}
+#endif
+
+// The wild Pokemon: how often they appear, the helpers of the grass and of the
+// fishing, and the encounters of the current map.
+void LoadWorldEncountersPage(MainApplication& app, void* args) {
   app.Add("Encounter Mode", overworld::WildEncounter::GetInstance().mode)
      .WithArray(kEncounterModeNames, SIZE(kEncounterModeNames))
      .WithDescription("Normal: the game decides. Never: no wild Pokémon. "
@@ -55,7 +75,8 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
   app.Add("Tall Grass Everywhere",
           overworld::TallGrass::GetInstance().everywhere)
      .WithDescription("Plain grass on the free tiles around you (3 "
-         "tiles). Battles use the grass table of the zone.");
+         "tiles). Battles use the grass table of the zone.")
+     .Add("3D Tall Grass Settings", LoadTallGrassPage);
 #endif
   app.AddSection("Wild Pokémon In The Zone")
      .Add("Pokémon In The Overworld",
@@ -70,12 +91,12 @@ static void LoadEncountersPage(MainApplication& app, void* args) {
           overworld::WildSpawns::GetInstance().stay_seconds)
      .WithDescription("A Pokémon leaves after about this time, and a new "
          "one comes.");
-  app.AddSection("Shiny");
-  LoadShinyPage(app, nullptr);
   app.AddSection("Fishing")
      .Add("Instant Bite", overworld::FishingHelp::GetInstance().instant_bite)
      .Add("Fish Never Escapes",
           overworld::FishingHelp::GetInstance().never_escapes);
+  app.AddSection("Current Map");
+  LoadOverworldEncounterPage(app, args);
 }
 
 // The switch of the Pokemon that follows: it turns the flight and the ride off.
@@ -106,6 +127,13 @@ static void LoadFollowersPage(MainApplication& app, void* args) {
       .Add("Mod", CheatCodeId::kSwarmMod)
      .Add("Radius", swarm.radius)
      .Add("Rotation Speed", swarm.theta_speed);
+#ifdef GAME_ORAS
+  app.AddSection("Other Players")
+     .Add("Other Players On The Map",
+          net::RemoteAvatars::GetInstance().is_enabled)
+     .WithDescription("The players of the other consoles that play with you "
+                      "through the plugin.");
+#endif
 }
 
 // The folder of the flight on a Pokemon.
@@ -148,8 +176,8 @@ static void LoadRidePage(MainApplication& app, void* args) {
      .WithFactor(2.0f);
 }
 
-// The folder of the helpers that the player changes all the time.
-static void LoadFavoritesPage(MainApplication& app, void* args) {
+// The speed of the game and what the player does not want to wait for.
+static void LoadSpeedPage(MainApplication& app, void* args) {
   static const c8* kFrameRateNames[] = {"Default", "30 FPS", "60 FPS"};
 
   app.Add("Game Speed", core::GameSpeed::GetInstance().game_speed)
@@ -158,26 +186,26 @@ static void LoadFavoritesPage(MainApplication& app, void* args) {
      .WithArray(kFrameRateNames, SIZE(kFrameRateNames))
      .Add("Skip Key Presses", core::ScriptSkips::GetInstance().no_key_press)
      .Add("Skip Cutscenes", core::ScriptSkips::GetInstance().no_cutscene)
-     .Add("Instant Egg Hatch",
-          overworld::DayCare::GetInstance().instant_egg_hatch)
      .Add("Free Keyboard", KeyboardPatch::GetInstance().is_enabled)
      .WithDescription("L and R turn the pages of all the characters in the "
                       "keyboard of the game, and it takes every word. It "
-                      "applies the next time the keyboard opens.")
-     .Add("Skip Title Screen", ui::TitleScreen::GetInstance().skip_screen)
-     .WithDescription("The game loads the save without the title screen and "
-                      "the title menu. Restart the game to apply it.");
+                      "applies the next time the keyboard opens.");
 }
 
 void LoadGameplayPage(MainApplication& app, void* args) {
   app.AsPie()
-     .Add("Favorites", LoadFavoritesPage)
-     .Add("Player", LoadPlayerPage)
-     .Add("Encounters", LoadEncountersPage)
+     .Add("Speed And Skips", LoadSpeedPage)
+     .Add("Title Screen", LoadTitleScreenPage)
+     .Add("New Game", LoadNewGamePage)
+     .Add("Randomizer", LoadRandomizerPage);
+}
+
+void LoadPlayerMenuPage(MainApplication& app, void* args) {
+  app.AsPie()
+     .Add("Character", LoadPlayerPage)
+     .Add("Flight", LoadFlightPage)
+     .Add("Ride", LoadRidePage)
      .Add("Followers", LoadFollowersPage)
-     .Add("Rules", LoadRulesPage)
-     .Add("Randomizer", LoadRandomizerPage)
-      .Add("Flight", LoadFlightPage)
-      .Add("Ride", LoadRidePage);
+     .Add("Camera", LoadOverworldCameraPage);
 }
 } // namespace ui

@@ -21,8 +21,7 @@
 #include <3ds.h>
 #include <string.h>
 #include <new>
-#include "renderer/patch/model_viewer.h"
-#include "renderer/patch/texture_editor.h"
+#include "renderer/patch/skeleton_pose.h"
 #include "battle/patch/battle_evolution.h"
 #include "battle/patch/dynamax.h"
 #include "battle/patch/terastallize.h"
@@ -45,20 +44,27 @@ namespace renderer {
 
 namespace {
 core::Hook<bool(uptr, H3dModel*, u32)> add_h3d_model_hook;
+core::Hook<void(uptr, H3dModel*)> remove_model_hook;
+
+void RemoveModelHook(uptr scene, H3dModel* model) {
+  SkeletonPose::OnModelRemoved(model);
+  ModelFilter::OnModelRemoved(model);
+  remove_model_hook(scene, model);
+}
 core::Hook<void(uptr, uptr, uptr, uptr, u32, u32)> attach_buffer_hook;
 core::Hook<void(H3dModel*, s32, s32, const Color&)> set_color_hook;
 core::Hook<uptr(uptr, uptr, uptr, uptr, uptr, uptr)> trainer_to_scene_hook;
 
 /// The models of a battle that the lists of the game do not give: the parts of
 /// the trainers. They are kept when the game adds them to the scene, and
-/// forgotten when it removes them (ModelViewer tells ModelFilter).
+/// forgotten when it removes them (see RemoveModelHook).
 constexpr u32 kKeptModelCount = 32;
 H3dModel* kept_models[kKeptModelCount];
 u32 kept_model_count = 0;
 bool is_adding_trainer = false;
 
-/// The models of the overworld scene: the map has more of them than the list of
-/// ModelViewer holds. A filter that changes is put on all of them.
+/// The models of the overworld scene. A filter that changes is put on all of
+/// them.
 constexpr u32 kSceneModelCount = 256;
 H3dModel* scene_models[kSceneModelCount];
 u32 scene_model_count = 0;
@@ -602,6 +608,7 @@ bool ModelFilter::IsDynamaxSky(const H3dModel* model, Color& color) {
 }
 
 void ModelFilter::Initialize() {
+  remove_model_hook.Install(address::kSceneRemoveModel, RemoveModelHook);
   add_h3d_model_hook.Install(address::kSceneRegister0, AddH3dModel);
   attach_buffer_hook.Install(address::kResourceAttachBufferAndSetup,
                              OnResourceAttachBufferAndSetup);
@@ -1009,10 +1016,8 @@ void ModelFilter::UpdateH3dModel(H3dModel* h3d_model) {
 
 bool ModelFilter::AddH3dModel(uptr scene, H3dModel* model, u32 idx) {
   if (is_adding_trainer && model != nullptr && IsInBattle()) Keep(model);
-  // ModelViewer tells when the game removes a model of this list.
+  // RemoveModelHook() takes a removed model out of this list.
   if (model != nullptr && IsInOverworld()) AddSceneModel(model);
-  ModelViewer::OnModelAdded(model);
-  TextureEditor::OnModelAdded(model);
   UpdateH3dModel(model);
   return add_h3d_model_hook(scene, model, idx);
 }

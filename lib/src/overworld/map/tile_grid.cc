@@ -15,8 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "overworld/patch/map/tile_editor.h"
-#include "core/heap_buffer.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/patch/map/map_tile.h"
 #include <cstring>
@@ -24,42 +23,15 @@
 #include "core/native/process_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
-#include "system/native/file.h"
 #include "core/utils.h"
 #include "overworld/address.h"
 #include "system/address.h"
 
 namespace overworld {
 
-constexpr const c16* TileEditor::kFilename;
+void TileGrid::Update() { GetInstance().frame_++; }
 
-void TileEditor::Initialize() {
-  Load();
-}
-
-void TileEditor::Update() {
-  auto& ctx = GetInstance();
-  ctx.frame_++;
-  if (ctx.is_disabled || ctx.edit_count_ == 0) return;
-  if (!core::ProcessManager::IsOverworldActive()) return;
-
-  Block blocks[kMaxBlocks];
-  const u32 count = CollectBlocks(blocks, kMaxBlocks);
-  if (count == 0) return;
-  const u16 layout_id = WorldLayout::GetInstance().id;
-  for (u32 i = 0; i < ctx.edit_count_; i++) {
-    const TileEdit& edit = ctx.edits_[i];
-    if (edit.layout_id != layout_id) continue;
-    u32* slot = Slot(blocks, count, edit.tile_x, edit.tile_z);
-    if (slot != nullptr && *slot != edit.attr) *slot = edit.attr;
-  }
-}
-
-const TileEditor::Report& TileEditor::GetReport() {
-  return GetInstance().report_;
-}
-
-void TileEditor::OnAttrQuery(void* data, const Vec3* local) {
+void TileGrid::OnAttrQuery(void* data, const Vec3* local) {
   if (data == nullptr || local == nullptr) return;
   auto& ctx = GetInstance();
   const s32 tiles = WorldLayout::kTilesPerBlockSide;
@@ -100,7 +72,7 @@ void TileEditor::OnAttrQuery(void* data, const Vec3* local) {
   slot->frame = ctx.frame_;
 }
 
-u32 TileEditor::CollectBlocks(Block* out, u32 max) {
+u32 TileGrid::CollectBlocks(Block* out, u32 max) {
   auto& ctx = GetInstance();
   ctx.report_.slots = 0;
   ctx.report_.blocks = 0;
@@ -132,7 +104,7 @@ u32 TileEditor::CollectBlocks(Block* out, u32 max) {
   return found;
 }
 
-u32 TileEditor::CollectMapperBlocks(Block* out, u32 max, WorldLayout& layout) {
+u32 TileGrid::CollectMapperBlocks(Block* out, u32 max, WorldLayout& layout) {
   auto& ctx = *this;
   auto* field = &core::GameManager::GetInstance().GetOverworldMapManager();
   if (field == nullptr) return 0;
@@ -184,7 +156,7 @@ u32 TileEditor::CollectMapperBlocks(Block* out, u32 max, WorldLayout& layout) {
   return found;
 }
 
-const TileEditor::Captured* TileEditor::FindCaptured(s32 x, s32 z) const {
+const TileGrid::Captured* TileGrid::FindCaptured(s32 x, s32 z) const {
   for (u32 i = 0; i < kMaxCaptured; i++) {
     const Captured& entry = captured_[i];
     if (entry.header == nullptr || entry.x != x || entry.z != z) continue;
@@ -194,7 +166,7 @@ const TileEditor::Captured* TileEditor::FindCaptured(s32 x, s32 z) const {
   return nullptr;
 }
 
-const TileEditor::Block* TileEditor::Find(const Block* blocks, u32 count, s32 tile_x,
+const TileGrid::Block* TileGrid::Find(const Block* blocks, u32 count, s32 tile_x,
                                        s32 tile_z) {
   const s32 tiles = WorldLayout::kTilesPerBlockSide;
   if (tile_x < 0 || tile_z < 0) return nullptr;
@@ -209,7 +181,7 @@ const TileEditor::Block* TileEditor::Find(const Block* blocks, u32 count, s32 ti
   return nullptr;
 }
 
-u32* TileEditor::Slot(const Block* blocks, u32 count, s32 tile_x, s32 tile_z) {
+u32* TileGrid::Slot(const Block* blocks, u32 count, s32 tile_x, s32 tile_z) {
   const Block* block = Find(blocks, count, tile_x, tile_z);
   if (block == nullptr) return nullptr;
   const s32 tiles = WorldLayout::kTilesPerBlockSide;
@@ -218,15 +190,7 @@ u32* TileEditor::Slot(const Block* blocks, u32 count, s32 tile_x, s32 tile_z) {
   return &block->attrs[local_x + local_z * block->width];
 }
 
-bool TileEditor::ReadRaw(const Block* blocks, u32 count, s32 tile_x, s32 tile_z,
-                        u32* attr) {
-  const u32* slot = Slot(blocks, count, tile_x, tile_z);
-  if (slot == nullptr) return false;
-  *attr = *slot;
-  return true;
-}
-
-bool TileEditor::Read(const Block* blocks, u32 count, s32 tile_x, s32 tile_z,
+bool TileGrid::Read(const Block* blocks, u32 count, s32 tile_x, s32 tile_z,
                      Tile* tile) {
   const Block* block = Find(blocks, count, tile_x, tile_z);
   if (block == nullptr) return false;
@@ -239,61 +203,12 @@ bool TileEditor::Read(const Block* blocks, u32 count, s32 tile_x, s32 tile_z,
   return true;
 }
 
-bool TileEditor::Write(s32 tile_x, s32 tile_z, u32 attr) {
-  auto& ctx = GetInstance();
-  Block blocks[kMaxBlocks];
-  const u32 count = CollectBlocks(blocks, kMaxBlocks);
-  u32* slot = Slot(blocks, count, tile_x, tile_z);
-  if (slot == nullptr) return false;
-  *slot = attr;
-  ctx.Record(WorldLayout::GetInstance().id, tile_x, tile_z, attr);
-  return true;
-}
-
-u32 TileEditor::GetEditCount() {
-  return GetInstance().edit_count_;
-}
-
-void TileEditor::ClearEdits() {
-  GetInstance().edit_count_ = 0;
-}
-
-bool TileEditor::Save() {
-  auto& ctx = GetInstance();
-  sys::File file(kFilename, true);
-  if (!file.IsOpen()) return false;
-  const u32 header[2] = {kMagic, ctx.edit_count_};
-  file.Write(header, sizeof(header));
-  if (ctx.edit_count_ > 0) {
-    file.Write(ctx.edits_, sizeof(TileEdit) * ctx.edit_count_);
-  }
-  return true;
-}
-
-bool TileEditor::Load() {
-  auto& ctx = GetInstance();
-  core::HeapBuffer file(8 + sizeof(TileEdit) * kMaxEdits);
-  if (!file.IsValid()) return false;
-  const u8* buffer = file.Get();
-  const u32 size = sys::File::ReadAll(kFilename, file.Get(), file.Size());
-  if (size < 8) return false;
-  u32 header[2];
-  std::memcpy(header, buffer, sizeof(header));
-  if (header[0] != kMagic) return false;
-  u32 count = header[1];
-  if (count > kMaxEdits) count = kMaxEdits;
-  if (8 + sizeof(TileEdit) * count > size) return false;
-  std::memcpy(ctx.edits_, buffer + 8, sizeof(TileEdit) * count);
-  ctx.edit_count_ = count;
-  return true;
-}
-
-bool TileEditor::IsHeapPointer(uptr address) {
+bool TileGrid::IsHeapPointer(uptr address) {
   return address >= 0x08000000 && address < 0x40000000 &&
          (address & 3) == 0;
 }
 
-bool TileEditor::IsMapBlock(uptr object) {
+bool TileGrid::IsMapBlock(uptr object) {
   if (!IsHeapPointer(object)) return false;
   const uptr vtable = READ32(object);
   if (vtable == address::kMapBlockVtable) return true;
@@ -305,13 +220,13 @@ bool TileEditor::IsMapBlock(uptr object) {
                      "N5field8MapBlockE") == 0;
 }
 
-bool TileEditor::IsPack(const Bundle* pack) {
+bool TileGrid::IsPack(const Bundle* pack) {
   if (!IsHeapPointer((uptr)pack)) return false;
   if (pack->resource_count == 0 || pack->resource_count > 64) return false;
   return pack->resource_offset[0] >= 4 + 4 * (pack->resource_count + 1u);
 }
 
-bool TileEditor::IsBlockCenter(f32 value) {
+bool TileGrid::IsBlockCenter(f32 value) {
   const f32 block_units = WorldLayout::kTilesPerBlockSide *
                           WorldLayout::kUnitsPerTile;
   if (value < 0.0f || value >= block_units * WorldLayout::kMaxWidth) {
@@ -321,7 +236,7 @@ bool TileEditor::IsBlockCenter(f32 value) {
   return value == index * block_units + block_units / 2.0f;
 }
 
-bool TileEditor::FindSlots(uptr mapper) {
+bool TileGrid::FindSlots(uptr mapper) {
   if (report_.slots_offset != 0) {
     const uptr slots = READ32(mapper + report_.slots_offset);
     if (IsHeapPointer(slots) && IsMapBlock(READ32(slots))) return true;
@@ -339,7 +254,7 @@ bool TileEditor::FindSlots(uptr mapper) {
   return false;
 }
 
-bool TileEditor::FindFields(uptr block, WorldLayout& layout) {
+bool TileGrid::FindFields(uptr block, WorldLayout& layout) {
   const f32 block_units = WorldLayout::kTilesPerBlockSide *
                           WorldLayout::kUnitsPerTile;
   if (report_.translate_offset != 0) {
@@ -374,25 +289,6 @@ bool TileEditor::FindFields(uptr block, WorldLayout& layout) {
     }
   }
   return false;
-}
-
-void TileEditor::Record(u16 layout_id, s32 tile_x, s32 tile_z, u32 attr) {
-  for (u32 i = 0; i < edit_count_; i++) {
-    TileEdit& edit = edits_[i];
-    if (edit.layout_id != layout_id || edit.tile_x != tile_x ||
-        edit.tile_z != tile_z) {
-      continue;
-    }
-    edit.attr = attr;
-    return;
-  }
-  if (edit_count_ >= kMaxEdits) return;
-  TileEdit& edit = edits_[edit_count_++];
-  edit.layout_id = layout_id;
-  edit.tile_x = tile_x;
-  edit.tile_z = tile_z;
-  edit._0 = 0;
-  edit.attr = attr;
 }
 
 } // namespace overworld

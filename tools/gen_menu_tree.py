@@ -3,13 +3,13 @@
 
 Gen6 Studio (the page Menu) shows this list: the maker of a ROM chooses the entries that the player does not see. The list is made from
 the page functions of the plugin (`void LoadXxxPage(MainApplication& app, void* args)`, and the helpers that take `MainApplication& app`), starting at `LoadTopPage`: an entry is a call
-`.Add("Name", ...)` or `.AddType("Name", ...)` with a fixed text, and a page is an entry whose second argument is another page function.
+`.Add("Name", ...)`, `.AddType("Name", ...)`, `.AddSpecies("Name", ...)` (or another `Add...` of a value) with a fixed text, and a page is an entry whose second argument is another page function.
 The names that the code builds at run time (with `snprintf`) are not in the list: they are inside a page that is.
 
 Each line of the file: way, a tab, `page` or `entry`, a tab, the description. The ways use " > " between the names.
 
 Usage: python tools/gen_menu_tree.py [output file]
-The default output is ../../Documents/gen6-studio/module/menu/data/menu_tree.txt when that folder exists, else menu_tree.txt here.
+The default output is ../gen6-studio/module/menu/data/menu_tree.txt when that folder exists, else menu_tree.txt here.
 """
 
 import os
@@ -23,8 +23,8 @@ SEPARATOR = " > "
 
 STRING = r'"((?:[^"\\]|\\.)*)"'
 FUNCTION = re.compile(r"void\s+(\w+)\s*\(\s*MainApplication&\s*app\b[^)]*\)\s*\{")
-ENTRY = re.compile(r"\.(Add|AddType)\(\s*" + STRING + r"(?:\s*,\s*(\w+))?")
-CALL = re.compile(r"\.(Add|AddType|AddSection)\(")
+ENTRY = re.compile(r"\.(Add|AddType|AddSpecies|AddColor|AddItem|AddMove|AddAbility|AddInt)\(\s*" + STRING + r"(?:\s*,\s*(\w+))?")
+CALL = re.compile(r"\.(Add|AddType|AddSpecies|AddColor|AddItem|AddMove|AddAbility|AddInt|AddSection)\(")
 DESCRIPTION = re.compile(r"\.WithDescription\(((?:\s*" + STRING + r")+)\s*\)")
 
 
@@ -160,8 +160,7 @@ def main():
     if len(sys.argv) > 1:
         target = sys.argv[1]
     else:
-        studio = os.path.join(os.path.dirname(ROOT), "..", "Documents", "gen6-studio", "module", "menu", "data")
-        studio = os.path.normpath(os.path.join(ROOT, "..", "..", "..", "Documents", "gen6-studio", "module", "menu", "data"))
+        studio = os.path.normpath(os.path.join(ROOT, "..", "gen6-studio", "module", "menu", "data"))
         target = os.path.join(studio, "menu_tree.txt") if os.path.isdir(studio) else "menu_tree.txt"
     with open(target, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines) + "\n")

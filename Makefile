@@ -69,10 +69,6 @@ PYTHON     ?= $(shell command -v python3 2>/dev/null || command -v python)
 # builds without it, for example to compare the two.
 LTO        ?= 1
 
-# The editors for the bottom screen (map, tiles, type chart, paint). Gen6
-# Studio does the same work, so they are not in the binary. `make EDITORS=1`
-# builds them again from the source code.
-EDITORS    ?= 0
 LTO_FLAGS  := $(if $(filter 1,$(LTO)),-flto=auto)
 
 #---------------------------------------------------------------------------------
@@ -160,7 +156,7 @@ CFLAGS	:=	-mword-relocations \
  			-ffunction-sections -fdata-sections -fno-strict-aliasing \
 			$(ARCH) $(BUILD_CFLAGS) $(G) \
 		   -DPLUGIN_CREATOR=\"$(PLUGIN_CREATOR)\" -DPLUGIN_VERSION=\"$(PLUGIN_VERSION)\" -DPLUGIN_NAME=\"$(PLUGIN_NAME)\" \
-		   -DUSE_GEN6_PLUGIN $(GAME_DEFINE) $(PRODUCT_DEFINES) $(if $(filter 1,$(EDITORS)),-DGEN6_INGAME_EDITORS)
+		   -DUSE_GEN6_PLUGIN $(GAME_DEFINE) $(PRODUCT_DEFINES)
 
 CFLAGS		+=	$(INCLUDE) -D__3DS__ $(DEFINES)
 

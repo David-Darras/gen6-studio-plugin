@@ -43,16 +43,6 @@ public:
 
   static void Initialize();
 
-  /// The number of items whose data the menu can keep changed.
-  static constexpr u32 kMaxOverrides = 128;
-
-  /// Keeps a changed copy of the data of an item. Each time the game reads the
-  /// item, it gets this copy. Returns false when there is no free place.
-  static bool SetOverride(const ItemData& data);
-  /// Gives the data of the item back to the game.
-  static void ClearOverride(ItemId id);
-  static const ItemData* GetOverride(ItemId id);
-
   static constexpr u32 kLimitPatchCount = 9;
 
   static void UpdateLimitPatch();

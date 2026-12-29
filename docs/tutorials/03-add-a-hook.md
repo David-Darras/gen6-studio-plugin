@@ -148,7 +148,4 @@ When a hook is useful for all the products, add a feature to the library:
 - `original(...)` runs the original function.
 - A hook in a CRO needs the vtable of its process.
 - The data of a Pokémon is encrypted. `pokemon::ReadPokemon()` reads a
-  decrypted copy, and `pokemon::EditPokemon` changes it (see
-  [Tutorial 4](04-add-a-move.md)).
-
-**Next:** [Tutorial 4: Add a move](04-add-a-move.md)
+  decrypted copy, and `pokemon::EditPokemon` changes it.

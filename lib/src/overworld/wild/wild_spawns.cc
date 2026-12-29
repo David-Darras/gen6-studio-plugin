@@ -27,7 +27,7 @@
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
 #include "overworld/native/world_layout.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "pokemon/patch/shiny.h"
@@ -44,7 +44,7 @@ constexpr f32 kPi = 3.14159265f;
 s32 Abs(s32 value) { return value < 0 ? -value : value; }
 
 // The blocks of the tiles, read one time for each frame (see Update()).
-const TileEditor::Block* g_blocks = nullptr;
+const TileGrid::Block* g_blocks = nullptr;
 u32 g_block_count = 0;
 
 constexpr u32 kTileNone = 0;
@@ -53,9 +53,9 @@ constexpr u32 kTileWater = 2;
 
 // Returns kTileLand for a tile to walk on (grass or free ground), kTileWater
 // for a tile of water, and kTileNone for the rest.
-u32 ReadTileKind(const TileEditor::Block* blocks, u32 block_count, s32 tile_x,
+u32 ReadTileKind(const TileGrid::Block* blocks, u32 block_count, s32 tile_x,
                  s32 tile_z, Tile* tile) {
-  if (!TileEditor::Read(blocks, block_count, tile_x, tile_z, tile)) {
+  if (!TileGrid::Read(blocks, block_count, tile_x, tile_z, tile)) {
     return kTileNone;
   }
   if (tile->is_impassable) return kTileNone;
@@ -131,9 +131,9 @@ bool WildSpawns::TrySpawn(Slot& slot) {
   const s32 player_x = static_cast<s32>(player.map_pos.coords.x);
   const s32 player_z = static_cast<s32>(player.map_pos.coords.z);
 
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
   const u32 block_count =
-      TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+      TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   const s32 span = 2 * kSpawnRadius + 1;
   for (u32 attempt = 0; attempt < 12; attempt++) {
     const s32 tile_x = player_x - kSpawnRadius +
@@ -247,9 +247,9 @@ bool WildSpawns::TakeBattleNature(Nature* nature) {
 // that is not near the player.
 bool WildSpawns::FindHideTile(Slot& slot, s32 player_x, s32 player_z) {
   if (slot.is_water) return false;
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
   const u32 block_count =
-      TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+      TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   s32 best_distance = 0x7FFFFFFF;
   bool found = false;
   for (s32 dz = -kHideRadius; dz <= kHideRadius; dz++) {
@@ -563,8 +563,8 @@ void WildSpawns::Update() {
   const s32 player_x = static_cast<s32>(player_model.map_pos.coords.x);
   const s32 player_z = static_cast<s32>(player_model.map_pos.coords.z);
 
-  TileEditor::Block blocks[TileEditor::kMaxBlocks];
-  g_block_count = TileEditor::CollectBlocks(blocks, TileEditor::kMaxBlocks);
+  TileGrid::Block blocks[TileGrid::kMaxBlocks];
+  g_block_count = TileGrid::CollectBlocks(blocks, TileGrid::kMaxBlocks);
   g_blocks = blocks;
   struct ResetBlocks {
     ~ResetBlocks() { g_blocks = nullptr; }

@@ -39,7 +39,7 @@
 #include "core/native/process_manager.h"
 #include "renderer/patch/lighting.h"
 #include "renderer/native/h3d_model.h"
-#include "renderer/patch/skeleton_editor.h"
+#include "renderer/patch/skeleton_pose.h"
 #include "system/native/controller.h"
 #include "system/native/touch_screen.h"
 #include "system/native/graphics.h"
@@ -233,7 +233,7 @@ f32 Part() {
 void Measure(const renderer::H3dModel* model) {
   u32 count = 0;
   const renderer::BoneParent* parents = nullptr;
-  const f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(model, &count, &parents);
+  const f32* worlds = renderer::SkeletonPose::GetWorldMatrices(model, &count, &parents);
   if (worlds == nullptr) return;
   big_root[0] = worlds[3];
   big_root[1] = worlds[11];

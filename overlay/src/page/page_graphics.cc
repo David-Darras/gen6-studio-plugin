@@ -128,13 +128,14 @@ void LoadFiltersPage(MainApplication& app, void* args) {
                       "here.");
 }
 
-// The graphics: a circle of five folders.
+// The look of the game: the graphics and the sound.
 void LoadGraphicsPage(MainApplication& app, void* args) {
   app.AsPie()
      .Add("Filters", LoadFiltersPage)
      .Add("Outlines", LoadOutlinesPage)
      .Add("Ambient Light", LoadAmbientLightPage)
      .Add("Diffuse Light", LoadDiffuseLightPage)
-     .Add("Screenshot", LoadScreenshotPage);
+     .Add("Screenshot", LoadScreenshotPage)
+     .Add("Sound", LoadSoundPage);
 }
 } // namespace ui

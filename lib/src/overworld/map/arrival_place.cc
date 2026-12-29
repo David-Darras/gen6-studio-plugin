@@ -23,7 +23,6 @@
 #include "overworld/address.h"
 #include "overworld/native/map_settings.h"
 #include "overworld/native/warp_event.h"
-#include "overworld/patch/map/map_graft.h"
 
 namespace overworld {
 
@@ -61,7 +60,7 @@ bool IsEmptyPlace(const MapSettings& settings) {
 #endif
 
 bool ArrivalPlace::Find(u32 map, Vec3* out) {
-  const MapSettings* table = MapGraft::GetSettingsTable();
+  const MapSettings* table = *(MapSettings**)address::MapSettingsTable();
   if (table == nullptr) return false;
   const MapSettings& settings = table[map];
 #ifdef GAME_XY

@@ -20,7 +20,7 @@
 #include <cmath>
 #include <cstring>
 
-#include "renderer/patch/skeleton_editor.h"
+#include "renderer/patch/skeleton_pose.h"
 
 namespace pokemon {
 namespace {
@@ -171,7 +171,7 @@ u32 FindLegTop(renderer::H3dModel* model, const renderer::BoneParent* parents, u
   for (u32 step = 0; step < steps; step++) {
     const u32 parent = parents[top];
     if (parent >= count || parent == top) break;
-    if (IsBody(renderer::SkeletonEditor::GetBoneName(model, parent))) break;
+    if (IsBody(renderer::SkeletonPose::GetBoneName(model, parent))) break;
     top = parent;
   }
   return top;
@@ -249,7 +249,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
                                          "UpperBeak", "Beak", "Snout",
                                          "EndNose", "EndJaw", "EndHead"};
   for (u32 bone = 0; bone < count; bone++) {
-    if (strcmp(renderer::SkeletonEditor::GetBoneName(model, bone), "Head") ==
+    if (strcmp(renderer::SkeletonPose::GetBoneName(model, bone), "Head") ==
         0) {
       head_bone = static_cast<u16>(bone);
     }
@@ -259,7 +259,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
     for (const c8* wanted : kFaceNames) {
       u32 found = count;
       for (u32 bone = 0; bone < count; bone++) {
-        if (strcmp(renderer::SkeletonEditor::GetBoneName(model, bone),
+        if (strcmp(renderer::SkeletonPose::GetBoneName(model, bone),
                    wanted) == 0) {
           found = bone;
           break;
@@ -282,7 +282,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
   // The pairs of bones of the two sides: LName and RName. The first bones of the
   // skeleton are the legs, the arms and the hips: they are the best ones.
   for (u32 bone = 0; bone < count && pair_count < kMaxPairs; bone++) {
-    const c8* name = renderer::SkeletonEditor::GetBoneName(model, bone);
+    const c8* name = renderer::SkeletonPose::GetBoneName(model, bone);
     if (name[0] != 'L' || name[1] < 'A' || name[1] > 'Z') continue;
     if (Contains(name, "toe") || Contains(name, "finger") ||
         Contains(name, "feeler") || Contains(name, "ear") ||
@@ -294,7 +294,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
     right_name[sizeof(right_name) - 1] = '\0';
     right_name[0] = 'R';
     for (u32 other = 0; other < count; other++) {
-      if (strcmp(renderer::SkeletonEditor::GetBoneName(model, other),
+      if (strcmp(renderer::SkeletonPose::GetBoneName(model, other),
                  right_name) == 0) {
         pair_left[pair_count] = static_cast<u16>(bone);
         pair_right[pair_count] = static_cast<u16>(other);
@@ -306,7 +306,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
   // The back and the tail: they move a little, so the top of the body does
   // not stay still.
   for (u32 bone = 0; bone < count; bone++) {
-    const c8* name = renderer::SkeletonEditor::GetBoneName(model, bone);
+    const c8* name = renderer::SkeletonPose::GetBoneName(model, bone);
     if (spine_bone == 0xFFFF && strcmp(name, "Spine1") == 0) {
       spine_bone = static_cast<u16>(bone);
     }
@@ -326,7 +326,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
   u32 foot_count = 0;
   u32 hand_count = 0;
   for (u32 bone = 0; bone < count; bone++) {
-    const c8* name = renderer::SkeletonEditor::GetBoneName(model, bone);
+    const c8* name = renderer::SkeletonPose::GetBoneName(model, bone);
     if (StartsWith(name, "End")) continue;
     const bool is_foot = Contains(name, "foot") && !Contains(name, "sub");
     const bool is_hand = Contains(name, "hand") && !Contains(name, "finger");
@@ -440,7 +440,7 @@ void ModelWalk::Search(renderer::H3dModel* model, const f32* worlds,
 void ModelWalk::Apply(renderer::H3dModel* model) {
   u32 count = 0;
   const renderer::BoneParent* parents = nullptr;
-  f32* worlds = renderer::SkeletonEditor::GetWorldMatrices(model, &count,
+  f32* worlds = renderer::SkeletonPose::GetWorldMatrices(model, &count,
                                                            &parents);
   if (worlds == nullptr || count > kMaxBones) return;
   if (!is_searched) Search(model, worlds, parents, count);

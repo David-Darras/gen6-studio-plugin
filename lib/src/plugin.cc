@@ -71,7 +71,6 @@
 #include "overworld/patch/wild/gift_pokemon.h"
 #include "overworld/patch/map/map_character.h"
 #include "overworld/patch/map/map_data_loader.h"
-#include "overworld/patch/map/map_graft.h"
 #include "overworld/patch/map/map_tile.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/wild/wild_spawns.h"
@@ -86,7 +85,7 @@
 #include "overworld/patch/player/pokemon_flight.h"
 #include "overworld/patch/player/run_animation.h"
 #include "overworld/patch/wild/static_randomizer.h"
-#include "overworld/patch/map/tile_editor.h"
+#include "overworld/patch/map/tile_grid.h"
 #include "overworld/patch/wild/trade.h"
 #include "overworld/patch/weather/weather_override.h"
 #include "overworld/patch/weather/weather_states.h"
@@ -107,11 +106,9 @@
 #include "studio/formulas.h"
 #include "renderer/patch/lighting.h"
 #include "renderer/patch/model_filter.h"
-#include "renderer/patch/model_viewer.h"
-#include "renderer/patch/skeleton_editor.h"
+#include "renderer/patch/skeleton_pose.h"
 #include "renderer/patch/type_icon.h"
-#include "renderer/patch/texture_editor.h"
-#include "renderer/patch/layout_editor.h"
+#include "renderer/patch/game_ui.h"
 #include "script/patch/native_script.h"
 #include "system/native/controller.h"
 #include "system/native/file.h"
@@ -142,11 +139,9 @@ void InitializeEngine() {
   core::GameSpeed::Initialize();
   overworld::MapEventChanges::Initialize();
   renderer::Lighting::Initialize();
-  renderer::ModelViewer::Initialize();
-  renderer::TextureEditor::Initialize();
-  renderer::SkeletonEditor::Initialize();
+  renderer::SkeletonPose::Initialize();
   renderer::TypeIcon::Initialize();
-  renderer::LayoutEditor::Initialize();
+  renderer::GameUi::Initialize();
   overworld::MapTile::Initialize();
   overworld::Camera::Initialize();
   overworld::FieldMove::Initialize();
@@ -198,8 +193,6 @@ void InitializeEngine() {
   overworld::StaticRandomizer::Initialize();
   overworld::Trade::Initialize();
   overworld::MapCharacter::Initialize();
-  overworld::MapGraft::Initialize();
-  overworld::TileEditor::Initialize();
   overworld::WorldOverlay::Initialize();
   pokemon::CustomShop::Initialize();
 #ifndef GAME_XY
@@ -249,8 +242,7 @@ void UpdateFrame() {
   auto* application = ui::ApplicationManager::GetInstance().GetCurrentApplication();
 
   // The layouts of the last frame, and the name of the screen, before the menu.
-  renderer::LayoutEditor::Update();
-  renderer::TextureEditor::Update();
+  renderer::GameUi::Update();
   application->Update(controller);
   ui::ScreenshotMode::Update();
   core::CheatCodeManager::GetInstance().Update();
@@ -278,8 +270,7 @@ void UpdateFrame() {
   if (core::ProcessManager::IsOverworldActive()) {
     pokemon::ModelLoader::UpdateMotions();
   }
-  overworld::MapGraft::Update();
-  overworld::TileEditor::Update();
+  overworld::TileGrid::Update();
 #ifdef GAME_ORAS
   net::RemoteAvatars::Update();
 #endif

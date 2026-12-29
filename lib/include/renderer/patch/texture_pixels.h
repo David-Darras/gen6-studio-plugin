@@ -55,26 +55,11 @@ struct TextureTarget {
  * texture (a hash of them), so that any model with the same texture gets the
  * change again when the game makes it.
  */
-class TextureEditor {
+class TexturePixels {
 public:
   static constexpr u32 kMaxSide = 256;
 
-  /**
-   * @brief Finds the texture of a unit of a material.
-   * @param error Receives a short sentence when the function returns false.
-   */
-  static bool Locate(const H3dModel* model, u32 material, u32 unit,
-                     TextureTarget& out, const c8** error);
-
-  /// Returns true when the texture is still the one that Locate() found: the
-  /// game can destroy a model or its texture.
-  static bool IsValid(const TextureTarget& target);
-
   static bool IsFormatSupported(u8 format);
-
-  static bool HasAlpha(u8 format);
-
-  static const c8* GetFormatName(u8 format);
 
   /// Reads a pixel. `rgba` receives four bytes. y = 0 is the top row.
   static void ReadPixel(const TextureTarget& target, u32 x, u32 y, u8* rgba);
@@ -86,30 +71,6 @@ public:
   /// Writes the cache of the CPU to the memory: the GPU reads the memory.
   static void Flush(const TextureTarget& target);
 
-  /// Reads the list of the saved textures. Call it one time at the start.
-  static void Initialize();
-
-  /// Call it one time for each frame: it gives the saved textures to the new
-  /// models, when the game has written their pixels.
-  static void Update();
-
-  static void OnModelAdded(const H3dModel* model);
-
-  /// Returns the hash of the original pixels of a texture. If the editor gave
-  /// a saved texture to the model, the hash is the one of the saved original.
-  static u32 GetOriginalHash(const TextureTarget& target);
-
-  /// Writes the pixels of the texture to the SD card. Returns true on success.
-  static bool Save(const TextureTarget& target, u32 original_hash);
-
-  /// Deletes the saved texture. Returns true when a file was saved.
-  static bool Forget(const TextureTarget& target, u32 original_hash);
-
-  /// The key of a texture: it names its files (the saved texture and the TGA
-  /// file). The same original texture has the same key.
-  static u32 GetFileKey(const TextureTarget& target, u32 original_hash);
-
-  static bool IsSaved(const TextureTarget& target, u32 original_hash);
 };
 
 } // namespace renderer

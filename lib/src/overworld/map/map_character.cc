@@ -26,7 +26,6 @@
 #include "overworld/native/warp_event.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/constant/position_kind.h"
-#include "overworld/patch/map/map_graft.h"
 #include "overworld/patch/map/placed_decorations.h"
 #include "overworld/patch/map/map_event_changes.h"
 #include "ui/log.h"
@@ -207,8 +206,6 @@ void MapCharacter::ReloadCurrentMap() {
 u32 MapCharacter::LoadMapCharacters(MapEventData* events, u32 buffer_id) {
   u32 result = load_map_characters_hook(events, buffer_id);
   auto& ctx = GetInstance();
-  if (ctx.is_logging_enabled) ctx.LogShippedCharacters(events);
-  ctx.MoveGraftedEvents(events);
   ctx.PlaceCharacters(events);
   ctx.loaded_events_ = events;
   PlacedDecorations::OnMapEventsLoaded(events);
@@ -234,13 +231,6 @@ CharacterPlacement* MapCharacter::FindPlacement(u16 local_id) {
   return nullptr;
 }
 
-void MapCharacter::MoveGraftedEvents(MapEventData* events) {
-  s32 dx = 0;
-  s32 dz = 0;
-  if (!MapGraft::GetTileOffset(events->map_id, dx, dz)) return;
-  MapGraft::OffsetEvents(events, dx, dz);
-}
-
 void MapCharacter::CompleteRegionModelList(
     CharacterManager* manager, u32 player_sex,
     const CharacterPlacement* placements, u32 placement_count,
@@ -251,32 +241,12 @@ void MapCharacter::CompleteRegionModelList(
   GetInstance().AddMissingModels(manager, placements, placement_count);
 }
 
-void MapCharacter::LogShippedCharacters(const MapEventData* events) const {
-  const u32 count = events->character_count;
-  const CharacterPlacement* shipped = events->characters;
-  ui::Log::Print(u"map=%u chars=%u", events->map_id, count);
-  if (shipped == nullptr) return;
-
-  u32 shown = count < 8 ? count : 8;
-  for (u32 i = 0; i < shown; i++) {
-    const CharacterPlacement& c = shipped[i];
-    ui::Log::Print(u"  id=%u model=%u script=%u xz=%u,%u y=%d",
-                              c.local_id, c.model_id, c.script_id,
-                              c.position.tile_x, c.position.tile_z,
-                              (s32)c.position.height);
-  }
-}
-
 void MapCharacter::PlaceCharacters(MapEventData* events) {
   const MapId map_id = events->map_id;
   const CharacterPlacement* shipped = events->characters;
   u32 shipped_count = events->character_count;
   if (shipped == nullptr && shipped_count != 0) return;
   if (shipped_count > kMaxCharactersPerMap) return;
-
-  s32 graft_dx = 0;
-  s32 graft_dz = 0;
-  const bool is_grafted = MapGraft::GetTileOffset(map_id, graft_dx, graft_dz);
 
   // The tile of the characters that are on all the maps: the arrival tile
   // of the player (see ChangeMapHook()), or a tile of the map.
@@ -297,9 +267,6 @@ void MapCharacter::PlaceCharacters(MapEventData* events) {
   u16 next_local_id = 0;
   for (; count < shipped_count; count++) {
     placements[count] = shipped[count];
-    if (is_grafted) {
-      MapGraft::OffsetPlacement(&placements[count], graft_dx, graft_dz);
-    }
     if (shipped[count].local_id >= next_local_id) {
       next_local_id = shipped[count].local_id + 1;
     }
@@ -323,16 +290,12 @@ void MapCharacter::PlaceCharacters(MapEventData* events) {
     added++;
   }
 
-  if (added == 0 && !is_grafted && !IsEmptied(map_id)) return;
+  if (added == 0 && !IsEmptied(map_id)) return;
 
   events->characters = placements;
   placement_buffer_ ^= 1;
   events->character_count = count;
   events->character_capacity = count;
-
-  if (is_logging_enabled) {
-    ui::Log::Print(u"placed %u -> chars=%u", added, count);
-  }
 }
 
 bool MapCharacter::IsEmptied(MapId map_id) const {
@@ -407,16 +370,9 @@ void MapCharacter::AddMissingModels(CharacterManager* manager,
       continue;
     }
     if (!LoadAppearance(manager, model_id, &models[count])) {
-      if (is_logging_enabled) {
-        ui::Log::Print(u"model %u unknown", model_id);
-      }
       continue;
     }
     count++;
-    if (is_logging_enabled) {
-      ui::Log::Print(u"model %u added -> models=%u", model_id,
-                                count);
-    }
   }
 
   // A character without its model in the list stops the game, unless this

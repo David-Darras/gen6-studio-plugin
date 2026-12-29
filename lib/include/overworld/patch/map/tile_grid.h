@@ -27,20 +27,11 @@ struct WorldLayout;
 
 namespace overworld {
 
-struct TileEdit {
-  u16 layout_id;
-  u16 tile_x;
-  u16 tile_z;
-  u16 _0;
-  u32 attr;
-};
-
-/// Changes the attributes of single tiles. The changes are saved to the SD card.
-class TileEditor {
-  MAKE_LAZY_SINGLETON(TileEditor)
+/// Reads the tiles of the map blocks that are loaded.
+class TileGrid {
+  MAKE_LAZY_SINGLETON(TileGrid)
 
 public:
-  static constexpr u32 kMaxEdits = 1024;
   static constexpr u32 kMaxBlocks = 16;
   static constexpr u32 kMaxCaptured = 16;
   static constexpr u32 kCapturedLifetime = 300;
@@ -73,27 +64,14 @@ public:
     u32 frame;
   };
 
-  bool is_disabled = false;
-
-  static void Initialize();
   static void Update();
-  static const Report& GetReport();
   static void OnAttrQuery(void* data, const Vec3* local);
   static u32 CollectBlocks(Block* out, u32 max);
   static const Block* Find(const Block* blocks, u32 count, s32 tile_x, s32 tile_z);
   static u32* Slot(const Block* blocks, u32 count, s32 tile_x, s32 tile_z);
-  static bool ReadRaw(const Block* blocks, u32 count, s32 tile_x, s32 tile_z, u32* attr);
   static bool Read(const Block* blocks, u32 count, s32 tile_x, s32 tile_z, Tile* tile);
-  static bool Write(s32 tile_x, s32 tile_z, u32 attr);
-  static u32 GetEditCount();
-  static void ClearEdits();
-  static bool Save();
-  static bool Load();
 
 private:
-  static constexpr u32 kMagic = 0x454C4954;
-  static constexpr const c16* kFilename =
-      u"sdmc:/luma/plugins/" GAME_TITLE_ID u"/gen6_tiles.bin";
 
   static bool IsHeapPointer(uptr address);
   static bool IsMapBlock(uptr object);
@@ -104,10 +82,7 @@ private:
   const Captured* FindCaptured(s32 x, s32 z) const;
   bool FindSlots(uptr mapper);
   bool FindFields(uptr block, WorldLayout& layout);
-  void Record(u16 layout_id, s32 tile_x, s32 tile_z, u32 attr);
 
-  TileEdit edits_[kMaxEdits];
-  u32 edit_count_ = 0;
   Report report_ = {};
   Captured captured_[kMaxCaptured] = {};
   u32 frame_ = 0;

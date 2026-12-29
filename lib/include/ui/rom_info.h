@@ -33,9 +33,9 @@ namespace ui {
  * credit2 = Music by Carol
  *
  * [menu]
- * hide1 = Cheats
+ * hide1 = Battle
  * hide2 = Save Data
- * hide3 = Overworld > Location > Teleport
+ * hide3 = World > Location > Teleport
  * disabled = 1
  * @endcode
  *
