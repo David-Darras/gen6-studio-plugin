@@ -25,7 +25,7 @@
 #include "overworld/native/weather_manager.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/map/tile_editor.h"
-#include "overworld/patch/map/trigger_editor.h"
+#include "overworld/patch/map/map_event_changes.h"
 #include "system/native/graphics.h"
 #include "ui/menu_state.h"
 
@@ -43,13 +43,13 @@ bool Contains(s32 x, s32 z, s32 tile_x, s32 tile_z, s32 width, s32 depth) {
 f32 Abs(f32 value) { return value < 0 ? -value : value; }
 
 void DescribeEvent(c16* text, s32 x, s32 z, f32 ground) {
-  const MapEventData* events = TriggerEditor::GetEvents();
+  const MapEventData* events = MapEventChanges::GetEvents();
   if (events == nullptr) {
     core::Utils::Format(text, u"Event: none");
     return;
   }
-  for (u32 i = 0; i < TriggerEditor::GetSignCount(); i++) {
-    const SignEvent* sign = TriggerEditor::GetSign(i);
+  for (u32 i = 0; i < MapEventChanges::GetSignCount(); i++) {
+    const SignEvent* sign = MapEventChanges::GetSign(i);
     if (Abs(static_cast<f32>(sign->tiles.height) - ground) >= kHeightWindow ||
         !Contains(x, z, sign->tiles.tile_x, sign->tiles.tile_z,
                   sign->tiles.width, sign->tiles.depth)) {
@@ -58,8 +58,8 @@ void DescribeEvent(c16* text, s32 x, s32 z, f32 ground) {
     core::Utils::Format(text, u"Event: sign %lu", (unsigned long)sign->id);
     return;
   }
-  for (u32 i = 0; i < TriggerEditor::GetTriggerCount(); i++) {
-    const TriggerEvent* trigger = TriggerEditor::GetTrigger(i);
+  for (u32 i = 0; i < MapEventChanges::GetTriggerCount(); i++) {
+    const TriggerEvent* trigger = MapEventChanges::GetTrigger(i);
     if (Abs(static_cast<f32>(trigger->tiles.height) - ground) >=
             kHeightWindow ||
         !Contains(x, z, trigger->tiles.tile_x, trigger->tiles.tile_z,
@@ -70,8 +70,8 @@ void DescribeEvent(c16* text, s32 x, s32 z, f32 ground) {
     return;
   }
   const s32 unit = static_cast<s32>(WorldLayout::kUnitsPerTile);
-  for (u32 i = 0; i < TriggerEditor::GetWarpCount(); i++) {
-    const WarpEvent* warp = TriggerEditor::GetWarp(i);
+  for (u32 i = 0; i < MapEventChanges::GetWarpCount(); i++) {
+    const WarpEvent* warp = MapEventChanges::GetWarp(i);
     if (warp->position_kind != 0) continue;
     const s32 width = (warp->world.width + unit - 1) / unit;
     const s32 depth = (warp->world.depth + unit - 1) / unit;

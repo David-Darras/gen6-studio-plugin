@@ -25,7 +25,7 @@
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/map/map_character.h"
 #include "overworld/patch/map/tile_editor.h"
-#include "overworld/patch/map/trigger_editor.h"
+#include "overworld/patch/map/map_event_changes.h"
 #include "renderer/address.h"
 #include "system/native/graphics.h"
 #include "ui/menu_state.h"
@@ -357,7 +357,7 @@ void WorldOverlay::DrawTileLayer(s32 player_x, s32 player_z, f32 ground) {
 }
 
 void WorldOverlay::DrawEventLayer(s32 player_x, s32 player_z, f32 ground) {
-  const MapEventData* events = TriggerEditor::GetEvents();
+  const MapEventData* events = MapEventChanges::GetEvents();
   if (events == nullptr) return;
   s32 range = radius;
   if (range > static_cast<s32>(kMaxRadius)) range = kMaxRadius;
@@ -375,16 +375,16 @@ void WorldOverlay::DrawEventLayer(s32 player_x, s32 player_z, f32 ground) {
   };
 
   if (!hide_signs) {
-    for (u32 i = 0; i < TriggerEditor::GetSignCount(); i++) {
-      const SignEvent* sign = TriggerEditor::GetSign(i);
+    for (u32 i = 0; i < MapEventChanges::GetSignCount(); i++) {
+      const SignEvent* sign = MapEventChanges::GetSign(i);
       add_zone(sign->tiles.tile_x, sign->tiles.tile_z, sign->tiles.width,
                sign->tiles.depth, static_cast<f32>(sign->tiles.height),
                WithAlpha(0.1f, 0.9f, 1.0f, alpha));
     }
   }
   if (!hide_triggers) {
-    for (u32 i = 0; i < TriggerEditor::GetTriggerCount(); i++) {
-      const TriggerEvent* trigger = TriggerEditor::GetTrigger(i);
+    for (u32 i = 0; i < MapEventChanges::GetTriggerCount(); i++) {
+      const TriggerEvent* trigger = MapEventChanges::GetTrigger(i);
       const Color color = trigger->check_kind == 0
                               ? WithAlpha(1.0f, 0.2f, 1.0f, alpha)
                               : WithAlpha(1.0f, 0.55f, 0.75f, alpha);
@@ -491,9 +491,9 @@ void WorldOverlay::DrawEventLabels(f32 ground) {
   if (!show_script_numbers) return;
   const f32 unit = static_cast<f32>(WorldLayout::kUnitsPerTile);
   if (!hide_signs) {
-    for (u32 i = 0; i < TriggerEditor::GetSignCount(); i++) {
-      const SignEvent* sign = TriggerEditor::GetSign(i);
-      if (sign->id == TriggerEditor::kNoScript ||
+    for (u32 i = 0; i < MapEventChanges::GetSignCount(); i++) {
+      const SignEvent* sign = MapEventChanges::GetSign(i);
+      if (sign->id == MapEventChanges::kNoScript ||
           Abs(static_cast<f32>(sign->tiles.height) - ground) >= kHeightWindow) {
         continue;
       }
@@ -504,9 +504,9 @@ void WorldOverlay::DrawEventLabels(f32 ground) {
     }
   }
   if (!hide_triggers) {
-    for (u32 i = 0; i < TriggerEditor::GetTriggerCount(); i++) {
-      const TriggerEvent* trigger = TriggerEditor::GetTrigger(i);
-      if (trigger->id == TriggerEditor::kNoScript ||
+    for (u32 i = 0; i < MapEventChanges::GetTriggerCount(); i++) {
+      const TriggerEvent* trigger = MapEventChanges::GetTrigger(i);
+      if (trigger->id == MapEventChanges::kNoScript ||
           Abs(static_cast<f32>(trigger->tiles.height) - ground) >= kHeightWindow) {
         continue;
       }

@@ -16,9 +16,9 @@ change these two tables.
 
 ## Change them
 
-Use Gen6 Studio (page **World**, mode Events). The plugin keeps the changes in
-`sdmc:/gen6-studio/plugin/map_events.txt`. The game reads the file when the
-map loads. The file keeps 64 events for all the maps.
+Use Gen6 Studio (page **World**, mode Events). Studio writes the changes in
+`overworld/events.bin`, in the folder of the game on the SD card. The plugin
+reads the file at start-up and keeps 64 changes for all the maps.
 
 The editor does not remove an event of the game. To disable one, give it the
 script 65535, or move it to a place where nobody goes.
@@ -59,17 +59,37 @@ not remove the warps or the characters of the game.
 
 ## The file
 
-Each line is `map kind index fields`. The kinds are `S+` (added sign), `T+`
-(added trigger), `W+` (added warp), `S=`, `T=` and `W=` (change of the event
-of the game with this number), `C=` (change of a character) and `D+`
-(added decoration). A sign has
-`x z width depth height script talk_from kind`. A trigger has
-`x z width depth height script work value when`. A warp has
-`x y z width depth map exit facing kind`, in world units. A character has
-`x z height facing script movement kind range parameter1 parameter2 hide_flag
-model trigger_x trigger_z trigger_width trigger_depth`. A decoration has
-`x z height facing decoration`: the number is the place of the decoration in
-the list of the Secret Base decorations, and the plugin puts at most 80.
+The file is binary and little-endian. It starts with a header of 8 bytes:
+
+| Offset | Size | Value |
+|---|---|---|
+| 0 | 4 | The signature `MEVT`. |
+| 4 | 2 | The version: 1. |
+| 6 | 2 | The number of records. |
+
+Each record has 72 bytes:
+
+| Offset | Size | Value |
+|---|---|---|
+| 0 | 2 | The number of the map. |
+| 2 | 1 | The kind: `S`, `T`, `W`, `C` or `D`. |
+| 3 | 1 | 1 for a new event, 0 for a change of an event of the game. |
+| 4 | 2 | The number of the event. |
+| 6 | 2 | Not used. |
+| 8 | 64 | 16 numbers of 4 bytes, with a sign. |
+
+The meaning of the 16 numbers depends on the kind:
+
+| Kind | Numbers |
+|---|---|
+| `S` (sign) | x, z, width, depth, height, script, talk_from, kind |
+| `T` (trigger) | x, z, width, depth, height, script, work, value, when |
+| `W` (warp), world units | x, y, z, width, depth, map, exit, facing, kind |
+| `C` (character) | x, z, height, facing, script, movement, kind, range, parameter1, parameter2, hide_flag, model, trigger_x, trigger_z, trigger_width, trigger_depth |
+| `D` (decoration) | x, z, height, facing, decoration |
+
+The decoration is its place in the list of the Secret Base decorations. The
+plugin puts at most 80 decorations.
 
 ## What the editor does not do
 

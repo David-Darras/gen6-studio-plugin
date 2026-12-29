@@ -28,7 +28,7 @@
 #include "overworld/constant/position_kind.h"
 #include "overworld/patch/map/map_graft.h"
 #include "overworld/patch/map/placed_decorations.h"
-#include "overworld/patch/map/trigger_editor.h"
+#include "overworld/patch/map/map_event_changes.h"
 #include "ui/log.h"
 #include "core/debug/problems.h"
 #include "overworld/address.h"
@@ -213,7 +213,7 @@ u32 MapCharacter::LoadMapCharacters(MapEventData* events, u32 buffer_id) {
   ctx.loaded_events_ = events;
   PlacedDecorations::OnMapEventsLoaded(events);
   // The last step: the editor copies the tables with the decorations.
-  TriggerEditor::OnMapEventsLoaded(events);
+  MapEventChanges::OnMapEventsLoaded(events);
   return result;
 }
 

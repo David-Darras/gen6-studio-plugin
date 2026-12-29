@@ -46,7 +46,7 @@
 #include "core/patch/game_speed.h"
 #include "studio/map.h"
 #include "studio/events.h"
-#include "overworld/patch/map/trigger_editor.h"
+#include "overworld/patch/map/map_event_changes.h"
 #include "core/patch/process_patch.h"
 #include "studio/files.h"
 #include "studio/save.h"
@@ -140,7 +140,7 @@ void InitializeEngine() {
   sys::File::MountSdmc();
 
   core::GameSpeed::Initialize();
-  overworld::TriggerEditor::Initialize();
+  overworld::MapEventChanges::Initialize();
   renderer::Lighting::Initialize();
   renderer::ModelViewer::Initialize();
   renderer::TextureEditor::Initialize();

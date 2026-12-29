@@ -49,10 +49,10 @@
 
 /// The data folder of the product: u"sdmc:/gen6-studio/plugin/myhack".
 #define GEN6_DATA_FOLDER u"sdmc:/" PRODUCT_DATA_FOLDER
-/// A file of the data folder: GEN6_DATA_PATH(u"map_events.txt").
+/// A file of the data folder: GEN6_DATA_PATH(u"file.bin").
 #define GEN6_DATA_PATH(name) GEN6_DATA_FOLDER u"/" name
 /// A file of the data folder, as a text of the menu:
-/// GEN6_DATA_TEXT("map_events.txt").
+/// GEN6_DATA_TEXT("file.bin").
 #define GEN6_DATA_TEXT(name) "sdmc:/" PRODUCT_DATA_FOLDER "/" name
 
 namespace core {
