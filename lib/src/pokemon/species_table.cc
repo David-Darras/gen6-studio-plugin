@@ -44,6 +44,38 @@ namespace {
 core::Hook<void(String*, u16)> get_species_name_hook;
 core::Hook<void(c16*, u16)> get_default_nickname_hook;
 core::Hook<void(u16, u8)> load_movepool_hook;
+core::Hook<void(Movepool*, u16, u8)> load_learnset_hook;
+
+// Gives the learnsets of the game the room of Movepool::kCapacity moves and of
+// the end of the list, 4 bytes each. It must run before the game creates its
+// first learnset.
+void EnlargeLearnsets() {
+  constexpr u32 kEntries = Movepool::kCapacity + 1;
+  constexpr u32 kBytes = kEntries * 4;
+  static_assert(kBytes == 260 && kEntries == 65, "Change the instructions");
+  struct Patch {
+    uptr address;
+    u32 game;  // The instruction of the game.
+    u32 plugin; // The same instruction with the new size.
+  };
+  const Patch patches[] = {
+      {address::kMovepoolAllocSize, 0xE3A00068, 0xE3A00F41},  // mov r0, #260
+      {address::kMovepoolClearSize, 0x13A01068, 0x13A01F41},  // movne r1, #260
+      {address::kMovepoolCopySize, 0xE3A02068, 0xE3A02F41},   // mov r2, #260
+      {address::kMovepoolCountLimit, 0xE350001A, 0xE3500041}, // cmp r0, #65
+      {address::kMovepoolAsyncCountLimit, 0xE350001A, 0xE3500041},
+  };
+  // All or nothing: a larger count without the larger memory reads past it.
+  for (const Patch& patch : patches) {
+    if (patch.address != 0 && READ32(patch.address) != patch.game) return;
+  }
+  for (const Patch& patch : patches) {
+    if (patch.address == 0) continue;
+    WRITE32(patch.address, patch.plugin);
+    svcFlushProcessDataCache(CUR_PROCESS_HANDLE, patch.address, 4);
+  }
+  svcInvalidateEntireInstructionCache();
+}
 core::Hook<void(u32, u32, u32, u32, u32)> play_cry_hook;
 core::Hook<void(void*, u32, u32, void*)> load_cry_files_hook;
 // The wave archive that replaces the one of the cry that the game loads now, or
@@ -414,6 +446,7 @@ uptr LoadSpeciesDataHook(uptr data, u32 file_id) {
 void SpeciesTable::InstallEarlyHooks() {
   load_species_data_hook.Install(address::kLoadSpeciesData,
                                  LoadSpeciesDataHook);
+  EnlargeLearnsets();
 }
 
 void SpeciesTable::ForgetNames() {
@@ -549,42 +582,47 @@ void SpeciesTable::LoadMovepoolHook(u16 species, u8 form) {
 }
 
 void SpeciesTable::LoadMovepoolBase(u16 species, u8 form) {
+  if (FindExtra(species) != nullptr ||
+      SpeciesPacks::FindFormMoves(species, form) != nullptr ||
+      FindNewSpecies(species) != nullptr) {
+    // The game gets its buffer ready with a species that it has.
+    load_movepool_hook(1, 0);
+    LoadLearnsetHook(&Movepool::Object(), species, form);
+    return;
+  }
+  load_movepool_hook(species, form);
+  // The game can give a learnset that it kept, without the changes.
+  SpeciesChanges::PatchLearnset(Movepool::Object(),
+                                static_cast<SpeciesId>(species),
+                                static_cast<FormId>(form));
+}
+
+void SpeciesTable::LoadLearnsetHook(Movepool* pool, u16 species, u8 form) {
   const PackSpecies* extra = FindExtra(species);
   const PackFormMoves* own = SpeciesPacks::FindFormMoves(species, form);
+  const NewSpeciesEntry* added = FindNewSpecies(species);
   if (extra != nullptr || own != nullptr) {
     const PackMove* moves = own != nullptr ? own->moves : extra->moves;
-    load_movepool_hook(1, 0);
-    auto& pool = Movepool::Object();
-    pool.species = static_cast<SpeciesId>(species);
-    pool.form = static_cast<FormId>(form);
     u32 count = 0;
     for (u32 k = 0; k < PackSpecies::kMoveMax; k++) {
       const u16 move = moves[k].move;
       if (move == 0) break;
       if (move >= static_cast<u16>(MoveId::kCount)) continue;
-      pool.entry[count].move = static_cast<MoveId>(move);
-      pool.entry[count].level = moves[k].level;
-      pool.entry[count].padding = 0;
+      pool->entry[count].move = static_cast<MoveId>(move);
+      pool->entry[count].level = moves[k].level;
+      pool->entry[count].padding = 0;
       count++;
     }
-    pool.count = count;
-    SpeciesChanges::PatchLearnset(static_cast<SpeciesId>(species),
-                                  static_cast<FormId>(form));
-    return;
-  }
-  const NewSpeciesEntry* added = FindNewSpecies(species);
-  if (added != nullptr) {
+    pool->count = count;
+  } else if (added != nullptr) {
     // The learnset of the first species, until the product changes it.
-    LoadMovepoolBase(static_cast<u16>(added->data_from), 0);
-    auto& pool = Movepool::Object();
-    pool.species = static_cast<SpeciesId>(species);
-    pool.form = static_cast<FormId>(form);
-    SpeciesChanges::PatchLearnset(static_cast<SpeciesId>(species),
-                                  static_cast<FormId>(form));
-    return;
+    LoadLearnsetHook(pool, static_cast<u16>(added->data_from), 0);
+  } else {
+    load_learnset_hook(pool, species, form);
   }
-  load_movepool_hook(species, form);
-  SpeciesChanges::PatchLearnset(static_cast<SpeciesId>(species),
+  pool->species = static_cast<SpeciesId>(species);
+  pool->form = static_cast<FormId>(form);
+  SpeciesChanges::PatchLearnset(*pool, static_cast<SpeciesId>(species),
                                 static_cast<FormId>(form));
 }
 
@@ -649,6 +687,7 @@ void SpeciesTable::Initialize() {
   get_default_nickname_hook.Install(address::kGetDefaultNickname,
                                     GetDefaultNicknameHook);
   load_movepool_hook.Install(address::kLoadMovepool, LoadMovepoolHook);
+  load_learnset_hook.Install(address::kLoadMovepoolData, LoadLearnsetHook);
   SpeciesPacks::InstallIconHook();
   SpeciesPacks::InstallPictureHook();
   SpeciesPacks::InstallGenderHook();

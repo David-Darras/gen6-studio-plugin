@@ -231,6 +231,24 @@ constexpr uptr kDatabaseWord =
 INLINE uptr Database() { return core::GameVariable(kDatabaseWord, 4); }
 constexpr uptr kLoadMovepool =
     GAME_ADDRESS(0x0014F594, 0x0014F594, 0x0014EB80, 0x0014EB80);
+/// The function of the game that reads the learnset of a species and a form
+/// into a buffer that the caller owns. The Move Reminder calls it directly.
+constexpr uptr kLoadMovepoolData =
+    GAME_ADDRESS(0x00167EC8, 0x00167EC8, 0x00139EB0, 0x00139EB0);
+/// The instructions of the game that have the size of a learnset: the memory
+/// that one takes, the part that is emptied, the part that is copied, and the
+/// count of its moves. The last one is for the load in the background, which
+/// X and Y do not have.
+constexpr uptr kMovepoolAllocSize =
+    GAME_ADDRESS(0x0012B83C, 0x0012B83C, 0x0012BFD4, 0x0012BFD4);
+constexpr uptr kMovepoolClearSize =
+    GAME_ADDRESS(0x0012B848, 0x0012B848, 0x0012BFE0, 0x0012BFE0);
+constexpr uptr kMovepoolCopySize =
+    GAME_ADDRESS(0x001761C8, 0x001761C8, 0x0016BA6C, 0x0016BA6C);
+constexpr uptr kMovepoolCountLimit =
+    GAME_ADDRESS(0x00167FAC, 0x00167FAC, 0x00139F94, 0x00139F94);
+constexpr uptr kMovepoolAsyncCountLimit =
+    GAME_ADDRESS(0, 0, 0x003B0B38, 0x003B0B38);
 constexpr uptr kMovepoolPointerWord =
     GAME_ADDRESS(0x001128BC, 0x001128BC, 0x00112790, 0x00112790);
 INLINE uptr MovepoolPointer() { return core::GameVariable(kMovepoolPointerWord, 36); }

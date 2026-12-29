@@ -38,6 +38,7 @@
 #include "system/native/string.h"
 
 namespace pokemon {
+class Movepool;
 
 struct PokeInfo;
 struct EvolutionData;
@@ -126,6 +127,8 @@ private:
   static void LoadMovepoolHook(u16 species, u8 form);
   /// The learnset without the changes of the randomizer.
   static void LoadMovepoolBase(u16 species, u8 form);
+  /// Hooks the function of the game that reads a learnset into a buffer.
+  static void LoadLearnsetHook(Movepool* pool, u16 species, u8 form);
   /// The game has no cry for an added species: it gets the cry of Gen6
   /// Studio, or the cry of a species of the game.
   static void PlayCryHook(u32 voice, u32 species, u32 form, u32 kind,

@@ -33,7 +33,7 @@ namespace {
 
 constexpr u32 kHeaderSize = 16;
 constexpr u32 kSignature = 0x54505353; // 'SSPT'
-constexpr u32 kVersion = 2;
+constexpr u32 kVersion = 3;
 
 // The lists take their room on the heap when a table file is read: without
 // Gen6 Studio files they use no memory.
@@ -219,8 +219,9 @@ void LoadIconMap() {
 
 PackFormMoves* form_move_list = nullptr;
 u32 form_move_count = 0;
+u32 form_move_room = 0;
 
-// Reads species/form_moves.bin: 'SFMV', the count, then the forms.
+// Reads species/form_moves.bin: 'SFM2', the count, then the forms.
 void LoadFormMoves() {
   // Without a right file, every form learns the moves that the game gives it.
   form_move_count = 0;
@@ -231,13 +232,16 @@ void LoadFormMoves() {
   if (file.Read(header, 8) != 8) return;
   u32 count;
   std::memcpy(&count, header + 4, 4);
-  if (std::memcmp(header, "SFMV", 4) != 0 || count > SpeciesPacks::kMaxForms) {
+  if (std::memcmp(header, "SFM2", 4) != 0 || count > SpeciesPacks::kMaxForms) {
     core::Problems::Add(u"species/form_moves.bin: wrong signature or size");
     return;
   }
-  if (form_move_list == nullptr) {
+  // The list takes the room of the forms of the file only.
+  if (count > form_move_room) {
+    std::free(form_move_list);
     form_move_list = static_cast<PackFormMoves*>(
-        std::calloc(SpeciesPacks::kMaxForms, sizeof(PackFormMoves)));
+        std::calloc(count, sizeof(PackFormMoves)));
+    form_move_room = form_move_list != nullptr ? count : 0;
     if (form_move_list == nullptr) return;
   }
   const u32 bytes = count * sizeof(PackFormMoves);

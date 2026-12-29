@@ -275,12 +275,12 @@ bool SpeciesChanges::GetEvolutionList(u32 index, SpeciesId* species,
   return true;
 }
 
-void SpeciesChanges::PatchLearnset(SpeciesId species, FormId form) {
+void SpeciesChanges::PatchLearnset(Movepool& pool, SpeciesId species,
+                                   FormId form) {
   auto& self = GetInstance();
   for (u32 i = 0; i < self.learnset_count_; i++) {
     const Learnset& learnset = self.learnsets_[i];
     if (learnset.species != species || learnset.form != form) continue;
-    Movepool& pool = Movepool::Object();
     if (pool.entry == nullptr) return;
     for (u32 k = 0; k < learnset.count; k++) {
       pool.entry[k].move = learnset.moves[k].move;

@@ -37,10 +37,10 @@ struct PackEvolution {
   u16 species;
 };
 
-/// A species of a pack, as the file has it (256 bytes).
+/// A species of a pack, as the file has it (416 bytes).
 struct PackSpecies {
   static constexpr u32 kNameSize = 24;
-  static constexpr u32 kMoveMax = 24;
+  static constexpr u32 kMoveMax = 64;
   static constexpr u32 kEvolutionMax = 4;
 
   u16 species;
@@ -54,7 +54,7 @@ struct PackSpecies {
   PackEvolution evolutions[kEvolutionMax];
   u8 padding[4];
 };
-static_assert(sizeof(PackSpecies) == 256,
+static_assert(sizeof(PackSpecies) == 416,
               "PackSpecies must have the layout of the file");
 
 /// A form that a pack adds to a species (88 bytes).
@@ -72,14 +72,14 @@ struct PackForm {
 static_assert(sizeof(PackForm) == 88,
               "PackForm must have the layout of the file");
 
-/// The moves of a form that does not learn the moves of its species (100 bytes,
+/// The moves of a form that does not learn the moves of its species (260 bytes,
 /// in `species/form_moves.bin`).
 struct PackFormMoves {
   u16 species;
   u16 form;
   PackMove moves[PackSpecies::kMoveMax];
 };
-static_assert(sizeof(PackFormMoves) == 100,
+static_assert(sizeof(PackFormMoves) == 260,
               "PackFormMoves must have the layout of the file");
 
 /// Reads the table of the packs and gives its species and forms.

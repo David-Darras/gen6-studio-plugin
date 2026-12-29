@@ -68,6 +68,9 @@ class Movepool {
   }
 
 public:
+  /// The most moves of a learnset. The game has 25; the plugin raises it (see
+  /// SpeciesTable::InstallEarlyHooks()).
+  static constexpr u32 kCapacity = 64;
   /// More places than this in the cache: the memory is not the cache.
   static constexpr u32 kMostPlaces = 256;
 
@@ -83,7 +86,7 @@ public:
   };
 
   Entry* entry;
-  /// The number of moves (26 at most).
+  /// The number of moves (kCapacity at most).
   u8 count;
 };
 } // namespace pokemon

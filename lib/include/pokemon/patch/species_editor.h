@@ -28,6 +28,7 @@
 #include "pokemon/patch/level_move.h"
 
 namespace pokemon {
+class Movepool;
 struct EvolutionData;
 
 /**
@@ -38,7 +39,7 @@ struct EvolutionData;
  */
 class Species {
 public:
-  static constexpr u32 kMaxLearnsetMoves = 24;
+  static constexpr u32 kMaxLearnsetMoves = 64;
   static constexpr u32 kMaxEvolutions = 8;
 
   explicit Species(SpeciesId species, FormId form = FormId::kNormal)
@@ -62,7 +63,7 @@ public:
   Species& WithHm(u8 number, bool can_learn = true);
 
   /// Replaces the learnset: the moves that the species learns when its level
-  /// increases. 24 moves at most. The table must stay in memory: use a global
+  /// increases. 64 moves at most. The table must stay in memory: use a global
   /// `const` array.
   Species& WithLearnset(const LevelMove* moves, u32 count);
   template <u32 N>
@@ -155,7 +156,7 @@ public:
                                const EvolutionStep** steps, u32* count);
 
   /// Replaces the learnset that the game loaded. The library calls it.
-  static void PatchLearnset(SpeciesId species, FormId form);
+  static void PatchLearnset(Movepool& pool, SpeciesId species, FormId form);
   /// Replaces the evolutions that the game loaded. The library calls it.
   static void PatchEvolutions(SpeciesId species, EvolutionData& data);
 
