@@ -19,7 +19,7 @@
 #include "core/game.h"
 #include "core/module.h"
 
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/memory.h"
 #include "overworld/native/static_encounter.h"
 #include "pokemon/native/gift_pokemon_data.h"
@@ -35,42 +35,24 @@ constexpr u32 kGiftCount = GAME_CONSTANT(19, 37);
 constexpr u32 kEncounterValues = 12;
 constexpr u32 kGiftValues = 23;
 
-// Reads the numbers of a line, separated by commas. Returns false when the line
-// does not have exactly `count` numbers.
-bool ReadNumbers(const c8* line, s32* values, u32 count) {
-  const c8* p = line;
-  for (u32 i = 0; i < count; i++) {
-    while (*p == ' ') p++;
-    if (i > 0) {
-      if (*p != ',') return false;
-      p++;
-      while (*p == ' ') p++;
-    }
-    if (!core::ParseInt(p, values[i])) return false;
-  }
-  while (*p == ' ') p++;
-  return *p == 0;
-}
-
 bool InRange(s32 value, s32 first, s32 last) {
   return value >= first && value <= last;
 }
 
 void ReadEncounters() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/static/encounters.csv")) return;
-  c8 line[160];
-  while (reader.Next(line, sizeof(line))) {
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "static/encounters")) return;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
     s32 v[kEncounterValues];
-    if (!ReadNumbers(line, v, kEncounterValues) ||
+    if (!rows.GetRow(row, v, kEncounterValues) ||
         !InRange(v[0], 0, kEncounterCount - 1) || !InRange(v[1], 0, 0xFFFF) ||
         !InRange(v[2], 0, 255) || !InRange(v[3], 0, 100) ||
         !InRange(v[4], 0, 0xFFFF) || !InRange(v[5], 0, 2) ||
         !InRange(v[6], 0, 2) || !InRange(v[7], 0, 3) || !InRange(v[8], 0, 5) ||
         !InRange(v[9], 0, 255) || !InRange(v[10], 0, 255) ||
         !InRange(v[11], 0, 255)) {
-      ui::Log::Print(u"static encounters: line %u is not valid",
-                     reader.GetLineNumber());
+      ui::Log::Print(u"static encounters: row %u is not valid",
+                     row + 1);
       continue;
     }
     auto& entry = StaticEncounter::GetInstance(static_cast<StaticEncounterId>(v[0]));
@@ -89,12 +71,11 @@ void ReadEncounters() {
 }
 
 void ReadGifts() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/static/gifts.csv")) return;
-  c8 line[200];
-  while (reader.Next(line, sizeof(line))) {
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "static/gifts")) return;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
     s32 v[kGiftValues];
-    bool is_valid = ReadNumbers(line, v, kGiftValues) &&
+    bool is_valid = rows.GetRow(row, v, kGiftValues) &&
         InRange(v[0], 0, kGiftCount - 1) && InRange(v[1], 0, 0xFFFF) &&
         InRange(v[2], 0, 255) && InRange(v[3], 0, 100) && InRange(v[4], 0, 2) &&
         InRange(v[5], -1, 2) && InRange(v[6], -1, 24) &&
@@ -103,7 +84,7 @@ void ReadGifts() {
     for (u32 k = 11; is_valid && k < 17; k++) is_valid = InRange(v[k], -1, 31);
     for (u32 k = 17; is_valid && k < 23; k++) is_valid = InRange(v[k], 0, 255);
     if (!is_valid) {
-      ui::Log::Print(u"gift Pokémon: line %u is not valid", reader.GetLineNumber());
+      ui::Log::Print(u"gift Pokémon: row %u is not valid", row + 1);
       continue;
     }
     auto& entry = pokemon::GiftPokemonData::GetInstance(static_cast<u32>(v[0]));

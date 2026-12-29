@@ -95,5 +95,5 @@
 /// its own files. Add the rest of the path as a literal:
 /// GEN6_STUDIO_FOLDER u"/species/0.bin".
 #define GEN6_STUDIO_FOLDER u"sdmc:/gen6-studio/" GAME_TITLE_ID
-/// The same, as a text of the menu: GEN6_STUDIO_TEXT "/rom.ini".
+/// The same, as a text of the menu: GEN6_STUDIO_TEXT "/tables.bin".
 #define GEN6_STUDIO_TEXT "sdmc:/gen6-studio/" GAME_TITLE_ID_TEXT

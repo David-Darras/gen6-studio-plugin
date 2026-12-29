@@ -38,7 +38,7 @@ namespace renderer {
 namespace {
 core::Hook<void(Pane*, const void*)> update_matrix_hook;
 
-const c16* const kPath = GEN6_DATA_PATH(u"layouts.ini");
+const c16* const kPath = GEN6_DATA_PATH(u"settings.bin");
 
 // The flag byte of a pane: the bit 0 is the visibility, and the bits 4 and 5
 // are the state of its matrix: 0 means "calculate it again".
@@ -650,8 +650,6 @@ bool LayoutEditor::Save() {
   auto& self = GetInstance();
   ini.Clear();
   ini.AddSection("layouts");
-  ini.AddComment("screen|path of the pane|translate x y z, rotate x y z, "
-                 "scale x y, size w h, alpha, visible, colors (RRGGBBAA)");
   u32 number = 0;
   for (const Edit& edit : self.edits_) {
     if (!edit.is_used) continue;
@@ -681,12 +679,12 @@ bool LayoutEditor::Save() {
     ini.Set(key, value);
   }
   core::MakeDataFolder();
-  return ini.Save(kPath);
+  return ini.Save(kPath, "layouts");
 }
 
 bool LayoutEditor::Load() {
   auto& self = GetInstance();
-  if (!ini.Load(kPath)) return false;
+  if (!ini.Load(kPath, "layouts")) return false;
   for (u32 number = 1; number <= kMaxEdits; number++) {
     c8 key[16];
     snprintf(key, sizeof(key), "edit%lu", (unsigned long)number);

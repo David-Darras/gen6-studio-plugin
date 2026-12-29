@@ -184,7 +184,7 @@ void HealerFollower::Follow(Model& nurse) {
 }
 
 void HealerFollower::Update() {
-  // The setting can change at any time (the menu, features.ini).
+  // The setting can change at any time (the menu, features.bin).
   if (GetInstance().model != GetInstance().added_model_) AddCharacter();
   auto& ctx = GetInstance();
   if (!ctx.is_enabled) return;

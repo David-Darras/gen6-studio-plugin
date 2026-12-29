@@ -21,13 +21,13 @@
 
 namespace overworld {
 
-/// Reads sdmc:/gen6-studio/static/encounters.csv and gifts.csv and writes
-/// their lines in the tables of the game. A line has the number of an entry and
+/// Reads the tables `static/encounters` and `static/gifts` of tables.bin and
+/// writes their rows in the tables of the game. A row has the number of an entry and
 /// its values (see Gen6 Studio, the page Static Pokémon). An entry without a
-/// line keeps the values of the game. The first three gift Pokémon are the
+/// row keeps the values of the game. The first three gift Pokémon are the
 /// starters: the starter choice shows them. Only for ORAS.
 struct FixedPokemon {
-  /// Reads the files and writes their lines in the tables. Overworld::PatchLoad()
+  /// Reads the tables and writes their rows in the tables. Overworld::PatchLoad()
   /// calls it each time that the overworld loads: the tables exist only then.
   static void Update();
 };

@@ -59,7 +59,7 @@ public:
   /**
    * @brief Gives the maps that Gen6 Studio made their names in a list of maps.
    *
-   * Reads sdmc:/gen6-studio/overworld/zone/names.csv (one line for each map:
+   * Reads sdmc:/gen6-studio/overworld/zone/names.bin (one row for each map:
    * number,name). A map that is not in the file keeps its name of the list.
    *
    * A map after the last map of the game (number 536 and more) gets its name

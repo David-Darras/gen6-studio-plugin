@@ -733,15 +733,15 @@ private:
 
   // The settings file (menu_settings.cc).
 
-  /// Reads sdmc:/gen6-studio/<title id>/plugin/menu.ini: the theme, the options and the shortcuts.
+  /// Reads sdmc:/gen6-studio/<title id>/plugin/settings.bin: the theme, the options and the shortcuts.
   void LoadSettings();
-  /// Writes sdmc:/gen6-studio/<title id>/plugin/menu.ini when a setting changed.
+  /// Writes sdmc:/gen6-studio/<title id>/plugin/settings.bin when a setting changed.
   void SaveSettings();
 
 public:
   /// Takes the theme, the shortcuts and the recent values back to their first
-  /// state, writes menu.ini again, and removes the files of the editors
-  /// (layouts.ini, skeleton.ini) and the images of the background.
+  /// state, writes settings.bin again, and removes the files of the editors
+  /// (the sections "layouts" and "skeleton") and the images of the background.
   void ResetSettings();
 
 private:

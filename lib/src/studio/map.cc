@@ -21,6 +21,7 @@
 #include "core/native/process_manager.h"
 #include "core/utils.h"
 #include "core/memory.h"
+#include "core/text/table.h"
 #include "overworld/address.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
@@ -146,9 +147,9 @@ bool StudioMap::LoadMapTable() {
 
 u32 StudioMap::ApplyNames(const c8** names, u32 capacity, u32 game_count) {
   static constexpr u32 kMaxNames = 64;
-  static constexpr u32 kFileSize = 4096;
-  /// The text of the file: the list points into it.
-  static c8 text[kFileSize];
+  static constexpr u32 kTextSize = 4096;
+  /// The names: the list points into them.
+  static c8 text[kTextSize];
   static u32 maps[kMaxNames];
   static const c8* originals[kMaxNames];
   static u32 changed = 0;
@@ -159,31 +160,26 @@ u32 StudioMap::ApplyNames(const c8** names, u32 capacity, u32 game_count) {
   changed = 0;
   u32 shown = game_count;
 
-  sys::File file;
-  file.Open(GEN6_STUDIO_FOLDER u"/overworld/zone/names.csv", sys::File::kRead);
-  if (file.IsOpen()) {
-    const s32 read = file.Read(text, kFileSize - 1);
-    file.Close();
-    if (read > 0) {
-      text[read] = '\0';
-      c8* line = text;
-      while (*line != '\0' && changed < kMaxNames) {
-        u32 map = 0;
-        c8* at = line;
-        while (*at >= '0' && *at <= '9') map = map * 10 + (*at++ - '0');
-        const bool has_name = at != line && *at == ',';
-        c8* name = at + 1;
-        while (*at != '\0' && *at != '\n' && *at != '\r') at++;
-        while (*at == '\n' || *at == '\r') *at++ = '\0';
-        if (has_name && map < capacity && *name != '\0') {
-          maps[changed] = map;
-          originals[changed] = names[map];
-          names[map] = name;
-          changed++;
-          if (map >= shown) shown = map + 1;
-        }
-        line = at;
+  core::Table rows;
+  if (rows.Open(GEN6_STUDIO_FOLDER u"/overworld/zone/names.bin",
+                "overworld/zone/names")) {
+    u32 used = 0;
+    for (u32 row = 0; row < rows.GetRows() && changed < kMaxNames; row++) {
+      const s32 map = rows.GetInt(row, 0, -1);
+      const c8* name = rows.GetText(row, 1);
+      const u32 length = strlen(name) + 1;
+      if (map < 0 || map >= static_cast<s32>(capacity) || length == 1 ||
+          used + length > kTextSize) {
+        continue;
       }
+      // The table goes away: the list points into the copy.
+      std::memcpy(text + used, name, length);
+      maps[changed] = static_cast<u32>(map);
+      originals[changed] = names[map];
+      names[map] = text + used;
+      used += length;
+      changed++;
+      if (static_cast<u32>(map) >= shown) shown = static_cast<u32>(map) + 1;
     }
   }
   for (u32 i = game_count; i < shown; i++) {

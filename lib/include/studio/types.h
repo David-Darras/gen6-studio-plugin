@@ -23,12 +23,12 @@
  * and an image), changes the icons and changes the type chart. Gen6 Studio
  * writes these files in `sdmc:/gen6-studio`:
  *
- * - `type/types.csv`: the new types. The header is
- *   `id,name,colour_type,ja,ja_kanji,fr,it,de,es,ko`, with one line for each
+ * - the table `type/types` of tables.bin: the new types. Its columns are
+ *   `id,name,colour_type,ja,ja_kanji,fr,it,de,es,ko`, with one row for each
  *   new type (the id is from 19 to 31). `name` is the English name and
  *   `colour_type` is the type of the game (0 to 17) whose color the buttons
  *   of the moves use in a battle. A language column that is empty means "the
- *   English name". The older header `id,name,colour_type` is read too.
+ *   English name".
  * - `type/icon/[id].bclim`: the English icon of a type (50 x 20 pixels,
  *   RGBA4). It can be the icon of a new type or the icon of a type of the game
  *   (0 to 17). The icon has the name of the type written on it, so each
@@ -71,7 +71,7 @@ public:
   static void LoadAll();
 
   /// Reads one file again. `path` is the path in reload.bin, for example
-  /// "type/types.csv". The icon files are read when the game needs them: a
+  /// "type/types". The icon files are read when the game needs them: a
   /// change of an icon shows after the game restarts.
   static void Apply(const c8* path);
 

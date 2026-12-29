@@ -1,15 +1,15 @@
 # Settings
 
-> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Features** turns each feature on or off and sets its values. The studio writes them in `sdmc:/gen6-studio/features.ini`, and the plugin reads this file. The plugin is vanilla by default: a feature that you do not turn on does nothing.
+> In [Gen6 Studio](https://github.com/David-Darras/gen6-studio), the page **Features** turns each feature on or off and sets its values. The studio writes them in `sdmc:/gen6-studio/<title id>/features.bin`, and the plugin reads this file. The plugin is vanilla by default: a feature that you do not turn on does nothing.
 
 A **setting** is a variable of a feature that changes how the feature works.
 Your product sets it in its entry point. The player can also change it in the
 menu.
 
 A value that the player changes in the menu is not saved: it returns to its
-default value at each start of the game. The values of the file `features.ini`
+default value at each start of the game. The values of the file `features.bin`
 (written by Gen6 Studio) are read at each start. The look of the menu is the
-only thing that the menu saves (`menu.ini`).
+only thing that the menu saves (`settings.bin`).
 
 ## Where the settings are
 

@@ -24,7 +24,7 @@
  * writes two files in `sdmc:/gen6-studio`:
  *
  * - `formula/formulas.bin`: the formulas of the six statistics and the shiny chance.
- * - `nature/natures.csv`: the effect of each nature on the five statistics, in percent.
+ * - the table `nature/natures`: the effect of each nature on the five statistics, in percent.
  *
  * The layout of `formulas.bin` (all the numbers are little-endian):
  *
@@ -53,13 +53,12 @@
  * `value * (100 + change) / 100`, where `change` is any whole number of percent. A change of -200
  * gives minus two times the value, so the statistic is 1 (a statistic is never under 1).
  *
- * The file `natures.csv` has one line for each nature: `number,attack,defense,special attack,special
+ * The table `nature/natures` of tables.bin has one row for each nature: `number,attack,defense,special attack,special
  * defense,speed,name,ja,ja_kanji,fr,it,de,es,ko` (the changes are whole numbers of percent from -1000 to
  * 1000, with a sign if they are negative; 0 changes nothing, 10 raises by 10 %, -10 lowers by 10 %). The
  * eight names are the name of the nature in English and in the other languages; an empty name is the
  * English name for a new nature, and the name of the game for a nature 0 to 24. The name columns are
- * optional. The game shows these names in the language of the game. The lines
- * that start with something else than a digit are ignored. The numbers 0 to 24 are the natures of
+ * optional. The game shows these names in the language of the game. The numbers 0 to 24 are the natures of
  * the game. The numbers 25 to 31 are new natures: they work for the statistics only (the game does not
  * know them for the flavors and for the texts).
  *
@@ -89,7 +88,7 @@ public:
   /// Installs the hooks of the calculations. Call it once.
   static void Initialize();
 
-  /// Reads `formula/formulas.bin` and `nature/natures.csv`.
+  /// Reads `formula/formulas.bin` and the table `nature/natures`.
   static void LoadAll();
 
   /// Reads the file with this path (relative to the folder of the studio) when it is one of these files.
@@ -110,10 +109,10 @@ public:
   /// gets a sentence.
   static bool PatchNatureTrainerMemo(u32 nature, String* output);
 
-  /// The number of natures that the menus offer: the ones of the game, then the new ones of natures.csv.
+  /// The number of natures that the menus offer: the ones of the game, then the new ones of the table of the natures.
   static u32 NatureCount();
 
-  /// The name that natures.csv gives to a nature, in the language of the game, or null. A nature of the game
+  /// The name that the table of the natures gives to a nature, in the language of the game, or null. A nature of the game
   /// without one has its own name; a new nature without one is "New nature". The text stays at the same place.
   static const c16* GivenNatureName(u32 nature);
 

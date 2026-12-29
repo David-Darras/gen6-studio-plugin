@@ -96,7 +96,7 @@ only through the bones under it. Try a bone of the body, the head or a limb.
 starts to draw the model. It works for all the models, also for the
 characters, because it does not depend on who calculates the bones.
 
-**Save To The SD Card** writes `sdmc:/gen6-studio/<title id>/plugin/skeleton.ini`. A change is for all
+**Save To The SD Card** writes `sdmc:/gen6-studio/<title id>/plugin/settings.bin`. A change is for all
 the models that have the same skeleton: the key is a hash of the names of the
 bones. After a restart, every Pokémon of the same species gets its changes
 again. The file keeps 32 changes at most.

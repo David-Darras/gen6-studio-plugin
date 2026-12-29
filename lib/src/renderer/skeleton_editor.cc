@@ -38,7 +38,7 @@ namespace {
 core::Hook<void(void*, void*, void*, void*)> mesh_draw_hook;
 core::Ini ini;
 
-const c16* const kPath = GEN6_DATA_PATH(u"skeleton.ini");
+const c16* const kPath = GEN6_DATA_PATH(u"settings.bin");
 
 constexpr u32 kMaxBones = 512;
 
@@ -808,8 +808,6 @@ bool SkeletonEditor::Save() {
   auto& self = GetInstance();
   ini.Clear();
   ini.AddSection("skeleton");
-  ini.AddComment("skeleton hash|bone index|bone name|translate x y z, "
-                 "rotate x y z (degrees), scale x y z");
   u32 number = 0;
   for (const Edit& edit : self.edits_) {
     if (!edit.is_used) continue;
@@ -827,12 +825,12 @@ bool SkeletonEditor::Save() {
     ini.Set(key, value);
   }
   core::MakeDataFolder();
-  return ini.Save(kPath);
+  return ini.Save(kPath, "skeleton");
 }
 
 bool SkeletonEditor::Load() {
   auto& self = GetInstance();
-  if (!ini.Load(kPath)) return false;
+  if (!ini.Load(kPath, "skeleton")) return false;
   for (u32 number = 1; number <= kMaxEdits; number++) {
     c8 key[16];
     snprintf(key, sizeof(key), "bone%lu", (unsigned long)number);

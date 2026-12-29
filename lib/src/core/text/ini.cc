@@ -21,20 +21,10 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "system/native/file.h"
+#include "core/text/table.h"
 
 namespace core {
 namespace {
-bool IsSpace(c8 c) { return c == ' ' || c == '\t' || c == '\r'; }
-
-c8* Trim(c8* text) {
-  while (IsSpace(*text)) text++;
-  c8* end = text + strlen(text);
-  while (end > text && IsSpace(end[-1])) end--;
-  *end = '\0';
-  return text;
-}
-
 c8 ToLower(c8 c) { return (c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c; }
 
 bool IsSame(const c8* a, const c8* b) {
@@ -47,39 +37,13 @@ bool IsSame(const c8* a, const c8* b) {
 }
 } // namespace
 
-bool Ini::Load(const c16* path) {
+bool Ini::Load(const c16* path, const c8* name) {
   Clear();
-  const u32 size = sys::File::ReadAll(path, text_, kMaxSize - 1);
-  if (size == 0) return false;
-  text_[size] = '\0';
-  size_ = size;
-
-  const c8* section = "";
-  c8* line = text_;
-  // Skip the UTF-8 mark of some text editors.
-  if ((u8)line[0] == 0xEF && (u8)line[1] == 0xBB && (u8)line[2] == 0xBF) {
-    line += 3;
-  }
-  while (line != nullptr && *line != '\0') {
-    c8* next = strchr(line, '\n');
-    if (next != nullptr) *next++ = '\0';
-    c8* text = Trim(line);
-    line = next;
-
-    if (*text == '\0' || *text == ';' || *text == '#') continue;
-    if (*text == '[') {
-      c8* end = strchr(text, ']');
-      if (end != nullptr) *end = '\0';
-      section = Trim(text + 1);
-      continue;
-    }
-    c8* equal = strchr(text, '=');
-    if (equal == nullptr || count_ >= kMaxValues) continue;
-    *equal = '\0';
-    values_[count_].section = section;
-    values_[count_].key = Trim(text);
-    values_[count_].value = Trim(equal + 1);
-    count_++;
+  Table table;
+  if (!table.Open(path, name)) return false;
+  for (u32 row = 0; row < table.GetRows(); row++) {
+    AddSection(table.GetText(row, 0));
+    Set(table.GetText(row, 1), table.GetText(row, 2));
   }
   return count_ > 0;
 }
@@ -114,36 +78,37 @@ u32 Ini::GetHex(const c8* section, const c8* key, u32 fallback) const {
 }
 
 void Ini::Clear() {
+  section_ = "";
   size_ = 0;
   count_ = 0;
-  text_[0] = '\0';
+  is_full_ = false;
 }
 
-void Ini::Append(const c8* text) {
-  const u32 length = strlen(text);
-  if (size_ + length >= kMaxSize) return;
-  memcpy(text_ + size_, text, length + 1);
+const c8* Ini::Keep(const c8* text) {
+  const u32 length = strlen(text) + 1;
+  if (size_ + length > kMaxSize) {
+    is_full_ = true;
+    return "";
+  }
+  c8* kept = text_ + size_;
+  memcpy(kept, text, length);
   size_ += length;
-}
-
-void Ini::AddComment(const c8* text) {
-  Append("; ");
-  Append(text);
-  Append("\r\n");
+  return kept;
 }
 
 void Ini::AddSection(const c8* name) {
-  if (size_ != 0) Append("\r\n");
-  Append("[");
-  Append(name);
-  Append("]\r\n");
+  if (strcmp(section_, name) != 0) section_ = Keep(name);
 }
 
 void Ini::Set(const c8* key, const c8* value) {
-  Append(key);
-  Append(" = ");
-  Append(value);
-  Append("\r\n");
+  if (count_ >= kMaxValues) {
+    is_full_ = true;
+    return;
+  }
+  values_[count_].section = section_;
+  values_[count_].key = Keep(key);
+  values_[count_].value = Keep(value);
+  count_++;
 }
 
 void Ini::SetInt(const c8* key, s32 value) {
@@ -158,11 +123,46 @@ void Ini::SetHex(const c8* key, u32 value) {
   Set(key, text);
 }
 
-bool Ini::Save(const c16* path) const {
-  if (size_ + 1 >= kMaxSize) return false;
-  sys::File file(path, true);
-  if (!file.IsOpen()) return false;
-  file.Write(text_, size_);
-  return true;
+u32 Ini::GetChecksum() const {
+  u32 hash = 2166136261u;
+  const auto add = [&hash](const c8* text) {
+    do {
+      hash = (hash ^ static_cast<u8>(*text)) * 16777619u;
+    } while (*text++ != '\0');
+  };
+  for (u32 i = 0; i < count_; i++) {
+    add(values_[i].section);
+    add(values_[i].key);
+    add(values_[i].value);
+  }
+  return hash;
+}
+
+bool Ini::Save(const c16* path, const c8* name) const {
+  if (is_full_) return false;
+  TableWriter writer;
+  Table old;
+  if (old.Load(path)) {
+    for (u32 index = 0; index < old.GetSectionCount(); index++) {
+      if (strcmp(old.GetSectionName(index), name) == 0 || !old.Select(index)) {
+        continue;
+      }
+      writer.BeginSection(old.GetSectionName(index), 3);
+      for (u32 row = 0; row < old.GetRows(); row++) {
+        for (u32 column = 0; column < 3; column++) {
+          writer.AddText(old.GetText(row, column));
+        }
+      }
+    }
+  }
+  if (count_ > 0) {
+    writer.BeginSection(name, 3);
+    for (u32 i = 0; i < count_; i++) {
+      writer.AddText(values_[i].section);
+      writer.AddText(values_[i].key);
+      writer.AddText(values_[i].value);
+    }
+  }
+  return writer.Save(path);
 }
 } // namespace core

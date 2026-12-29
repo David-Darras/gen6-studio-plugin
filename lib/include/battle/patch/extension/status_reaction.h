@@ -24,10 +24,10 @@ namespace battle {
 /**
  * @brief Changes how the status conditions act in a battle.
  *
- * The game keeps these numbers in its code. The file
- * `status/reaction.csv` of Gen6 Studio on the SD card gives other numbers.
- * Each line is `key,value`. A line that starts with `#` is a comment. The game
- * keeps its number for a key that is not in the file. The keys are:
+ * The game keeps these numbers in its code. The table `status/reaction` of
+ * `tables.bin` of Gen6 Studio on the SD card gives other numbers. Each row is
+ * `key,value`. The game keeps its number for a key that is not in the table.
+ * The keys are:
  * - `paralysis.cannot_move_percent`: the chance (0 to 100) that a paralyzed
  *   Pokémon cannot move. Game: 25.
  * - `paralysis.speed_percent`: the Speed of a paralyzed Pokémon, in percent
@@ -49,10 +49,10 @@ namespace battle {
  * - `infatuation.cannot_move_percent`: the chance (0 to 100) that an infatuated
  *   Pokémon cannot move. Game: 50.
  *
- * The file `status/custom.csv` has one line `slot,n`: the place (8 to 37) in
+ * The table `status/custom` has a row `slot,n`: the place (8 to 37) in
  * the status conditions of a Pokémon that a status condition added by the user
  * uses. A Pokémon that has this condition and no major one shows the seventh
- * icon (`status/icon/7.bclim`) in its gauge. Without the file, nothing
+ * icon (`status/icon/7.bclim`) in its gauge. Without the table, nothing
  * changes.
  *
  * ORAS only.

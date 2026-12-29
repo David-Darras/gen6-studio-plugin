@@ -24,6 +24,7 @@
 #include "battle/patch/extension/game_extension.h"
 #include "battle/patch/extension/type_chart.h"
 #include "core/debug/problems.h"
+#include "core/text/table.h"
 #include "pokemon/constant/type.h"
 #include "system/constant/language.h"
 #include "system/native/core.h"
@@ -36,10 +37,7 @@ constexpr u32 kGameTypeCount = 18;
 constexpr u32 kNoType = 18;
 constexpr u32 kTypeCount = StudioTypes::kLastId - StudioTypes::kFirstId + 1;
 constexpr u32 kPathSize = 56;
-constexpr u32 kColumnCount = 10;
 constexpr u32 kEnglishColumn = 1;
-constexpr u32 kMaxFields = kColumnCount;
-constexpr u32 kMaxListSize = 4096;
 /// The chart file: 12 bytes, then 32 x 32 cells.
 constexpr u32 kChartSide = 32;
 constexpr u32 kChartHeader = 12;
@@ -60,7 +58,6 @@ Entry entries[kTypeCount];
 c16 game_icon_paths[kGameTypeCount][kPathSize];
 bool is_game_icon_set[kGameTypeCount];
 
-u8 list_buffer[kMaxListSize + 1];
 u8 chart_buffer[kChartSize];
 sys::Language loaded_language = sys::Language::kNone;
 
@@ -113,7 +110,7 @@ const c16* LanguageFolder(sys::Language language) {
   }
 }
 
-/// Writes the path of one of the files of the folder (for example "types.csv").
+/// Writes the path of one of the files of the folder (for example "chart.bin").
 void MakeFilePath(const c16* name, c16* out) {
   u32 at = 0;
   for (const c16* c = kFolder; *c != 0; c++) out[at++] = *c;
@@ -126,17 +123,6 @@ bool FileExists(const c16* path) {
   file.Open(path, sys::File::kRead);
   if (!file.IsOpen()) return false;
   file.Close();
-  return true;
-}
-
-bool ReadNumber(const c8* text, u32 length, u32* value) {
-  if (length == 0 || length > 5) return false;
-  u32 out = 0;
-  for (u32 i = 0; i < length; i++) {
-    if (text[i] < '0' || text[i] > '9') return false;
-    out = out * 10 + static_cast<u32>(text[i] - '0');
-  }
-  *value = out;
   return true;
 }
 
@@ -174,30 +160,6 @@ void Utf8ToUnits(const c8* text, u32 length, c16* out, u32 capacity) {
   out[written] = 0;
 }
 
-/// A line of the list, cut into its fields.
-struct Fields {
-  const c8* text[kMaxFields];
-  u32 length[kMaxFields];
-  u32 count;
-};
-
-Fields Split(const c8* line, u32 length) {
-  Fields fields;
-  fields.count = 0;
-  u32 start = 0;
-  for (u32 i = 0; i <= length; i++) {
-    if (i == length || line[i] == ',') {
-      if (fields.count < kMaxFields) {
-        fields.text[fields.count] = line + start;
-        fields.length[fields.count] = i - start;
-        fields.count++;
-      }
-      start = i + 1;
-    }
-  }
-  return fields;
-}
-
 /// Puts a type of the list in the list of the game: the first time it adds the
 /// type, then it updates it.
 void Publish(u32 id, Entry* entry) {
@@ -213,71 +175,36 @@ void Publish(u32 id, Entry* entry) {
   }
 }
 
-void ReadLine(const c8* line, u32 length, u32 columns, u32 language_column) {
-  const Fields fields = Split(line, length);
-  if (fields.count != columns) {
-    core::Problems::Add(u"studio: a line of types.csv has a wrong size");
-    return;
-  }
-  u32 id = 0;
-  u32 colour = 0;
-  if (!ReadNumber(fields.text[0], fields.length[0], &id) ||
-      id < StudioTypes::kFirstId || id > StudioTypes::kLastId ||
-      fields.length[1] == 0 ||
-      !ReadNumber(fields.text[2], fields.length[2], &colour) ||
-      colour >= kGameTypeCount) {
-    core::Problems::Add(u"studio: a line of types.csv has a wrong value");
+/// Reads a row of the list: id, name, colour_type, then the names of the other
+/// languages.
+void ReadType(const core::Table& rows, u32 row, u32 language_column) {
+  const s32 id = rows.GetInt(row, 0, -1);
+  const c8* name = rows.GetText(row, kEnglishColumn);
+  const s32 colour = rows.GetInt(row, 2, -1);
+  if (id < static_cast<s32>(StudioTypes::kFirstId) ||
+      id > static_cast<s32>(StudioTypes::kLastId) || name[0] == 0 ||
+      colour < 0 || colour >= static_cast<s32>(kGameTypeCount)) {
+    core::Problems::Add(u"studio: a row of the types has a wrong value");
     return;
   }
   Entry& entry = entries[id - StudioTypes::kFirstId];
   entry.used = true;
   entry.colour = static_cast<u8>(colour);
   // The language column; the English name when it is empty.
-  u32 column = kEnglishColumn;
-  if (columns == kColumnCount && fields.length[language_column] != 0) {
-    column = language_column;
-  }
-  Utf8ToUnits(fields.text[column], fields.length[column], entry.name,
-              StudioTypes::kNameSize);
+  const c8* own = rows.GetText(row, language_column);
+  if (own[0] != 0) name = own;
+  Utf8ToUnits(name, std::strlen(name), entry.name, StudioTypes::kNameSize);
   MakeIconPath(id, entry.icon_path);
   Publish(id, &entry);
 }
 
 void LoadList() {
-  c16 path[kPathSize];
-  MakeFilePath(u"types.csv", path);
-  const u32 size = sys::File::ReadAll(path, list_buffer, kMaxListSize);
-  if (size == 0) return;
-  list_buffer[size] = 0;
-  const c8* text = reinterpret_cast<const c8*>(list_buffer);
-  u32 at = 0;
-  // A byte order mark.
-  if (size >= 3 && list_buffer[0] == 0xEF && list_buffer[1] == 0xBB &&
-      list_buffer[2] == 0xBF) {
-    at = 3;
-  }
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "type/types")) return;
   const u32 language_column =
       LanguageColumn(sys::Core::GetInstance().GetLanguage());
-  u32 columns = 0;
-  bool is_first = true;
-  while (at < size) {
-    u32 end = at;
-    while (end < size && text[end] != '\n') end++;
-    u32 length = end - at;
-    if (length > 0 && text[at + length - 1] == '\r') length--;
-    if (length > 0) {
-      if (is_first) {
-        is_first = false;
-        columns = Split(text + at, length).count;
-        if (columns != 3 && columns != kColumnCount) {
-          core::Problems::Add(u"studio: the header of types.csv is wrong");
-          return;
-        }
-      } else {
-        ReadLine(text + at, length, columns, language_column);
-      }
-    }
-    at = end + 1;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    ReadType(rows, row, language_column);
   }
 }
 

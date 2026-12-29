@@ -21,12 +21,12 @@
 
 namespace overworld {
 
-/// Reads sdmc:/gen6-studio/berry_tree/trees.csv and writes its lines in the
-/// tables of the Berry trees of the game. A line is
+/// Reads the table `berry_tree/trees` of tables.bin and writes its rows in the
+/// tables of the Berry trees of the game. A row is
 /// "number,item,count,map,tile_x,height,tile_z" with a number from 1 to 90.
 /// The item and the count are the Berry that grows on the tree when a new game
 /// starts. The map, the tile and the height are the place of the tree. A tree
-/// without a line keeps the values of the game. Only for ORAS.
+/// without a row keeps the values of the game. Only for ORAS.
 struct BerryTreeFiles {
   /// The number of trees that the game puts on the maps.
   static constexpr u32 kCount = 90;

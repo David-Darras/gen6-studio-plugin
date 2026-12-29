@@ -20,7 +20,7 @@
 #include "core/module.h"
 
 #include "core/native/process_manager.h"
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/memory.h"
 #include "overworld/address.h"
 #include "ui/log.h"
@@ -41,61 +41,26 @@ Bag bags[TrainingBagFiles::kCount + 1];
 bool has_bag[TrainingBagFiles::kCount + 1];
 bool is_read = false;
 
-/// Reads the whole numbers of a line, then the decimal number. Gives true when
-/// the line is complete.
-bool ReadLine(const c8* p, s32* n, f32& strength) {
-  const s32 order[6] = {0, 1, 2, -1, 3, 4};  // The fourth field is decimal.
-  for (u32 i = 0; i < 6; i++) {
-    while (*p == ' ') p++;
-    if (order[i] < 0) {
-      // A decimal number: whole part, then up to three digits after a dot.
-      s32 whole = 0;
-      if (!core::ParseInt(p, whole, false)) return false;
-      s32 fraction = 0, scale = 1;
-      if (*p == '.') {
-        p++;
-        while (*p >= '0' && *p <= '9' && scale < 1000) {
-          fraction = fraction * 10 + (*p - '0');
-          scale *= 10;
-          p++;
-        }
-      }
-      strength = static_cast<f32>(whole) +
-                 static_cast<f32>(fraction) / static_cast<f32>(scale);
-    } else if (!core::ParseInt(p, n[order[i]], false)) {
-      return false;
-    }
-    while (*p == ' ') p++;
-    if (i < 5) {
-      if (*p != ',') return false;
-      p++;
-    }
-  }
-  return true;
-}
-
 void ReadBags() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/training/bags.csv")) return;
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
-    s32 n[5];  // number, kind, effect, points, message
-    f32 strength = 0.0f;
-    if (!ReadLine(line, n, strength) || n[0] < 1 ||
-        n[0] > static_cast<s32>(TrainingBagFiles::kCount) || n[1] < 0 ||
-        n[1] > 7 || n[2] < 0 || n[2] > 13 || n[3] < 0 || n[3] > 0xFFFF ||
-        n[4] < 0 || n[4] > 13) {
-      ui::Log::Print(u"training bags: line %u is not valid",
-                     reader.GetLineNumber());
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "training/bags")) return;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    // number, kind, effect, strength x 1000, points, message
+    s32 v[6];
+    if (!rows.GetRow(row, v, 6) || v[0] < 1 ||
+        v[0] > static_cast<s32>(TrainingBagFiles::kCount) || v[1] < 0 ||
+        v[1] > 7 || v[2] < 0 || v[2] > 13 || v[3] < 0 || v[4] < 0 ||
+        v[4] > 0xFFFF || v[5] < 0 || v[5] > 13) {
+      ui::Log::Print(u"training bags: row %u is not valid", row + 1);
       continue;
     }
-    Bag& bag = bags[n[0]];
-    bag.kind = static_cast<u16>(n[1]);
-    bag.effect = static_cast<u16>(n[2]);
-    bag.strength = strength;
-    bag.points = static_cast<u16>(n[3]);
-    bag.message = static_cast<u16>(n[4]);
-    has_bag[n[0]] = true;
+    Bag& bag = bags[v[0]];
+    bag.kind = static_cast<u16>(v[1]);
+    bag.effect = static_cast<u16>(v[2]);
+    bag.strength = static_cast<f32>(v[3]) / 1000.0f;
+    bag.points = static_cast<u16>(v[4]);
+    bag.message = static_cast<u16>(v[5]);
+    has_bag[v[0]] = true;
   }
 }
 } // namespace

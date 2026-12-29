@@ -27,8 +27,8 @@ namespace core {
  * Without settings, the game is the game: every feature is off. The file is
  * read again each time that Gen6 Studio changes a file: a setting that leaves
  * the file takes back the value that it had before. The file is
- * `sdmc:/gen6-studio/features.ini`. Its section `[features]` has one line for
- * each setting that the user changed. A setting without a line keeps the value
+ * `sdmc:/gen6-studio/<title id>/features.bin`. Its section `features` has one row for
+ * each setting that the user changed. A setting without a row keeps the value
  * that the product gives it. The menu of the plugin can still change a setting
  * while the game runs.
  *

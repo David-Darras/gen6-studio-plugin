@@ -20,7 +20,7 @@
 #include "core/game.h"
 
 #include "core/table_copy.h"
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "overworld/native/hidden_item.h"
 #include "ui/log.h"
 
@@ -31,18 +31,17 @@ core::TableCopy item_copy;
 bool is_read = false;
 
 void ReadItems() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/hidden_item/items.csv")) return;
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "hidden_item/items")) return;
   item_copy.Keep(&HiddenItem::GetInstance(0),
                  HiddenItem::kCount * sizeof(HiddenItem));
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
+  for (u32 row = 0; row < rows.GetRows(); row++) {
     s32 n[8];
-    if (core::ParseList(line, n, 8) != 8 || n[0] < 1 ||
+    if (!rows.GetRow(row, n, 8) || n[0] < 1 ||
         n[0] > static_cast<s32>(HiddenItem::kCount) || n[1] < 0 ||
         n[1] > 0xFFFF || n[2] < 0 || n[2] > 0xFFFF || n[6] < 0 || n[6] > 127) {
-      ui::Log::Print(u"hidden items: line %u is not valid",
-                     reader.GetLineNumber());
+      ui::Log::Print(u"hidden items: row %u is not valid",
+                     row + 1);
       continue;
     }
     HiddenItem& e = HiddenItem::GetInstance(static_cast<u32>(n[0] - 1));
@@ -63,18 +62,17 @@ void ReadItems() {
 core::TableCopy random_copy;
 
 void ReadRandom() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/hidden_item/random.csv")) return;
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "hidden_item/random")) return;
   random_copy.Keep(&RandomHiddenItem::GetInstance(0),
                    RandomHiddenItem::kCount * sizeof(RandomHiddenItem));
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
+  for (u32 row = 0; row < rows.GetRows(); row++) {
     s32 n[12];
-    if (core::ParseList(line, n, 12) != 12 || n[0] < 1 ||
+    if (!rows.GetRow(row, n, 12) || n[0] < 1 ||
         n[0] > static_cast<s32>(RandomHiddenItem::kCount) || n[1] < 0 ||
         n[1] > 0xFFFF) {
-      ui::Log::Print(u"random hidden items: line %u is not valid",
-                     reader.GetLineNumber());
+      ui::Log::Print(u"random hidden items: row %u is not valid",
+                     row + 1);
       continue;
     }
     RandomHiddenItem& e =

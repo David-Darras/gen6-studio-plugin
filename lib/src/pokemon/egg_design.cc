@@ -18,7 +18,7 @@
 #include "pokemon/patch/egg_design.h"
 #include "core/game.h"
 
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "pokemon/native/poke_info.h"
 #include "core/utils.h"
 #include "system/native/file.h"
@@ -38,37 +38,19 @@ Entry entries[EggDesign::kMaxEntries];
 u32 entry_count = 0;
 bool is_read = false;
 
-bool ReadNumber(const c8*& p, s32& value) {
-  while (*p == ' ') p++;
-  return core::ParseInt(p, value);
-}
-
-bool ReadComma(const c8*& p) {
-  while (*p == ' ') p++;
-  if (*p != ',') return false;
-  p++;
-  return true;
-}
-
 void ReadFile() {
   is_read = true;
   entry_count = 0;
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/species/egg_designs.csv")) return;
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
-    const c8* p = line;
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "species/egg_designs")) return;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
     s32 v[4];
-    bool is_valid = true;
-    for (u32 i = 0; i < 4 && is_valid; i++) {
-      is_valid = (i == 0 || ReadComma(p)) && ReadNumber(p, v[i]);
-    }
-    while (*p == ' ') p++;
-    is_valid = is_valid && *p == 0 && v[0] >= 1 && v[0] <= 0xFFFF &&
-               v[1] >= -1 && v[1] <= 255 && v[2] >= 1 && v[2] <= 0xFFFF &&
-               v[3] >= 0 && v[3] <= 255;
+    const bool is_valid = rows.GetRow(row, v, 4) && v[0] >= 1 &&
+                          v[0] <= 0xFFFF && v[1] >= -1 && v[1] <= 255 &&
+                          v[2] >= 1 && v[2] <= 0xFFFF && v[3] >= 0 &&
+                          v[3] <= 255;
     if (!is_valid) {
-      ui::Log::Print(u"egg designs: line %u is not valid", reader.GetLineNumber());
+      ui::Log::Print(u"egg designs: row %u is not valid", row + 1);
       continue;
     }
     if (entry_count >= EggDesign::kMaxEntries) break;

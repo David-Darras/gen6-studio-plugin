@@ -21,12 +21,12 @@
 
 namespace overworld {
 
-/// Reads sdmc:/gen6-studio/hidden_item/items.csv and random.csv, and writes
-/// their lines in the tables of the hidden items. A line of items.csv is
+/// Reads the tables `hidden_item/items` and `hidden_item/random` of tables.bin,
+/// and writes their rows in the tables of the hidden items. A row of items is
 /// "number,item,map,tile_x,height,tile_z,respawn_rate,placed" with a number from
-/// 1 to 171. A line of random.csv is
+/// 1 to 171. A row of random is
 /// "number,map,tile_x,height,tile_z,mirage,item1,...,item6" with a number from
-/// 1 to 33. An item without a line keeps the values of the game. Only for ORAS.
+/// 1 to 33. An item without a row keeps the values of the game. Only for ORAS.
 struct HiddenItemFiles {
   /// Reads the files one time, at the first call. plugin::DrawFrame() calls it
   /// for each frame.

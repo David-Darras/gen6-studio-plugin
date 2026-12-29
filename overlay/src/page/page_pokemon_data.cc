@@ -18,6 +18,7 @@
 #include <cstddef>
 #include <cstring>
 
+#include "core/text/table.h"
 #include "studio/writer.h"
 #include "pokemon/native/item_data.h"
 #include "pokemon/native/move_data.h"
@@ -93,40 +94,29 @@ void KeepSpecies(void*) {
   core::StudioWriter::Write(path, &data, sizeof(pokemon::SpeciesData));
 }
 
-// Writes the moves of the TMs and the HMs in machine/moves.csv. The lines
-// of the tutors (the numbers after the HMs) stay as they are.
+// Writes the moves of the TMs and the HMs in machine/moves.bin. The rows of the
+// tutors (the numbers after the HMs) stay as they are.
 void KeepMachines(void*) {
   if (randomizer::Randomizer::IsChangingMachines()) return;
-  static c8 old_text[4096];
-  static c8 text[4096 + 107 * 12];
-  const u32 old_size =
-      core::StudioWriter::Read("machine/moves.csv", old_text, sizeof(old_text) - 1);
-  old_text[old_size] = 0;
-  u32 at = 0;
+  core::TableWriter writer;
+  writer.BeginSection("machine/moves", 2);
   const MoveId* table = pokemon::TechnicalMachineTable::GetTable();
   for (u32 i = 0; i < kTechnicalMachineCount; i++) {
-    at = PutNumber(text, at, i + 1);
-    text[at++] = ',';
-    at = PutNumber(text, at, static_cast<u32>(table[i]));
-    text[at++] = '\n';
+    writer.AddInt(static_cast<s32>(i + 1));
+    writer.AddInt(static_cast<s32>(table[i]));
   }
-  // The old lines with a number after the HMs.
-  const c8* line = old_text;
-  while (*line != 0 && at + 40 < sizeof(text)) {
-    const c8* end = line;
-    while (*end != 0 && *end != '\n') end++;
-    u32 number = 0;
-    const c8* digits = line;
-    while (*digits >= '0' && *digits <= '9') number = number * 10 + static_cast<u32>(*digits++ - '0');
-    if (digits != line && number > kTechnicalMachineCount) {
-      for (const c8* c = line; c < end; c++) {
-        if (*c != '\r') text[at++] = *c;
-      }
-      text[at++] = '\n';
+  core::Table old;
+  if (old.Open(GEN6_STUDIO_FOLDER u"/machine/moves.bin", "machine/moves")) {
+    for (u32 row = 0; row < old.GetRows(); row++) {
+      const s32 number = old.GetInt(row, 0);
+      if (number <= static_cast<s32>(kTechnicalMachineCount)) continue;
+      writer.AddInt(number);
+      writer.AddInt(old.GetInt(row, 1));
     }
-    line = *end == 0 ? end : end + 1;
   }
-  core::StudioWriter::Write("machine/moves.csv", text, at);
+  static u8 file[4 * 1024];
+  const u32 size = writer.Build(file, sizeof(file));
+  if (size != 0) core::StudioWriter::Write("machine/moves.bin", file, size);
 }
 } // namespace
 

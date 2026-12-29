@@ -21,8 +21,8 @@
 
 namespace ui {
 /**
- * @brief The file rom.ini of the folder of the studio (sdmc:/gen6-studio). The maker of a ROM writes it
- *        (Gen6 Studio can write it). Without the file, nothing changes.
+ * @brief The section "rom" of tables.bin of the folder of the studio. The maker of a ROM writes it with
+ *        Gen6 Studio. Without it, nothing changes. Its values, in the form of an export:
  *
  * @code
  * [rom]

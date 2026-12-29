@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "core/text/table.h"
 #include "pokemon/patch/custom_shop.h"
 #include "core/game.h"
 #include "core/cheat_code_manager.h"
@@ -258,72 +259,45 @@ const c16* ShopFolder(ShopType type) {
   return nullptr;
 }
 
-/// Writes `sdmc:/gen6-studio/shop/<folder>/<id>.csv`.
-void MakeShopPath(c16* path, const c16* folder, u32 id) {
-  static const c16 kRoot[] = GEN6_STUDIO_FOLDER u"/shop/";
+/// Writes the name of the section of a shop: "shop/<folder>/<id>".
+void MakeShopSection(c8* name, const c16* folder, u32 id) {
   u32 at = 0;
-  for (const c16* c = kRoot; *c != 0; c++) path[at++] = *c;
-  for (const c16* c = folder; *c != 0; c++) path[at++] = *c;
-  path[at++] = u'/';
-  c16 digits[10];
+  for (const c8* c = "shop/"; *c != 0; c++) name[at++] = *c;
+  for (const c16* c = folder; *c != 0; c++) name[at++] = static_cast<c8>(*c);
+  name[at++] = '/';
+  c8 digits[10];
   u32 count = 0;
   do {
-    digits[count++] = static_cast<c16>(u'0' + id % 10);
+    digits[count++] = static_cast<c8>('0' + id % 10);
     id /= 10;
   } while (id != 0 && count < 10);
-  while (count > 0) path[at++] = digits[--count];
-  for (const c16* c = u".csv"; *c != 0; c++) path[at++] = *c;
-  path[at] = 0;
-}
-
-u32 ReadLine(const c8*& text, const c8* end, u32* numbers, u32 capacity) {
-  u32 count = 0;
-  while (text < end && *text != '\n') {
-    while (text < end && (*text == ' ' || *text == '\r')) text++;
-    if (text < end && *text == '#') {
-      while (text < end && *text != '\n') text++;
-      break;
-    }
-    if (text < end && *text >= '0' && *text <= '9') {
-      u32 value = 0;
-      while (text < end && *text >= '0' && *text <= '9') {
-        value = value * 10 + (u32)(*text - '0');
-        text++;
-      }
-      if (count < capacity) numbers[count++] = value;
-    } else if (text < end && *text != '\n') {
-      text++;
-    }
-  }
-  if (text < end && *text == '\n') text++;
-  return count;
+  while (count > 0) name[at++] = digits[--count];
+  name[at] = 0;
 }
 } // namespace
 
 bool CustomShop::LoadShopFile(ShopData* data, ShopType type, u32 id) {
   const c16* const folder = ShopFolder(type);
   if (folder == nullptr) return false;
-  static c8 text[2048];
-  c16 path[96];
+  c8 name[32];
+  core::Table rows;
   auto& shop = GetInstance();
 
-  // The Pokémon shops: a file of the money shops with the species.
+  // The Pokémon shops: a section of the money shops with the species.
   if (type == ShopType::kNormal) {
-    MakeShopPath(path, u"pokemon", id);
-    const u32 size = sys::File::ReadAll(path, text, sizeof(text));
-    if (size > 0) {
-      const c8* at = text;
-      const c8* end = text + size;
+    MakeShopSection(name, u"pokemon", id);
+    if (rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", name)) {
       u32 count = 0;
-      while (at < end && count < ShopData::kMaxItems) {
-        u32 n[4];
-        // species, form, level, price
-        if (ReadLine(at, end, n, 4) < 4 || n[0] == 0 || n[0] > 0xFFFF) continue;
+      for (u32 row = 0; row < rows.GetRows() && count < ShopData::kMaxItems;
+           row++) {
+        s32 n[4];  // species, form, level, price
+        if (!rows.GetRow(row, n, 4) || n[0] <= 0 || n[0] > 0xFFFF) continue;
         shop.file_pokemons_[count] = {static_cast<SpeciesId>(n[0]),
                                       static_cast<FormId>(n[1] & 0xFF),
-                                      static_cast<u8>(n[2] ? n[2] : 1), n[3]};
+                                      static_cast<u8>(n[2] ? n[2] : 1),
+                                      static_cast<u32>(n[3])};
         data->items[count].id = kIcon;
-        data->items[count].price = n[3];
+        data->items[count].price = static_cast<u32>(n[3]);
         count++;
       }
       if (count > 0) {
@@ -334,10 +308,8 @@ bool CustomShop::LoadShopFile(ShopData* data, ShopType type, u32 id) {
     }
   }
 
-  MakeShopPath(path, folder, id);
-  const u32 size = sys::File::ReadAll(path, text, sizeof(text) - 1);
-  if (size == 0) return false;
-  text[size] = '\0';
+  MakeShopSection(name, folder, id);
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", name)) return false;
   // The game made its list already: a price of 0 keeps the price that the
   // game gave to the same entry, else 100.
   ShopItem original[ShopData::kMaxItems];
@@ -346,17 +318,15 @@ bool CustomShop::LoadShopFile(ShopData* data, ShopType type, u32 id) {
                                  : ShopData::kMaxItems;
   for (u32 i = 0; i < original_count; i++) original[i] = data->items[i];
 
-  const c8* at = text;
-  const c8* end = text + size;
   u32 count = 0;
-  while (at < end && count < ShopData::kMaxItems) {
-    u32 n[2];
-    if (ReadLine(at, end, n, 2) < 2 || n[0] == 0 || n[0] > 0xFFFF) continue;
-    u32 price = n[1];
+  for (u32 row = 0; row < rows.GetRows() && count < ShopData::kMaxItems; row++) {
+    s32 n[2];
+    if (!rows.GetRow(row, n, 2) || n[0] <= 0 || n[0] > 0xFFFF) continue;
+    u32 price = static_cast<u32>(n[1]);
     if (price == 0) {
       price = 100;
       for (u32 i = 0; i < original_count; i++) {
-        if (static_cast<u32>(original[i].id) == n[0]) price = original[i].price;
+        if (static_cast<s32>(original[i].id) == n[0]) price = original[i].price;
       }
     }
     data->items[count].id = static_cast<ItemId>(n[0]);

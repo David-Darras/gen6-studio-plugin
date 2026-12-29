@@ -20,7 +20,7 @@
 #include "core/game.h"
 #include "core/hook.h"
 #include "core/memory.h"
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/utils.h"
 #include "pokemon/address.h"
 #include "pokemon/constant/species.h"
@@ -251,14 +251,6 @@ void ChangeFormHook(PokemonParam* pokemon, u32 form) {
   change_form_hook(pokemon, form);
 }
 
-bool ReadSpecies(const c8*& p, u16* species) {
-  s32 value = 0;
-  while (*p == ' ') p++;
-  if (!core::ParseInt(p, value) || value < 1 || value > 0xFFFF) return false;
-  while (*p == ' ') p++;
-  *species = static_cast<u16>(value);
-  return true;
-}
 } // namespace
 
 void DnaSplicers::Initialize() {
@@ -270,19 +262,17 @@ void DnaSplicers::Initialize() {
 
 void DnaSplicers::Reload() {
   entry_count = 0;
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/species/fusions.csv")) return;
-  c8 line[96];
-  while (entry_count < kMaxFusions && reader.Next(line, sizeof(line))) {
-    const c8* p = line;
-    FusionEntry entry;
-    const bool is_valid = ReadSpecies(p, &entry.body) && *p++ == ',' &&
-                          ReadSpecies(p, &entry.parts) && *p++ == ',' &&
-                          ReadSpecies(p, &entry.fusion) && *p == 0;
-    if (!is_valid) {
-      ui::Log::Print(u"fusions: line %u is not valid", reader.GetLineNumber());
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "species/fusions")) return;
+  for (u32 row = 0; row < rows.GetRows() && entry_count < kMaxFusions; row++) {
+    s32 v[3];
+    if (!rows.GetRow(row, v, 3) || v[0] < 1 || v[0] > 0xFFFF || v[1] < 1 ||
+        v[1] > 0xFFFF || v[2] < 1 || v[2] > 0xFFFF) {
+      ui::Log::Print(u"fusions: row %u is not valid", row + 1);
       continue;
     }
+    const FusionEntry entry = {static_cast<u16>(v[0]), static_cast<u16>(v[1]),
+                               static_cast<u16>(v[2])};
     entries[entry_count++] = entry;
   }
 }

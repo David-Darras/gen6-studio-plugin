@@ -263,7 +263,7 @@ public:
    * @brief Plays the choreography of the species of the attacker, when Gen6
    * Studio wrote one.
    *
-   * The list is the file `choreography/species.csv` of the SD card: one line
+   * The list is the table `choreography/species` of `tables.bin`: one row
    * `move,species,form,file` for each variant, with -1 for all the forms. The
    * file `choreography/<file>.bin` is a whole choreography file.
    *

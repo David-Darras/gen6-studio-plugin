@@ -21,32 +21,35 @@
 
 namespace core {
 /**
- * @brief Reads and writes a small INI file (UTF-8).
+ * @brief Reads and writes a small list of `section`, `key` and `value`, kept
+ * in one section of a table file (see core::Table).
  *
- * The format: `[section]` lines, `key = value` lines, and comment lines that
- * start with `;` or `#`. The keys do not use the case of the letters.
+ * The other sections of the file stay as they are. The keys do not use the
+ * case of the letters.
  *
  * @code
- * static core::Ini ini;  // 8 KB: do not put it on the stack.
- * if (ini.Load(u"sdmc:/gen6-studio/<title id>/plugin/menu.ini")) {
+ * static core::Ini ini;  // 14 KB: do not put it on the stack.
+ * const c16* path = u"sdmc:/gen6-studio/<title id>/plugin/settings.bin";
+ * if (ini.Load(path, "menu")) {
  *   bool sounds = ini.GetBool("menu", "sounds", true);
  * }
  * ini.Clear();
  * ini.AddSection("menu");
  * ini.SetInt("sounds", 1);
- * ini.Save(u"sdmc:/gen6-studio/<title id>/plugin/menu.ini");
+ * ini.Save(path, "menu");
  * @endcode
  */
 class Ini {
 public:
-  /// The maximum size of the file, in bytes.
+  /// The maximum size of the texts, in bytes.
   static constexpr u32 kMaxSize = 8192;
   static constexpr u32 kMaxValues = 256;
 
-  Ini() : size_(0), count_(0) { text_[0] = '\0'; }
+  Ini() : section_(""), size_(0), count_(0), is_full_(false) {}
 
-  /// Reads a file. Returns false when the file does not exist or is empty.
-  bool Load(const c16* path);
+  /// Reads the section `name` of a file. Returns false when it does not exist
+  /// or has no value.
+  bool Load(const c16* path, const c8* name);
 
   const c8* Get(const c8* section, const c8* key,
                 const c8* fallback = nullptr) const;
@@ -70,19 +73,18 @@ public:
 
   /// Removes all the values. Use it before you write a new file.
   void Clear();
-  /// Adds a comment line (without the `;`).
-  void AddComment(const c8* text);
   void AddSection(const c8* name);
   void Set(const c8* key, const c8* value);
   /// Adds a `key = value` line with an integer.
   void SetInt(const c8* key, s32 value);
   /// Adds a `key = value` line with a hexadecimal number (8 digits).
   void SetHex(const c8* key, u32 value);
-  /// Writes the file. Returns false when the text is too long.
-  bool Save(const c16* path) const;
-
-  const c8* GetText() const { return text_; }
-  u32 GetSize() const { return size_; }
+  /// Writes the values in the section `name` of the file, and keeps the other
+  /// sections. No value removes the section. Returns false when there are too
+  /// many values or texts.
+  bool Save(const c16* path, const c8* name) const;
+  /// Returns a number that changes with the values.
+  u32 GetChecksum() const;
 
 private:
   struct Value {
@@ -91,11 +93,13 @@ private:
     const c8* value;
   };
 
-  void Append(const c8* text);
+  const c8* Keep(const c8* text);
 
   c8 text_[kMaxSize];
+  const c8* section_;
   u32 size_;
   Value values_[kMaxValues];
   u32 count_;
+  bool is_full_;
 };
 } // namespace core

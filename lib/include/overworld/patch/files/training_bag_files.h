@@ -21,10 +21,10 @@
 
 namespace overworld {
 
-/// Reads sdmc:/gen6-studio/training/bags.csv and writes its lines in the
-/// table of the training bags of the game. A line is
+/// Reads the table `training/bags` of tables.bin and writes its rows in the
+/// table of the training bags of the game. A row is
 /// "number,kind,effect,strength,points,message" with a number from 1 to 26.
-/// The strength is a decimal number. A bag without a line keeps the values of
+/// The strength is kept x 1000. A bag without a row keeps the values of
 /// the game. Only for ORAS.
 struct TrainingBagFiles {
   /// The number of bags, without the empty bag that has the number 0.

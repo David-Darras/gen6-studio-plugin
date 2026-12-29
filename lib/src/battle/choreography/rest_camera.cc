@@ -18,7 +18,7 @@
 #include "battle/patch/choreography/rest_camera.h"
 #include "core/game.h"
 
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/memory.h"
 #include "ui/log.h"
 #include "core/module.h"
@@ -34,38 +34,25 @@ namespace {
 // frame.
 constexpr u32 kClasses = 3;
 
-constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/battle/rest_camera.csv";
+constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/tables.bin";
 
 f32 table[2][kClasses * kClasses][3];
 bool is_known[kClasses * kClasses];
 bool is_read = false;
 bool has_any = false;
 
-void SkipComma(const c8*& p) {
-  while (*p == ' ') p++;
-  if (*p == ',') p++;
-}
-
-bool ReadLine(const c8* line) {
-  const c8* p = line;
-  s32 near_size;
-  s32 far_size;
-  s32 number[6];
-  if (!core::ParseInt(p, near_size, false)) return false;
-  SkipComma(p);
-  if (!core::ParseInt(p, far_size, false)) return false;
-  for (s32& value : number) {
-    SkipComma(p);
-    if (!core::ParseInt(p, value)) return false;
-  }
-  if (near_size < 0 || near_size >= static_cast<s32>(kClasses) || far_size < 0 ||
-      far_size >= static_cast<s32>(kClasses)) {
+bool ReadRow(const core::Table& rows, u32 row) {
+  // near, far, then the camera and the point that it looks at
+  s32 v[8];
+  if (!rows.GetRow(row, v, 8) || v[0] < 0 ||
+      v[0] >= static_cast<s32>(kClasses) || v[1] < 0 ||
+      v[1] >= static_cast<s32>(kClasses)) {
     return false;
   }
-  const u32 place = static_cast<u32>(near_size) * kClasses + static_cast<u32>(far_size);
+  const u32 place = static_cast<u32>(v[0]) * kClasses + static_cast<u32>(v[1]);
   for (u32 k = 0; k < 3; k++) {
-    table[0][place][k] = static_cast<f32>(number[k]);
-    table[1][place][k] = static_cast<f32>(number[3 + k]);
+    table[0][place][k] = static_cast<f32>(v[2 + k]);
+    table[1][place][k] = static_cast<f32>(v[5 + k]);
   }
   is_known[place] = true;
   return true;
@@ -75,14 +62,13 @@ void Read() {
   is_read = true;
   has_any = false;
   for (bool& known : is_known) known = false;
-  core::LineReader reader;
-  if (!reader.Open(kPath)) return;
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
-    if (ReadLine(line)) {
+  core::Table rows;
+  if (!rows.Open(kPath, "battle/rest_camera")) return;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    if (ReadRow(rows, row)) {
       has_any = true;
     } else {
-      ui::Log::Print(u"rest camera: line %u is not valid", reader.GetLineNumber());
+      ui::Log::Print(u"rest camera: row %u is not valid", row + 1);
     }
   }
 }

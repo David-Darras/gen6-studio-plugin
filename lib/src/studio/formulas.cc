@@ -21,6 +21,7 @@
 #include <cstring>
 
 #include "core/formula.h"
+#include "core/text/table.h"
 #include "core/hook.h"
 #include "core/debug/problems.h"
 #include "pokemon/address.h"
@@ -36,7 +37,7 @@ namespace pokemon {
 namespace {
 
 constexpr const c16* kFormulasPath = GEN6_STUDIO_FOLDER u"/formula/formulas.bin";
-constexpr const c16* kNaturesPath = GEN6_STUDIO_FOLDER u"/nature/natures.csv";
+constexpr const c16* kNaturesPath = GEN6_STUDIO_FOLDER u"/tables.bin";
 const c8 kFormulasFile[] = "formula/formulas.bin";
 const c8 kNaturesFile[] = "nature/natures.csv";
 
@@ -60,7 +61,7 @@ core::Formula formulas[StudioFormulas::kStatCount];
 /// The change of each nature for the five statistics, in percent of the value (10 raises by 10 %, -200 gives
 /// minus two times the value, which is then limited to 1).
 s16 nature_change[StudioFormulas::kMaxNatures][5];
-/// True when natures.csv is read: the table replaces the table of the game.
+/// True when the table of the natures is read: the table replaces the table of the game.
 bool natures_loaded = false;
 
 /// The names of the new natures in the language of the game.
@@ -108,7 +109,7 @@ const c16* const kGameNatureNames[8][kGameNatures] = {
      u"얌전", u"건방", u"신중", u"변덕"},
 };
 
-/// The place of the name for the language of the game, among the eight name columns of natures.csv (English,
+/// The place of the name for the language of the game, among the eight name columns of the table of the natures (English,
 /// Japanese, Japanese with kanji, French, Italian, German, Spanish, Korean).
 u32 NameColumn(sys::Language language) {
   switch (language) {
@@ -244,81 +245,31 @@ void LoadFormulas() {
   }
 }
 
-/// Reads a whole number with a sign at `text` (after the spaces) and moves `text` after it. The number is
-/// from -1000 to 1000.
-bool ReadChange(const c8** text, s32* value) {
-  const c8* at = *text;
-  while (*at == ' ') at++;
-  bool negative = false;
-  if (*at == '-') {
-    negative = true;
-    at++;
-  } else if (*at == '+') {
-    at++;
-  }
-  if (*at < '0' || *at > '9') return false;
-  s32 out = 0;
-  while (*at >= '0' && *at <= '9') {
-    out = out * 10 + (*at - '0');
-    if (out > 1000) return false;
-    at++;
-  }
-  *text = at;
-  *value = negative ? -out : out;
-  return true;
-}
-
-/// Reads the name columns after the sixth number of a line: the name for the language of the game, or the English
-/// name when it is empty. `cursor` is just after the sixth number; `end` is the end of the line.
-void ReadNatureName(u32 nature, const c8* cursor, const c8* end) {
-  const u32 index = nature;
-  nature_has_line[index] = true;
-  nature_names[index][0] = 0;
-  nature_color[index] = 2;
-  const u32 wanted = NameColumn(names_language);
-  const c8* field_start[9];
-  u32 field_length[9];
-  u32 count = 0;
-  if (cursor < end && *cursor == ',') {
-    const c8* at = cursor + 1;
-    while (count < 9) {
-      const c8* stop = at;
-      while (stop < end && *stop != ',' && *stop != '\r') stop++;
-      field_start[count] = at;
-      field_length[count] = static_cast<u32>(stop - at);
-      count++;
-      if (stop >= end || *stop != ',') break;
-      at = stop + 1;
-    }
-  }
+/// Reads the names of a row of the natures: the column 6 is the English name,
+/// the columns 7 to 13 are the other languages and the column 14 is the color.
+void ReadNatureName(u32 nature, const core::Table& rows, u32 row) {
+  nature_has_line[nature] = true;
+  nature_names[nature][0] = 0;
+  nature_color[nature] = 2;
   // A nature without a name in this language takes the English name. A nature of the game without a name keeps
   // the name of the game.
-  u32 column = wanted;
-  if (!(wanted < count && field_length[wanted] != 0)) {
-    column = (count > 0 && field_length[0] != 0) ? 0 : count;
+  const c8* name = rows.GetText(row, 6 + NameColumn(names_language));
+  if (name[0] == 0) name = rows.GetText(row, 6);
+  if (name[0] != 0) {
+    core::Utf8ToUtf16(name, std::strlen(name), nature_names[nature], kNameSize);
   }
-  if (column < count && field_length[column] != 0) {
-    core::Utf8ToUtf16(field_start[column], field_length[column], nature_names[index], kNameSize);
-  }
-  if (count > 8 && field_length[8] > 0) {
-    const c8* color_at = field_start[8];
-    u32 color_len = field_length[8];
-    while (color_len > 0 && (*color_at == ' ' || *color_at == '\t')) {
-      color_at++;
-      color_len--;
-    }
-    if (color_len > 0) {
-      const c8 c = color_at[0];
-      if (c == '1' || c == 'r' || c == 'R') {
-        nature_color[index] = 1;
-      } else if (c == '3' || c == 'g' || c == 'G') {
-        nature_color[index] = 3;
-      } else if (c == '0' || c == 'n' || c == 'N' || c == 'd' || c == 'D') {
-        nature_color[index] = 0;
-      } else {
-        nature_color[index] = 2;
-      }
-    }
+  const c8* color = rows.GetText(row, 14);
+  while (*color == ' ' || *color == '\t') color++;
+  const c8 c = *color;
+  if (c == 0) return;
+  if (c == '1' || c == 'r' || c == 'R') {
+    nature_color[nature] = 1;
+  } else if (c == '3' || c == 'g' || c == 'G') {
+    nature_color[nature] = 3;
+  } else if (c == '0' || c == 'n' || c == 'N' || c == 'd' || c == 'D') {
+    nature_color[nature] = 0;
+  } else {
+    nature_color[nature] = 2;
   }
 }
 
@@ -329,41 +280,25 @@ void LoadNatures() {
     nature_has_line[i] = false;
     nature_names[i][0] = 0;
   }
-  static c8 text[6144];
-  const u32 size = sys::File::ReadAll(kNaturesPath, text, sizeof(text) - 1);
-  if (size == 0) return; // No file: the natures of the game.
-  text[size] = 0;
+  core::Table rows;
+  if (!rows.Open(kNaturesPath, "nature/natures")) return; // The natures of the game.
   u32 lines = 0;
-  const c8* at = text;
-  while (*at != 0) {
-    const c8* line_end = at;
-    while (*line_end != 0 && *line_end != '\n') line_end++;
-    s32 values[6];
-    const c8* cursor = at;
-    bool ok = true;
-    // Only the lines that start with a digit have a nature.
-    if (*cursor >= '0' && *cursor <= '9') {
-      for (u32 i = 0; i < 6 && ok; i++) {
-        ok = ReadChange(&cursor, &values[i]);
-        if (ok && i < 5) {
-          if (*cursor != ',') {
-            ok = false;
-          } else {
-            cursor++;
-          }
-        }
-      }
-      if (ok && values[0] >= 0 && values[0] < static_cast<s32>(StudioFormulas::kMaxNatures)) {
-        for (u32 stat = 0; stat < 5; stat++) {
-          nature_change[values[0]][stat] = static_cast<s16>(values[stat + 1]);
-        }
-        ReadNatureName(static_cast<u32>(values[0]), cursor, line_end);
-        lines++;
-      } else {
-        core::Problems::Add(u"studio: a line of natures.csv is not correct");
-      }
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    s32 values[6];  // the number, then the change of each statistic
+    bool ok = rows.GetRow(row, values, 6) && values[0] >= 0 &&
+              values[0] < static_cast<s32>(StudioFormulas::kMaxNatures);
+    for (u32 stat = 1; ok && stat < 6; stat++) {
+      ok = values[stat] >= -1000 && values[stat] <= 1000;
     }
-    at = *line_end == 0 ? line_end : line_end + 1;
+    if (!ok) {
+      core::Problems::Add(u"studio: a row of the natures is not correct");
+      continue;
+    }
+    for (u32 stat = 0; stat < 5; stat++) {
+      nature_change[values[0]][stat] = static_cast<s16>(values[stat + 1]);
+    }
+    ReadNatureName(static_cast<u32>(values[0]), rows, row);
+    lines++;
   }
   natures_loaded = lines != 0;
 }

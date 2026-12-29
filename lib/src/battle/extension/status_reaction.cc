@@ -23,6 +23,7 @@
 #include "core/game_function.h"
 #include "core/hook.h"
 #include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "battle/native/controller.h"
 #include "battle/native/mutation.h"
 #include "battle/native/pokemon.h"
@@ -35,8 +36,7 @@
 namespace battle {
 
 namespace {
-constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/status/reaction.csv";
-constexpr const c16* kCustomPath = GEN6_STUDIO_FOLDER u"/status/custom.csv";
+constexpr const c16* kPath = GEN6_STUDIO_FOLDER u"/tables.bin";
 
 // The settings. Each one has the number of the game as default.
 enum Setting : u32 {
@@ -150,7 +150,7 @@ void GaugeSetSickHook(uptr gauge, u32 sick) {
   gauge_set_sick_hook(gauge, sick);
 }
 
-// What the added condition does besides its rules (see custom.csv).
+// What the added condition does besides its rules (see the table status/custom).
 bool stops_healing = false;
 bool cancels_boosts = false;
 
@@ -217,70 +217,49 @@ void ReadCustomFile() {
   custom_slot = 0;
   stops_healing = false;
   cancels_boosts = false;
-  core::LineReader reader;
-  if (!reader.Open(kCustomPath)) return;
-  c8 line[64];
-  while (reader.Next(line, sizeof(line))) {
-    if (line[0] == '#' || line[0] == 0) continue;
-    // "stops_healing,1" and "cancels_boosts,1": the other lines are "slot,n".
-    bool* flag = nullptr;
-    const c8* flag_key = nullptr;
-    if (std::strncmp(line, "stops_healing,", 14) == 0) {
-      flag = &stops_healing;
-      flag_key = "stops_healing,";
-    } else if (std::strncmp(line, "cancels_boosts,", 15) == 0) {
-      flag = &cancels_boosts;
-      flag_key = "cancels_boosts,";
+  core::Table rows;
+  if (!rows.Open(kPath, "status/custom")) return;
+  // The rows are a key and a value: "slot,n", "name,text", "stops_healing,1"
+  // and "cancels_boosts,1".
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    const c8* key = rows.GetText(row, 0);
+    const c8* text = rows.GetText(row, 1);
+    if (std::strcmp(key, "stops_healing") == 0) {
+      stops_healing = text[0] == '1';
+    } else if (std::strcmp(key, "cancels_boosts") == 0) {
+      cancels_boosts = text[0] == '1';
+    } else if (std::strcmp(key, "slot") == 0) {
+      s32 value;
+      if (!core::ParseInt(text, value, false) ||
+          value < static_cast<s32>(kFirstFreeSlot) ||
+          static_cast<u32>(value) >= kStatusCount) {
+        ui::Log::Print(u"status custom: row %u is not valid", row + 1);
+        continue;
+      }
+      custom_slot = static_cast<u32>(value);
     }
-    if (flag != nullptr) {
-      *flag = line[std::strlen(flag_key)] == '1';
-      continue;
-    }
-    const c8 key[] = "slot,";
-    u32 n = 0;
-    while (key[n] != 0 && line[n] == key[n]) n++;
-    s32 value;
-    const c8* number = line + n;
-    if (key[n] != 0 || !core::ParseInt(number, value, false) ||
-        value < static_cast<s32>(kFirstFreeSlot) ||
-        static_cast<u32>(value) >= kStatusCount) {
-      ui::Log::Print(u"status custom: line %u is not valid",
-                     reader.GetLineNumber());
-      continue;
-    }
-    custom_slot = static_cast<u32>(value);
   }
 }
 
 void ReadFile() {
   for (u32 i = 0; i < kSettingCount; i++) values[i] = kEntries[i].game;
-  core::LineReader reader;
-  if (!reader.Open(kPath)) return;
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
-    u32 key_size = 0;
-    while (line[key_size] != 0 && line[key_size] != ',') key_size++;
+  core::Table rows;
+  if (!rows.Open(kPath, "status/reaction")) return;
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    const c8* key = rows.GetText(row, 0);
     bool is_known = false;
     for (u32 i = 0; i < kSettingCount && !is_known; i++) {
-      const c8* key = kEntries[i].key;
-      u32 n = 0;
-      while (key[n] != 0 && n < key_size && key[n] == line[n]) n++;
-      if (key[n] != 0 || n != key_size) continue;
-      const c8* p = line + key_size;
-      s32 value;
-      if (*p == ',') p++;
+      if (std::strcmp(key, kEntries[i].key) != 0) continue;
       is_known = true;
-      if (!core::ParseInt(p, value, false) || value < 0 ||
-          static_cast<u32>(value) > kEntries[i].max) {
-        ui::Log::Print(u"status reaction: line %u has a wrong number",
-                       reader.GetLineNumber());
+      const s32 value = rows.GetInt(row, 1, -1);
+      if (value < 0 || static_cast<u32>(value) > kEntries[i].max) {
+        ui::Log::Print(u"status reaction: row %u has a wrong number", row + 1);
         continue;
       }
       values[i] = static_cast<u32>(value);
     }
     if (!is_known) {
-      ui::Log::Print(u"status reaction: line %u is not valid",
-                     reader.GetLineNumber());
+      ui::Log::Print(u"status reaction: row %u is not valid", row + 1);
     }
   }
   // A maximum that is smaller than the minimum: the game would swap them, and

@@ -99,7 +99,7 @@
 
 namespace core {
 namespace {
-const c16* const kPath = GEN6_STUDIO_FOLDER u"/features.ini";
+const c16* const kPath = GEN6_STUDIO_FOLDER u"/features.bin";
 const c8* const kSection = "features";
 
 // The value of a line, in the type of the variable.
@@ -680,11 +680,8 @@ void StudioFeatures::Update() {
   saved_checksum = checksum;
 
   // The lines of the file that this version does not know stay as they are.
-  const bool is_loaded = ini.Load(kPath);
+  const bool is_loaded = ini.Load(kPath, kSection);
   output.Clear();
-  output.AddComment("The settings of the plugin. Gen6 Studio and the menu of "
-                    "the plugin both write this file.");
-  output.AddComment("A setting that is not here has the value of the game.");
   output.AddSection(kSection);
   const auto is_known = [](const c8* key) {
     for (const Setting& setting : kSettings) {
@@ -730,7 +727,7 @@ void StudioFeatures::Update() {
   }
   sys::File::CreateDirectory(u"sdmc:/gen6-studio");
   sys::File::CreateDirectory(GEN6_STUDIO_FOLDER);
-  output.Save(kPath);
+  output.Save(kPath, kSection);
   KeepSynced();
 }
 
@@ -804,7 +801,7 @@ void StudioFeatures::Apply() {
     is_default_known = true;
   }
   // Without the file, every setting takes back its value.
-  const bool is_loaded = ini.Load(kPath);
+  const bool is_loaded = ini.Load(kPath, kSection);
   const auto line = [&](const c8* key) -> const c8* {
     return is_loaded ? ini.Get(kSection, key) : nullptr;
   };

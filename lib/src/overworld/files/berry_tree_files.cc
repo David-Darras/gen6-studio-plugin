@@ -21,7 +21,7 @@
 
 #include "core/native/process_manager.h"
 #include "core/table_copy.h"
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/memory.h"
 #include "overworld/address.h"
 #include "overworld/native/berry_tree_location.h"
@@ -44,22 +44,21 @@ core::TableCopy default_copy;
 bool is_read = false;
 
 void ReadTrees() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/berry_tree/trees.csv")) return;
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "berry_tree/trees")) return;
   // The Berries of a new game are in the data of the code that the game does not write.
   MEMORY_SCOPE(address::kBerryDefaultTable,
                BerryTreeFiles::kCount * sizeof(DefaultBerry));
   auto* defaults = reinterpret_cast<DefaultBerry*>(address::kBerryDefaultTable);
   default_copy.Keep(defaults, BerryTreeFiles::kCount * sizeof(DefaultBerry));
-  c8 line[96];
-  while (reader.Next(line, sizeof(line))) {
+  for (u32 row = 0; row < rows.GetRows(); row++) {
     s32 n[7];
-    if (core::ParseList(line, n, 7) != 7 || n[0] < 1 ||
+    if (!rows.GetRow(row, n, 7) || n[0] < 1 ||
         n[0] > static_cast<s32>(BerryTreeFiles::kCount) || n[1] < 0 ||
         n[1] > 0xFFFF || n[2] < 0 || n[2] > 255 || n[3] < 0 || n[3] > 0xFFFF ||
         n[4] < 0 || n[4] > 0xFFFF || n[6] < 0 || n[6] > 0xFFFF) {
-      ui::Log::Print(u"berry trees: line %u is not valid",
-                     reader.GetLineNumber());
+      ui::Log::Print(u"berry trees: row %u is not valid",
+                     row + 1);
       continue;
     }
     const u32 index = static_cast<u32>(n[0] - 1);

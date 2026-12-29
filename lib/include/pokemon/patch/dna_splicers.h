@@ -24,7 +24,7 @@ namespace pokemon {
 /**
  * @brief Lets the DNA Splicers fuse other Pokémon than Kyurem.
  *
- * The file `species/fusions.csv` of Gen6 Studio on the SD card has one line
+ * The table `species/fusions` of tables.bin of Gen6 Studio has one row
  * `body,parts,fusion` (three species numbers) for each fusion:
  * - the player uses the item on the Pokémon `body`, then selects the Pokémon
  *   `parts`: `body` becomes the species `fusion`, and `parts` goes in the place

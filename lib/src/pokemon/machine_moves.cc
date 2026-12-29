@@ -18,7 +18,7 @@
 #include "pokemon/patch/machine_moves.h"
 #include "core/game.h"
 
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/memory.h"
 #include "core/table_copy.h"
 #include "pokemon/native/technical_machine_table.h"
@@ -57,8 +57,8 @@ core::TableCopy machine_copy;
 core::TableCopy tutor_copies[kTutorTableCount];
 
 void ReadFile() {
-  core::LineReader reader;
-  if (!reader.Open(GEN6_STUDIO_FOLDER u"/machine/moves.csv")) return;
+  core::Table rows;
+  if (!rows.Open(GEN6_STUDIO_FOLDER u"/machine/moves.bin", "machine/moves")) return;
   MoveId* table = TechnicalMachineTable::GetTable();
   machine_copy.Keep(table, kMachineCount * sizeof(MoveId));
   if (kTutorCount != 0) {
@@ -67,20 +67,12 @@ void ReadFile() {
                            kTutorLengths[i] * sizeof(u16));
     }
   }
-  c8 line[48];
-  while (reader.Next(line, sizeof(line))) {
-    const c8* p = line;
-    s32 number;
-    s32 move;
-    if (!core::ParseInt(p, number, false)) {
-      ui::Log::Print(u"machine moves: line %u is not valid", reader.GetLineNumber());
-      continue;
-    }
-    while (*p == ' ') p++;
-    if (*p == ',') p++;
-    if (!core::ParseInt(p, move, false) || number < 1 ||
-        number > kMachineCount + kTutorCount || move < 1 || move > 0xFFFF) {
-      ui::Log::Print(u"machine moves: line %u is not valid", reader.GetLineNumber());
+  for (u32 row = 0; row < rows.GetRows(); row++) {
+    const s32 number = rows.GetInt(row, 0);
+    const s32 move = rows.GetInt(row, 1);
+    if (number < 1 || number > kMachineCount + kTutorCount || move < 1 ||
+        move > 0xFFFF) {
+      ui::Log::Print(u"machine moves: row %u is not valid", row + 1);
       continue;
     }
     if (number <= kMachineCount) {

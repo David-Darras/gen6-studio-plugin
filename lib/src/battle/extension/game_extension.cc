@@ -595,7 +595,7 @@ void GameExtension::MessageGetStringHook(Message* self, u32 str_id,
       return;
     }
   }
-  // A nature has the name of natures.csv of Gen6 Studio, when the file has one.
+  // A nature has the name of the table of the natures of Gen6 Studio, when it has one.
   if (IsTextFile(self, kNatureNameFile, kNatureNameLines) &&
       pokemon::StudioFormulas::PatchNatureName(str_id, output)) {
     return;

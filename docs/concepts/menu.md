@@ -178,11 +178,11 @@ automatically for the entries of type page.
 
 ## The settings file
 
-The menu keeps its settings in `sdmc:/gen6-studio/<title id>/plugin/menu.ini`: the look, the
+The menu keeps its settings in `sdmc:/gen6-studio/<title id>/plugin/settings.bin`: the look, the
 sounds, the buttons that open the menu, the pinned entries and
 the recent values. The menu reads the file when the game starts, and writes
-it when the menu closes, only when a setting changed. The player can change
-the file in a text editor:
+it when the menu closes, only when a setting changed. The file is binary (see
+`core::Table`): a text editor does not change it. Its values are:
 
 ```ini
 [menu]
@@ -200,7 +200,7 @@ pin2 = [Gameplay] Game Speed
 The colors are `RRGGBBAA` in hexadecimal. `[menu]` also keeps `sounds`
 (0: no sound) and `fast_delay` (the frames before a held button goes
 faster). Other features
-can use the same format with `core::Ini` (`lib/include/core/ini.h`).
+can use the same format with `core::Ini` (`lib/include/core/text/ini.h`).
 
 ## The types of entries
 
@@ -278,7 +278,7 @@ shows a grid of 6 x 3 values on the bottom screen in place of the numpad.
 
 The names of the game come from the text archive of the language of the
 game (ORAS). The last values of each set go in the `[values]` section of
-`menu.ini`.
+`settings.bin`.
 
 ### Changes and Undo
 

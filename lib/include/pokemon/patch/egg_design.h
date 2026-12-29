@@ -24,13 +24,13 @@ namespace pokemon {
 /**
  * @brief Changes how the Egg of a species looks.
  *
- * The file `species/egg_designs.csv` of Gen6 Studio on the SD card has one line
+ * The table `species/egg_designs` of tables.bin of Gen6 Studio has one row
  * `species,form,design_species,design_form`:
  * - `species` and `form` are the Egg: the form is -1 for all the forms.
  * - `design_species` and `design_form` are the model that the Egg shows (the
  *   3D model and the icon). It can be the model of any species, or an Egg
  *   model that a pack added as a species.
- * A line that starts with `#` is a comment. An Egg without a line keeps the
+ * An Egg without a row keeps the
  * look of the game.
  *
  * There is no setting: an Egg that has a line shows its design. ORAS only.

@@ -27,7 +27,7 @@
 #include "core/data_folder.h"
 #include "core/game_function.h"
 #include "core/hook.h"
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/memory.h"
 #include "ui/log.h"
 
@@ -106,7 +106,7 @@ typedef void (*SetSizeFunction)(uptr effect, const f32* size, bool adjust);
 constexpr u32 kMaxPause = 1500;
 
 /// The list of the effects: Gen6 Studio writes it.
-constexpr const c16* kListPath = GEN6_STUDIO_FOLDER u"/species/idle_effects.csv";
+constexpr const c16* kListPath = GEN6_STUDIO_FOLDER u"/tables.bin";
 
 Entry entries[IdleEffects::kMaxEntries];
 u32 entry_count = 0;
@@ -130,37 +130,18 @@ bool IsFinishedHook(uptr view, bool keep_resources) {
   return result;
 }
 
-/// Goes over the space and the comma between two numbers.
-void SkipComma(const c8*& p) {
-  while (*p == ' ') p++;
-  if (*p == ',') p++;
-}
-
-/// Reads the line `species,form,effect`.
-bool ReadLine(const c8* line, Entry* entry) {
-  const c8* p = line;
-  s32 species;
-  s32 form;
-  s32 effect;
-  s32 frames = 0;
-  s32 size = 100;
-  s32 place[3] = {0, 0, 0};
-  if (!core::ParseInt(p, species, false)) return false;
-  SkipComma(p);
-  if (!core::ParseInt(p, form)) return false;
-  SkipComma(p);
-  if (!core::ParseInt(p, effect, false)) return false;
-  SkipComma(p);
-  // The frames are not needed: a line without them never starts again.
-  if (!core::ParseInt(p, frames, false)) frames = 0;
-  SkipComma(p);
-  if (!core::ParseInt(p, size, false) || size <= 0) size = 100;
-  for (s32& value : place) {
-    SkipComma(p);
-    if (!core::ParseInt(p, value)) value = 0;
-  }
+/// Reads the row `species,form,effect,frames,size,x,y,z`. The cells after the
+/// effect can be absent.
+bool ReadRow(const core::Table& rows, u32 row, Entry* entry) {
+  const s32 species = rows.GetInt(row, 0, -1);
+  const s32 form = rows.GetInt(row, 1, -2);
+  const s32 effect = rows.GetInt(row, 2, -1);
+  // The frames are not needed: a row without them never starts again.
+  const s32 frames = rows.GetInt(row, 3, 0);
+  s32 size = rows.GetInt(row, 4, 100);
+  if (size <= 0) size = 100;
   if (species <= 0 || species > 0xFFFF || form < -1 || form > 0x7FFF ||
-      effect > 0xFFFF || frames > 0xFFFF) {
+      effect < 0 || effect > 0xFFFF || frames < 0 || frames > 0xFFFF) {
     return false;
   }
   entry->species = static_cast<u16>(species);
@@ -168,9 +149,9 @@ bool ReadLine(const c8* line, Entry* entry) {
   entry->effect = static_cast<u16>(effect);
   entry->frames = static_cast<u16>(frames);
   entry->size = static_cast<u16>(size > 0xFFFF ? 0xFFFF : size);
-  entry->x = static_cast<s16>(place[0]);
-  entry->y = static_cast<s16>(place[1]);
-  entry->z = static_cast<s16>(place[2]);
+  entry->x = static_cast<s16>(rows.GetInt(row, 5));
+  entry->y = static_cast<s16>(rows.GetInt(row, 6));
+  entry->z = static_cast<s16>(rows.GetInt(row, 7));
   return true;
 }
 
@@ -178,16 +159,14 @@ bool ReadLine(const c8* line, Entry* entry) {
 void ReadList() {
   is_list_read = true;
   entry_count = 0;
-  core::LineReader reader;
-  if (!reader.Open(kListPath)) return;
-  c8 line[96];
-  while (entry_count < IdleEffects::kMaxEntries &&
-         reader.Next(line, sizeof(line))) {
-    if (ReadLine(line, &entries[entry_count])) {
+  core::Table rows;
+  if (!rows.Open(kListPath, "species/idle_effects")) return;
+  for (u32 row = 0;
+       row < rows.GetRows() && entry_count < IdleEffects::kMaxEntries; row++) {
+    if (ReadRow(rows, row, &entries[entry_count])) {
       entry_count++;
     } else {
-      ui::Log::Print(u"idle effects: line %u is not valid",
-                     reader.GetLineNumber());
+      ui::Log::Print(u"idle effects: row %u is not valid", row + 1);
     }
   }
 }

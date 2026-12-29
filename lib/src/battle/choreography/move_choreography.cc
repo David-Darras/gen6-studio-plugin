@@ -21,7 +21,7 @@
 #include <cstring>
 #include "battle/patch/choreography/effect_style.h"
 #include "battle/patch/choreography/short_intro.h"
-#include "core/text/line_reader.h"
+#include "core/text/table.h"
 #include "core/patch/files/archive.h"
 #include "ui/log.h"
 
@@ -679,7 +679,7 @@ struct SpeciesVariant {
 };
 
 constexpr const c16* kSpeciesVariantPath =
-    GEN6_STUDIO_FOLDER u"/choreography/species.csv";
+    GEN6_STUDIO_FOLDER u"/tables.bin";
 constexpr u32 kMaxSpeciesVariants = 128;
 
 // The battle view (ORAS): the six models of the Pokemon, then the places of the
@@ -698,26 +698,16 @@ bool are_species_variants_read = false;
 void ReadSpeciesVariants() {
   are_species_variants_read = true;
   species_variant_count = 0;
-  core::LineReader reader;
-  if (!reader.Open(kSpeciesVariantPath)) return;
-  c8 line[64];
-  while (species_variant_count < kMaxSpeciesVariants &&
-         reader.Next(line, sizeof(line))) {
-    const c8* p = line;
+  core::Table rows;
+  if (!rows.Open(kSpeciesVariantPath, "choreography/species")) return;
+  for (u32 row = 0;
+       row < rows.GetRows() && species_variant_count < kMaxSpeciesVariants;
+       row++) {
     s32 values[4];
-    bool is_valid = true;
-    for (u32 i = 0; i < 4; i++) {
-      while (*p == ' ' || (i != 0 && *p == ',')) p++;
-      if (!core::ParseInt(p, values[i], i == 2)) {
-        is_valid = false;
-        break;
-      }
-    }
-    if (!is_valid || values[0] <= 0 || values[0] > 0xFFFF || values[1] <= 0 ||
-        values[1] > 0xFFFF || values[2] < -1 || values[2] > 0x7FFF ||
-        values[3] <= 0 || values[3] > 0xFFFF) {
-      ui::Log::Print(u"species choreographies: line %u is not valid",
-                     reader.GetLineNumber());
+    if (!rows.GetRow(row, values, 4) || values[0] <= 0 || values[0] > 0xFFFF ||
+        values[1] <= 0 || values[1] > 0xFFFF || values[2] < -1 ||
+        values[2] > 0x7FFF || values[3] <= 0 || values[3] > 0xFFFF) {
+      ui::Log::Print(u"species choreographies: row %u is not valid", row + 1);
       continue;
     }
     species_variants[species_variant_count++] = {

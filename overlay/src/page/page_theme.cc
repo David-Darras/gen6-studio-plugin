@@ -38,7 +38,7 @@ static void LoadThemeMenuPage(MainApplication& app, void* args) {
   app.OnChange(ApplyLook);
   app.Add("Dark Mode", theme.is_dark)
       .WithDescription("Off: the Light look. On: the Dark look. The menu "
-                       "saves it in " GEN6_DATA_TEXT("menu.ini") " when it "
+                       "saves it in " GEN6_DATA_TEXT("settings.bin") " when it "
                        "closes.")
       .Add("Fast Scroll Delay", theme.fast_delay)
       .WithBounds(5, 120)
