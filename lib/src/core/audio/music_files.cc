@@ -45,7 +45,19 @@ constexpr u32 kMapCarrierIds[MusicFiles::kMapCarrierCount] = {
     sys::Sound::kBankBackgroundMusic + 166,
     sys::Sound::kBankBackgroundMusic + 175};
 constexpr const char* kMapCarrierFiles[MusicFiles::kMapCarrierCount] = {
+#ifdef GAME_ORAS
     "bgm_xy_sp_stage.dspadpcm.bcstm", "bgm_xy_sp_stage_02.dspadpcm.bcstm"};
+#else
+    "bgm_xy_sp_stage.aac", "bgm_xy_sp_stage_02.aac"};
+// The places of the two carriers in the sound archive of X and Y. The sound
+// engine names a sound by its type (1: a sound) and its place.
+constexpr u32 kMapCarrierSounds[MusicFiles::kMapCarrierCount] = {
+    0x01000000 + 172, 0x01000000 + 173};
+// The settings of a music: the byte of the type of its file, and the value that
+// says ".bcstm". X and Y say "AAC" for their musics.
+constexpr u32 kMusicTypeAt = 0x20;
+constexpr u8 kMusicTypeBcstm = 1;
+#endif
 // PlayFile() asks for a file. If the game does not start a music before this
 // time, the request ends.
 constexpr u64 kPendingTicks = 3ull * SYSCLOCK_ARM11;
@@ -155,7 +167,6 @@ void MusicFiles::PlayFile(u32 index) {
 }
 
 u32 MusicFiles::ResolveMapMusic(u32 sound_id) {
-#ifdef GAME_ORAS
   if ((sound_id & 0xFFFF0000) != kMapMusicBase) return sound_id;
   const u16 number = static_cast<u16>(sound_id);
   for (u32 i = 0; i < kMapCarrierCount; i++) {
@@ -169,9 +180,17 @@ u32 MusicFiles::ResolveMapMusic(u32 sound_id) {
   next_carrier_ = 1 - slot;
   carried_[slot] = number;
   return kMapCarrierIds[slot];
+}
+
+u32 MusicFiles::GetCarriedBySound(u32 sound_id) const {
+  for (u32 i = 0; i < kMapCarrierCount; i++) {
+#ifdef GAME_ORAS
+    if (sound_id == kMapCarrierIds[i]) return carried_[i];
 #else
-  return sound_id;
+    if (sound_id == kMapCarrierSounds[i]) return carried_[i];
 #endif
+  }
+  return 0;
 }
 
 u32 MusicFiles::GetCarried(const char* file_name) const {
@@ -187,6 +206,25 @@ const char* MusicFiles::TakePendingName() {
   if (svcGetSystemTick() - pending_tick_ > kPendingTicks) return nullptr;
   return pending_;
 }
+
+#ifdef GAME_XY
+// The game reads the type of the file of a music in the sound archive, then
+// decodes the file as this type says. A carrier that plays a music of Gen6
+// Studio is a ".bcstm" file and not an AAC file.
+HOOK(u32, ReadMusicSettings, (void* archive, u32 sound_id, u8* info),
+     sys::address::kSoundReadMusicSettings) {
+  const u32 result = original(archive, sound_id, info);
+  const auto& files = MusicFiles::GetInstance();
+  const u32 number = files.GetCarriedBySound(sound_id);
+  if (result != 0 && number != 0 && !files.is_disabled) {
+    char path[kPathCapacity];
+    std::snprintf(path, sizeof(path), "%scustom/%lu%s", kFolder, number,
+                  kExtension);
+    if (Exists(path)) info[kMusicTypeAt] = kMusicTypeBcstm;
+  }
+  return result;
+}
+#endif
 
 // The game opens a file of the sound archive by its path, for example
 // "rom:/sound/bgm_sg_ajito.dspadpcm.bcstm". PlayFile() asks for a file of the

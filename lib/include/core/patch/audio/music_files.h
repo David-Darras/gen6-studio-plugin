@@ -41,7 +41,8 @@ namespace core {
  * settings of the map is kMapMusicBase plus a number, and its file is
  * `sdmc:/gen6-studio/music/custom/<number>.dspadpcm.bcstm` (Gen6 Studio
  * writes it). ResolveMapMusic() gives the game a music that it never plays in
- * its place, and the hook reads the file of the number for it (ORAS only).
+ * its place, and the hook reads the file of the number for it. On X and Y, a
+ * second hook tells the game that the file of this music is not an AAC file.
  *
  * The same hook reads the sound effects from a copy of the sound archive:
  * when the file `sdmc:/gen6-studio/music/gen6_sound.bcsar` exists, the game reads
@@ -77,6 +78,9 @@ public:
   /// Returns the number of the music of Gen6 Studio that a file of the game
   /// carries, or 0.
   u32 GetCarried(const char* file_name) const;
+
+  /// The same, for the sound id of a carrier.
+  u32 GetCarriedBySound(u32 sound_id) const;
 
   /// true: the game plays only its own files.
   bool is_disabled = false;

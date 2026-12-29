@@ -176,6 +176,9 @@ constexpr uptr kSaveFileSave = GAME_ADDRESS(0x004321E0, 0x004321E0, 0x0045DE3C, 
 /// Opens a file of the sound archive by its path (a music file).
 constexpr uptr kSoundOpenStreamFile =
     GAME_ADDRESS(0x0031B3B4, 0x0031B3B4, 0x0032FCE8, 0x0032FCE8);
+/// Reads the settings of a music in the sound archive (the archive, the sound
+/// id, the settings). Used on X and Y only, whose musics are AAC files.
+constexpr uptr kSoundReadMusicSettings = GAME_ADDRESS(0x0048F7D8, 0x0048F7D8, 0, 0);
 
 constexpr uptr kMessageGetString =
     GAME_ADDRESS(0x0013A498, 0x0013A498, 0x00139A34, 0x00139A34);
