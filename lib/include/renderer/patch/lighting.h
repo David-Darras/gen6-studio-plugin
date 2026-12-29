@@ -54,6 +54,11 @@ struct Lighting : public LightingSettings {
   /// Gives the lights to the game at once. Without this call, a new light shows
   /// at the next change that the game makes.
   void Apply();
+  /// Call it when a page of the lights opens: it keeps what is frozen now.
+  void RememberFrozen();
+  /// Call it after a change of a page of the lights. A color that the player
+  /// changes freezes its light; a light that is not frozen shows the game.
+  void OnMenuChange();
 
   static void Initialize();
 

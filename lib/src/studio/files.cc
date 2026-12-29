@@ -261,7 +261,7 @@ void StudioFiles::Update() {
   overworld::StudioMap::Update();
   auto& self = GetInstance();
   if (self.first_part_ != kNoPart) {
-    self.LoadFirstPart();
+    self.LoadAll();
     return;
   }
   if (++frame % PollFrames() != 0) return;
@@ -300,8 +300,6 @@ void StudioFiles::Update() {
   if (self.loaded_ && counter == self.counter_) return;
   const u32 since = self.counter_;
   self.counter_ = counter;
-  // There are about 200 numbers of files to try. One frame for all of them
-  // stops the game for a moment: each frame takes some of them.
   if (!self.loaded_) {
     self.loaded_ = true;
     self.first_part_ = 0;
@@ -365,10 +363,21 @@ bool StudioFiles::HasChanged(const c8* start, u32 counter) {
   return false;
 }
 
-void StudioFiles::LoadFirstPart() {
+void StudioFiles::LoadAll() {
   // The changes write in the tables of the game: they wait until these tables
   // are ready.
   if (!pokemon::SpeciesChanges::IsReady()) return;
+  if (loading_shown_frames_ < kLoadingShownFrames &&
+      loading_frames_ < kLoadingWaitFrames) {
+    loading_frames_++;
+    return;
+  }
+  while (first_part_ != kNoPart) LoadFirstPart();
+  loading_frames_ = 0;
+  loading_shown_frames_ = 0;
+}
+
+void StudioFiles::LoadFirstPart() {
   // The loads in their order. Each one gives false when nothing is left.
   using Load = bool (*)(u32 part);
   static const Load kLoads[] = {
@@ -431,7 +440,7 @@ void StudioFiles::LoadChanges(u32 since) {
   u32 now = 0;
   std::memcpy(&now, reload_bytes + 4, 4);
   // The file tells the last changes only. After more changes, or a change of the
-  // packs, everything is read again, some files at each frame.
+  // packs, everything is read again (see LoadAll()).
   if (now < since || now - since > kMaxRecent ||
       HasChanged("species/table.bin", since) ||
       HasChanged("species/form_moves.bin", since) ||
@@ -539,6 +548,17 @@ void StudioFiles::TellChanges(u32 counter) {
 
 void StudioFiles::DrawTop() {
   auto& self = GetInstance();
+  if (self.loading_frames_ != 0) {
+    // A dark box at the center of the top screen. It stays on the screen while
+    // the game reads the files.
+    static const c16 kLoading[] = u"Loading, please wait...";
+    sys::Graphics::DrawRect(80, 105, 240, 30, Color(0, 0, 0, 0.8f));
+    sys::Graphics::SetTextScale(0.6f, 0.6f);
+    const s32 x = (512 - sys::Graphics::GetTextWidth(kLoading)) / 2;
+    sys::Graphics::DrawText(x, 120, kLoading, Color(1, 1, 1, 1));
+    self.loading_shown_frames_++;
+    return;
+  }
   if (!self.show_change_message || self.message_frames_ == 0) return;
   self.message_frames_--;
   // A dark box at the top-left corner. The texts of the top screen use a space

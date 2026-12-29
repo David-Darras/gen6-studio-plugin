@@ -57,28 +57,29 @@ const char* FILTERS[] = {
 
 void LoadOutlinesPage(MainApplication& app, void* args) {
   auto& ctx = renderer::Lighting::GetInstance();
-  constexpr f32 kColorStep = 0.025f;
-  app.AddSection("Width")
-     .Add("Outline Width", ctx.outline_scale)
+  app.Add("Outline Width", ctx.outline_scale)
      .WithFactor(0.1f)
      .WithDescription("1: the width of the game. 0: no outline.")
-     .AddSection("Color")
-     .Add("Red", ctx.outline_color.r).WithFactor(kColorStep).WithBounds(0, 1)
-     .Add("Green", ctx.outline_color.g).WithFactor(kColorStep).WithBounds(0, 1)
-     .Add("Blue", ctx.outline_color.b).WithFactor(kColorStep).WithBounds(0, 1)
-     .WithDescription("All at 0: the color of the game.");
+     .AddColor("Outline Color", ctx.outline_color)
+     .WithDescription("Black: the color of the game.");
 }
 
 void LoadAmbientLightPage(MainApplication& app, void* args) {
   auto& ctx = renderer::Lighting::GetInstance();
-  app.Add("Use Ambient Light", ctx.use_ambient_light)
-     .Add("Ambient Light Color", LoadColorPage, &ctx.ambient_color);
+  ctx.RememberFrozen();
+  app.OnChange([](void*) { renderer::Lighting::GetInstance().OnMenuChange(); });
+  app.Add("Freeze Ambient Light", ctx.use_ambient_light)
+     .WithDescription("Keeps the color below. Off: the color of the game.")
+     .AddColor("Ambient Light Color", ctx.ambient_color);
 }
 
 void LoadDiffuseLightPage(MainApplication& app, void* args) {
   auto& ctx = renderer::Lighting::GetInstance();
-  app.Add("Use Diffuse Light", ctx.use_diffuse_light)
-     .Add("Diffuse Light Color", LoadColorPage, &ctx.diffuse_color);
+  ctx.RememberFrozen();
+  app.OnChange([](void*) { renderer::Lighting::GetInstance().OnMenuChange(); });
+  app.Add("Freeze Diffuse Light", ctx.use_diffuse_light)
+     .WithDescription("Keeps the color below. Off: the color of the game.")
+     .AddColor("Diffuse Light Color", ctx.diffuse_color);
 }
 void LoadScreenshotPage(MainApplication& app, void* args) {
   auto& mode = ScreenshotMode::GetInstance();

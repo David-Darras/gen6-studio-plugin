@@ -59,6 +59,12 @@ void MainApplication::ShowToast(const c8* message) {
   ShowToastText(text);
 }
 
+void MainApplication::RunBehindMessage(const c8* message, void (*action)()) {
+  ShowToast(message);
+  busy_action_ = action;
+  busy_frames_ = 0;
+}
+
 void MainApplication::ShowToastText(const c16* message) {
   CopyText(toast_, message, kToastLength);
   toast_frames_ = kToastFrames;

@@ -486,6 +486,15 @@ void PageItem::GetValueText(c16* buffer) const {
           buffer, u"%s",
           ((core::CheatCode*)address_)->IsEnabled() ? "On" : "Off");
       break;
+    case kTypeColor: {
+      const Color& color = *(const Color*)address_;
+      const auto byte = [](f32 part) -> unsigned {
+        return part < 0.0f ? 0 : part > 1.0f ? 255 : (unsigned)(part * 255.0f + 0.5f);
+      };
+      core::Utils::Format(buffer, u"#%02X%02X%02X", byte(color.r),
+                          byte(color.g), byte(color.b));
+      break;
+    }
     case kTypeUnicode: {
       c16 text[64];
       const u32 length = (bit_offset_ < 64) ? bit_offset_ : 63;
@@ -599,6 +608,8 @@ u32 PageItem::GetValueSize() const {
     case kTypeS64:
     case kTypeF64:
       return 8;
+    case kTypeColor:
+      return sizeof(Color);
     case kTypeUnicode:
       return bit_offset_ * sizeof(c16);
     default:

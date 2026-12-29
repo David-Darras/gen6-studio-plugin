@@ -127,6 +127,26 @@ void DrawWrapped(s32 x, s32 y, const c8* text, Color color) {
   }
 }
 
+// The side of the square that shows the color of an entry, with its border.
+constexpr s32 kSwatchSize = 10;
+// The hint of a line whose action needs a long press (WithConfirm()).
+const c16* const kHoldHint = u"Hold {A}";
+
+// The width of a text that has buttons ({A}), with the current text scale.
+s32 GetButtonTextWidth(const c16* text) {
+  c16 expanded[32];
+  return sys::Graphics::GetTextWidth(
+      ExpandButtons(text, expanded, SIZE(expanded)));
+}
+
+// Draws the color of a color entry at (x, y), in a border.
+void DrawColorSwatch(const PageItem& entry, s32 x, s32 y, Color border) {
+  Color fill = *static_cast<const Color*>(entry.GetAddress());
+  fill.a = border.a;
+  sys::Graphics::DrawRect(x, y, kSwatchSize, kSwatchSize, border);
+  sys::Graphics::DrawRect(x + 1, y + 1, kSwatchSize - 2, kSwatchSize - 2, fill);
+}
+
 // The help line of an entry without a description.
 const c8* GetHint(u8 type, bool has_texts) {
   switch (type) {
@@ -273,7 +293,12 @@ void MainApplication::PrepareEditor(const PageItem& entry) {
       void* color;
       bool is_byte;
       if (GetColorTarget(entry, color, is_byte)) {
-        color_picker_.Sync(ReadColor(color, is_byte));
+        if (entry.GetType() == kTypeColor) {
+          // The old swatch shows the color before the change.
+          color_picker_.Begin(ReadColor(color, is_byte));
+        } else {
+          color_picker_.Sync(ReadColor(color, is_byte));
+        }
       }
       color_picker_.ResetTouch();
       break;
@@ -285,6 +310,11 @@ void MainApplication::PrepareEditor(const PageItem& entry) {
 
 bool MainApplication::GetColorTarget(const PageItem& entry, void*& color,
                                      bool& is_byte) const {
+  if (entry.GetType() == kTypeColor) {
+    color = entry.GetAddress();
+    is_byte = false;
+    return true;
+  }
   if (contexts_count_ == 0) return false;
   const MenuContext& ctx = contexts_[contexts_count_ - 1];
   if (ctx.args == nullptr) return false;
@@ -349,6 +379,8 @@ MainApplication::Editor MainApplication::GetEditor(
     case kTypeBoolean:
     case kTypeCheatCode:
       return Editor::kSwitch;
+    case kTypeColor:
+      return Editor::kColor;
     default:
       break;
   }
@@ -597,7 +629,10 @@ void MainApplication::DrawBottomPage() {
       break;
     case Editor::kColor:
       color_picker_.Draw();
-      DrawTouch(kTouchColorKeys, u"Type the values", false);
+      // A color entry has no page of values to type.
+      if (entry.GetType() != kTypeColor) {
+        DrawTouch(kTouchColorKeys, u"Type the values", false);
+      }
       break;
     default:
       break;
@@ -795,7 +830,8 @@ void MainApplication::ReadTouch(const PageItem& entry, Input& input) {
       break;
     case Editor::kColor:
       touch_[kTouchColorKeys].Update();
-      if (touch_[kTouchColorKeys].IsReleased()) {
+      if (entry.GetType() != kTypeColor &&
+          touch_[kTouchColorKeys].IsReleased()) {
         theme_.Play(theme_.next_sound);
         is_color_numpad_ = true;
         needs_prepare_ = true;
@@ -1982,6 +2018,19 @@ void MainApplication::DrawList(u32 selected) const {
     }
     if (value[0] == 0 || entry.GetType() == kTypeIdle || is_menu) {
       DrawLabel(left + 8, y + 3, name, color);
+      if (!is_menu && entry.NeedsConfirm()) {
+        Color dim = color;
+        dim.a *= 0.75f;
+        DrawLabel(right - 8 - GetButtonTextWidth(kHoldHint), y + 3, kHoldHint,
+                  dim);
+        // The progress of the long press, under the line.
+        if (confirm_frames_ != 0 && confirm_index_ == index) {
+          sys::Graphics::DrawRect(
+              left + 6, y + 3 + kListRowHeight - 5,
+              (right - left - 12) * confirm_frames_ / (s32)kConfirmFrames, 3,
+              dim);
+        }
+      }
       continue;
     }
     const s32 name_width = sys::Graphics::GetTextWidth(name);
@@ -1995,6 +2044,16 @@ void MainApplication::DrawList(u32 selected) const {
     }
     DrawLabel(left + 8, y + 3, name, color);
     DrawLabel(value_x, y + 3, value, color);
+
+    // The color of a color entry, on the left of its hexadecimal value.
+    if (entry.GetType() == kTypeColor) {
+      const s32 swatch_x = value_x - kSwatchSize - 4;
+      if (swatch_x >= left + 8 + name_width + 4) {
+        DrawColorSwatch(entry, swatch_x,
+                        y + 3 + (kListRowHeight - 2 - kSwatchSize) / 2, color);
+      }
+      continue;
+    }
 
     // The icon of the value (Pokemon, item, type...), at half size, on the
     // left of the value. It shows only when it fits after the name.
@@ -2032,6 +2091,17 @@ void MainApplication::DrawList(u32 selected) const {
 
 void MainApplication::Update(sys::Controller& controller) {
   if (UpdateOpenState(controller)) return;
+
+  // An action that stops the game waits until its message shows. The menu
+  // takes no button until then.
+  if (busy_action_ != nullptr) {
+    if (++busy_frames_ >= kBusyShownFrames) {
+      void (*action)() = busy_action_;
+      busy_action_ = nullptr;
+      action();
+    }
+    return;
+  }
 
   // Walk mode: the game gets the buttons, the page is frozen. Only the
   // button of the bottom right gives the buttons back to the menu.
@@ -2608,6 +2678,19 @@ void MainApplication::DrawPageItems() {
     }
     if (value[0] == 0 || entry.GetType() == kTypeIdle) {
       DrawMenuText(x, y, name, color);
+      if (entry.NeedsConfirm()) {
+        Color dim = color;
+        dim.a *= 0.75f;
+        DrawMenuText(kValueRight - GetButtonTextWidth(kHoldHint) + shift, y,
+                     kHoldHint, dim);
+        // The progress of the long press, under the line.
+        if (app.confirm_frames_ != 0 && app.confirm_index_ == index) {
+          sys::Graphics::DrawRect(
+              RectX(x), RectY(y) + row_height - 2,
+              360 * app.confirm_frames_ / (s32)MainApplication::kConfirmFrames,
+              3, accent);
+        }
+      }
       continue;
     }
     // The values are aligned on the right: the eyes find them faster.
@@ -2624,6 +2707,16 @@ void MainApplication::DrawPageItems() {
     // error of each space, and push the value out of the screen.
     DrawMenuText(x, y, name, color);
     DrawMenuText(value_x, y, value, color);
+
+    // The color of a color entry, on the left of its hexadecimal value.
+    if (entry.GetType() == kTypeColor) {
+      const s32 swatch_x = RectX(value_x) - kSwatchSize - 4;
+      if (swatch_x >= RectX(x + name_width)) {
+        DrawColorSwatch(entry, swatch_x,
+                        RectY(y) + (row_height - kSwatchSize) / 2, color);
+      }
+      continue;
+    }
 
     // The icon of the value, at half size, on the left of the value.
     const IconKind kind = entry.GetIconKind();

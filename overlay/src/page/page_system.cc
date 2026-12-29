@@ -131,7 +131,7 @@ static void LoadSystemDiagnosticsPage(MainApplication& app, void* args) {
 
 // Takes the features, the menu settings and the files of Gen6 Studio back to
 // their first state.
-static void ResetEverything(void*) {
+static void RemoveEverything() {
   const s32 removed = core::StudioFeatures::ResetAll();
   // The menu itself: the look, the shortcuts, the files of the editors.
   MainApplication::GetInstance().ResetSettings();
@@ -141,6 +141,12 @@ static void ResetEverything(void*) {
   } else {
     MainApplication::GetInstance().ShowToast("Reset done. Restart the game.");
   }
+}
+
+// The reset reads and removes many files: the game stops behind a message.
+static void ResetEverything(void*) {
+  MainApplication::GetInstance().RunBehindMessage("Resetting, please wait...",
+                                                  RemoveEverything);
 }
 
 static void OpenSearchPage(void*) {

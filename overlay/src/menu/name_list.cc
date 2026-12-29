@@ -91,10 +91,6 @@ void Release(GameNames& names) {
 // Reads the names of a source from the text archive of the language of the
 // game. Returns false when the names are not available.
 bool LoadNames(u32 index) {
-#ifdef GAME_XY
-  (void)index;
-  return false;
-#else
   GameNames& names = g_names[index];
   const Language language = sys::Core::GetInstance().GetLanguage();
   if (names.is_tried && names.language == language) {
@@ -183,7 +179,6 @@ bool LoadNames(u32 index) {
   }
   delete[] file;
   return is_loaded;
-#endif
 }
 
 // Copies a name of the game texts. Returns false when there is no name.
@@ -202,7 +197,7 @@ bool CopyGameName(u32 index, u32 value, c16* out, u32 capacity) {
   return true;
 }
 
-// Asks the game for a name (XY, or when the texts are not available).
+// Asks the game for a name (when the texts do not have it).
 bool AskGameName(NameSource source, u32 value, c16* out, u32 capacity) {
   switch (source) {
     case NameSource::kSpecies:
@@ -352,7 +347,6 @@ bool NameList::GetName(const PageItem& entry, u32 value, c16* out,
       return true;
     }
   } else if (source != NameSource::kNone) {
-#ifdef GAME_ORAS
     // The names of the new items, and of the items that a product renames, are
     // not in the text archive: the game gives them (the plugin changes them).
     if (source == NameSource::kItem) {
@@ -363,7 +357,6 @@ bool NameList::GetName(const PageItem& entry, u32 value, c16* out,
         return true;
       }
     }
-#endif
     // The same for the new moves: the text file of the game has no line for
     // them.
     if (source == NameSource::kMove &&
@@ -381,8 +374,9 @@ bool NameList::GetName(const PageItem& entry, u32 value, c16* out,
     }
     const s32 index = GetGameIndex(source);
     if (CopyGameName(index, value, out, capacity)) return true;
-    // XY, or no text file: ask the game (slower). The same for a species after the last line of the file: the
-    // plugin gives the names of the species of the packs.
+    // No text file: ask the game (slower). The same for a species after the
+    // last line of the file: the plugin gives the names of the species of the
+    // packs.
     if ((g_names[index].chars == nullptr ||
          (source == NameSource::kSpecies && value >= g_names[index].count)) &&
         AskGameName(source, value, out, capacity)) {

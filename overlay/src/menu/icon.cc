@@ -26,6 +26,10 @@
 #include "battle/patch/extension/game_extension.h"
 #include "battle/patch/extension/item_extension.h"
 #include "core/heap_buffer.h"
+#ifdef GAME_XY
+#include "core/game_function.h"
+#include "pokemon/address.h"
+#endif
 #include "pokemon/constant/type.h"
 #include "pokemon/patch/species_packs.h"
 #include "renderer/patch/type_icon.h"
@@ -67,6 +71,25 @@ const u16 kBallItems[] = {0,   1,   2,   3,   4,   5,   6,   7,   8,
                           9,   10,  11,  12,  13,  14,  15,  16,  492,
                           493, 494, 495, 496, 497, 498, 499, 576};
 
+#ifdef GAME_XY
+// X and Y do not have the same files as ORAS in the two archives of icons:
+// the plugin reads the number of the file in the game.
+
+// The number of items of X and Y: the size of their table of item icons.
+constexpr u32 kItemCount = 718;
+// The number of species of the game, plus 0.
+constexpr u32 kSpeciesCount = 722;
+
+u32 GetItemIconFile(u32 item) {
+  if (item >= kItemCount) return 0xFFFFFFFF;
+  return READ32(pokemon::address::kItemIconTable + item * 4);
+}
+
+u32 GetPokemonIconFile(u32 species) {
+  return core::GameFunction<u32(u32, u32, u32, bool, u32, bool)>::Call(
+      pokemon::address::kGetIconFile, species, 0, 0, false, 0, false);
+}
+#else
 // The file of the item icon of each item (ItemId), in the archive of the
 // item icons.
 const u16 kItemIconFiles[776] = {
@@ -227,6 +250,16 @@ const u16 kPokemonIconFiles[722] = {
     925, 926, 941, 942, 904, 956, 963, 965, 966, 969,
     972, 970,
 };
+
+constexpr u32 kItemCount = SIZE(kItemIconFiles);
+constexpr u32 kSpeciesCount = SIZE(kPokemonIconFiles);
+
+u32 GetItemIconFile(u32 item) {
+  return item < kItemCount ? kItemIconFiles[item] : 0xFFFFFFFF;
+}
+
+u32 GetPokemonIconFile(u32 species) { return kPokemonIconFiles[species]; }
+#endif
 
 // The place of a pixel in the 8 x 8 tiles of the GPU: the bits of x and y
 // alternate (Morton order).
@@ -464,12 +497,6 @@ void IconPool::Prepare() {
 }
 
 void IconPool::LoadFileIcon(Slot& slot) {
-#ifdef GAME_XY
-  // The numbers of the archives and of the files of the icons are those of
-  // ORAS. In X and Y they select other archives: reading them froze the game.
-  slot.SetEmpty();
-  return;
-#endif
   ArchiveId archive;
   u32 file_id;
   u32 item = slot.wanted_id;
@@ -488,20 +515,17 @@ void IconPool::LoadFileIcon(Slot& slot) {
       file_id = battle::ItemExtension::GetIconFile(static_cast<ItemId>(item));
       if (file_id != 0xFFFFFFFF) {
         // An item that the plugin adds or changes.
-      } else if (item >= SIZE(kItemIconFiles)) {
-        slot.SetEmpty();
-        return;
-      } else if (item == 0) {
+      } else if (item == 0 || item >= kItemCount) {
         slot.SetEmpty();
         return;
       } else {
-        file_id = kItemIconFiles[item];
+        file_id = GetItemIconFile(item);
       }
       break;
     case IconKind::kPokemon:
       // Species 0 has an icon with an other format.
       archive = ArchiveId::kPokemonIcon;
-      if (item >= SIZE(kPokemonIconFiles)) {
+      if (item >= kSpeciesCount) {
         // A species of a pack: Gen6 Studio gives its file.
         file_id = pokemon::SpeciesPacks::IconFile(static_cast<u16>(item), 0);
         if (file_id == 0xFFFFFFFF) {
@@ -512,7 +536,7 @@ void IconPool::LoadFileIcon(Slot& slot) {
         slot.SetEmpty();
         return;
       } else {
-        file_id = kPokemonIconFiles[item];
+        file_id = GetPokemonIconFile(item);
       }
       break;
     case IconKind::kPokePuff:
@@ -586,13 +610,6 @@ void IconPool::LoadLayoutIcons(IconKind kind) {
     }
   }
   if (!has_archive) return;
-#ifdef GAME_XY
-  // The archive number is the one of ORAS (see LoadFileIcon()).
-  for (Slot& slot : slots_) {
-    if (slot.wanted_kind == kind && !slot.IsDone()) slot.SetEmpty();
-  }
-  return;
-#endif
 
   u32 size = 0;
   auto* file = core::GameFile::Read(archive, 0, true, &size);

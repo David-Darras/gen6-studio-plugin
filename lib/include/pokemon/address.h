@@ -72,7 +72,7 @@ constexpr uptr kResolveStartSettings =
 constexpr uptr kGetSpeciesName =
     GAME_ADDRESS(0x00399BB8, 0x00399BB8, 0x003B08F8, 0x003B08F8);
 /// The function of the Pokémon icons that gives the file of the archive 91 for
-/// a species, a form, a sex and an egg flag. XY: not known.
+/// a species, a form, a sex and an egg flag (archive 93 on X and Y).
 constexpr uptr kGetIconFile = GAME_ADDRESS(0x003FBCC0, 0x003FBCC0, 0x0041ECA0, 0x0041EC98);
 /// The function of the Pokédex pictures that gives the file of the archive 263
 /// for a Pokémon: it reads the species (u16), the form (u8), the sex (u8) and
@@ -149,7 +149,7 @@ constexpr uptr kItemRecover = GAME_ADDRESS(0x0043F778, 0x0043F778, 0x0046CE74, 0
 /// place of the Pokémon.
 constexpr uptr kBagHpBarStep = GAME_ADDRESS(0x006BA154, 0x006BA154, 0x00704AD8, 0x00704AD8);
 /// The table of the item icons: one 32-bit number for each item. It gives the
-/// file of the icon in the archive of the item icons. ORAS only.
+/// file of the icon in the archive of the item icons.
 constexpr uptr kItemIconTable = GAME_ADDRESS(0x00540B78, 0x00540B78, 0x0057C648, 0x0057C648);
 /// The three places in the game code that hold the address of the table of the
 /// item icons. ORAS only.

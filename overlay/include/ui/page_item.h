@@ -45,6 +45,7 @@ enum PageItemType : u8 {
   kTypeMove,
   kTypeItem,
   kTypeSeparator,
+  kTypeColor, ///< A Color: the color picker on the bottom screen.
   kTypeMax,
 };
 

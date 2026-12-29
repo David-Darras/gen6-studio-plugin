@@ -88,8 +88,8 @@ public:
   /// read again.
   bool show_change_message = false;
 
-  /// Draws the message of a change on the top screen. plugin::DrawFrame()
-  /// calls it.
+  /// Draws the message of a load or of a change on the top screen.
+  /// plugin::DrawFrame() calls it.
   static void DrawTop();
 
   /// The frames between two looks at the files that Gen6 Studio writes while
@@ -128,8 +128,17 @@ private:
   static bool ReadCounter(u32* counter);
   /// Looks at reload.bin, and loads the files when the counter changed.
   static void Update();
-  /// Reads some files of the first load. Update() calls it at each frame until
-  /// all the files are read.
+  /// The frames that show the message of the load before the game stops.
+  static constexpr u32 kLoadingShownFrames = 2;
+  /// The most frames that the load waits for its message: some parts of the
+  /// game do not draw.
+  static constexpr u32 kLoadingWaitFrames = 30;
+
+  /// Shows the message of the load, then reads all the files in one frame: the
+  /// game stops until the end.
+  void LoadAll();
+  /// Reads the next files of the first load. LoadAll() calls it until all the
+  /// files are read.
   void LoadFirstPart();
   /// Loads the files that changed after the counter `since`.
   void LoadChanges(u32 since);
@@ -153,6 +162,9 @@ private:
   /// The load that runs in the first load, and its part.
   u32 first_load_ = 0;
   u32 first_part_ = kNoPart;
+  /// The frames that the load waits, and the ones that showed its message.
+  u32 loading_frames_ = 0;
+  u32 loading_shown_frames_ = 0;
   /// The counter of reload.bin at the last load.
   u32 counter_ = 0;
   /// The counter of reload.bin when the lists of the replaced files were last

@@ -152,6 +152,14 @@ public:
   void ShowToast(const c8* message);
 
   /**
+   * @brief Shows a message, then runs an action that stops the game for a
+   *        moment. The message stays on the screen while the game is stopped.
+   * @param message The message (UTF-8). The menu keeps a copy.
+   * @param action The action. It runs some frames later.
+   */
+  void RunBehindMessage(const c8* message, void (*action)());
+
+  /**
    * @brief Shows a text for each value of the last entry (0 = first text).
    * @param array The texts.
    * @param array_size The number of texts.
@@ -296,6 +304,13 @@ public:
   MainApplication& Add(const c8* name, void*& addr) {
     if (entries_count_ < kMaxEntries)
       entries_[entries_count_++].Initialize(name, &addr, kTypePointer);
+    return *this;
+  }
+
+  /// Adds a color: the color picker edits it when the entry is selected.
+  MainApplication& AddColor(const c8* name, Color& color) {
+    if (entries_count_ < kMaxEntries)
+      entries_[entries_count_++].Initialize(name, &color, kTypeColor);
     return *this;
   }
 
@@ -989,6 +1004,8 @@ private:
   static constexpr u32 kConfirmFrames = 50;
   /// The frames that a message of ShowToast() stays.
   static constexpr u32 kToastFrames = 200;
+  /// The frames that show the message of RunBehindMessage() before its action.
+  static constexpr u32 kBusyShownFrames = 3;
   /// The characters of a message of ShowToast().
   static constexpr u32 kToastLength = 64;
 
@@ -1134,6 +1151,8 @@ private:
   c16 clip_label_[48] = {}; ///< The copied value, as the menu shows it.
   c16 toast_[kToastLength] = {};
   u8 toast_frames_ = 0;
+  void (*busy_action_)() = nullptr; ///< The action of RunBehindMessage().
+  u8 busy_frames_ = 0; ///< The frames that its message showed.
   u8 confirm_frames_ = 0; ///< The frames that A stays down (WithConfirm()).
   u8 confirm_index_ = 0xFF; ///< The entry of confirm_frames_.
   bool is_confirm_done_ = false; ///< The action ran: wait for the release.
