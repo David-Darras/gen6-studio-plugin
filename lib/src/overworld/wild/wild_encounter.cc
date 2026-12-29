@@ -28,6 +28,7 @@
 #include "overworld/patch/map/placed_decorations.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/address.h"
+#include "overworld/patch/friend_safari.h"
 #include "pokemon/address.h"
 #include "ui/log.h"
 #include "core/utils.h"
@@ -291,6 +292,18 @@ bool WildEncounter::GetEncounterPokemonHook(u32 p0, u32 p1) {
     WildPokemon* wild = (WildPokemon*)p0;
     for (u32 i = 0; i < READ32(p0 + 108); i++) wild[i].level = GetScaledLevel();
   }
+  // A wild Vivillon always has the pattern of the save, also from a table
+  // that gives a fixed form. Scatterbug and Spewpa keep the same pattern.
+  WildPokemon* wild = (WildPokemon*)p0;
+  for (u32 i = 0; i < READ32(p0 + 108); i++) {
+    const SpeciesId species = wild[i].species;
+    if (species != SpeciesId::kScatterbug && species != SpeciesId::kSpewpa &&
+        species != SpeciesId::kVivillon) {
+      continue;
+    }
+    wild[i].form = static_cast<FormId>(FriendSafari::GetVivillonPattern());
+  }
+
   if (feat.on_wild_pokemon.IsEmpty()) return result;
 
   feat.on_wild_pokemon.Emit(MapManager::GetInstance().GetMap(), (WildPokemon*)p0,
