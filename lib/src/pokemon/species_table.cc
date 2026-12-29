@@ -391,7 +391,10 @@ bool SpeciesTable::AddForm(const PackForm& form) {
   // the new one follows them, and the table has no copy of them to lose.
   const bool at_end = existing != 0 && base->form_index + existing == next;
   const u32 moved = at_end ? 0u : existing;
-  if (next + moved + 1 > kTotalEntries) {
+  // The game finds a form by its number. A number with no form, because no
+  // installed pack has it, gets a copy of the species to keep the place.
+  const u32 gap = form.form > existing + 1 ? form.form - existing - 1u : 0u;
+  if (next + moved + gap + 1 > kTotalEntries) {
     core::Problems::Add(u"species table: no room for the forms of %u",
                         form.species);
     return false;
@@ -405,6 +408,15 @@ bool SpeciesTable::AddForm(const PackForm& form) {
     feat.origin_[next] = feat.origin_[base->form_index + k];
     next++;
   }
+  for (u32 k = 0; k < gap; k++) {
+    auto* copy = (SpeciesData*)(out + next * kEntrySize);
+    std::memcpy(copy, base, kEntrySize);
+    copy->form_index = 0;
+    copy->form_model_index = 0;
+    copy->total_form_count = 1;
+    feat.origin_[next] = feat.origin_[form.species];
+    next++;
+  }
   auto* entry = (SpeciesData*)(out + next * kEntrySize);
   std::memcpy(entry, form.data, kEntrySize);
   FixAbilities(entry, base);
@@ -415,7 +427,7 @@ bool SpeciesTable::AddForm(const PackForm& form) {
   feat.origin_[next] = feat.origin_[form.species];
   base->form_index = (u16)first;
   base->form_model_index = (u16)first;
-  base->total_form_count = (u8)(existing + 2);
+  base->total_form_count = (u8)(existing + gap + 2);
   next++;
   return true;
 }

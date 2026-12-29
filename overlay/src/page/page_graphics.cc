@@ -57,13 +57,16 @@ const char* FILTERS[] = {
 
 void LoadOutlinesPage(MainApplication& app, void* args) {
   auto& ctx = renderer::Lighting::GetInstance();
-  app.Add("No Outlines", ctx.no_outline)
-     .Add("Outline Scale", ctx.outline_scale)
+  constexpr f32 kColorStep = 0.025f;
+  app.AddSection("Width")
+     .Add("Outline Width", ctx.outline_scale)
      .WithFactor(0.1f)
-     .WithDescription("The width of the outlines in battle. 0: the width "
-                      "of the game. The overworld keeps its width.")
-     .Add("Use Outline Color", ctx.use_outline_color)
-     .Add("Outline Color", LoadColorPage, &ctx.outline_color);
+     .WithDescription("1: the width of the game. 0: no outline.")
+     .AddSection("Color")
+     .Add("Red", ctx.outline_color.r).WithFactor(kColorStep).WithBounds(0, 1)
+     .Add("Green", ctx.outline_color.g).WithFactor(kColorStep).WithBounds(0, 1)
+     .Add("Blue", ctx.outline_color.b).WithFactor(kColorStep).WithBounds(0, 1)
+     .WithDescription("All at 0: the color of the game.");
 }
 
 void LoadAmbientLightPage(MainApplication& app, void* args) {

@@ -26,6 +26,15 @@ namespace renderer {
 
 namespace {
 core::Hook<void(void*, f32, f32, f32)> change_outline_scale_hook;
+core::Hook<void(void*, f32, f32, f32, f32)> change_outline_color_hook;
+/// The last color of the outlines that the game asked for.
+f32 game_outline_color[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+
+/// True when the user chose a color for the outlines.
+bool HasOutlineColor() {
+  const Color& color = Lighting::GetInstance().outline_color;
+  return color.r > 0.0f || color.g > 0.0f || color.b > 0.0f;
+}
 core::Hook<void(void*, Color*)> change_ambient_light_color_hook;
 core::Hook<void(void*, Color*)> change_diffuse_light_color_hook;
 /// The last light of the game and the object that the game gave with it: they
@@ -86,6 +95,22 @@ void Lighting::Apply() {
 void Lighting::Initialize() {
   change_outline_scale_hook.Install(address::kChangeOutlineScale,
                                     ChangeOutlineScaleHook);
+  // The overworld sets its own color again after a change of the outlines.
+  change_outline_color_hook.Install(
+      address::kChangeOutlineColor,
+      [](void* outline_manager, f32 r, f32 g, f32 b, f32 a) {
+        game_outline_color[0] = r;
+        game_outline_color[1] = g;
+        game_outline_color[2] = b;
+        game_outline_color[3] = a;
+        auto& ctx = GetInstance();
+        if (HasOutlineColor()) {
+          r = ctx.outline_color.r;
+          g = ctx.outline_color.g;
+          b = ctx.outline_color.b;
+        }
+        change_outline_color_hook(outline_manager, r, g, b, a);
+      });
   change_ambient_light_color_hook.Install(address::kChangeAmbientLightColor,
                                           ChangeAmbientLightColorHook);
   change_diffuse_light_color_hook.Install(address::kChangeDiffuseLightColor,
@@ -96,26 +121,30 @@ void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,
                                   f32 screen_height, f32 scale) {
   auto& ctx = GetInstance();
   static bool had_color = false;
-  auto set_color = (void (*)(void*, f32, f32, f32, f32))address::kChangeOutlineColor;
 
-  const bool has_color = !ctx.no_outline && ctx.use_outline_color;
+  const bool has_color = HasOutlineColor();
   if (has_color) {
-    set_color(outline_manager, ctx.outline_color.r, ctx.outline_color.g,
-              ctx.outline_color.b, ctx.outline_color.a);
+    change_outline_color_hook(outline_manager, ctx.outline_color.r,
+                              ctx.outline_color.g, ctx.outline_color.b,
+                              game_outline_color[3]);
   } else if (had_color) {
-    // The black of the game again.
-    set_color(outline_manager, 0.0f, 0.0f, 0.0f, 1.0f);
+    // The color of the game again.
+    change_outline_color_hook(outline_manager, game_outline_color[0],
+                              game_outline_color[1], game_outline_color[2],
+                              game_outline_color[3]);
   }
   had_color = has_color;
 
-  // A width of 0 draws no outline. The setting 0 keeps the width of the game.
-  f32 width = ctx.outline_scale > 0.0f ? ctx.outline_scale : scale;
+  f32 width = ctx.outline_scale;
   const u8 kind = static_cast<const u8*>(outline_manager)[kOutlineKindOffset];
-  if (kind == kInsideOutline || kind == kDoubleOutline) {
-    // Not `scale`: the game can give back a width that this hook changed.
-    width = kGameOutlineWidth;
-  }
-  if (ctx.no_outline) width = 0.0f;
+  bool keeps_game_width = kind == kInsideOutline || kind == kDoubleOutline;
+#ifdef GAME_XY
+  // The overworld and the battles of X and Y use these outlines: the width of
+  // the user goes to them too.
+  keeps_game_width = false;
+#endif
+  // Not `scale`: the game can give back a width that this hook changed.
+  if (keeps_game_width && width > 0.0f) width = kGameOutlineWidth;
   change_outline_scale_hook(outline_manager, screen_width, screen_height,
                             width);
 }

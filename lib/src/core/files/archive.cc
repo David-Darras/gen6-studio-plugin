@@ -295,6 +295,10 @@ static constexpr u32 kMaxCutsceneFiles = 1024;
 // the files have the bytes of the files of the archive (compressed).
 static constexpr u32 kPictureToken = 0x1A000000;
 static constexpr u32 kMaxPictures = 2048;
+// The models of the props of the maps (houses, trees, doors) that Gen6 Studio adds
+// or changes. The new ones have numbers after the last file of the archive. Like the
+// files of the maps, they have the bytes of the files of the archive (compressed).
+static constexpr u32 kPropToken = 0x13000000;
 // True for a token that is valid only with its own archive: a token that uses
 // more than the four high bits. The offsets of the model archive (1 GB) take
 // all the values below 0x40000000, and a token such as 0x41000000 has the high
@@ -380,6 +384,10 @@ static OverrideSet override_sets[] = {
     // that the Overworld page of Gen6 Studio writes.
     {ArchiveId::kZoneData, GEN6_STUDIO_FOLDER u"/overworld/zone/index.bin",
      GEN6_STUDIO_FOLDER u"/overworld/zone/%d.bin", kZoneToken, true, nullptr, 1024, 0,
+     false},
+    // The models of the props of the maps.
+    {ArchiveId::kPropModel, GEN6_STUDIO_FOLDER u"/overworld/prop/index.bin",
+     GEN6_STUDIO_FOLDER u"/overworld/prop/%d.bin", kPropToken, true, nullptr, 512, 0,
      false},
     // The models of the trainers of X and Y: the files after the last file of
     // the archive (see battle::TrainerModelExtension). The pack of X and Y of

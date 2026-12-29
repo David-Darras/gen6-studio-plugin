@@ -61,7 +61,8 @@ struct BattleSettings {
   bool short_trainer_intro = false; ///< A trainer battle starts without the VS screen and the camera (ShortTrainerIntro). ORAS only.
   bool always_escape_wild = false; ///< A wild battle always lets the player run away: no odds, no trapping ability or move. The battles of the story that forbid it still forbid it. ORAS only.
   bool escape_from_trainers = false; ///< The player can run away from a trainer battle. ORAS only.
-  bool level_caps = false; ///< The Pokémon of the player gain no experience above a level that depends on the badges (17, 19, 28, 38, 42, 50, 62, 67, 80 for 0 to 8 badges), until the game is finished.
+  bool level_caps = false; ///< The Pokémon of the player gain no experience above the level of level_cap, until the game is finished.
+  u8 level_cap[9] = {17, 19, 28, 38, 42, 50, 62, 67, 80}; ///< With level_caps: the highest level for 0 to 8 badges.
   bool one_catch_per_zone = false; ///< Nuzlocke rule: the player can catch one Pokémon on each map. The maps are remembered in the save data (the photo bits of the PSS profile).
   bool permadeath = false; ///< Nuzlocke rule: a Pokémon that fainted leaves the party when the player is back in the overworld.
   bool terastallize = false; ///< The move choice has a Tera button (L and R choose the button): the first Pokémon of the player takes its Tera Type until the battle ends.

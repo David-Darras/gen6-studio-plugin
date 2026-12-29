@@ -101,7 +101,6 @@ void SetZoneCaught() {
 }
 
 // The highest level that the player can reach, for 0 to 8 badges.
-constexpr u8 kLevelCaps[] = {17, 19, 28, 38, 42, 50, 62, 67, 80};
 
 /// Battle::sync_team_hp: the Pokemon of the first team that were alive in this
 /// battle. A Pokemon that was already fainted at the start does not count.
@@ -538,7 +537,7 @@ bool Battle::LevelUpHook(void* self, Team* team,
   if (GetInstance().level_caps && data != nullptr && team != nullptr &&
       !savedata::EventTable::GetInstance().Check(EventFlag::kGameFinished)) {
     const u32 badges = savedata::Misc::GetInstance().GetBadgesCount();
-    const u32 max_level = kLevelCaps[badges > 8 ? 8 : badges];
+    const u32 max_level = GetInstance().level_cap[badges > 8 ? 8 : badges];
     for (u32 i = 0; i < team->count && i < kLevelUpSlots; i++) {
       const Pokemon* pokemon = team->pokemon[i];
       if (pokemon == nullptr) continue;
