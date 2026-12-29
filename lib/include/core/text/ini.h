@@ -28,13 +28,13 @@ namespace core {
  *
  * @code
  * static core::Ini ini;  // 8 KB: do not put it on the stack.
- * if (ini.Load(u"sdmc:/gen6-studio/plugin/menu.ini")) {
+ * if (ini.Load(u"sdmc:/gen6-studio/<title id>/plugin/menu.ini")) {
  *   bool sounds = ini.GetBool("menu", "sounds", true);
  * }
  * ini.Clear();
  * ini.AddSection("menu");
  * ini.SetInt("sounds", 1);
- * ini.Save(u"sdmc:/gen6-studio/plugin/menu.ini");
+ * ini.Save(u"sdmc:/gen6-studio/<title id>/plugin/menu.ini");
  * @endcode
  */
 class Ini {

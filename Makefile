@@ -141,13 +141,13 @@ LIB_INCLUDES	:=	lib/include \
 # The settings of each product:
 #   overlay/  gen6_studio_plugin.3gx: every page of the library under one menu
 # The data folder of a product on the SD card (see lib/include/core/data_folder.h):
-# sdmc:/gen6-studio/plugin for the overlay, sdmc:/gen6-studio/plugin/<product> for the others.
+# plugin for the overlay, plugin/<product> for the others, in the folder of the game.
 define PRODUCT_SETTINGS
 $(1)_PSF		:=	$(firstword $(wildcard $(1)/*.plgInfo))
 $(1)_TARGET		:=	$$(basename $$(notdir $$($(1)_PSF)))
 $(1)_SOURCES	:=	$(LIB_SOURCES) $(shell find $(1)/src -type d)
 $(1)_INCLUDES	:=	$(LIB_INCLUDES) $(1)/include
-$(1)_DATA_FOLDER	:=	gen6-studio/plugin$(if $(filter overlay,$(1)),,/$(1))
+$(1)_SUBFOLDER	:=	$(if $(filter overlay,$(1)),,/$(1))
 endef
 $(foreach product,$(FOUND_PRODUCTS),$(eval $(call PRODUCT_SETTINGS,$(product))))
 
@@ -257,7 +257,7 @@ TARGET		:=	$($(PRODUCT)_TARGET)
 SOURCES		:=	$($(PRODUCT)_SOURCES)
 INCLUDES	:=	$($(PRODUCT)_INCLUDES)
 PSF			:=	$($(PRODUCT)_PSF)
-export PRODUCT_DEFINES	:=	-DPRODUCT_DATA_FOLDER=\"$($(PRODUCT)_DATA_FOLDER)\"
+export PRODUCT_DEFINES	:=	-DPRODUCT_SUBFOLDER=\"$($(PRODUCT)_SUBFOLDER)\"
 
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
 					$(foreach dir,$(DATA),$(CURDIR)/$(dir))

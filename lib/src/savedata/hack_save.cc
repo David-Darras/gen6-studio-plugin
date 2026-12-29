@@ -47,13 +47,10 @@ u32 AddToHash(u32 hash, const c8* text) {
   return hash;
 }
 
-// The product: the hash of "sdmc:/sango/<product>/". This was the data folder of
-// a product, and the save data holds the hash: it does not change when the
-// folder moves.
+// The product: the hash of "sdmc:/gen6<folder of the product>/". The save data
+// holds this value: it must not change when the data folder moves.
 u32 GetProductHash() {
-  static const c8 kFolder[] = GEN6_DATA_TEXT("");
-  static const c8 kBase[] = "sdmc:/gen6-studio/plugin";
-  return AddToHash(AddToHash(2166136261u, "sdmc:/gen6"), kFolder + SIZE(kBase) - 1);
+  return AddToHash(AddToHash(2166136261u, "sdmc:/gen6"), PRODUCT_SUBFOLDER "/");
 }
 
 bool IsEmpty(const u8* data, u32 size) {

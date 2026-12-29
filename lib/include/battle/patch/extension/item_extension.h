@@ -57,7 +57,7 @@ struct ItemSpec {
   /// of an item of the game.
   ///
   /// The icon of its own is the file `items/<name>.bclim` of the data folder
-  /// (sdmc:/gen6-studio/plugin for the overlay, see core/data_folder.h), with the
+  /// (sdmc:/gen6-studio/<title id>/plugin for the overlay, see core/data_folder.h), with the
   /// same letters as the name (for example `Plasma Core.bclim`). The image has
   /// 30 x 30 pixels (Gen6 Studio makes the file).
   ItemId icon_item;

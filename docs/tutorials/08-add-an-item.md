@@ -134,7 +134,7 @@ item.
 ## Step 3: Make the icon
 
 The icon of an item is an image of 30 x 30 pixels. The game reads it as a file
-on the SD card: `sdmc:/gen6-studio/plugin/items/<name>.bclim`, with the name of the item
+on the SD card: `sdmc:/gen6-studio/<title id>/plugin/items/<name>.bclim`, with the name of the item
 (for example `Quick Charm.bclim`). You do not give the path.
 
 Draw a PNG with any program (the size is 30 x 30 pixels, the background is
@@ -145,8 +145,8 @@ Copy the file to the folder `items` of the data folder of your product:
 
 | Product | The file on the SD card |
 |---|---|
-| Your ROM hack `myhack` | `sdmc:/gen6-studio/plugin/myhack/items/Quick Charm.bclim` |
-| The overlay | `sdmc:/gen6-studio/plugin/items/Quick Charm.bclim` |
+| Your ROM hack `myhack` | `sdmc:/gen6-studio/<title id>/plugin/myhack/items/Quick Charm.bclim` |
+| The overlay | `sdmc:/gen6-studio/<title id>/plugin/items/Quick Charm.bclim` |
 
 See [Data folder](../reference/glossary.md).
 
@@ -368,7 +368,7 @@ battle::ItemExtension::AddItem(
 | Field | With the id of an item of the game |
 |---|---|
 | `name`, `description` | Null keeps the text of the game. |
-| `icon_item` | `ItemId::kNone` keeps the icon of the game. A file `sdmc:/gen6-studio/plugin/items/<name>.bclim` also changes the icon (use the name of the item). |
+| `icon_item` | `ItemId::kNone` keeps the icon of the game. A file `sdmc:/gen6-studio/<title id>/plugin/items/<name>.bclim` also changes the icon (use the name of the item). |
 | `patch_data` | Changes the data of the game (price, Fling...). Null keeps it. |
 | `reactions` | Null keeps the reactions of the game. A table replaces all the reactions of the game. |
 

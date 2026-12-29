@@ -7,8 +7,8 @@ Usage (the Makefile calls it):
 
 The zip has the layout of the SD card for the players:
   luma/plugins/000400000011C500/gen6_studio_plugin.3gx    the plugin (players)
-  gen6-studio/plugin/items/                                      the icons of the plugin
-  gen6-studio/plugin/names/                                      the names of the menus
+  gen6-studio/<title id>/plugin/items/                           the icons of the plugin
+  gen6-studio/<title id>/plugin/names/                           the names of the menus
   README.txt
 """
 
@@ -88,7 +88,7 @@ def pack(args):
         z.write(args.plugin, "luma/plugins/%s/gen6_studio_plugin.3gx" % TITLE_ID)
         z.writestr("README.txt", readme.replace("\r\n", "\n").replace("\n", "\r\n"))
         # The plugin has no new type: the user adds types with Gen6 Studio.
-        # The names of the menus (sdmc:/gen6-studio/plugin/names): the plugin reads them
+        # The names of the menus (sdmc:/gen6-studio/<title id>/plugin/names): the plugin reads them
         # from the SD card, they are not in the plugin.
         names_dir = tempfile.mkdtemp(prefix="gen6-names-")
         try:
@@ -97,7 +97,7 @@ def pack(args):
                             "--names", names_dir], check=True,
                            stdout=subprocess.DEVNULL)
             for name in sorted(os.listdir(names_dir)):
-                z.write(os.path.join(names_dir, name), "gen6-studio/plugin/names/%s" % name)
+                z.write(os.path.join(names_dir, name), "gen6-studio/%s/plugin/names/%s" % (TITLE_ID, name))
         finally:
             shutil.rmtree(names_dir, ignore_errors=True)
     shutil.copyfile(args.plugin, os.path.join(DIST, "gen6_studio_plugin.3gx"))

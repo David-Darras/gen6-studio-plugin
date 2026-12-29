@@ -178,7 +178,7 @@ automatically for the entries of type page.
 
 ## The settings file
 
-The menu keeps its settings in `sdmc:/gen6-studio/plugin/menu.ini`: the look, the
+The menu keeps its settings in `sdmc:/gen6-studio/<title id>/plugin/menu.ini`: the look, the
 sounds, the buttons that open the menu, the pinned entries and
 the recent values. The menu reads the file when the game starts, and writes
 it when the menu closes, only when a setting changed. The player can change

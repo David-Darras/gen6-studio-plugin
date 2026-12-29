@@ -19,47 +19,51 @@
  * @file data_folder.h
  * @brief The folder of the files of the product on the SD card.
  *
- * Each product has its own data folder: two ROM hacks on the same SD card do
- * not change the files of each other.
- * - The overlay: sdmc:/gen6-studio/plugin
- * - The other products: sdmc:/gen6-studio/plugin/<name of the product>
+ * Each game has its own folder, sdmc:/gen6-studio/<title id>, and nothing is
+ * shared between the games. The files of the plugin are in its folder `plugin`,
+ * which Gen6 Studio does not write:
+ * - The overlay: sdmc:/gen6-studio/<title id>/plugin
+ * - The other products: sdmc:/gen6-studio/<title id>/plugin/<name of the product>
  *
- * sdmc:/gen6-studio is the folder of Gen6 Studio. The studio does not read,
- * move or remove the folder `plugin` in it.
+ * The data folder holds the maps, the icons of the new types and items, the
+ * textures, the layouts, the skeletons and the settings of the menu. The logs,
+ * the names of the menus and the pack of the grass are in
+ * sdmc:/gen6-studio/<title id>/plugin: all the products of a game share them.
  *
- * The data folder holds the files of the ROM hack: the scripts, the map
- * events, the zones, the texts, the translations, the maps, the icons of the
- * new types and items, the textures, the layouts, the skeletons and the
- * settings of the menu.
- * The files that all the products share are in sdmc:/gen6-studio/plugin: the
- * logs, and the pack of the grass.
- *
- * The Makefile gives the folder (PRODUCT_DATA_FOLDER).
+ * The Makefile gives the folder of the product (PRODUCT_SUBFOLDER).
  */
 
 #pragma once
 
 #include "common.h"
+#include "core/game.h"
 #include "system/native/file.h"
 
-#ifndef PRODUCT_DATA_FOLDER
-/// The data folder after sdmc:/. The Makefile sets it for each product.
-#define PRODUCT_DATA_FOLDER "gen6-studio/plugin"
+#ifndef PRODUCT_SUBFOLDER
+/// The folder of the product in `plugin`: "" for the overlay, "/<name>" for
+/// another product. The Makefile sets it.
+#define PRODUCT_SUBFOLDER ""
 #endif
 
-/// The data folder of the product: u"sdmc:/gen6-studio/plugin/myhack".
-#define GEN6_DATA_FOLDER u"sdmc:/" PRODUCT_DATA_FOLDER
+/// A file that all the products of the game share:
+/// GEN6_PLUGIN_PATH(u"logs/file.txt").
+#define GEN6_PLUGIN_FOLDER GEN6_STUDIO_FOLDER u"/plugin"
+#define GEN6_PLUGIN_PATH(name) GEN6_PLUGIN_FOLDER u"/" name
+/// The data folder of the product.
+#define GEN6_DATA_FOLDER GEN6_PLUGIN_FOLDER PRODUCT_SUBFOLDER
 /// A file of the data folder: GEN6_DATA_PATH(u"file.bin").
 #define GEN6_DATA_PATH(name) GEN6_DATA_FOLDER u"/" name
 /// A file of the data folder, as a text of the menu:
 /// GEN6_DATA_TEXT("file.bin").
-#define GEN6_DATA_TEXT(name) "sdmc:/" PRODUCT_DATA_FOLDER "/" name
+#define GEN6_DATA_TEXT(name) GEN6_STUDIO_TEXT "/plugin" PRODUCT_SUBFOLDER "/" name
 
 namespace core {
 
 INLINE void MakeDataFolder() {
   sys::File::CreateDirectory(u"sdmc:/gen6-studio");
-  sys::File::CreateDirectory(u"sdmc:/gen6-studio/plugin");
+  sys::File::CreateDirectory(GEN6_STUDIO_FOLDER);
+  sys::File::CreateDirectory(GEN6_PLUGIN_FOLDER);
+  sys::File::CreateDirectory(GEN6_PLUGIN_PATH(u"logs"));
   sys::File::CreateDirectory(GEN6_DATA_FOLDER);
 }
 

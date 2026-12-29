@@ -16,6 +16,7 @@
  */
 
 #include "core/text/name_file.h"
+#include "core/data_folder.h"
 #include "core/game.h"
 
 #include <cstdlib>
@@ -35,7 +36,7 @@ constexpr u32 kHeaderSize = 8;
 // The folders of the lists: the folder of Gen6 Studio (the packs write lists
 // there), then the folder of the plugin.
 const c16* const kPrefixes[] = {GEN6_STUDIO_FOLDER u"/names/",
-                                u"sdmc:/gen6-studio/plugin/names/"};
+                                GEN6_PLUGIN_PATH(u"names/")};
 
 // Makes the path "<prefix><kind>.bin".
 bool MakePath(const c16* prefix, const c8* kind, c16* path, u32 capacity) {

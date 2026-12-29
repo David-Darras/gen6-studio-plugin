@@ -80,7 +80,7 @@ void* FindResidentModels() {
 #endif
 const c16 kMapsFolder[] = GEN6_DATA_PATH(u"maps");
 // Shared by all the products, like the folders of the models.
-const c16 kPackPath[] = u"sdmc:/gen6-studio/plugin/grass/grass.pc";
+const c16 kPackPath[] = GEN6_PLUGIN_PATH(u"grass/grass.pc");
 constexpr u32 kPlacedMagic = 0x31535247;  // "GRS1"
 
 void MakePlacedPath(u32 layout, c16* out) {
@@ -151,7 +151,7 @@ bool TallGrass::LoadXyResources() {
   if (pack == nullptr) {
     // The heap of the field may be not ready: try some times.
     if (++ctx.xy_failures_ >= kPackAttempts) {
-      ui::Log::Print(u"tall grass: no file gen6-studio/plugin/grass/grass.pc");
+      ui::Log::Print(u"tall grass: no file plugin/grass/grass.pc");
       ctx.is_xy_missing_ = true;
     }
     return false;

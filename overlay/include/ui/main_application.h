@@ -733,9 +733,9 @@ private:
 
   // The settings file (menu_settings.cc).
 
-  /// Reads sdmc:/gen6-studio/plugin/menu.ini: the theme, the options and the shortcuts.
+  /// Reads sdmc:/gen6-studio/<title id>/plugin/menu.ini: the theme, the options and the shortcuts.
   void LoadSettings();
-  /// Writes sdmc:/gen6-studio/plugin/menu.ini when a setting changed.
+  /// Writes sdmc:/gen6-studio/<title id>/plugin/menu.ini when a setting changed.
   void SaveSettings();
 
 public:

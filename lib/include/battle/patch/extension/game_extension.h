@@ -106,7 +106,7 @@ struct TypeSpec {
   /// the icon) of the type of the game.
   ///
   /// The icon is the file `types/<name>.bclim` of the data folder
-  /// (sdmc:/gen6-studio/plugin for the overlay, see core/data_folder.h), with the same
+  /// (sdmc:/gen6-studio/<title id>/plugin for the overlay, see core/data_folder.h), with the same
   /// letters as the name (for example `Cosmic.bclim` for u"Cosmic"). The image
   /// has 50 x 20 pixels and the format RGBA4 (Gen6 Studio makes the file).
   /// Without the file, a type of the game keeps its icon, and a new type shows
@@ -141,7 +141,7 @@ struct TypeSpec {
  * It also adds new types (AddType() and SetTypeChart()):
  *
  * @code
- * // The icon is sdmc:/gen6-studio/plugin/types/Cosmic.bclim.
+ * // The icon is sdmc:/gen6-studio/<title id>/plugin/types/Cosmic.bclim.
  * battle::GameExtension::AddType({static_cast<TypeId>(19), u"Cosmic",
  *                                 TypeId::kDragon});
  * battle::GameExtension::SetTypeChart(kMyChart, 19);

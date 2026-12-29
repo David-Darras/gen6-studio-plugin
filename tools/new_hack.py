@@ -116,7 +116,7 @@ def main():
     if not re.match(r"^[a-z][a-z0-9_]*$", name):
         fail("the name must start with a lowercase letter and contain only "
              "lowercase letters, digits and _: " + name)
-    # The name is also the data folder sdmc:/gen6-studio/plugin/<name>: the paths of the
+    # The name is also the data folder sdmc:/gen6-studio/<title id>/plugin/<name>: the paths of the
     # library must stay short.
     if len(name) > 20:
         fail("the name must have 20 characters at most: " + name)
@@ -145,7 +145,7 @@ def main():
     print("    make " + name)
     print()
     print("The plugin file is " + name + "-release.3gx.")
-    print("The files of the ROM hack on the SD card are in sdmc:/gen6-studio/plugin/" + name + ".")
+    print("The files of the ROM hack on the SD card are in sdmc:/gen6-studio/<title id>/plugin/" + name + ".")
 
 
 if __name__ == "__main__":

@@ -84,7 +84,7 @@ static void LoadPlayerPicturePage(MainApplication& app, void*) {
     app.Add("Class", extension.player_picture_class)
        .WithArray(picture_classes.GetNames(), picture_classes.GetCount());
   } else {
-    app.Add("The names are missing: copy the folder gen6-studio/plugin/names.");
+    app.Add("The names are missing: copy the folder plugin/names.");
   }
 }
 
