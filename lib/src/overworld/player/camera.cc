@@ -55,6 +55,26 @@ void Camera::Initialize() {
   set_target_hook.Install(renderer::address::kCameraSetTarget, SetTargetHook);
 }
 
+void Camera::StartFree(bool is_battle) {
+  auto& ctx = GetInstance();
+  CameraState& state = is_battle ? ctx.battle_state : ctx.overworld_state;
+  if (state == CameraState::kFree) return;
+  (is_battle ? ctx.resume_battle_state_ : ctx.resume_overworld_state_) = state;
+  state = CameraState::kFree;
+  (is_battle ? ctx.battle_old_state : ctx.overworld_old_state) =
+      CameraState::kIdle;
+}
+
+void Camera::StopFree() {
+  auto& ctx = GetInstance();
+  if (ctx.battle_state == CameraState::kFree) {
+    ctx.battle_state = ctx.resume_battle_state_;
+  }
+  if (ctx.overworld_state == CameraState::kFree) {
+    ctx.overworld_state = ctx.resume_overworld_state_;
+  }
+}
+
 bool Camera::IsOverworldCamera(StereoCamera* camera) {
   if (camera == nullptr ||
       !core::ProcessManager::GetInstance().IsCurrentProcess(core::Module::Field().process_vtable())) {
@@ -202,12 +222,28 @@ Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
         ctx.battle_state == CameraState::kIdle) {
       battle::Battle::LockCamera(pos, up, target);
       battle::Dynamax::ModifyCamera(pos, up, target);
+    } else if (output == scene_output &&
+               core::ProcessManager::GetInstance().IsCurrentProcess(
+                   core::Module::Battle().process_vtable()) &&
+               ctx.battle_state == CameraState::kFree &&
+               ctx.battle_old_state == CameraState::kFree) {
+      *pos = ctx.pos;
+      *target = ctx.GetFreeTarget();
+      *up = {0.0f, 1.0f, 0.0f};
     }
     return update_look_at_hook(output, pos, up, target);
   }
   ctx.is_updating_camera = false;
 
   bool is_battle = (ctx.active_context == CameraContext::kBattle);
+  if (is_battle) {
+    // The flat pictures over the battle have their own camera on the axis: it
+    // is not the camera of the scene, and it must not move.
+    if (pos->x == 0.0f && pos->y == 0.0f) {
+      return update_look_at_hook(output, pos, up, target);
+    }
+    scene_output = output;
+  }
   CameraState& state = is_battle ? ctx.battle_state : ctx.overworld_state;
   CameraState& old_state =
       is_battle ? ctx.battle_old_state : ctx.overworld_old_state;
@@ -320,10 +356,7 @@ Mtx34* Camera::UpdateLookAtHook(Mtx34* output, Vec3* pos, Vec3* up,
 
     case CameraState::kIdle:
     default:
-      // The flat pictures over the battle have their own camera on the axis:
-      // it is not the camera of the scene.
-      if (is_battle && (pos->x != 0.0f || pos->y != 0.0f)) {
-        scene_output = output;
+      if (is_battle) {
         battle::Battle::LockCamera(pos, up, target);
         battle::Dynamax::ModifyCamera(pos, up, target);
       }

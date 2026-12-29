@@ -123,6 +123,27 @@ void PatchInsideOutlines(void* outline_manager, bool is_colored) {
 }
 core::Hook<void(void*, Color*)> change_ambient_light_color_hook;
 core::Hook<void(void*, Color*)> change_diffuse_light_color_hook;
+// In a battle, each Pokemon and each trainer has a light of its own: the light
+// of the scene does not reach them. The game gives the colors of these lights
+// when it makes the model. A color is 4 bytes: red, green, blue, alpha.
+core::Hook<void(void*, const u8*)> set_model_ambient_hook;
+core::Hook<void(void*, const u8*)> set_model_diffuse_hook;
+
+void SetModelColor(core::Hook<void(void*, const u8*)>& hook, void* light,
+                   const u8* game, bool is_frozen, const Color& color) {
+  if (!is_frozen) {
+    hook(light, game);
+    return;
+  }
+  const auto to_byte = [](f32 value) {
+    if (value <= 0.0f) return static_cast<u8>(0);
+    if (value >= 1.0f) return static_cast<u8>(255);
+    return static_cast<u8>(value * 255.0f + 0.5f);
+  };
+  const u8 user[4] = {to_byte(color.r), to_byte(color.g), to_byte(color.b),
+                      game[3]};
+  hook(light, user);
+}
 /// The last light of the game and the object that the game gave with it: they
 /// give the light back at once when a setting stops.
 void* ambient_manager = nullptr;
@@ -229,6 +250,18 @@ void Lighting::Initialize() {
                                           ChangeAmbientLightColorHook);
   change_diffuse_light_color_hook.Install(address::kChangeDiffuseLightColor,
                                           ChangeDiffuseLightColorHook);
+  set_model_ambient_hook.Install(
+      address::kLightSetAmbient, [](void* light, const u8* game) {
+        auto& ctx = GetInstance();
+        SetModelColor(set_model_ambient_hook, light, game,
+                      ctx.use_ambient_light, ctx.ambient_color);
+      });
+  set_model_diffuse_hook.Install(
+      address::kLightSetDiffuse, [](void* light, const u8* game) {
+        auto& ctx = GetInstance();
+        SetModelColor(set_model_diffuse_hook, light, game,
+                      ctx.use_diffuse_light, ctx.diffuse_color);
+      });
 }
 
 void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,

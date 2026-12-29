@@ -43,14 +43,12 @@ void GameSpeed::StartBackupThread(uptr self, u32 a, u32 b, u32 c, u32 d) {
   start_backup_thread_hook(self, a, b, c, d);
 }
 
-// The mode of the frame rate in the game manager (ORAS): the byte 12 is the
-// mode that the game asked for (0: 60 frames, 1: 30 frames, 2: nothing), the
-// game applies it at the start of the next frame.
+// The mode of the frame rate in the game manager (the same in the four
+// games): the byte 12 is the mode that the game asked for (0: 60 frames, 1: 30
+// frames, 2: nothing), the game applies it at the start of the next frame.
 static void ForceFrameRate(u8 frame_rate) {
-#ifdef GAME_ORAS
   if (frame_rate == 0) return;
   *(u8*)((uptr)&GameManager::GetInstance() + 12) = frame_rate == 2 ? 0 : 1;
-#endif
 }
 
 // The game looks for the events of the overworld (a trigger on the ground, a

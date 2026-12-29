@@ -155,6 +155,14 @@ constexpr uptr kHiddenItemPointer =
 constexpr uptr kRandomHiddenItemPointer =
     ORAS_ADDRESS(0x003E85E8, 0x003E85E4);
 
+/// The friend list and the friend flags that the system gives to the game.
+/// X and Y only: the Friend Safari.
+constexpr uptr kGetFriendKeyList = GAME_ADDRESS(0x0011B814, 0x0011B814, 0, 0);
+constexpr uptr kGetFriendAttributeFlags =
+    GAME_ADDRESS(0x0011B8BC, 0x0011B8BC, 0, 0);
+/// Gives the three Pokémon of a safari (in the Field module). Not known in Y.
+constexpr uptr kGetSafariPokemon = GAME_ADDRESS(0x007389CC, 0, 0, 0);
+
 constexpr uptr kDecorationTable = ORAS_ADDRESS(0x005837DC, 0x005837DC);
 constexpr u32 kDecorationCount = 174;
 constexpr u32 kDecorationEntrySize = 40;

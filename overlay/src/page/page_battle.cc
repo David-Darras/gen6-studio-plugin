@@ -121,14 +121,6 @@ static void LoadBattleRewardsPage(MainApplication& app, void* args) {
      .WithBounds(0, 20);
 }
 
-// The folder of the rules that make the game harder.
-static void LoadBattleChallengePage(MainApplication& app, void* args) {
-  auto& ctx = battle::Battle::GetInstance();
-  app.OnChange(ApplyBattleChange)
-     .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
-     .Add("Team Faints Together", ctx.sync_team_hp);
-}
-
 // The folder of what the battle screen shows.
 static void LoadBattleDisplayPage(MainApplication& app, void* args) {
   auto& ctx = battle::Battle::GetInstance();
@@ -181,26 +173,44 @@ static void LoadBattleTrainerModelsPage(MainApplication& app, void* args) {
 }
 #endif
 
-// The folder of the options that are already on in the game: the player
-// rarely changes them.
-static void LoadBattleRulesPage(MainApplication& app, void* args) {
+// The folder of the level caps: the highest level for each number of badges.
+static void LoadBattleLevelCapsPage(MainApplication& app, void* args) {
+  auto& ctx = battle::Battle::GetInstance();
+  static const c8* kLabels[] = {
+      "Level With 0 Badges", "Level With 1 Badge",  "Level With 2 Badges",
+      "Level With 3 Badges", "Level With 4 Badges", "Level With 5 Badges",
+      "Level With 6 Badges", "Level With 7 Badges", "Level With 8 Badges"};
+  app.OnChange(ApplyBattleChange);
+  for (u32 i = 0; i < SIZE(kLabels); i++) {
+    app.Add(kLabels[i], ctx.level_cap[i]).WithBounds(1, 100);
+  }
+}
+
+// The folder of the rules of the battles: what makes the game harder, and
+// what the game does not allow.
+static void LoadBattleChallengePage(MainApplication& app, void* args) {
   auto& ctx = battle::Battle::GetInstance();
   app.OnChange(ApplyBattleChange)
+     .AddSection("Difficulty")
+     .Add("Same Catch Rate For Every Ball", ctx.same_ratio_for_all_pokeball)
+     .Add("Team Faints Together", ctx.sync_team_hp)
+     .Add("No Items", ctx.no_items)
 #ifdef GAME_ORAS
      .Add("Dynamax", ctx.dynamax)
      .WithDescription("A Dynamax button in the move choice: the first "
                       "Pokémon of the player grows for three turns.")
 #endif
-     .Add("No Items", ctx.no_items)
-     .AddSection("Escape")
-     .Add("Run From Trainers", ctx.escape_from_trainers)
-     .Add("Always Run From Wild", ctx.always_escape_wild)
-     .AddSection("Nuzlocke")
+     .AddSection("Level Caps")
      .Add("Level Cap For Each Badge", ctx.level_caps)
+     .Add("Level Caps", LoadBattleLevelCapsPage)
+     .AddSection("Nuzlocke")
      .Add("One Catch For Each Map", ctx.one_catch_per_zone)
      .Add("Fainted Pokémon Leave", ctx.permadeath)
      .Add("Wild Levels Follow Party",
           overworld::WildEncounter::GetInstance().scale_levels)
+     .AddSection("Escape")
+     .Add("Run From Trainers", ctx.escape_from_trainers)
+     .Add("Always Run From Wild", ctx.always_escape_wild)
      .AddSection("Mega Evolution")
      .Add("No Mega Evolution Limit", ctx.no_mega_restriction)
      .Add("Several Megas In A Turn", ctx.several_megas_per_turn);
@@ -218,7 +228,7 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
 #ifdef GAME_ORAS
      .Add("Trainer Models", LoadBattleTrainerModelsPage)
 #endif
-     .Add("Game Rules", LoadBattleRulesPage);
+     ;
 }
 
 namespace {

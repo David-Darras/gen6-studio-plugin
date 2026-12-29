@@ -26,6 +26,7 @@
 #include "system/native/controller.h"
 #include "system/native/graphics.h"
 #include "ui/application_manager.h"
+#include "ui/screenshot_mode.h"
 #include "ui/theme.h"
 
 namespace ui {
@@ -44,14 +45,7 @@ void FreeCameraApplication::Open() {
   auto& app = GetInstance();
   app.is_battle_ = is_battle;
 
-  auto& camera = overworld::Camera::GetInstance();
-  auto& state = is_battle ? camera.battle_state : camera.overworld_state;
-  auto& old_state =
-      is_battle ? camera.battle_old_state : camera.overworld_old_state;
-  if (state != overworld::CameraState::kFree) {
-    state = overworld::CameraState::kFree;
-    old_state = overworld::CameraState::kIdle;
-  }
+  overworld::Camera::StartFree(is_battle);
 
   // The same bottom button as the "Back" of the menu.
   app.back_button_.Initialize(4, 206, 312, 30);
@@ -72,6 +66,8 @@ void FreeCameraApplication::Update(sys::Controller& controller) {
       back_button_.IsReleased()) {
     // The menu that comes back expects the buttons for itself.
     core::DevicePatch::GetInstance().use_redirection = true;
+    // The screenshot mode keeps the view until it stops.
+    if (!ScreenshotMode::IsActive()) overworld::Camera::StopFree();
     ApplicationManager::GetInstance().Pop();
     return;
   }

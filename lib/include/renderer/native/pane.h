@@ -35,7 +35,7 @@ struct Pane {
   Vec3 position;
   Vec3 rotation;
   Vec2 scale;
-  Vec2 scale2;
+  Vec2 size; ///< Of a root pane: the size of the screen of the layout.
   Mtx34 matrix;
   Mtx34 matrix2;
   void* _0;

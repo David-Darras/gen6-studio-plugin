@@ -68,7 +68,16 @@ struct Camera : public CameraSettings {
 
   static void Initialize();
 
+  /// Turns the free camera on, in the battle or in the overworld.
+  static void StartFree(bool is_battle);
+  /// Gives the camera back to the game, or to the view that was on before the
+  /// free camera. Without a free camera, it changes nothing.
+  static void StopFree();
+
 private:
+  CameraState resume_overworld_state_ = CameraState::kIdle;
+  CameraState resume_battle_state_ = CameraState::kIdle;
+
   static u32 GetPlayerMovement(uptr self, Vec3* dir_vec, f32* speed,
                                Facing* dir, u8* x);
   static u32 UpdateMatricesHook(StereoCamera* stereo_camera, bool update);

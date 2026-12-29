@@ -55,6 +55,7 @@
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/player/fishing_help.h"
 #include "overworld/patch/files/day_care.h"
+#include "overworld/patch/friend_safari.h"
 #include "overworld/patch/weather/weather_override.h"
 #include "overworld/patch/weather/weather_states.h"
 #include "pokemon/patch/mega_evolution.h"
@@ -452,6 +453,16 @@ const Setting kSettings[] = {
                   overworld::PokemonFlight::GetInstance().ride_spread),
     GEN6_FEATURE("ride.back",
                   overworld::PokemonFlight::GetInstance().ride_back),
+    GEN6_FEATURE("overworld.safari_friend",
+                  overworld::FriendSafari::GetInstance().is_enabled),
+    GEN6_FEATURE("overworld.safari_type",
+                  overworld::FriendSafari::GetInstance().type),
+    GEN6_FEATURE("overworld.safari_pokemon_1",
+                  overworld::FriendSafari::GetInstance().species[0]),
+    GEN6_FEATURE("overworld.safari_pokemon_2",
+                  overworld::FriendSafari::GetInstance().species[1]),
+    GEN6_FEATURE("overworld.safari_pokemon_3",
+                  overworld::FriendSafari::GetInstance().species[2]),
     GEN6_FEATURE("overworld.nurse_follower",
                   overworld::HealerFollower::GetInstance().is_enabled),
     GEN6_FEATURE("overworld.nurse_model",

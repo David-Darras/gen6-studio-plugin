@@ -74,7 +74,7 @@ public:
   /// The most characters of the text that the editor keeps for a text box.
   static constexpr u32 kMaxTextLength = 40;
 
-  /// Installs the hook and reads the saved changes. ORAS only.
+  /// Installs the hook and reads the saved changes.
   static void Initialize();
 
   /// Call it one time for each frame. It forgets the roots of the old frames

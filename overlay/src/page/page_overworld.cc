@@ -28,6 +28,7 @@
 #include "overworld/native/weather_manager.h"
 #include "overworld/native/world_layout.h"
 #include "overworld/patch/files/day_care.h"
+#include "overworld/patch/friend_safari.h"
 #include "overworld/patch/overworld.h"
 #include "overworld/patch/wild/wild_encounter.h"
 #include "overworld/patch/player/healer_follower.h"
@@ -604,6 +605,44 @@ void LoadLocationPage(MainApplication& app, void* args) {
 // The first circle follows the drawing of the screens: the top, then
 // clockwise. The editors of the characters, the props, the hidden items and
 // the layout of the maps are in Gen6 Studio: the menu does not show them.
+#ifdef GAME_XY
+// The value of the Vivillon entry: the page writes it in the save.
+static u32 vivillon_pattern = 0;
+
+static void ApplyVivillonPattern(void*) {
+  overworld::FriendSafari::SetVivillonPattern(vivillon_pattern);
+}
+
+static void LoadFriendSafariPage(MainApplication& app, void* args) {
+  // The names of the patterns, in the order of the game.
+  static const c8* kPatternNames[] = {
+      "Icy Snow", "Polar",     "Tundra",      "Continental", "Garden",
+      "Elegant",  "Meadow",    "Modern",      "Marine",      "Archipelago",
+      "High Plains", "Sandstorm", "River",    "Monsoon",     "Savanna",
+      "Sun",      "Ocean",     "Jungle",      "Fancy",       "Poke Ball"};
+  static_assert(SIZE(kPatternNames) ==
+                    overworld::FriendSafari::kVivillonPatternCount,
+                "one name for each pattern");
+  vivillon_pattern = overworld::FriendSafari::GetVivillonPattern();
+  auto& safari = overworld::FriendSafari::GetInstance();
+  app.OnChange(ApplyVivillonPattern)
+     .Add("Vivillon Pattern", vivillon_pattern)
+     .WithArray(kPatternNames, SIZE(kPatternNames))
+     .WithDescription("The pattern of the wild Scatterbug, Spewpa and "
+                      "Vivillon. The game keeps it in the save. The Poke Ball "
+                      "pattern comes from events only.")
+     .AddSection("Test Friend")
+     .Add("Add Test Friend", safari.is_enabled)
+     .WithDescription("On: the safari list has one made-up friend. Open the "
+                      "list again after a change.")
+     .AddType("Safari Type", safari.type)
+     .AddSpecies("Pokemon 1", safari.species[0])
+     .AddSpecies("Pokemon 2", safari.species[1])
+     .AddSpecies("Pokemon 3", safari.species[2])
+     .WithDescription("None: the Pokemon that the game selects.");
+}
+#endif
+
 void LoadOverworldPage(MainApplication& app, void* args) {
   if (app.CheckProcess(core::Module::Field().process_vtable())) return;
 
@@ -616,6 +655,9 @@ void LoadOverworldPage(MainApplication& app, void* args) {
      .Add("Encounters", LoadOverworldEncounterPage)
      .Add("Berry Trees", LoadSaveDataBerryTreePage)
      .Add("Applications", LoadAppPage);
+#ifdef GAME_XY
+  app.Add("Friend Safari", LoadFriendSafariPage);
+#endif
 }
 
 // The objects of the current map and its layout.

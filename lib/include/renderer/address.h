@@ -88,9 +88,9 @@ constexpr uptr kChangeDiffuseLightColor =
     GAME_ADDRESS(0x0013A1F0, 0x0013A1F0, 0x001397C0, 0x001397C0);
 /// The function that calculates the matrix of a pane of a 2D layout (a menu
 /// of the game). The game calls it for each pane, one time for each frame,
-/// after the animations and before the drawing. ORAS only.
+/// after the animations and before the drawing.
 constexpr uptr kPaneUpdateMatrix = GAME_ADDRESS(0x0030DE0C, 0x0030DE0C, 0x0032224C, 0x0032224C);
-/// The vtables of the kinds of panes of the 2D layouts. ORAS only.
+/// The vtables of the kinds of panes of the 2D layouts.
 constexpr uptr kPaneVtable = GAME_ADDRESS(0x005993A4, 0x005993A4, 0x005DBE18, 0x005DBE18);
 constexpr uptr kPictureVtable = GAME_ADDRESS(0x0059953C, 0x0059953C, 0x005DBFB4, 0x005DBFB4);
 constexpr uptr kWindowVtable = GAME_ADDRESS(0x005994A8, 0x005994A8, 0x005DBF20, 0x005DBF20);
@@ -212,7 +212,7 @@ constexpr uptr kCreateSceneLight = GAME_ADDRESS(0x0042A8E4, 0x0042A8E4, 0x004543
 /// that keeps a light after the game freed its memory freezes the game. ORAS only.
 constexpr uptr kSceneSetLightSet = GAME_ADDRESS(0x00373590, 0x00373590, 0x00389FEC, 0x00389FEC);
 /// The colors of a light: ambient, diffuse and the two speculars. Each takes a
-/// light and three numbers (red, green, blue). ORAS only.
+/// light and the address of a color of 4 bytes (red, green, blue, alpha).
 constexpr uptr kLightSetAmbient = GAME_ADDRESS(0x003702B0, 0x003702B0, 0x00386D78, 0x00386D78);
 constexpr uptr kLightSetDiffuse = GAME_ADDRESS(0x00370380, 0x00370380, 0x00386EE4, 0x00386EE4);
 constexpr uptr kLightSetSpecular0 = GAME_ADDRESS(0x00370428, 0x00370428, 0x0038702C, 0x0038702C);

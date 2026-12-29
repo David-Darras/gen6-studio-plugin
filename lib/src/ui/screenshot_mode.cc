@@ -17,6 +17,7 @@
 
 #include "ui/screenshot_mode.h"
 
+#include "overworld/patch/player/camera.h"
 #include "renderer/patch/layout_editor.h"
 #include "ui/menu_state.h"
 
@@ -32,6 +33,7 @@ void ScreenshotMode::Start() {
 void ScreenshotMode::Stop() {
   GetInstance().is_active_ = false;
   renderer::LayoutEditor::SetHideAll(false);
+  overworld::Camera::StopFree();
 }
 
 void ScreenshotMode::Update() {

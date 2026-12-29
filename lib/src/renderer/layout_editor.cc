@@ -210,10 +210,8 @@ struct KindEntry {
 }  // namespace
 
 void LayoutEditor::Initialize() {
-#ifdef GAME_ORAS
   update_matrix_hook.Install(address::kPaneUpdateMatrix, UpdateMatrixHook);
   Load();
-#endif
 }
 
 void LayoutEditor::Update() {
@@ -300,7 +298,7 @@ LayoutEditor::Root* LayoutEditor::Register(Pane* pane) {
   free_slot->pane = pane;
   free_slot->frame = frame_;
   // The size is the one of the game: Apply() comes after this call.
-  free_slot->tag = static_cast<u32>(pane->scale2.x + 0.5f);
+  free_slot->tag = static_cast<u32>(pane->size.x + 0.5f);
   free_slot->is_hidden = false;
   return free_slot;
 }
@@ -391,8 +389,8 @@ PaneState LayoutEditor::Read(const Pane* pane) {
   state.rotate[2] = pane->rotation.z;
   state.scale[0] = pane->scale.x;
   state.scale[1] = pane->scale.y;
-  state.size[0] = pane->scale2.x;
-  state.size[1] = pane->scale2.y;
+  state.size[0] = pane->size.x;
+  state.size[1] = pane->size.y;
   state.alpha = pane->alpha;
   state.is_visible = (pane->flags & kVisibleBit) != 0;
   u32 count = 0;
@@ -411,8 +409,8 @@ void LayoutEditor::Write(Pane* pane, const PaneState& state) {
   pane->rotation.z = state.rotate[2];
   pane->scale.x = state.scale[0];
   pane->scale.y = state.scale[1];
-  pane->scale2.x = state.size[0];
-  pane->scale2.y = state.size[1];
+  pane->size.x = state.size[0];
+  pane->size.y = state.size[1];
   pane->alpha = state.alpha;
   pane->flags = state.is_visible ? (pane->flags | kVisibleBit)
                                  : (pane->flags & ~kVisibleBit);
@@ -606,7 +604,9 @@ void LayoutEditor::UpdateMatrixHook(Pane* pane, const void* draw_info) {
   if (pane != nullptr) {
     if (pane->parent == nullptr) {
       Root* root = self.Register(pane);
-      if (self.hide_all_ && (pane->flags & kVisibleBit) != 0) {
+      // Only the top screen: the layouts of the bottom screen are 320 wide.
+      if (self.hide_all_ && pane->size.x != 320.0f &&
+          (pane->flags & kVisibleBit) != 0) {
         pane->flags &= ~kVisibleBit;
         root->is_hidden = true;
       }

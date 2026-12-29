@@ -39,7 +39,7 @@ struct GameSpeed : public GameSpeedSettings {
   static s32 UpdateFrameHook(uptr addr);
 
   /// The frame rate of the game: 0 (the game chooses), 1 (30 FPS) or 2
-  /// (60 FPS). ORAS only.
+  /// (60 FPS).
   /// The engine runs the field at 30 frames in each second: 60 makes it
   /// smoother, but some animations and scripts then run too fast.
   u8 frame_rate = 0;
