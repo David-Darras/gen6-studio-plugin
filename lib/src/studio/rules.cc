@@ -255,7 +255,7 @@ bool Has(SituationKey key, s32* value) {
 bool PokemonId(SituationKey key, UID* id) {
   s32 value = 0;
   if (!Has(key, &value) || value < 0 || value >= 0xFF) return false;
-  *id = UID{static_cast<u8>(value)};
+  *id = static_cast<u8>(value);
   return true;
 }
 
@@ -285,7 +285,7 @@ s32 MoveType() {
 
 /// True when two Pokémon are on the two sides of the battle.
 bool AreFoes(UID a, UID b) {
-  return (a.value < kFirstSideIds) != (b.value < kFirstSideIds);
+  return (a < kFirstSideIds) != (b < kFirstSideIds);
 }
 
 /// The other Pokémon of the move: the target when the owner uses the move,
@@ -293,7 +293,7 @@ bool AreFoes(UID a, UID b) {
 bool OtherPokemon(UID owner, UID* other) {
   UID user{0};
   if (!PokemonId(SituationKey::kMoveUserId, &user)) return false;
-  if (user.value != owner.value) {
+  if (user != owner) {
     *other = user;
     return true;
   }
@@ -362,9 +362,9 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
           const s32* local_state) {
   switch (condition.kind) {
   case kPokemonIsOwner:
-    return Value(SituationKey::kPokemonId) == owner.value;
+    return Value(SituationKey::kPokemonId) == owner;
   case kMoveUserIsOwner:
-    return Value(SituationKey::kMoveUserId) == owner.value;
+    return Value(SituationKey::kMoveUserId) == owner;
   case kMoveTypeIs:
     return MoveType() == condition.arg;
   case kWeatherIs: {
@@ -394,7 +394,7 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
                static_cast<u32>(condition.arg < 0 ? 0 : condition.arg);
   }
   case kDefenderIsOwner:
-    return Value(SituationKey::kMoveRecipientId) == owner.value;
+    return Value(SituationKey::kMoveRecipientId) == owner;
   case kMoveCategoryIs: {
     const pokemon::MoveData* move = CurrentMove();
     return move != nullptr &&
@@ -428,7 +428,7 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
   case kCausedByOther: {
     UID user{0};
     return PokemonId(SituationKey::kMoveUserId, &user) &&
-           user.value != owner.value;
+           user != owner;
   }
   case kOwnerHasStatus:
     return HasStatus(controller->GetPokemon(owner), condition.arg);
@@ -503,7 +503,7 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
   }
   case kOtherIsAlly: {
     UID other{0};
-    return OtherPokemon(owner, &other) && other.value != owner.value &&
+    return OtherPokemon(owner, &other) && other != owner &&
            !AreFoes(other, owner);
   }
   case kOtherHasType: {
@@ -538,7 +538,7 @@ bool Test(const Condition& condition, Controller* controller, UID owner,
     // side of the owner and not the owner.
     UID recipient{0};
     return PokemonId(SituationKey::kMoveRecipientId, &recipient) &&
-           recipient.value != owner.value && !AreFoes(recipient, owner);
+           recipient != owner && !AreFoes(recipient, owner);
   }
   case kOtherSharesType: {
     UID other{0};
@@ -578,7 +578,7 @@ u32 ResolveTargets(u8 target, Controller* controller, UID owner,
         controller->ListFoesNextTo(controller->GetFrontPosition(owner), ids);
     u32 kept = 0;
     for (u32 i = 0; i < count && i < Controller::kPositionCount; i++) {
-      out[kept++] = UID{ids[i]};
+      out[kept++] = ids[i];
     }
     return kept;
   }
@@ -985,7 +985,7 @@ void Execute(const Rule* rules, u32 rule_index, Controller* controller,
   // move forgets the type that the last move got, before the conditions (the
   // move can keep its type). The next rules keep what the first one did.
   if (rule.moment == kMomentMoveData && ChangesMoveType(rule) &&
-      Value(SituationKey::kPokemonId) == owner.value) {
+      Value(SituationKey::kPokemonId) == owner) {
     bool first = true;
     for (u32 i = 0; i < rule_index; i++) {
       if (rules[i].moment == kMomentMoveData && ChangesMoveType(rules[i])) {

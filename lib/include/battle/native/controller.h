@@ -66,7 +66,7 @@ public:
   INLINE u8 GetFrontPosition(UID uid) {
     if (address::kControllerGetFrontPosition == 0) return kPositionCount;
     return core::GameFunction<u8(Controller*, u8)>::Call(
-        core::Module::Battle().Real(address::kControllerGetFrontPosition), this, uid.value);
+        core::Module::Battle().Real(address::kControllerGetFrontPosition), this, uid);
   }
 
   /// Writes the ids of the foes next to a position (at most kPositionCount

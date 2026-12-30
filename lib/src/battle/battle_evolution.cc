@@ -131,7 +131,7 @@ void BattleEvolution::React(Controller* controller, UID owner) {
   if (step != Step::kNone || !Battle::GetInstance().evolve_in_battle) return;
   if (controller->GetFrontPosition(owner) == Controller::kPositionCount) return;
   if (Dynamax::IsActive()) return;
-  Pokemon* server = FindPokemon(true, owner.value);
+  Pokemon* server = FindPokemon(true, owner);
   if (server == nullptr || server->hp == 0 || server->core_data == nullptr ||
       server->item == ItemId::kEverstone) {
     return;
@@ -150,7 +150,7 @@ void BattleEvolution::React(Controller* controller, UID owner) {
   // The server and the screen each have their own copy of the party: both
   // change. The function of the game that makes a Pokémon evolve never returns
   // during a battle, so the data change directly.
-  Pokemon* copies[2] = {server, FindPokemon(false, owner.value)};
+  Pokemon* copies[2] = {server, FindPokemon(false, owner)};
   for (Pokemon* copy : copies) {
     if (copy == nullptr || copy->core_data == nullptr) continue;
     auto* own = reinterpret_cast<savedata::PokemonParam*>(copy->core_data);

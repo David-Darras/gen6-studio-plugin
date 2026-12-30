@@ -90,8 +90,8 @@ void Terastallize::React(Controller* controller, UID owner) {
   if (!Battle::GetInstance().terastallize) return;
   if (is_active) {
     // A switch or a change of form gives the old types back.
-    if (owner.value != active_uid) return;
-    const Pokemon* server = FindPokemon(true, owner.value);
+    if (owner != active_uid) return;
+    const Pokemon* server = FindPokemon(true, owner);
     if (server != nullptr && server->hp != 0 && !HasTeraType(*server)) {
       ChangeType(controller, owner, true);
     }
@@ -99,7 +99,7 @@ void Terastallize::React(Controller* controller, UID owner) {
   }
   if (!is_requested || is_used || Dynamax::IsActive()) return;
   if (controller->GetFrontPosition(owner) == Controller::kPositionCount) return;
-  Pokemon* server = FindPokemon(true, owner.value);
+  Pokemon* server = FindPokemon(true, owner);
   if (server == nullptr || server->hp == 0 || server->core_data == nullptr) return;
   const auto* param = reinterpret_cast<const savedata::PokemonParam*>(server->core_data);
   if (param->core == nullptr) return;
@@ -109,7 +109,7 @@ void Terastallize::React(Controller* controller, UID owner) {
   is_used = true;
   frames = 0;
   waited = 0;
-  active_uid = owner.value;
+  active_uid = owner;
   ChangeType(controller, owner, false);
 }
 

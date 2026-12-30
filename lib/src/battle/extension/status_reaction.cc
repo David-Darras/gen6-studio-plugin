@@ -166,7 +166,7 @@ core::Hook<void(Controller*, Mutation*)> apply_mutation_hook;
 // the game shows no message.
 void ApplyMutationHook(Controller* controller, Mutation* mutation) {
   if (stops_healing && custom_slot != 0) {
-    UID target = UID::None();
+    UID target = kNoUID;
     bool is_heal = true;
     if (mutation->kind == MutationKind::kRecoverHp) {
       target = static_cast<RecoverHpMutation*>(mutation)->target_id;
@@ -175,7 +175,7 @@ void ApplyMutationHook(Controller* controller, Mutation* mutation) {
     } else {
       is_heal = false;
     }
-    if (is_heal && !target.IsNone()) {
+    if (is_heal && target != kNoUID) {
       Pokemon* pokemon = controller->GetPokemon(target);
       if (HasCustom(reinterpret_cast<uptr>(pokemon))) {
         if (mutation->kind == MutationKind::kRecoverHp) {

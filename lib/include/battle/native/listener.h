@@ -66,6 +66,6 @@ struct Listener {
   u16 source_id;
   /// The owner: a Pokémon id, or a position id for a battlefield listener.
   u8 owner_id;
-  UID linked_pokemon_id; ///< The Pokémon of the listener, or UID::None().
+  UID linked_pokemon_id; ///< The Pokémon of the listener, or kNoUID.
 };
 }

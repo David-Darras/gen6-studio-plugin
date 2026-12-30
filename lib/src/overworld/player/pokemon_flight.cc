@@ -379,7 +379,9 @@ void PokemonFlight::MoveModel(f32 player_x, f32 player_y, f32 player_z) {
                                m[11] - model->position.z};
       // A bone that is far from the model (a skeleton that is not ready, a
       // matrix that lags) is not a seat: the last good seat stays.
-      const f32 limit = 120.0f * Scale();
+      // A flying bird of X and Y has its back 93 units over its feet, at half
+      // scale.
+      constexpr f32 limit = 300.0f;
       const bool is_sane = std::fabs(relative[0]) < limit &&
                            std::fabs(relative[1]) < limit &&
                            std::fabs(relative[2]) < limit;
@@ -593,8 +595,18 @@ void PokemonFlight::Fly() {
   player.map_pos.coords.x = std::floor(player.draw_pos.x / kDrawPerTile);
   player.map_pos.coords.z = std::floor(player.draw_pos.z / kDrawPerTile);
 
-  MoveModel(draw_model->position.x, draw_model->position.y,
-            draw_model->position.z);
+#ifdef GAME_XY
+  // The same seat as on the ground: the motion of the game that sits on a
+  // Pokémon. The height of the player has no lift of the plugin: the model of
+  // the player has it.
+  const f32 height = player.draw_pos.y + player.draw_offset.y +
+                     player.ground_offset.y;
+  model_.walk.is_running = false;
+  SitOnMount(player, draw_model, 0.0f);
+#else
+  const f32 height = draw_model->position.y;
+#endif
+  MoveModel(draw_model->position.x, height, draw_model->position.z);
 }
 
 void PokemonFlight::Update() {
@@ -602,7 +614,7 @@ void PokemonFlight::Update() {
   self.frame_++;
 #ifdef GAME_XY
   // The end of a battle or of a menu: the player gets its height back.
-  if (!IsRiding()) self.LeaveMount();
+  if (!IsRiding() && !IsFlying()) self.LeaveMount();
 #endif
 
   const bool is_combo = self.ReadMountCombo();

@@ -174,26 +174,29 @@ Model* skin_model = nullptr; ///< The character that AddModelEntries() shows.
 void ApplyModel(void*) {
   auto& manager = ModelManager::GetInstance();
   Model& model = *skin_model;
+  auto& own = model.GetModelResource();
+  // Only Serena and Calem have the parts of the clothes: another model with the
+  // outfit is drawn wrong.
+  own.uses_outfit = own.model_id == overworld::ModelId::kSerena ||
+                    own.model_id == overworld::ModelId::kCalem;
   const u32 resource_index = FindResource(model);
   if (resource_index < ModelManager::kMaxModels) {
     auto& resource = manager.GetResource(resource_index);
-    resource.model_id = model.GetModelResource().model_id;
-    resource.uses_outfit = model.GetModelResource().uses_outfit;
+    resource.model_id = own.model_id;
+    resource.uses_outfit = own.uses_outfit;
   }
   RefreshMap(nullptr);
 }
 #endif
 } // namespace
 
-/// Adds the model entries of a character (its model, and its outfit in X and Y).
+/// Adds the model entries of a character.
 static void AddModelEntries(MainApplication& app, overworld::Model& model) {
 #ifdef GAME_XY
   skin_model = &model;
   auto& own_resource = model.GetModelResource();
   app.Add("Model", own_resource.model_id)
      .WithArray(kModelNames, SIZE(kModelNames))
-     .Add("Use Outfit", own_resource.uses_outfit)
-     .WithBounds(0, 1)
      .Add("Apply Model", ApplyModel)
      .WithDescription("Loads the map again. Every character with the same "
                       "model code changes.");

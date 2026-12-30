@@ -44,7 +44,7 @@ public:
     return core::GameFunction<Listener*(ListenerSource, u32, PriorityTier, u32,
                                         u8, ReactionTable*, u32)>::Call(
         core::Module::Battle().Real(address::kBroadcasterRegister), source, source_id, base_priority,
-        priority_tiebreak, owner_id.value, reaction_table, reaction_count);
+        priority_tiebreak, owner_id, reaction_table, reaction_count);
   }
 
   /// Register() with the constant reaction table of a feature of the plugin

@@ -121,7 +121,7 @@ void StudioStatus::RegisterFor(Pokemon* pokemon) {
   }
   registered[uid] = Broadcaster::Register(
       ListenerSource::kAbility, kSourceId, PriorityTier::kActiveMoveDefault,
-      1000, UID{pokemon->uid}, table, rule_count);
+      1000, pokemon->uid, table, rule_count);
 }
 
 } // namespace battle

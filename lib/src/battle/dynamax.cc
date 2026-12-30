@@ -250,8 +250,8 @@ void Measure(const renderer::H3dModel* model) {
 /// Dynamax starts for a Pokémon of the player: the game calls this when the
 /// turn begins.
 void Start(UID owner) {
-  Pokemon* server = FindPokemon(true, owner.value);
-  Pokemon* client = FindPokemon(false, owner.value);
+  Pokemon* server = FindPokemon(true, owner);
+  Pokemon* client = FindPokemon(false, owner);
   if (server == nullptr || client == nullptr || server->hp == 0) return;
   is_requested = false;
   is_used = true;
@@ -260,7 +260,7 @@ void Start(UID owner) {
   keeps_size = false;
   is_hp_normal = false;
   is_ending = false;
-  active_uid = owner.value;
+  active_uid = owner;
   turns_left = kTurns;
   is_turn_counted = false;
   frames = 0;
@@ -376,7 +376,7 @@ void ChangeForm(Controller* controller, UID owner, u16 form) {
 /// Gives the Gigantamax form to the Pokémon that becomes big, when a pack has
 /// one.
 void Gigantamax(Controller* controller, UID owner) {
-  const Pokemon* pokemon = FindPokemon(true, owner.value);
+  const Pokemon* pokemon = FindPokemon(true, owner);
   if (pokemon == nullptr) return;
   const u16 form = static_cast<u16>(pokemon->form);
   const u16 big = pokemon::SpeciesPacks::GigantamaxForm(
@@ -403,7 +403,7 @@ void StartReaction(Listener*, Controller* controller, UID owner, s32*) {
 }
 
 void TurnEndReaction(Listener*, Controller* controller, UID owner, s32*) {
-  if (!is_active || is_ending || owner.value != active_uid) return;
+  if (!is_active || is_ending || owner != active_uid) return;
   // The game calls this moment more than once in a turn: one turn counts once.
   if (is_turn_counted) return;
   is_turn_counted = true;
@@ -636,7 +636,7 @@ void Dynamax::RegisterFor(Pokemon* pokemon) {
   if (!is_player) return;
   Broadcaster::RegisterReactions(ListenerSource::kAbility, 0xFFFD,
                                  PriorityTier::kActiveMoveDefault, 1000,
-                                 UID{pokemon->uid}, kReactions,
+                                 pokemon->uid, kReactions,
                                  sizeof(kReactions) / sizeof(kReactions[0]));
 }
 

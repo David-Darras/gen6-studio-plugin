@@ -76,7 +76,7 @@ uptr RegisterTable(Pokemon* pkm, ItemId item, const ReactionTable* reactions,
   if (reactions == nullptr || count == 0) return 0;
   return Broadcaster::RegisterReactions(
       ListenerSource::kHeldItem, static_cast<u32>(item),
-      PriorityTier::kHeldItemDefault, pkm->speed, UID{pkm->uid}, reactions,
+      PriorityTier::kHeldItemDefault, pkm->speed, pkm->uid, reactions,
       count);
 }
 

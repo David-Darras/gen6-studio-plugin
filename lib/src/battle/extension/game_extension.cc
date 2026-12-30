@@ -495,7 +495,7 @@ uptr GameExtension::GetBattleAbilityHandlerHook(Pokemon* pkm) {
     const ReactionTable* table = StudioTrainers::StartReactions(&count);
     Broadcaster::RegisterReactions(ListenerSource::kAbility, 0xFFFE,
                                    PriorityTier::kActiveMoveDefault, 1000,
-                                   UID{pkm->uid}, table, count);
+                                   pkm->uid, table, count);
   }
   // An ability of the game without reactions runs the code of the game.
   const AbilitySpec* spec = FindAbility(pkm->ability);
@@ -503,7 +503,7 @@ uptr GameExtension::GetBattleAbilityHandlerHook(Pokemon* pkm) {
       (spec->reaction_count != 0 || pkm->ability >= AbilityId::kCount)) {
     return Broadcaster::RegisterReactions(
         ListenerSource::kAbility, static_cast<u32>(pkm->ability),
-        PriorityTier::kActiveMoveDefault, 1000, UID{pkm->uid},
+        PriorityTier::kActiveMoveDefault, 1000, pkm->uid,
         spec->reactions, spec->reaction_count);
   }
   return get_battle_ability_handler_hook(pkm);
@@ -517,7 +517,7 @@ uptr GameExtension::GetBattleMoveHandlerHook(Pokemon* pkm, MoveId move,
   if (spec != nullptr) {
     return Broadcaster::RegisterReactions(
         ListenerSource::kActiveMove, static_cast<u32>(move),
-        PriorityTier::kActiveMoveDefault, x, UID{pkm->uid},
+        PriorityTier::kActiveMoveDefault, x, pkm->uid,
         spec->reactions, spec->reaction_count);
   }
   // A move of the game with other reactions (Gen6 Studio or C++).
@@ -545,7 +545,7 @@ uptr GameExtension::GetBattleMoveHandlerHook(Pokemon* pkm, MoveId move,
   // reaction for each listener at a moment, and it removes the two together.
   const uptr listener = Broadcaster::RegisterReactions(
       ListenerSource::kActiveMove, static_cast<u32>(move),
-      PriorityTier::kActiveMoveDefault, x, UID{pkm->uid}, game->reactions,
+      PriorityTier::kActiveMoveDefault, x, pkm->uid, game->reactions,
       game->count);
   return game_listener != 0 ? game_listener : listener;
 }

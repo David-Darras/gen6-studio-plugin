@@ -22,17 +22,9 @@
 namespace battle {
 
 /// The battle id of a Pokémon: client * 6 + party slot.
-struct UID {
-  static constexpr u8 kNoneValue = 0xFF; ///< The value that means "no Pokémon".
+typedef u8 UID;
 
-  u8 value;
-
-  static constexpr UID None() { return UID{kNoneValue}; }
-  constexpr bool IsNone() const { return value == kNoneValue; }
-
-  constexpr bool operator==(UID other) const {
-    return value == other.value;
-  }
-};
+/// The id that means "no Pokémon".
+constexpr UID kNoUID = 0xFF;
 
 } // namespace battle
