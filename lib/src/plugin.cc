@@ -24,7 +24,7 @@
 #include "battle/patch/extension/item_extension.h"
 #include "battle/patch/setup.h"
 #include "battle/patch/choreography/shiny_entry.h"
-#include "battle/patch/files/oras_background.h"
+#include "battle/patch/files/map_background.h"
 #include "battle/patch/trainer/xy_background.h"
 #include "battle/patch/trainer/trainer_model_extension.h"
 #include "battle/patch/extension/type_helper.h"
@@ -255,7 +255,7 @@ void UpdateFrame() {
   overworld::MapCharacter::Update();
   battle::Battle::UpdateZone();
   overworld::PlacedDecorations::Update();
-  battle::OrasBackground::Update();
+  battle::MapBackground::Update();
   overworld::WildSpawns::Update();
 #ifdef GEN6_DEBUG_BATTLE
   overworld::TallGrass::UpdateBattleKey();
@@ -263,8 +263,8 @@ void UpdateFrame() {
 #ifdef GAME_ORAS
   overworld::TallGrass::Update();
   battle::XyBackground::Update();
-  battle::ItemExtension::Update();
 #endif
+  battle::ItemExtension::Update();
   overworld::HealerFollower::Update();
   UpdateFollowingPokemon();
   overworld::PokemonFlight::Update();

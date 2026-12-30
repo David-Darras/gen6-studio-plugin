@@ -89,9 +89,6 @@ void DescribeEvent(c16* text, s32 x, s32 z, f32 ground) {
 } // namespace
 
 void TileInfo::DrawTop() {
-#ifndef GAME_ORAS
-  return;
-#else
   if (!GetInstance().is_enabled) return;
   if (!core::ProcessManager::IsOverworldActive()) return;
   if (MenuState::IsOpened()) return;
@@ -121,14 +118,26 @@ void TileInfo::DrawTop() {
     core::Utils::Format(lines[1], u"Tile: plain");
   }
   DescribeEvent(lines[2], x, z, ground);
-  static const char16_t* const kWeathers[10] = {
+#ifdef GAME_XY
+  static const char16_t* const kWeathers[] = {
+      u"Weather: sunny",       u"Weather: sunny 2",     u"Weather: sunny 3",
+      u"Weather: sunny 4",     u"Weather: sunny 5",     u"Weather: sunny 6",
+      u"Weather: sunny 7",     u"Weather: sunny 8",     u"Weather: sunny 9",
+      u"Weather: sunny 10",    u"Weather: sunny 11",    u"Weather: sunny 12",
+      u"Weather: sunny 13",    u"Weather: clouds",      u"Weather: light rain",
+      u"Weather: rain",        u"Weather: heavy rain",  u"Weather: light snow",
+      u"Weather: snow",        u"Weather: heavy snow",  u"Weather: snowstorm",
+      u"Weather: diamond dust", u"Weather: sunny wind", u"Weather: none"};
+#else
+  static const char16_t* const kWeathers[] = {
       u"Weather: sunny",   u"Weather: rain",   u"Weather: thunderstorm",
       u"Weather: fog",     u"Weather: ash",    u"Weather: sandstorm",
       u"Weather: clouds",  u"Weather: storm",  u"Weather: drought",
       u"Weather: none"};
+#endif
   const u32 weather =
       static_cast<u32>(WeatherManager::GetInstance().GetCurrentWeather());
-  core::Utils::Format(lines[3], kWeathers[weather < 10 ? weather : 9]);
+  core::Utils::Format(lines[3], kWeathers[weather < SIZE(kWeathers) ? weather : SIZE(kWeathers) - 1]);
 
   sys::Graphics::DrawRect(0, 240 - 4 * kLineHeight - 5, 250,
                           4 * kLineHeight + 5, Color(0, 0, 0, 0.6f));
@@ -137,7 +146,6 @@ void TileInfo::DrawTop() {
     sys::Graphics::DrawText(4, (240 - 4 * kLineHeight - 5) * 16 / 15 + 2 + kLineHeight * i,
                             lines[i], Color(1, 1, 1, 1));
   }
-#endif
 }
 
 void TileInfo::DrawNoclip() {

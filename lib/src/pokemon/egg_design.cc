@@ -64,7 +64,6 @@ void EggDesign::Reload() { ReadFile(); }
 
 bool EggDesign::Find(SpeciesId species, FormId form, SpeciesId& design_species,
                      FormId& design_form) {
-#ifdef GAME_ORAS
   if (!is_read) ReadFile();
   const u16 id = static_cast<u16>(species);
   const s16 f = static_cast<s16>(static_cast<u8>(form));
@@ -82,13 +81,6 @@ bool EggDesign::Find(SpeciesId species, FormId form, SpeciesId& design_species,
   design_species = static_cast<SpeciesId>(found->design_species);
   design_form = static_cast<FormId>(found->design_form);
   return true;
-#else
-  (void)species;
-  (void)form;
-  (void)design_species;
-  (void)design_form;
-  return false;
-#endif
 }
 
 namespace {

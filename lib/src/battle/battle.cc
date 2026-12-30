@@ -63,8 +63,7 @@ core::Hook<bool(f32*, uptr, f32, bool)> pokemon_model_frame_box_hook;
 // The offset of the 3D model in a Pokémon model (Alpha Sapphire). The update of a model reads it
 // for each Pokémon of the list that the game keeps (the PC box has them).
 constexpr uptr kModelPointerOffset = 0x1D0;
-#ifdef GAME_ORAS
-constexpr uptr kPokemonModelUpdate = GAME_ADDRESS(0, 0, 0x00477494, 0x0047748C);
+constexpr uptr kPokemonModelUpdate = GAME_ADDRESS(0x00449208, 0x00449208, 0x00477494, 0x0047748C);
 core::Hook<void(uptr)> pokemon_model_update_hook;
 
 // The game calls the update of a model for a Pokémon whose model was never created (for example in
@@ -73,7 +72,6 @@ void PokemonModelUpdateHook(uptr model) {
   if (model == 0 || READ32(model + kModelPointerOffset) == 0) return;
   pokemon_model_update_hook(model);
 }
-#endif
 core::Hook<bool(u32, u32, u32, u32, u32, u32)> check_pokemon_captured_hook;
 core::Hook<void(uptr, u16, u32)> update_gauge_hook;
 core::Hook<u32(u32, u32, u32, u32, u32, u32)> ball_catch_rate_hook;
@@ -210,9 +208,7 @@ void Battle::Initialize() {
   model_in_front_of_camera_hook.Install(address::kPokemonModelInFrontOfCamera,
                                         ModelInFrontOfCameraHook,
                                         address::kVtable);
-#ifdef GAME_ORAS
   pokemon_model_update_hook.Install(kPokemonModelUpdate, PokemonModelUpdateHook);
-#endif
   pokemon_model_settings_hook.Install(pokemon::address::kPokemonModelSettings,
                                       PokemonModelSettingsHook);
   pokemon_model_frame_box_hook.Install(pokemon::address::kPokemonModelFrameBox,

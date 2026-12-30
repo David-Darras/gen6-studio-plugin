@@ -22,30 +22,30 @@
 namespace battle {
 
 /**
- * @brief Shows the battle backgrounds of Omega Ruby and Alpha Sapphire on the
- * maps that X and Y take from them (X and Y only).
+ * @brief Shows the battle backgrounds of the other pair of games on the maps
+ * that the game takes from it.
  *
  * Gen6 Studio writes the files when it imports a map, in the folder
- * battle/oras_background: the new pieces of the archive of the backgrounds,
- * pairs.bin (the piece of the game and its new piece) and maps.bin (the maps
- * that use them). While the player is on one of these maps, the game reads the
- * new pieces in place of its own. With no files, nothing changes.
+ * battle/map_background: the new pieces of the archive of the backgrounds, and
+ * map_<map>.bin for each map (the number of pairs, then the piece of the game
+ * and its new piece). While the player is on such a map, the game reads the new
+ * pieces in place of its own. With no files, nothing changes.
  */
-class OrasBackground {
-  MAKE_SINGLETON(OrasBackground)
+class MapBackground {
+  MAKE_SINGLETON(MapBackground)
 
 public:
   /// Follows the map of the player. Call it each frame.
   static void Update();
 
 private:
-  static constexpr u32 kMaxPieces = 128;
+  static constexpr u32 kMaxPieces = 64;
 
   u32 zone_ = 0xFFFFFFFF;
   u32 count_ = 0;
   u16 pieces_[kMaxPieces] = {};
 
-  void Apply();
+  void Apply(u32 zone);
   void Remove();
 };
 } // namespace battle

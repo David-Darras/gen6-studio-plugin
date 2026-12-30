@@ -105,9 +105,19 @@ constexpr u32 kSaltChart = 0x100E;
 constexpr u32 kSaltTrainerMoves = 0x100F;
 constexpr u32 kSaltTrainerItems = 0x1010;
 
-/// The TMs and the HMs of Omega Ruby and Alpha Sapphire.
+/// The TMs and the HMs of the game: 100 TMs, then 7 HMs in Omega Ruby and Alpha
+/// Sapphire. X and Y have 5 HMs, between TM92 and TM93.
 constexpr u32 kTmCount = 100;
-constexpr u32 kMachineCount = 107;
+constexpr u32 kMachineCount = GAME_CONSTANT(105, 107);
+
+/// True when the place of the table of the moves holds an HM.
+bool IsHiddenMachine(u32 index) {
+#ifdef GAME_XY
+  return index >= 92 && index < 97;
+#else
+  return index >= kTmCount;
+#endif
+}
 u16 machine_backup[kMachineCount];
 bool has_machine_backup = false;
 
@@ -448,14 +458,11 @@ bool Randomizer::IsChangingTypeChart() {
 }
 
 void Randomizer::ForgetMachines() {
-#ifdef GAME_ORAS
   has_machine_backup = false;
   GetInstance().applied_machine_signature_ = 0;
-#endif
 }
 
 void Randomizer::UpdateMachines() {
-#ifdef GAME_ORAS
   auto& self = GetInstance();
   // The file of the Studio gives its moves first: they are the moves to change.
   if (!pokemon::MachineMoves::IsLoaded()) return;
@@ -478,8 +485,8 @@ void Randomizer::UpdateMachines() {
   }
   if (self.machines == Mode::kOff) return;
   Rng rng(SeedFor(self.machines, kSaltMachines));
-  const u32 last = self.machine_hms ? kMachineCount : kTmCount;
-  for (u32 i = 0; i < last; i++) {
+  for (u32 i = 0; i < kMachineCount; i++) {
+    if (!self.machine_hms && IsHiddenMachine(i)) continue;
     for (u32 guard = 0; guard < 200; guard++) {
       const MoveId move = PickMove(rng);
       // A move is in one machine only.
@@ -492,7 +499,6 @@ void Randomizer::UpdateMachines() {
       break;
     }
   }
-#endif
 }
 
 void Randomizer::UpdateTypeChart() {

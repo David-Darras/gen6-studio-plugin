@@ -55,11 +55,6 @@ void FlagWatcher::Report(bool is_flag, u16 number, u16 old_value,
 }
 
 void FlagWatcher::Compare() {
-#ifndef GAME_ORAS
-  // The block and the layout are the ones of Omega Ruby and Alpha Sapphire.
-  has_copy_ = false;
-  return;
-#endif
   auto& save = savedata::SaveData::GetInstance();
   u32 size = 0;
   if (save.GetSegmentData(kEventBlock, &size) == nullptr) {

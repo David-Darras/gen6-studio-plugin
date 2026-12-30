@@ -682,14 +682,14 @@ constexpr const c16* kSpeciesVariantPath =
     GEN6_STUDIO_FOLDER u"/tables.bin";
 constexpr u32 kMaxSpeciesVariants = 128;
 
-// The battle view (ORAS): the six models of the Pokemon, then the places of the
+// The battle view: the six models of the Pokemon, then the places of the
 // attacker, and the move that starts.
 constexpr u32 kViewModelTableOffset = 0x100;
-constexpr u32 kViewAttackerOffset = 0x6CC;
-constexpr u32 kViewMoveOffset = 0x746;
+constexpr u32 kViewAttackerOffset = GAME_CONSTANT(0x6C8, 0x6CC);
+constexpr u32 kViewMoveOffset = GAME_CONSTANT(0x73A, 0x746);
 constexpr u32 kViewPlaceCount = 6;
-constexpr u32 kViewModelSpeciesOffset = 0x170;
-constexpr u32 kViewModelFormOffset = 0x172;
+constexpr u32 kViewModelSpeciesOffset = GAME_CONSTANT(0x138, 0x170);
+constexpr u32 kViewModelFormOffset = GAME_CONSTANT(0x13A, 0x172);
 
 SpeciesVariant species_variants[kMaxSpeciesVariants];
 u32 species_variant_count = 0;
@@ -724,7 +724,6 @@ void MoveChoreographies::ForgetSpeciesVariants() {
 
 bool MoveChoreographies::UseSpeciesVariant(uptr view, pokemon::MoveId move,
                                            u32* id, bool* is_move) {
-#ifdef GAME_ORAS
   if (!are_species_variants_read) ReadSpeciesVariants();
   if (species_variant_count == 0) return false;
   // The view must start this move: its place of the attacker is the one of
@@ -757,13 +756,6 @@ bool MoveChoreographies::UseSpeciesVariant(uptr view, pokemon::MoveId move,
                  (s32)species, (s32)chosen->file);
   UseStudioFile(chosen->file, id, is_move);
   return true;
-#else
-  (void)view;
-  (void)move;
-  (void)id;
-  (void)is_move;
-  return false;
-#endif
 }
 
 u32 MoveChoreographies::StudioFile(pokemon::MoveId move) {
