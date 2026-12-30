@@ -53,6 +53,37 @@ public:
                   u32* out_size = nullptr);
 
   /**
+   * @brief Reads a compressed file into linear memory that the game does not
+   *        use, and gives it after decompression. The GPU can read it.
+   *
+   * The memory is not part of a heap of the game. The plugin keeps it and
+   * uses it again after ReleaseLinear().
+   *
+   * @param archive The archive.
+   * @param file_id The file in the archive.
+   * @param out_size Receives the size of the file, or null.
+   * @return The file, or null when the console has not enough free memory.
+   */
+  static u8* ReadLinear(ArchiveId archive, u32 file_id,
+                        u32* out_size = nullptr);
+
+  /**
+   * @brief Copies bytes into linear memory of the same kind as ReadLinear().
+   *        The GPU can read the copy.
+   * @param bytes The bytes.
+   * @param size The number of bytes.
+   * @return The copy (release it with ReleaseLinear()), or null.
+   */
+  static u8* CopyLinear(const void* bytes, u32 size);
+
+  /**
+   * @brief Releases a file that ReadLinear() gave.
+   * @param file The file, or another address.
+   * @return true when the address was a file of ReadLinear().
+   */
+  static bool ReleaseLinear(const void* file);
+
+  /**
    * @brief Gives memory for the GPU: new linear memory of the system, else
    *        a resident heap of the game. The memory stays: the plugin does
    *        not release it.

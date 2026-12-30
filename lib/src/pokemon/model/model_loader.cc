@@ -207,7 +207,13 @@ bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
   }
   out->model_resource = AttachPackEntry(out->model_pack, 0);
   out->texture_resource = AttachPackEntry(out->texture_pack, 0);
-  if (out->model_resource == nullptr) return false;
+  // A model that fails keeps no memory of ReadLinear().
+  const auto fail = [out]() {
+    core::GameFile::ReleaseLinear(out->model_pack);
+    core::GameFile::ReleaseLinear(out->texture_pack);
+    return false;
+  };
+  if (out->model_resource == nullptr) return fail();
 
   void* heap_allocator = HeapAllocator();
   void* device_allocator = DeviceAllocator();
@@ -222,10 +228,10 @@ bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
                              renderer::H3dResource::kCommonDefaultShader);
   if (!out->model_resource->IsSetup()) {
     ReportUnresolved(out->model_resource);
-    return false;
+    return fail();
   }
 
-  if (!BuildModel(out, position)) return false;
+  if (!BuildModel(out, position)) return fail();
   AttachMotion(out, pack_top);
   return true;
 }
@@ -324,7 +330,7 @@ bool ModelLoader::LoadShared(LoadedModel* out, renderer::H3dResource* resource,
 }
 
 void ModelLoader::FreeBuffer(void* buffer) {
-  if (buffer != nullptr) {
+  if (buffer != nullptr && !core::GameFile::ReleaseLinear(buffer)) {
     core::GameFunction<void(void*)>::Call(sys::address::kHeapFree, buffer);
   }
 }
@@ -353,7 +359,10 @@ void ModelLoader::ForgetGameMemory() {
     FreeRetiredModels(true);
   } else {
     // The scene and its heaps are gone already.
-    for (RetiredModel& retired : g_retired) retired = RetiredModel{};
+    for (RetiredModel& retired : g_retired) {
+      for (void* pack : retired.packs) core::GameFile::ReleaseLinear(pack);
+      retired = RetiredModel{};
+    }
   }
   context.pokemon_table_ = nullptr;
   context.pokemon_common_count_ = 0;
@@ -364,6 +373,11 @@ void ModelLoader::ForgetGameMemory() {
 void ModelLoader::Discard(LoadedModel* entry) {
   if (entry == nullptr) return;
   Untrack(entry);
+  // The memory of the heaps goes with the scene, but not this memory.
+  core::GameFile::ReleaseLinear(entry->model_pack);
+  core::GameFile::ReleaseLinear(entry->texture_pack);
+  core::GameFile::ReleaseLinear(entry->motion_pack);
+  core::GameFile::ReleaseLinear(entry->amie_pack);
   *entry = LoadedModel{};
   g_light_scene = nullptr;
 }
@@ -482,6 +496,11 @@ void ModelLoader::DropAll() {
         entry->texture_resource->RemoveData();
       }
       ReleasePacks(entry);
+    } else {
+      core::GameFile::ReleaseLinear(entry->model_pack);
+      core::GameFile::ReleaseLinear(entry->texture_pack);
+      core::GameFile::ReleaseLinear(entry->motion_pack);
+      core::GameFile::ReleaseLinear(entry->amie_pack);
     }
     *entry = LoadedModel{};
     context.loaded_[i] = nullptr;
@@ -549,6 +568,12 @@ void* ModelLoader::ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
   if (is_cached && device_heap != nullptr) {
     CachedFile* file = FindCachedFile(file_id);
     if (file != nullptr) {
+      buffer = core::GameFile::CopyLinear(file->bytes, file->size);
+      if (buffer != nullptr) {
+        file->last_use = ++g_file_uses;
+        if (out_size != nullptr) *out_size = file->size;
+        return buffer;
+      }
       buffer = core::GameFunction<void*(void*, u32, u32)>::Call(
           sys::address::kHeapAlloc, device_heap, file->size, 128);
       if (buffer == nullptr) return nullptr;
@@ -558,6 +583,18 @@ void* ModelLoader::ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
                                reinterpret_cast<u32>(buffer), file->size);
       file->last_use = ++g_file_uses;
       if (out_size != nullptr) *out_size = file->size;
+      return buffer;
+    }
+  }
+
+  // The files of the models of the Pokémon go to memory that the game does
+  // not use, so its heaps keep their room. The heap of the map is for a console
+  // that has no free memory.
+  if (is_cached) {
+    buffer = core::GameFile::ReadLinear(archive_id, file_id, &size);
+    if (buffer != nullptr) {
+      KeepFile(file_id, buffer, size);
+      if (out_size != nullptr) *out_size = size;
       return buffer;
     }
   }

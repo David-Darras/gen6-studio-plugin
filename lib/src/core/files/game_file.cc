@@ -119,18 +119,21 @@ void* OpenArchive(ArchiveId archive_id) {
   return archive;
 }
 
-// Decompresses LZ10 or LZ11 data. Returns null on an error.
-u8* Decompress(const u8* data, u32 size, u32* out_size) {
-  if (size < 4 || (data[0] != 0x10 && data[0] != 0x11)) return nullptr;
+// Returns the size of LZ10 or LZ11 data after decompression, or 0.
+u32 DecompressedSize(const u8* data, u32 size) {
+  if (size < 4 || (data[0] != 0x10 && data[0] != 0x11)) return 0;
+  const u32 length = data[1] | (data[2] << 8) | (data[3] << 16);
+  if (length != 0 || size < 8) return length;
+  return data[4] | (data[5] << 8) | (data[6] << 16) | (data[7] << 24);
+}
+
+// Decompresses LZ10 or LZ11 data to `out`, which has DecompressedSize()
+// bytes. Returns false on an error.
+bool DecompressTo(const u8* data, u32 size, u8* out) {
+  const u32 length = DecompressedSize(data, size);
+  if (length == 0) return false;
   const bool is_lz11 = data[0] == 0x11;
-  u32 length = data[1] | (data[2] << 8) | (data[3] << 16);
-  u32 in = 4;
-  if (length == 0 && size >= 8) {
-    length = data[4] | (data[5] << 8) | (data[6] << 16) | (data[7] << 24);
-    in = 8;
-  }
-  u8* out = new u8[length];
-  if (out == nullptr) return nullptr;
+  u32 in = (data[1] | data[2] | data[3]) == 0 ? 8 : 4;
   u32 position = 0;
   while (position < length && in < size) {
     const u8 flags = data[in++];
@@ -167,21 +170,89 @@ u8* Decompress(const u8* data, u32 size, u32* out_size) {
         in += 2;
       }
       if (distance > position) {
-        delete[] out;
-        return nullptr;
+        return false;
       }
       for (u32 i = 0; i < count && position < length; i++, position++) {
         out[position] = out[position - distance];
       }
     }
   }
-  if (position != length) {
+  return position == length;
+}
+
+// Decompresses into new memory of the plugin. Returns null on an error.
+u8* Decompress(const u8* data, u32 size, u32* out_size) {
+  const u32 length = DecompressedSize(data, size);
+  if (length == 0) return nullptr;
+  u8* out = new u8[length];
+  if (out == nullptr) return nullptr;
+  if (!DecompressTo(data, size, out)) {
     delete[] out;
     return nullptr;
   }
   *out_size = length;
   return out;
 }
+
+// The blocks of linear memory of ReadLinear(). The plugin keeps them and uses
+// them again: the address of a released file stays readable.
+struct LinearBlock {
+  u32 address; ///< 0: free place in the list.
+  u32 size;
+  bool is_used;
+};
+constexpr u32 kMaxLinearBlocks = 96;
+// The linear memory that stays free for the rest of the console.
+constexpr u32 kLinearReserve = 1024 * 1024;
+LinearBlock g_blocks[kMaxLinearBlocks] = {};
+
+u32 MapLinear(u32 size) {
+  if (osGetMemRegionFree(MEMREGION_APPLICATION) < size + kLinearReserve) {
+    return 0;
+  }
+  u32 address = 0;
+  const Result result =
+      svcControlMemory(&address, 0, 0, size, MEMOP_ALLOC_LINEAR,
+                       (MemPerm)(MEMPERM_READ | MEMPERM_WRITE));
+  return R_SUCCEEDED(result) ? address : 0;
+}
+
+// Takes the smallest released block that is large enough, else new memory.
+// When the console has no room, the released blocks go back to it first.
+u8* TakeLinear(u32 size) {
+  size = (size + kPageSize - 1) & ~(kPageSize - 1);
+  LinearBlock* best = nullptr;
+  LinearBlock* empty = nullptr;
+  for (LinearBlock& block : g_blocks) {
+    if (block.address == 0) {
+      empty = &block;
+    } else if (!block.is_used && block.size >= size &&
+               block.size <= size * 2 &&
+               (best == nullptr || block.size < best->size)) {
+      best = &block;
+    }
+  }
+  if (best != nullptr) {
+    best->is_used = true;
+    return reinterpret_cast<u8*>(best->address);
+  }
+  u32 address = empty != nullptr ? MapLinear(size) : 0;
+  if (address == 0) {
+    for (LinearBlock& block : g_blocks) {
+      if (block.address == 0 || block.is_used) continue;
+      u32 unused = 0;
+      svcControlMemory(&unused, block.address, 0, block.size, MEMOP_FREE,
+                       (MemPerm)0);
+      block = LinearBlock{};
+      empty = &block;
+    }
+    if (empty != nullptr) address = MapLinear(size);
+  }
+  if (address == 0) return nullptr;
+  *empty = LinearBlock{address, size, true};
+  return reinterpret_cast<u8*>(address);
+}
+
 } // namespace
 
 u8* GameFile::Read(ArchiveId archive_id, u32 file_id, bool compressed,
@@ -209,6 +280,52 @@ u8* GameFile::Read(ArchiveId archive_id, u32 file_id, bool compressed,
   }
   if (out_size != nullptr) *out_size = file_size;
   return file;
+}
+
+u8* GameFile::ReadLinear(ArchiveId archive_id, u32 file_id, u32* out_size) {
+  void* archive = OpenArchive(archive_id);
+  if (archive == nullptr) return nullptr;
+  const u32 packed = core::GameFunction<u32(void*, u32)>::Call(
+      sys::address::kArchiveGetFileSize, archive, file_id);
+  if (packed == 0) return nullptr;
+  u8* source = TakeLinear(packed);
+  if (source == nullptr) return nullptr;
+  core::GameFunction<void(void*, u32, u32, u32, void*)>::Call(
+      sys::address::kArchiveLoadFile, archive, file_id, 0, packed, source);
+
+  const u32 size = DecompressedSize(source, packed);
+  u8* file = size != 0 ? TakeLinear(size) : nullptr;
+  if (file != nullptr && !DecompressTo(source, packed, file)) {
+    ReleaseLinear(file);
+    file = nullptr;
+  }
+  ReleaseLinear(source);
+  if (file == nullptr) return nullptr;
+  // The graphics chip reads this memory without the cache.
+  svcFlushProcessDataCache(CUR_PROCESS_HANDLE, reinterpret_cast<u32>(file),
+                           size);
+  if (out_size != nullptr) *out_size = size;
+  return file;
+}
+
+u8* GameFile::CopyLinear(const void* bytes, u32 size) {
+  u8* copy = TakeLinear(size);
+  if (copy == nullptr) return nullptr;
+  std::memcpy(copy, bytes, size);
+  svcFlushProcessDataCache(CUR_PROCESS_HANDLE, reinterpret_cast<u32>(copy),
+                           size);
+  return copy;
+}
+
+bool GameFile::ReleaseLinear(const void* file) {
+  const u32 address = reinterpret_cast<u32>(file);
+  if (address == 0) return false;
+  for (LinearBlock& block : g_blocks) {
+    if (block.address != address) continue;
+    block.is_used = false;
+    return true;
+  }
+  return false;
 }
 
 u32 GameFile::GetFreeHeapMemory(s32 heap_id) {
