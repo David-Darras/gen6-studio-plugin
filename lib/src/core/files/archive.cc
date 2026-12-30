@@ -138,6 +138,7 @@ static constexpr u32 kTrainerModelToken = 0xA0000000;
 static constexpr u32 kTrainerSequenceToken = 0x90000000;
 static constexpr u32 kTrainerLayoutToken = 0x70000000;
 static constexpr u32 kBackgroundToken = 0x60000000;
+static constexpr u32 kOrasBackgroundToken = 0x51000000;
 // The fake offset of the Pokédex data file of Gen6 Studio. It is not a token
 // of the four high bits: the offsets of the model archive (1 GB) take all the
 // values below 0x40000000. A read is the one of the studio only when its
@@ -423,6 +424,11 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kBattleBackground, GEN6_STUDIO_FOLDER u"/battle/xy_background/index.bin",
      GEN6_STUDIO_FOLDER u"/battle/xy_background/%d.bin", kBackgroundToken, true,
      background_entries, 128, 0, false},
+    // The battle backgrounds of Omega Ruby and Alpha Sapphire on X and Y: new
+    // files after the last file of the archive (see battle::OrasBackground).
+    {ArchiveId::kBattleBackground, GEN6_STUDIO_FOLDER u"/battle/oras_background/index.bin",
+     GEN6_STUDIO_FOLDER u"/battle/oras_background/%d.bin", kOrasBackgroundToken, true,
+     nullptr, 128, 0, false},
     // The files of the icons have the paths that RegisterItemIcon() got. The
     // list is in memory: no index file, so the set is already loaded.
     {ArchiveId::kItemIcon, u"", u"", kItemIconToken, true, item_icon_entries,
