@@ -29,6 +29,7 @@
 #include "overworld/patch/player/player_cheats.h"
 #include "overworld/patch/player/pokemon_flight.h"
 #include "overworld/patch/player/run_animation.h"
+#include "overworld/patch/friend_safari.h"
 #include "overworld/patch/wild/tall_grass.h"
 #include "overworld/patch/wild/wild_spawns.h"
 #include "core/patch/game_speed.h"
@@ -44,6 +45,20 @@
 
 namespace ui {
 static const c8* kEncounterModeNames[] = {"Normal", "Never", "Always"};
+
+#ifdef GAME_XY
+// The pattern of the save, then the patterns in the order of the game.
+static const c8* kPatternNames[] = {
+    "Pattern of the save", "Icy Snow", "Polar",     "Tundra",
+    "Continental",         "Garden",   "Elegant",   "Meadow",
+    "Modern",              "Marine",   "Archipelago", "High Plains",
+    "Sandstorm",           "River",    "Monsoon",   "Savanna",
+    "Sun",                 "Ocean",    "Jungle",    "Fancy",
+    "Poke Ball"};
+static_assert(SIZE(kPatternNames) ==
+                  overworld::FriendSafari::kVivillonPatternCount + 1,
+              "one name for each pattern, after the one of the save");
+#endif
 
 #ifdef GAME_ORAS
 // The 3D tall grass around the player.
@@ -77,6 +92,13 @@ void LoadWorldEncountersPage(MainApplication& app, void* args) {
      .WithDescription("Plain grass on the free tiles around you (3 "
          "tiles). Battles use the grass table of the zone.")
      .Add("3D Tall Grass Settings", LoadTallGrassPage);
+#endif
+#ifdef GAME_XY
+  app.Add("Vivillon Pattern",
+          overworld::FriendSafari::GetInstance().wild_pattern)
+     .WithArray(kPatternNames, SIZE(kPatternNames))
+     .WithDescription("The pattern of the wild Scatterbug, Spewpa and "
+                      "Vivillon. The save does not change.");
 #endif
   app.AddSection("Wild Pokémon In The Zone")
      .Add("Pokémon In The Overworld",

@@ -48,9 +48,10 @@ u32 FriendSafari::GetVivillonPattern() {
   return *word;
 }
 
-void FriendSafari::SetVivillonPattern(u32 pattern) {
-  u32* word = GetPatternWord();
-  if (word != nullptr && pattern < kVivillonPatternCount) *word = pattern;
+u32 FriendSafari::GetWildVivillonPattern() {
+  const u32 chosen = GetInstance().wild_pattern;
+  if (chosen >= 1 && chosen <= kVivillonPatternCount) return chosen - 1;
+  return GetVivillonPattern();
 }
 
 #ifdef GAME_XY

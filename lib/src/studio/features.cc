@@ -470,6 +470,8 @@ const Setting kSettings[] = {
                   overworld::PokemonFlight::GetInstance().ride_spread),
     GEN6_FEATURE("ride.back",
                   overworld::PokemonFlight::GetInstance().ride_back),
+    GEN6_FEATURE("overworld.vivillon_pattern",
+                  overworld::FriendSafari::GetInstance().wild_pattern),
     GEN6_FEATURE("overworld.safari_friend",
                   overworld::FriendSafari::GetInstance().is_enabled),
     GEN6_FEATURE("overworld.safari_type",

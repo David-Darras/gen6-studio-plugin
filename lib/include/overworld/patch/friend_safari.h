@@ -47,8 +47,11 @@ struct FriendSafari {
   /// place of the console when it made the save. 0 when there is no save.
   static u32 GetVivillonPattern();
 
-  /// Changes the Vivillon pattern of the save. The wild Scatterbug, Spewpa
-  /// and Vivillon that appear after this have this pattern.
-  static void SetVivillonPattern(u32 pattern);
+  /// The pattern of the wild ones that the user chose. 0: the pattern of the
+  /// save. 1 to kVivillonPatternCount: a pattern, the save keeps its own.
+  u32 wild_pattern = 0;
+
+  /// Returns the pattern of the wild Scatterbug, Spewpa and Vivillon.
+  static u32 GetWildVivillonPattern();
 };
 } // namespace overworld
