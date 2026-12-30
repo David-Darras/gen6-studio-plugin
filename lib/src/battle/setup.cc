@@ -16,6 +16,7 @@
  */
 
 #include "pokemon/patch/model/following_model.h"
+#include "pokemon/patch/model/model_loader.h"
 #include "battle/patch/setup.h"
 #include "pokemon/edit_pokemon.h"
 #include "pokemon/native/ability_slot.h"
@@ -62,11 +63,14 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
                              TrainerId trainer_id, void* p1, Format format,
                              void* p2) {
   overworld::PlacedDecorations::RemoveModelsBeforeBattle();
-#ifdef GAME_ORAS
-  overworld::TallGrass::RemoveModelsBeforeBattle();
+  // The game destroys the scene of the map for the battle: the models of the
+  // plugin leave it before, in all the games.
   overworld::WildSpawns::RemoveModelsBeforeBattle();
   RemoveFollowingPokemonBeforeBattle();
+#ifdef GAME_ORAS
+  overworld::TallGrass::RemoveModelsBeforeBattle();
 #endif
+  pokemon::ModelLoader::FreeRetiredModels(true);
   StudioStatus::StartBattle();
   const TrainerId forced = GetInstance().trainer_id;
   if (forced != TrainerId::kNone) trainer_id = forced;
@@ -96,11 +100,14 @@ void Setup::SetupWildHook(Config* config,
                                  u32 effect_id,
                                  void* p2) {
   overworld::PlacedDecorations::RemoveModelsBeforeBattle();
-#ifdef GAME_ORAS
-  overworld::TallGrass::RemoveModelsBeforeBattle();
+  // The game destroys the scene of the map for the battle: the models of the
+  // plugin leave it before, in all the games.
   overworld::WildSpawns::RemoveModelsBeforeBattle();
   RemoveFollowingPokemonBeforeBattle();
+#ifdef GAME_ORAS
+  overworld::TallGrass::RemoveModelsBeforeBattle();
 #endif
+  pokemon::ModelLoader::FreeRetiredModels(true);
   StudioStatus::StartBattle();
   setup_wild_hook(config, game_manager, opponent_team, p1, format, effect_id,
                   p2);

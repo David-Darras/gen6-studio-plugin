@@ -26,6 +26,7 @@
 #include "core/native/process_manager.h"
 #include "overworld/native/map_manager.h"
 #include "overworld/native/model_manager.h"
+#include "overworld/native/world_layout.h"
 #include "pokemon/constant/form.h"
 #include "pokemon/constant/species.h"
 #include "pokemon/edit_pokemon.h"
@@ -150,7 +151,17 @@ void UpdateFollowingPokemon() {
   overworld::MapManager* maps_pointer = overworld::MapManager::GetInstanceOrNull();
   if (maps_pointer == nullptr) return;
   auto& maps = *maps_pointer;
-  if (maps.GetNextMapId() != overworld::MapManager::kNoMap) {
+  const u32 next = maps.GetNextMapId();
+  // A walk to a zone that joins this one is not a load: the Pokémon stays. To
+  // destroy its model while the game draws it shows a black shape, then stops
+  // the game.
+  const auto& tile =
+      overworld::ModelManager::GetInstance().GetPlayer().map_pos.coords;
+  const bool is_walk_between_zones =
+      next != overworld::MapManager::kNoMap &&
+      overworld::WorldLayout::GetInstance().IsTileOfMap(
+          tile.x, tile.z, static_cast<MapId>(next));
+  if (next != overworld::MapManager::kNoMap && !is_walk_between_zones) {
     TraceState(3);
     // A new map starts to load: the scene is still there for some frames.
     pokemon::ModelLoader::Drop(&g_my_1st_pokemon);
@@ -160,14 +171,13 @@ void UpdateFollowingPokemon() {
     return;
   }
   const u32 map = static_cast<u32>(maps.GetMap());
+  // Some maps join with no load (a town and its route): the scene stays, and
+  // the Pokémon stays in it. To destroy its model while the game draws it
+  // shows a black shape for one frame, then stops the game. A load goes
+  // through the steps above.
   if (map != g_last_map) {
     TraceState(4);
     g_last_map = map;
-    pokemon::ModelLoader::ForgetGameMemory();
-    pokemon::ModelLoader::Discard(&g_my_1st_pokemon);
-    pokemon::FollowingPokemon::Reset();
-    g_ready_frame = g_frame + kReadyDelayFrames;
-    return;
   }
   // A script or an event of the game runs (a talk, a cutscene, a door): the
   // Pokémon leaves the scene and comes back after it. A door is an event

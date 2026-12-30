@@ -58,6 +58,17 @@ struct WorldLayout {
     return map_id[cell_x + cell_z * GetCellWidth()];
   }
 
+  /// True when the zone of the tile is `map`. Some zones join with no load (a
+  /// route and its town): when the player walks from one to the other, the
+  /// game announces a next map, and the scene stays. The player is then on a
+  /// tile of the announced map already, which a warp never does.
+  INLINE bool IsTileOfMap(f32 tile_x, f32 tile_z, MapId map) {
+    if (has_map_table == 0 || tile_x < 0.0f || tile_z < 0.0f) return false;
+    const u32 cell_x = static_cast<u32>(tile_x) / kTilesPerCellSide;
+    const u32 cell_z = static_cast<u32>(tile_z) / kTilesPerCellSide;
+    return ContainsCell(cell_x, cell_z) && MapAt(cell_x, cell_z) == map;
+  }
+
   MapId loaded_map_id;
   u16 _0; // 0x02
   u32 id; // 0x04

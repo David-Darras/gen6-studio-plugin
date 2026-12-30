@@ -51,14 +51,28 @@ constexpr u32 kTileNone = 0;
 constexpr u32 kTileLand = 1;
 constexpr u32 kTileWater = 2;
 
+// True when the tile is in the given zone. Zones join with no border
+// (a route and its town): a Pokémon stays in the zone of its table. The layout
+// of the world gives the zone of each cell of tiles.
+bool IsInZone(s32 tile_x, s32 tile_z, MapId zone) {
+  WorldLayout& layout = WorldLayout::GetInstance();
+  if (layout.has_map_table == 0 || tile_x < 0 || tile_z < 0) return true;
+  const u32 cell_x = static_cast<u32>(tile_x) / WorldLayout::kTilesPerCellSide;
+  const u32 cell_z = static_cast<u32>(tile_z) / WorldLayout::kTilesPerCellSide;
+  if (!layout.ContainsCell(cell_x, cell_z)) return false;
+  return layout.MapAt(cell_x, cell_z) == zone;
+}
+
 // Returns kTileLand for a tile to walk on (grass or free ground), kTileWater
 // for a tile of water, and kTileNone for the rest.
 u32 ReadTileKind(const TileGrid::Block* blocks, u32 block_count, s32 tile_x,
-                 s32 tile_z, Tile* tile) {
+                 s32 tile_z, MapId zone, Tile* tile) {
   if (!TileGrid::Read(blocks, block_count, tile_x, tile_z, tile)) {
     return kTileNone;
   }
-  if (tile->is_impassable) return kTileNone;
+  if (tile->is_impassable || !IsInZone(tile_x, tile_z, zone)) {
+    return kTileNone;
+  }
   return tile->is_water ? kTileWater : kTileLand;
 }
 
@@ -146,8 +160,9 @@ bool WildSpawns::TrySpawn(Slot& slot) {
     }
     if (IsTileTaken(tile_x, tile_z)) continue;
     Tile tile;
+    const MapId zone = MapManager::GetInstance().GetMap();
     const u32 kind =
-        ReadTileKind(blocks, block_count, tile_x, tile_z, &tile);
+        ReadTileKind(blocks, block_count, tile_x, tile_z, zone, &tile);
     if (kind == kTileNone) continue;
     // The Pokémon of the ground come from the table of the grass, the Pokémon
     // of the water from the surf and fishing tables.
@@ -166,6 +181,7 @@ bool WildSpawns::TrySpawn(Slot& slot) {
     slot.form = static_cast<u32>(place.form);
     slot.is_shiny = pokemon::Shiny::Roll();
     slot.is_water = is_water;
+    slot.zone = zone;
     // A nature at random: it gives the character of the Pokémon, and the
     // Pokémon of the battle has the same nature.
     slot.nature = static_cast<Nature>(
@@ -259,7 +275,7 @@ bool WildSpawns::FindHideTile(Slot& slot, s32 player_x, s32 player_z) {
       if (IsTileTaken(tile_x, tile_z) && !(dx == 0 && dz == 0)) continue;
       if (Abs(tile_x - player_x) < 3 && Abs(tile_z - player_z) < 3) continue;
       Tile tile;
-      if (ReadTileKind(blocks, block_count, tile_x, tile_z, &tile) !=
+      if (ReadTileKind(blocks, block_count, tile_x, tile_z, slot.zone, &tile) !=
               kTileLand ||
           !tile.permits_encounters) {
         continue;
@@ -319,7 +335,7 @@ void WildSpawns::UpdateState(Slot& slot, f32 distance) {
 }
 
 void WildSpawns::Move(Slot& slot, s32 player_x, s32 player_z, f32 player_wx,
-                      f32 player_wz, f32 yaw_offset) {
+                      f32 player_wz) {
   auto& ctx = GetInstance();
   const f32 tile_size = static_cast<f32>(WorldLayout::kUnitsPerTile);
   const f32 away_x = slot.x - player_wx;
@@ -399,7 +415,8 @@ void WildSpawns::Move(Slot& slot, s32 player_x, s32 player_z, f32 player_wx,
       const s32 tile_z = static_cast<s32>(std::floor(next_z / tile_size));
       if (tile_x == player_x && tile_z == player_z) continue;
       Tile tile;
-      if (ReadTileKind(g_blocks, g_block_count, tile_x, tile_z, &tile) !=
+      if (ReadTileKind(g_blocks, g_block_count, tile_x, tile_z, slot.zone,
+                       &tile) !=
           expected) {
         continue;
       }
@@ -428,9 +445,9 @@ void WildSpawns::Move(Slot& slot, s32 player_x, s32 player_z, f32 player_wx,
     }
   }
   if (has_moved) {
-    // The face looks at the direction of the walk, with a smooth turn.
-    const f32 target = slot.heading + yaw_offset;
-    slot.yaw += WrapAngle(target - slot.yaw) * 0.25f;
+    // The face looks at the direction of the walk, with a smooth turn. A model
+    // of a Pokémon with no rotation looks to +Z, the zero of the direction.
+    slot.yaw += WrapAngle(slot.heading - slot.yaw) * 0.25f;
   }
   slot.is_moving = has_moved;
   slot.model.model->SetTranslate(Vec3(slot.x, slot.y, slot.z));
@@ -505,7 +522,13 @@ void WildSpawns::Update() {
 
   MapManager* maps = MapManager::GetInstanceOrNull();
   if (maps == nullptr) return;
-  if (maps->GetNextMapId() != MapManager::kNoMap) {
+  const u32 next = maps->GetNextMapId();
+  const auto& player_tile =
+      ModelManager::GetInstance().GetPlayer().map_pos.coords;
+  // A walk to a zone that joins this one is not a load: the Pokémon stay.
+  if (next != MapManager::kNoMap &&
+      !WorldLayout::GetInstance().IsTileOfMap(player_tile.x, player_tile.z,
+                                              static_cast<MapId>(next))) {
     // A new map starts to load: the scene is still there for some frames.
     DropModels();
     ClearSlots();
@@ -514,11 +537,11 @@ void WildSpawns::Update() {
   }
   const u32 map = static_cast<u32>(maps->GetMap());
   if (map != ctx.last_map_) {
+    // Some maps join with no load: the scene stays, and the Pokémon stay in
+    // their zone. To destroy a model while the game draws it stops the game.
+    // The game loads the next zone at this time: no new model for a moment.
     ctx.last_map_ = map;
-    DiscardModels();
-    ClearSlots();
-    ctx.ready_frame_ = ctx.frame_ + kReadyFrames;
-    return;
+    ctx.load_frame_ = ctx.frame_ + kZoneLoadFrames;
   }
   // A script or an event runs (a talk, a door, a cutscene): the models leave
   // the scene and come back after it.
@@ -531,34 +554,9 @@ void WildSpawns::Update() {
   }
   if (ctx.frame_ < ctx.ready_frame_) return;
 
-  PokeInfoOnAction known[1];
-  if (WildEncounter::GetGrassTable(static_cast<MapId>(map), known, 1) == 0 &&
-      WildEncounter::GetWaterTable(static_cast<MapId>(map), known, 1) == 0) {
-    // The zone has no wild Pokémon in the grass or in the water.
-    if (has_slot) {
-      DropModels();
-      ClearSlots();
-    }
-    return;
-  }
   DrawModel* draw = ModelManager::GetInstance().GetPlayer().GetDrawModelOrNull();
   if (draw == nullptr) return;
 
-  // The turn of the models of the game compared to the direction. The player
-  // gives it when it does not turn: a multiple of a quarter of a circle.
-  {
-    static f32 yaw_offset = 0.0f;
-    static f32 last_player_yaw = 0.0f;
-    const Vec3 facing = ModelManager::GetInstance().GetPlayer().facing_direction;
-    const bool is_turning =
-        std::fabs(WrapAngle(draw->rotation.y - last_player_yaw)) > 0.001f;
-    last_player_yaw = draw->rotation.y;
-    if (!is_turning && (facing.x != 0.0f || facing.z != 0.0f)) {
-      const f32 raw = WrapAngle(draw->rotation.y - std::atan2(facing.x, facing.z));
-      yaw_offset = std::floor(raw / (kPi / 2.0f) + 0.5f) * (kPi / 2.0f);
-    }
-    ctx.yaw_offset_ = yaw_offset;
-  }
   auto& player_model = ModelManager::GetInstance().GetPlayer();
   const s32 player_x = static_cast<s32>(player_model.map_pos.coords.x);
   const s32 player_z = static_cast<s32>(player_model.map_pos.coords.z);
@@ -572,7 +570,8 @@ void WildSpawns::Update() {
 
   const u32 wanted =
       ctx.count < 1 ? 1 : (ctx.count > kMaxSlots ? kMaxSlots : ctx.count);
-  bool has_built = false;
+  // true: no other model is loaded at this frame.
+  bool has_built = ctx.frame_ < ctx.load_frame_;
   for (u32 i = 0; i < kMaxSlots; i++) {
     Slot& slot = ctx.slots_[i];
     if (i >= wanted) {
@@ -606,8 +605,7 @@ void WildSpawns::Update() {
       if (!ShowModel(slot)) slot.leave_frame = ctx.frame_;
       continue;
     }
-    Move(slot, player_x, player_z, draw->position.x, draw->position.z,
-         ctx.yaw_offset_);
+    Move(slot, player_x, player_z, draw->position.x, draw->position.z);
     if (slot.is_immune) {
       if (distance > kImmuneDistance) slot.is_immune = false;
       continue;

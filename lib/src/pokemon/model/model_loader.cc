@@ -132,12 +132,40 @@ void KeepFile(u32 file_id, const void* bytes, u32 size) {
     ForgetCachedFile(*oldest);
   }
 }
+
+// A model of a Pokémon that left the scene. The graphics processor can still
+// draw it: its memory is freed some frames later.
+struct RetiredModel {
+  renderer::H3dShaderModel* model;
+  renderer::H3dResource* model_resource; ///< Null: the resource is shared.
+  renderer::H3dResource* texture_resource;
+  void* packs[4];
+  u32 frames; ///< The frames before the memory is freed. 0: free place.
+};
+constexpr u32 kMaxRetired = 16;
+constexpr u32 kRetireFrames = 4;
+
+// The free memory that must stay after a compressed file of a model: the game
+// stops for ever when one of its allocations fails.
+constexpr u32 kRoomAfterFile = 384 * 1024;
+RetiredModel g_retired[kMaxRetired] = {};
+
+void FreeRetired(RetiredModel& retired) {
+  retired.model->Destroy();
+  if (retired.model_resource != nullptr) retired.model_resource->RemoveData();
+  if (retired.texture_resource != nullptr) {
+    retired.texture_resource->RemoveData();
+  }
+  for (void* pack : retired.packs) ModelLoader::FreeBuffer(pack);
+  retired = RetiredModel{};
+}
 } // namespace
 
 bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
                               bool is_shiny, const Vec3& position,
                               Gender gender) {
   if (out == nullptr || out->IsLoaded()) return false;
+
 
   renderer::PokemonModelTable table(GetPokemonTable());
   if (!table.IsValid()) return false;
@@ -170,6 +198,13 @@ bool ModelLoader::LoadPokemon(LoadedModel* out, SpeciesId species, FormId form,
   out->texture_pack =
       ReadFile(ArchiveId::kPokemonModel, pack_top + texture_slot, true);
 
+  if (out->model_pack == nullptr || out->texture_pack == nullptr) {
+    FreeBuffer(out->model_pack);
+    FreeBuffer(out->texture_pack);
+    out->model_pack = nullptr;
+    out->texture_pack = nullptr;
+    return false;
+  }
   out->model_resource = AttachPackEntry(out->model_pack, 0);
   out->texture_resource = AttachPackEntry(out->texture_pack, 0);
   if (out->model_resource == nullptr) return false;
@@ -313,6 +348,13 @@ void ModelLoader::DestroyMotion(LoadedModel* entry) {
 
 void ModelLoader::ForgetGameMemory() {
   auto& context = GetInstance();
+  if (core::ProcessManager::IsOverworldActive()) {
+    // A load starts: the heaps of the map go, so the memory is freed now.
+    FreeRetiredModels(true);
+  } else {
+    // The scene and its heaps are gone already.
+    for (RetiredModel& retired : g_retired) retired = RetiredModel{};
+  }
   context.pokemon_table_ = nullptr;
   context.pokemon_common_count_ = 0;
   for (u32 i = 0; i < kMaxArchiveIds; i++) g_archives[i] = nullptr;
@@ -381,18 +423,47 @@ void ModelLoader::Drop(LoadedModel* entry) {
   void* scene = Scene();
   if (entry->model != nullptr && scene != nullptr) {
     renderer::Scene::Unregister(scene, entry->model);
-    entry->model->Destroy();
-    if (entry->model_resource != nullptr && !entry->is_resource_shared) {
-      entry->model_resource->RemoveData();
+    if (entry->species != SpeciesId::kNone) {
+      Retire(entry);
+    } else {
+      // The owners of the other models free the resources that they share
+      // just after this call: these models go at once.
+      entry->model->Destroy();
+      if (entry->model_resource != nullptr && !entry->is_resource_shared) {
+        entry->model_resource->RemoveData();
+      }
+      if (entry->texture_resource != nullptr) {
+        entry->texture_resource->RemoveData();
+      }
     }
-    if (entry->texture_resource != nullptr) {
-      entry->texture_resource->RemoveData();
-    }
-    ReleasePacks(entry);
   }
   Untrack(entry);
   *entry = LoadedModel{};
   ReleaseLight(scene);
+}
+
+void ModelLoader::Retire(LoadedModel* entry) {
+  RetiredModel* place = &g_retired[0];
+  for (RetiredModel& retired : g_retired) {
+    if (retired.frames < place->frames) place = &retired;
+  }
+  if (place->frames != 0) FreeRetired(*place);
+  place->model = entry->model;
+  place->model_resource =
+      entry->is_resource_shared ? nullptr : entry->model_resource;
+  place->texture_resource = entry->texture_resource;
+  place->packs[0] = entry->model_pack;
+  place->packs[1] = entry->texture_pack;
+  place->packs[2] = entry->motion_pack;
+  place->packs[3] = entry->amie_pack;
+  place->frames = kRetireFrames;
+}
+
+void ModelLoader::FreeRetiredModels(bool is_all) {
+  for (RetiredModel& retired : g_retired) {
+    if (retired.frames == 0) continue;
+    if (is_all || --retired.frames == 0) FreeRetired(retired);
+  }
 }
 
 void ModelLoader::DropAll() {
@@ -495,6 +566,20 @@ void* ModelLoader::ReadFile(ArchiveId archive_id, u32 file_id, bool compressed,
   if (archive == nullptr) return nullptr;
 
   if (compressed) {
+    // The header of a compressed file of the game gives the size of the file
+    // after decompression, in its bytes 1 to 3.
+    alignas(32) static u8 header[32];
+    core::GameFunction<void(void*, u32, u32, u32, void*)>::Call(
+        sys::address::kArchiveLoadFile, archive, file_id, 0, 4, header);
+    const u32 full = header[1] | header[2] << 8 | header[3] << 16;
+    const u32 packed = core::GameFunction<u32(void*, u32)>::Call(
+        sys::address::kArchiveGetFileSize, archive, file_id);
+    if (core::GameFile::GetFreeMemory(device_heap) < full + kRoomAfterFile ||
+        core::GameFile::GetFreeMemory(Heap()) < packed + kRoomAfterFile / 4) {
+      ui::Log::Print(u"model: no room, file %u needs %u (%u)", file_id, full,
+                     packed);
+      return nullptr;
+    }
     buffer = core::GameFunction<void*(void*, u32, void*, void*, s32,
                                       u32*)>::Call(
         sys::address::kArchiveLoadCompressedFile, archive, file_id, Heap(),
@@ -689,6 +774,7 @@ void ModelLoader::Act(LoadedModel* entry, bool use_amie) {
 
 void ModelLoader::UpdateMotions() {
   auto& context = GetInstance();
+  FreeRetiredModels(false);
   UpdatePokemonLight();
   for (u32 i = 0; i < context.loaded_count_; ++i) {
     LoadedModel* entry = context.loaded_[i];

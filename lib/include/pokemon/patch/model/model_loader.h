@@ -79,6 +79,11 @@ public:
   /// Moves the animation of all the Pokémon models forward one frame. Call it
   /// one time for each frame.
   static void UpdateMotions();
+  /// Frees the memory of the models of Pokémon that Drop() removed: a removed
+  /// model waits some frames, because the graphics processor can still draw
+  /// it. UpdateMotions() counts the frames.
+  /// @param is_all true: free all of them now (the scene goes).
+  static void FreeRetiredModels(bool is_all);
   /// Writes the bones of the animation to a model, if the model is one of the
   /// Pokémon models. The renderer calls it when the game starts to draw a
   /// mesh, after the game calculated the bones.
@@ -122,6 +127,7 @@ private:
   /// Gives the memory of the files of a Pokémon model back to the game. Call it
   /// after the model and its resources are destroyed.
   static void ReleasePacks(LoadedModel* entry);
+  static void Retire(LoadedModel* entry);
   /// Gives the light of the Pokémon the colors of the light of the overworld
   /// (the time of the day). ORAS only.
   static void UpdatePokemonLight();

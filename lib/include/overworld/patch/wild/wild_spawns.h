@@ -23,6 +23,7 @@
 #pragma once
 
 #include "common.h"
+#include "overworld/constant/map.h"
 #include "pokemon/constant/nature.h"
 #include "pokemon/constant/species.h"
 #include "pokemon/patch/model/model_loader.h"
@@ -42,7 +43,7 @@ namespace overworld {
  *   again until the player goes away from it.
  *
  * From time to time a Pokémon goes away and a new one comes. A Pokémon also
- * goes away when the player is far from it. ORAS only. The setting is off by
+ * goes away when the player is far from it. The setting is off by
  * default.
  */
 class WildSpawns {
@@ -91,6 +92,7 @@ private:
     u32 level = 1;
     bool is_shiny = false; ///< The model and the battle are shiny.
     bool is_water = false; ///< The Pokémon of the water stays on water tiles.
+    MapId zone = static_cast<MapId>(0); ///< The Pokémon stays on its tiles.
     bool is_moving = false; ///< The Pokémon walks to the tile of goal_x, goal_z.
     s32 background = 0; ///< The battle place of the tile.
     s32 ground = 0;
@@ -118,6 +120,7 @@ private:
   };
 
   static constexpr u32 kReadyFrames = 60;
+  static constexpr u32 kZoneLoadFrames = 120; ///< After a change of zone.
   static constexpr u32 kBattleTimeoutFrames = 1800;
   static constexpr f32 kContactDistance = 14.0f; ///< World units (a tile has 18).
   static constexpr f32 kImmuneDistance = 54.0f;
@@ -145,7 +148,7 @@ private:
   /// the direction turns a little at each frame, and the Pokémon stays on
   /// tiles of its own kind (the ground or the water).
   static void Move(Slot& slot, s32 player_x, s32 player_z, f32 player_wx,
-                   f32 player_wz, f32 yaw_offset);
+                   f32 player_wz);
   /// Looks for a tile of tall grass near the Pokémon, away from the player.
   static bool FindHideTile(Slot& slot, s32 player_x, s32 player_z);
   /// Changes the state of the Pokémon from what it sees.
@@ -155,8 +158,8 @@ private:
 
   Slot slots_[kMaxSlots];
   u32 frame_ = 0;
-  f32 yaw_offset_ = 0.0f;
   u32 ready_frame_ = 0;
+  u32 load_frame_ = 0; ///< No model is loaded before this frame.
   u32 last_map_ = 0xFFFFFFFF;
   s32 battle_slot_ = -1; ///< The slot of the battle that runs, or -1.
   bool is_battle_seen_ = false;
