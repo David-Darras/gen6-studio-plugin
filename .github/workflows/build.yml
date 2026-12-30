@@ -7,7 +7,9 @@
 name: Build
 
 on:
+  # The tags of the versions have their own workflow (release.yml).
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
     inputs:
