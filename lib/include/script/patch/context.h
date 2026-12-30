@@ -139,8 +139,15 @@ public:
   }
 
   bool InputPartyNickname(u32 slot) {
+#ifdef GAME_XY
+    // X and Y have one variable for the result: the place in the party is the
+    // second argument.
+    Call(natives_.CallPokePartyNameInput, (u32)ScriptVariable::kReturn0, slot,
+         true, false);
+#else
     Call(natives_.CallPokePartyNameInput, (u32)ScriptVariable::kReturn0,
          (u32)ScriptVariable::kReturn1, slot, true, false);
+#endif
     Yield();
     return GetVariable(ScriptVariable::kReturn0) != 0;
   }

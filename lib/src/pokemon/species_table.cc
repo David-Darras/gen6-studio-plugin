@@ -107,6 +107,14 @@ struct CachedName {
 };
 CachedName name_cache[kNameCacheSize];
 
+// The file of the names, read one time for each language. The game asks for
+// the names of all the species one after the other (the keyboard compares a
+// nickname with each of them): to open the file of the SD card for each name
+// stops the game for a minute.
+constexpr u32 kNameFileCapacity = 48 * 1024;
+u8 name_file[kNameFileCapacity];
+u32 name_file_size = 0; ///< 0: not in memory, the plugin reads the SD card.
+
 // The folder of the texts of a language in the folder of the studio
 // (game_text/<folder>): ja, ja_kanji, en, fr, it, de, es, ko.
 const c16* TextFolder(sys::Language language) {
@@ -130,6 +138,7 @@ void FindNameFile() {
   text_file_tried = true;
   text_file_language = language;
   text_file_there = false;
+  name_file_size = 0;
   std::memset(name_cache, 0, sizeof(name_cache));
   const c16* folder = TextFolder(language);
   if (folder == nullptr) return;
@@ -147,9 +156,20 @@ void FindNameFile() {
   sys::File file;
   file.Open(text_file_path, sys::File::kRead);
   text_file_there = file.IsOpen();
+  if (!text_file_there) return;
+  // A file that fills the whole buffer can be longer: it stays on the card.
+  const s32 read = file.Read(name_file, kNameFileCapacity, 0);
+  if (read > 0 && static_cast<u32>(read) < kNameFileCapacity) {
+    name_file_size = static_cast<u32>(read);
+  }
 }
 
 bool ReadNameFile(u32 place, void* buffer, u32 size) {
+  if (name_file_size != 0) {
+    if (place > name_file_size || size > name_file_size - place) return false;
+    std::memcpy(buffer, name_file + place, size);
+    return true;
+  }
   sys::File file;
   file.Open(text_file_path, sys::File::kRead);
   if (!file.IsOpen()) return false;

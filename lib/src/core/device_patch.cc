@@ -29,30 +29,36 @@ bool IsHidden(u8 channel) {
          channel != sys::Device::kCustomChannel;
 }
 
+// Returns the buttons of a question of the game without the hidden ones.
+u32 Visible(u32 keys, u8 channel) {
+  if (channel == sys::Device::kCustomChannel) return keys;
+  return keys & ~DevicePatch::GetInstance().hidden_keys;
+}
+
 } // namespace
 
 HOOK(bool, IsKeyPressed, (void* device, u32 key, u8 channel),
      sys::address::kControllerIsKeyPressed) {
-  if (IsHidden(channel)) return false;
-  return original(device, key, channel);
+  if (IsHidden(channel) || Visible(key, channel) == 0) return false;
+  return original(device, Visible(key, channel), channel);
 }
 
 HOOK(bool, IsKeyReleased, (void* device, u32 key, u8 channel),
      sys::address::kControllerIsKeyReleased) {
-  if (IsHidden(channel)) return false;
-  return original(device, key, channel);
+  if (IsHidden(channel) || Visible(key, channel) == 0) return false;
+  return original(device, Visible(key, channel), channel);
 }
 
 HOOK(bool, IsKeyDown, (void* device, u32 key, u8 channel),
      sys::address::kControllerIsKeyDown) {
-  if (IsHidden(channel)) return false;
-  return original(device, key, channel);
+  if (IsHidden(channel) || Visible(key, channel) == 0) return false;
+  return original(device, Visible(key, channel), channel);
 }
 
 HOOK(bool, IsKeyRepeated, (void* device, u32 key, u8 channel),
      sys::address::kControllerIsKeyRepeated) {
-  if (IsHidden(channel)) return false;
-  return original(device, key, channel);
+  if (IsHidden(channel) || Visible(key, channel) == 0) return false;
+  return original(device, Visible(key, channel), channel);
 }
 
 HOOK(bool, IsDPadDown, (void* device, u32 key, u8 channel),
@@ -76,7 +82,7 @@ HOOK(bool, IsTouchReleased, (void* touch, u8 channel),
 HOOK(u32, GetRepeatedKey, (uptr button, u8 channel),
      sys::address::kControllerGetRepeatedKey) {
   if (IsHidden(channel)) return 0;
-  return original(button, channel);
+  return Visible(original(button, channel), channel);
 }
 
 #ifdef GAME_ORAS
@@ -87,13 +93,13 @@ HOOK(u32, GetRepeatedKey, (uptr button, u8 channel),
 HOOK(u32, GetNewButtonsMask, (void* device, u8 channel),
      sys::address::kControllerGetNewButtons) {
   if (IsHidden(channel)) return 0;
-  return original(device, channel);
+  return Visible(original(device, channel), channel);
 }
 
 HOOK(u32, GetReleasedButtonsMask, (void* device, u8 channel),
      sys::address::kControllerGetReleasedButtons) {
   if (IsHidden(channel)) return 0;
-  return original(device, channel);
+  return Visible(original(device, channel), channel);
 }
 
 HOOK(bool, IsDPadHold, (void* device, u32 mask), sys::address::kDpadIsDown) {

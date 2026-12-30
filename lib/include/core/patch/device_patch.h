@@ -27,6 +27,9 @@ struct DevicePatch {
   MAKE_SINGLETON(DevicePatch)
   bool is_reading_stick = false; ///< The menu reads the Circle Pad: the hooks give the real value.
   bool use_redirection = false; ///< true: the game sees no button. The menu sets it when it opens.
+  /// The buttons that the game never sees, also with the menu closed: the
+  /// button that opens the menu.
+  u32 hidden_keys = 0;
 };
 
 } // namespace core

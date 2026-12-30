@@ -941,6 +941,16 @@ bool MainApplication::UpdateOpenState(sys::Controller& controller) {
   // The maker of the ROM turned the menu off: the buttons go to the game.
   if (RomInfo::IsMenuDisabled()) return true;
 
+  // On the map, the game does not see the button that opens the menu: it would
+  // react too (X and Y open their menu of communication, and a screen that the
+  // plugin then starts leaves the player locked). Elsewhere the game keeps the
+  // button, and a menu with two buttons hides none of them.
+  core::DevicePatch::GetInstance().hidden_keys =
+      theme_.keys[0] != 0 && theme_.keys[1] == 0 &&
+              core::ProcessManager::IsOverworldActive()
+          ? 1u << (theme_.keys[0] - 1)
+          : 0;
+
   // The menu cannot draw in this part of the game (for example the menu of
   // the Pokemon): it stays closed, and the buttons go to the game.
   if (!sys::Graphics::CanDraw()) {
