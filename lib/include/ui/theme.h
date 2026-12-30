@@ -34,13 +34,22 @@ struct Theme {
   /// true: the Dark look. false: the Light look.
   bool is_dark = false;
 
-  // The numbers are places in the list "Sound Effect" of the page Sound:
-  // System 1, System 2, Decide 4, System 68 and System 4.
-  u16 open_sound = 18;
-  u16 close_sound = 19;
-  u16 confirm_sound = 102;
-  u16 next_sound = 98;
-  u16 error_sound = 21;
+  // The sounds of the menu when the settings file gives none. The numbers are
+  // places in the sound effects of the game. X and Y use the basic sounds of
+  // the menus of the game (Open 1, Close 1, Decide 1, Select 1 and Beep): the
+  // system sounds of Omega Ruby and Alpha Sapphire (System 1, System 2,
+  // Decide 4, System 68 and System 4) do not sound right there.
+  static constexpr u16 kOpenSound = GAME_CONSTANT(7, 18);
+  static constexpr u16 kCloseSound = GAME_CONSTANT(8, 19);
+  static constexpr u16 kConfirmSound = GAME_CONSTANT(1, 102);
+  static constexpr u16 kNextSound = GAME_CONSTANT(4, 98);
+  static constexpr u16 kErrorSound = GAME_CONSTANT(12, 21);
+
+  u16 open_sound = kOpenSound;
+  u16 close_sound = kCloseSound;
+  u16 confirm_sound = kConfirmSound;
+  u16 next_sound = kNextSound;
+  u16 error_sound = kErrorSound;
 
   /// The buttons that open the menu: the index of GetKeyNames(). Key 1 is
   /// never None. 0 (None) in the two others means "not used".
@@ -63,11 +72,11 @@ struct Theme {
   /// values above).
   void Reset() {
     SetDark(false);
-    open_sound = 18;
-    close_sound = 19;
-    confirm_sound = 102;
-    next_sound = 98;
-    error_sound = 21;
+    open_sound = kOpenSound;
+    close_sound = kCloseSound;
+    confirm_sound = kConfirmSound;
+    next_sound = kNextSound;
+    error_sound = kErrorSound;
     keys[0] = kStartKey;
     keys[1] = keys[2] = 0;
     sounds = true;
