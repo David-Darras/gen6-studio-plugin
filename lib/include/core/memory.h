@@ -79,9 +79,15 @@ public:
                          MEMPERM_READ | MEMPERM_EXECUTE | MEMPERM_WRITE);
   }
 
-  /// Gives a zone the permission that it had before Unprotect().
+  /**
+   * @brief Gives a zone the permission that it had before Unprotect().
+   *
+   * The zone stays executable, also when the system did not show this
+   * permission. The code of a module must run after the change. A console
+   * stops the game if it cannot, but the emulator does not examine this.
+   */
   static void Restore(const MemoryZone& before) {
-    SetPermission(before, before.permission);
+    SetPermission(before, before.permission | MEMPERM_EXECUTE);
   }
 
 private:
