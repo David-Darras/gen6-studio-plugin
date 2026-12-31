@@ -1,3 +1,10 @@
+!!! WARNING: THIS IS NOT A STABLE VERSION !!!
+- Back up your save first. This version can corrupt it.
+- The game or your console can crash. This is normal for now: I have not
+  finished porting, testing and debugging everything.
+- Do not start your ROM hack yet. For now, only experiment. I will say when
+  a stable version is ready.
+
 Gen6 Plugin {{VERSION}}
 by ZettaD
 https://github.com/David-Darras/gen6-studio-plugin

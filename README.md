@@ -1,3 +1,10 @@
+> [!WARNING]
+> **This is not a stable version. Read this before you download.**
+>
+> - **Back up your save first.** This version can corrupt it.
+> - **The game or your console can crash.** This is normal for now: I have not finished porting, testing and debugging everything.
+> - **Do not start your ROM hack yet.** For now, only experiment. I will say here when a stable version is ready.
+
 <div align="center">
 
 # Gen6 Plugin
