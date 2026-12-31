@@ -28,9 +28,11 @@ jobs:
           # The Makefile calls 3gxtool without its path.
           export PATH="$DEVKITPRO/tools/bin:$PATH"
           mkdir out
+          # The plugin shows the number of the tag: v8.0.3 gives 8.0.3.
+          version=${GITHUB_REF_NAME#v}
           for game in X Y OR AS; do
             rm -f *.3gx *.elf
-            make -j"$(nproc)" overlay GAME=$game
+            make -j"$(nproc)" overlay GAME=$game PLUGIN_VERSION="$version"
             cp *-release.3gx "out/gen6_studio_plugin_$game.3gx"
           done
 

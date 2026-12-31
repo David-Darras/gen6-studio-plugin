@@ -43,7 +43,12 @@ ifeq ($(GAME),ORAS)
 override GAME := AS
 endif
 
+# The version that the plugin shows. A release on GitHub gives the number of
+# its tag instead (see .github/workflows/release.yml).
 PLUGIN_VERSION  := 8.0.0
+# The three numbers of the version, for the .plgInfo (a suffix such as -rc1 is
+# not a number).
+VERSION_NUMBERS  = $(subst ., ,$(firstword $(subst -, ,$(PLUGIN_VERSION))))
 PLUGIN_CREATOR  := ZettaD
 # The name that the plugin shows, one for each game.
 PLUGIN_NAME_X   := Kujira-1
@@ -366,7 +371,9 @@ $(basename $(OUTPUT)).game: FORCE
 #---------------------------------------------------------------------------------
 %.3gx: %.elf
 	@echo creating $(notdir $@)
-	@sed -e 's/^Title:.*/Title: $(PLUGIN_NAME) Plugin/' -e 's/Gen6 Plugin/$(PLUGIN_NAME) Plugin/' $(TOPDIR)/$(PSF) > game.plgInfo
+	@sed -e 's/^Title:.*/Title: $(PLUGIN_NAME) Plugin/' -e 's/Gen6 Plugin/$(PLUGIN_NAME) Plugin/' \
+		-e 's/Major:.*/Major: $(word 1,$(VERSION_NUMBERS))/' -e 's/Minor:.*/Minor: $(word 2,$(VERSION_NUMBERS))/' \
+		-e 's/Revision:.*/Revision: $(word 3,$(VERSION_NUMBERS))/' $(TOPDIR)/$(PSF) > game.plgInfo
 	@3gxtool -s $^ game.plgInfo $@
 
 -include $(DEPENDS)
