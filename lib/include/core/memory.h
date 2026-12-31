@@ -32,10 +32,16 @@
 #include "core/arm.h"
 #include "core/types.h"
 #include "core/singleton.h"
+#include "core/game.h"
 
 extern "C" s32 svcInvalidateEntireInstructionCache();
 
 namespace core {
+
+/// The first address of the modules (CRO) that the game loads when it needs
+/// them. The program of the game is below it.
+constexpr uptr kFirstModuleAddress =
+    GAME_ADDRESS(0x006A9000, 0x006A9000, 0x006F3000, 0x006F3000);
 
 /// A zone of memory with one permission, as the system gives it.
 struct MemoryZone {
@@ -50,12 +56,20 @@ class MemoryManager {
 public:
   /**
    * @brief Makes the zone of an address writable.
+   *
+   * The program of the game, below the first module, is writable already: the
+   * plugin loader does this when the game starts. But the system continues to
+   * show it as read-only. If the plugin changes its permission and restores
+   * what the system shows, the program becomes read-only for real. Thus this
+   * function never changes it.
+   *
    * @param address An address in the zone.
    * @param before Receives the zone as it was before the change.
    * @return true when the zone changed. false when it was writable already, or
    *         when the system refuses the change.
    */
   static bool Unprotect(u32 address, MemoryZone* before) {
+    if (address < kFirstModuleAddress) return false;
     MemInfo info;
     PageInfo page;
     if (R_FAILED(svcQueryMemory(&info, &page, address))) return false;

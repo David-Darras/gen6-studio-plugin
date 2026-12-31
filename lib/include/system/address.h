@@ -24,6 +24,7 @@
 
 #include "core/game_variable.h"
 #include "core/game.h"
+#include "core/memory.h"
 #include "core/types.h"
 
 namespace sys {
@@ -259,8 +260,7 @@ constexpr uptr kProcessMemoryEnd =
 
 /// The memory of the CRO of the current process (the overworld or a battle).
 /// The CRO code is read-only: use MEMORY_SCOPE() to change it.
-constexpr uptr kMemoryRegionCro =
-    GAME_ADDRESS(0x006A9000, 0x006A9000, 0x006F3000, 0x006F3000); // XY: overworld CRO base in the X memory dump
+constexpr uptr kMemoryRegionCro = core::kFirstModuleAddress;
 constexpr uptr kMemoryRegionAppStatus =
     GAME_ADDRESS(0x006C1000, 0x006C1000, 0x0070B000, 0x0070B000);
 constexpr uptr kMemoryRegionTitleScreen =

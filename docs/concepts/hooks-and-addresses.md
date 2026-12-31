@@ -171,6 +171,7 @@ The code of a CRO is read-only. Use `MEMORY_SCOPE` before you write to it. At th
 end of the block, the zone gets back the permission that it had before. You can
 put one `MEMORY_SCOPE` in the block of another one.
 
+The program of the game is writable already: `MEMORY_SCOPE` does not change it.
 The emulator does not check these permissions: only a console shows a fault.
 
 ```cpp
