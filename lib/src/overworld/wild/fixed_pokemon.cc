@@ -122,10 +122,15 @@ void ReadGifts() {
 } // namespace
 
 void FixedPokemon::Update() {
-  // The tables are in the data of the overworld: they exist, and they start
-  // again with the values of the game, each time that the overworld loads.
-  MEMORY_SCOPE(core::Module::Field().Real(pokemon::address::kStaticEncounterTable), 0x2000);
-  MEMORY_SCOPE(core::Module::Field().Real(pokemon::address::kGiftPokemonTable), 0x2000);
+  // The tables are in the read-only data of the overworld: they exist, and they
+  // start again with the values of the game, each time that the overworld loads.
+  // They stay writable until the overworld unloads, because other parts of the
+  // plugin write in them later (randomizer, wild spawns, scripts, menu).
+  core::MemoryZone unused;
+  core::MemoryManager::Unprotect(
+      core::Module::Field().Real(pokemon::address::kStaticEncounterTable), &unused);
+  core::MemoryManager::Unprotect(
+      core::Module::Field().Real(pokemon::address::kGiftPokemonTable), &unused);
   ReadEncounters();
   ReadGifts();
 }

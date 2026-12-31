@@ -167,7 +167,11 @@ A **patch** writes new values in the memory of the game. The macros are in
 | `ARM_RETURN_TRUE(address)` | Replaces two instructions with "return true". |
 | `MEMORY_SCOPE(address, size)` | Makes a memory zone writable until the end of the current block. |
 
-The code of a CRO is read-only. Use `MEMORY_SCOPE` before you write to it:
+The code of a CRO is read-only. Use `MEMORY_SCOPE` before you write to it. At the
+end of the block, the zone gets back the permission that it had before. You can
+put one `MEMORY_SCOPE` in the block of another one.
+
+The emulator does not check these permissions: only a console shows a fault.
 
 ```cpp
 void PatchLoad() {

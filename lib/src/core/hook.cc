@@ -21,17 +21,6 @@
 #include "core/module.h"
 
 namespace core {
-namespace {
-
-bool IsWritable(u32 address) {
-  MemInfo info;
-  PageInfo page;
-  if (R_FAILED(svcQueryMemory(&info, &page, address))) return false;
-  return (info.perm & MEMPERM_WRITE) != 0;
-}
-
-} // namespace
-
 HookBase* HookBase::first_ = nullptr;
 
 HookBase::HookBase(u32 address, u32 function, bool has_process, uptr process)
@@ -72,8 +61,7 @@ void HookBase::Enable(bool force) {
   if (!force && is_enabled_) return;
 
   // The code of a CRO is read-only.
-  const bool unlock = has_process_ && !IsWritable(address_);
-  if (unlock) MemoryManager::ToggleProtection(address_, true);
+  const MemoryRange writable(address_, 8);
 
   if (!is_initialized_) {
     original_code_[0] = READ32(address_);
@@ -94,23 +82,18 @@ void HookBase::Enable(bool force) {
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address_, 8);
   // After the write: the processor must not keep the old instructions.
   svcInvalidateEntireInstructionCache();
-
-  if (unlock) MemoryManager::ToggleProtection(address_, false);
   is_enabled_ = true;
 }
 
 void HookBase::Disable() {
   if (!is_enabled_) return;
 
-  const bool unlock = has_process_ && !IsWritable(address_);
-  if (unlock) MemoryManager::ToggleProtection(address_, true);
+  const MemoryRange writable(address_, 8);
 
   WRITE32(address_, original_code_[0]);
   WRITE32(address_ + 4, original_code_[1]);
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE, address_, 8);
   svcInvalidateEntireInstructionCache();
-
-  if (unlock) MemoryManager::ToggleProtection(address_, false);
   is_enabled_ = false;
 }
 

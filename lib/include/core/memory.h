@@ -37,77 +37,84 @@ extern "C" s32 svcInvalidateEntireInstructionCache();
 
 namespace core {
 
+/// A zone of memory with one permission, as the system gives it.
+struct MemoryZone {
+  u32 base;
+  u32 size;
+  u32 permission;
+};
+
 class MemoryManager {
   MAKE_SINGLETON(MemoryManager);
 
 public:
   /**
-   * @brief Makes the memory zone of an address writable, or read-only again.
+   * @brief Makes the zone of an address writable.
    * @param address An address in the zone.
-   * @param on true: read, write and execute. false: read and execute.
-   * @return false when the system refuses the change.
+   * @param before Receives the zone as it was before the change.
+   * @return true when the zone changed. false when it was writable already, or
+   *         when the system refuses the change.
    */
-  static bool ToggleProtection(u32 address, bool on) {
-    u32 pID;
-    if (R_FAILED(svcGetProcessId(&pID, CUR_PROCESS_HANDLE))) {
-      return false;
-    }
-
-    Handle processHandle;
-    if (R_FAILED(svcOpenProcess(&processHandle, pID))) {
-      return false;
-    }
-
-    MemInfo mInfo;
-    PageInfo pInfo;
-    if (R_FAILED(svcQueryMemory(&mInfo, &pInfo, address))) {
-      svcCloseHandle(processHandle);
-      return false;
-    }
-
-    MemPerm perm = on
-                     ? MemPerm(MEMPERM_READ | MEMPERM_EXECUTE | MEMPERM_WRITE)
-                     : MemPerm(MEMPERM_READ | MEMPERM_EXECUTE);
-
-    Result res = svcControlProcessMemory(processHandle, mInfo.base_addr, 0,
-                                         mInfo.size, MemOp(MEMOP_PROT), perm);
-
-    svcCloseHandle(processHandle);
-    return R_SUCCEEDED(res);
+  static bool Unprotect(u32 address, MemoryZone* before) {
+    MemInfo info;
+    PageInfo page;
+    if (R_FAILED(svcQueryMemory(&info, &page, address))) return false;
+    if ((info.perm & MEMPERM_WRITE) != 0) return false;
+    *before = {info.base_addr, info.size, info.perm};
+    return SetPermission(*before,
+                         MEMPERM_READ | MEMPERM_EXECUTE | MEMPERM_WRITE);
   }
 
-  /// Makes the zone of `address` writable. `size` is not used: the system
-  /// changes the full zone.
-  static bool Unprotect(u32 address, u32 size) {
-    return ToggleProtection(address, true);
+  /// Gives a zone the permission that it had before Unprotect().
+  static void Restore(const MemoryZone& before) {
+    SetPermission(before, before.permission);
   }
 
-  static bool Protect(u32 address, u32 size) {
-    return ToggleProtection(address, false);
+private:
+  static bool SetPermission(const MemoryZone& zone, u32 permission) {
+    u32 process_id;
+    if (R_FAILED(svcGetProcessId(&process_id, CUR_PROCESS_HANDLE))) {
+      return false;
+    }
+
+    Handle process;
+    if (R_FAILED(svcOpenProcess(&process, process_id))) return false;
+
+    const Result result =
+        svcControlProcessMemory(process, zone.base, 0, zone.size,
+                                MemOp(MEMOP_PROT), MemPerm(permission));
+
+    svcCloseHandle(process);
+    return R_SUCCEEDED(result);
   }
 };
 
 /**
  * @brief Makes a memory zone writable until the object is destroyed.
  *
+ * The object restores only what it changed: the same pages, with the same
+ * permission. Thus one object can be in the block of another one. The system
+ * joins the zones that are side by side and have the same permission. For this
+ * reason, do not read the size of the zone again to restore it.
+ *
  * Use the macro MEMORY_SCOPE() instead of this class.
  */
 class MemoryRange {
 public:
-  MemoryRange(u32 address, u32 size) : address_(address), size_(size) {
-    MemoryManager::Unprotect(address, size);
-  }
+  /// `size` is not used: the system changes the full zone of `address`.
+  MemoryRange(u32 address, u32 size)
+      : before_(), is_changed_(MemoryManager::Unprotect(address, &before_)) {}
 
   ~MemoryRange() {
-    MemoryManager::Protect(address_, size_);
+    if (is_changed_) MemoryManager::Restore(before_);
   }
 
   MemoryRange(const MemoryRange&) = delete;
   MemoryRange& operator=(const MemoryRange&) = delete;
 
 private:
-  u32 address_;
-  u32 size_;
+  MemoryZone before_;
+  bool is_changed_;
 };
 
 template <typename T>
@@ -120,21 +127,18 @@ INLINE void Write(u32 address, T value) {
   *reinterpret_cast<volatile T*>(address) = value;
 }
 
-/// Makes the zone writable, writes the value, then makes the zone read-only.
+/// Writes a value in a zone that can be read-only.
 template <typename T>
 INLINE void SafeWrite(u32 address, T value) {
-  MemoryManager::ToggleProtection(address, true);
+  const MemoryRange writable(address, sizeof(T));
   *reinterpret_cast<volatile T*>(address) = value;
-  MemoryManager::ToggleProtection(address, false);
 }
 
-/// Makes the zone readable, reads the value, then protects the zone again.
+/// Reads a value in a protected zone.
 template <typename T>
 INLINE T SafeRead(u32 address) {
-  MemoryManager::ToggleProtection(address, true);
-  T val = *reinterpret_cast<volatile T*>(address);
-  MemoryManager::ToggleProtection(address, false);
-  return val;
+  const MemoryRange readable(address, sizeof(T));
+  return *reinterpret_cast<volatile T*>(address);
 }
 
 INLINE void ArmNop(u32 address) {
@@ -176,9 +180,6 @@ using MemoryRange = core::MemoryRange;
  * @endcode
  */
 #define MEMORY_SCOPE(addr, size) ::core::MemoryRange CONCAT(mem_scope_, __COUNTER__)(addr, size)
-
-#define UNPROTECT(address) ::core::MemoryManager::ToggleProtection((address), true)
-#define PROTECT(address)   ::core::MemoryManager::ToggleProtection((address), false)
 
 /// @name Write a value at an address
 /// @{
