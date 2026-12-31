@@ -86,20 +86,22 @@ alignas(8) u8 keep_stack[kKeepStackSize];
 Handle continue_event = 0;
 Handle keep_thread = 0;
 
-core::Hook<void()> gate_hook;
+core::Hook<void(void*)> gate_hook;
 volatile bool gate_reached = false;
 volatile bool gate_open = false;
 
 // Replaces the function of each frame of the game until the plugin is ready.
 // The game thread waits here, before its first frame, so all the hooks and
-// patches are in place before the game does anything.
-void GateFunction() {
+// patches are in place before the game does anything. The function of the game
+// has one parameter, its object: the gate must give it back, because the wait
+// changes the register that holds it.
+void GateFunction(void* self) {
   gate_reached = true;
   for (u64 waited = 0; !gate_open && waited < kGateTimeout;
        waited += kGatePollTime) {
     svcSleepThread(kGatePollTime);
   }
-  gate_hook();
+  gate_hook(self);
 }
 
 // One instruction of the game code that no hook changes.
