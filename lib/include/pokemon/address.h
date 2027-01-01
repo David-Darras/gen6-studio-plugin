@@ -257,13 +257,15 @@ constexpr uptr kMovepoolCachePointerWord =
     GAME_ADDRESS(0x001128BC, 0x001128BC, 0x00112790, 0x00112790);
 INLINE uptr MovepoolCachePointer() { return core::GameVariable(kMovepoolCachePointerWord, GAME_CONSTANT(40, 48)); }
 /// The tables that the game loaded and the ones that it keeps after a load.
-/// Their pointers are in the object of kDatabaseWord: X and Y have the ones of
-/// the Evolution and Mega Evolution tables 8 bytes before.
-INLINE uptr ExperienceTablePointer() { return core::GameVariable(kDatabaseWord, 28); }
-INLINE uptr ExperienceTableCachePointer() { return core::GameVariable(kDatabaseWord, 32); }
-INLINE uptr EvolutionTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(44, 52)); }
-INLINE uptr EvolutionTableCachePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(48, 56)); }
-INLINE uptr MegaEvolutionTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(56, 64)); }
+/// Their pointers are after the word of kDatabaseWord, in this order:
+/// experience, experience cache, evolution, evolution cache, Mega Evolution.
+/// Checked in the disassembly of Alpha Sapphire and of X. A wrong offset makes
+/// LoadedTables::Forget() write in another object.
+INLINE uptr ExperienceTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(52, 36)); }
+INLINE uptr ExperienceTableCachePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(56, 40)); }
+INLINE uptr EvolutionTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(68, 60)); }
+INLINE uptr EvolutionTableCachePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(72, 64)); }
+INLINE uptr MegaEvolutionTablePointer() { return core::GameVariable(kDatabaseWord, GAME_CONSTANT(80, 72)); }
 constexpr uptr kItemEvTotalLimitCheck =
     GAME_ADDRESS(0x0044A600, 0x0044A600, 0x00478894, 0x0047888C);
 constexpr uptr kItemEvTotalLimitCheck2 =
