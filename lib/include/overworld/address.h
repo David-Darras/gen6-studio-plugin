@@ -92,6 +92,10 @@ constexpr uptr kCallScriptVtable =
 constexpr uptr kUpdateZoneWeather = ORAS_ADDRESS(0x00491A64, 0x00491A5C);
 constexpr uptr kUpdateAreaWeather = ORAS_ADDRESS(0x00491A7C, 0x00491A74);
 constexpr uptr kWeatherSetZone = GAME_ADDRESS(0x00462AA4, 0x00462AA4, 0, 0);
+/// The functions of XY that give the color of the sky and of the horizon (Sky,
+/// color, moment of the day, and for the sky the weather).
+constexpr uptr kGetSkyColor = GAME_ADDRESS(0x0045D6FC, 0x0045D6FC, 0, 0);
+constexpr uptr kGetHorizonColor = GAME_ADDRESS(0x0045DE7C, 0x0045DE7C, 0, 0);
 constexpr uptr kLoadWorldLayout =
     GAME_ADDRESS(0x003E4E2C, 0x003E4E2C, 0x004072AC, 0x004072A4);
 constexpr uptr kMapSettingsTableWord =

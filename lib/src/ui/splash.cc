@@ -19,6 +19,7 @@
 
 #include <cstring>
 
+#include "core/text/utf8.h"
 #include "core/utils.h"
 #include "system/native/graphics.h"
 #include "ui/logo.h"
@@ -39,6 +40,16 @@ void DrawCentered(s32 y, f32 scale, const c16* text, Color color) {
   sys::Graphics::SetTextScale(scale, scale);
   const s32 x = (512 - sys::Graphics::GetTextWidth(text)) / 2;
   sys::Graphics::DrawText(x, y, text, color);
+}
+
+// The texts of the ROM are in UTF-8: the "%s" of the formats of the game drops
+// the characters with an accent.
+void DrawUtf8(s32 y, f32 scale, const c8* prefix, const c8* in, Color color) {
+  c16 wide[96];
+  core::Utf8ToUtf16(in, strlen(in), wide, SIZE(wide));
+  c16 line[96];
+  core::Utils::Format(line, u"%s%ls", prefix, wide);
+  DrawCentered(y, scale, line, color);
 }
 } // namespace
 
@@ -66,21 +77,17 @@ void Splash::DrawTop() {
   c16 line[96];
   if (RomInfo::HasName()) {
     // The ROM has its own credits. The plugin is a small line at the bottom.
-    core::Utils::Format(line, u"%s", RomInfo::GetName());
-    DrawCentered(88, 1.1f, line, title);
+    DrawUtf8(88, 1.1f, "", RomInfo::GetName(), title);
     if (RomInfo::GetVersion()[0] != '\0') {
-      core::Utils::Format(line, u"Version %s", RomInfo::GetVersion());
-      DrawCentered(124, 0.6f, line, text);
+      DrawUtf8(124, 0.6f, "Version ", RomInfo::GetVersion(), text);
     }
     s32 y = 146;
     if (RomInfo::GetAuthor()[0] != '\0') {
-      core::Utils::Format(line, u"by %s", RomInfo::GetAuthor());
-      DrawCentered(y, 0.6f, line, title);
+      DrawUtf8(y, 0.6f, "by ", RomInfo::GetAuthor(), title);
       y += 18;
     }
     for (u32 i = 0; i < RomInfo::GetCreditCount(); i++) {
-      core::Utils::Format(line, u"%s", RomInfo::GetCredit(i));
-      DrawCentered(y, 0.5f, line, text);
+      DrawUtf8(y, 0.5f, "", RomInfo::GetCredit(i), text);
       y += 15;
     }
   } else {
@@ -103,7 +110,7 @@ void Splash::DrawTop() {
     DrawCentered(178, 0.6f, line, title);
   }
 
-  // The buttons that open the menu.
+  // The buttons that open the menu. The credits of a ROM do not show them.
   c8 keys[64] = "";
   const c8** names = GetKeyNames();
   for (u32 i = 0; i < SIZE(theme.keys) && theme.keys[i] != 0; i++) {
@@ -111,9 +118,9 @@ void Splash::DrawTop() {
     if (keys[0] != '\0') strncat(keys, " + ", sizeof(keys) - strlen(keys) - 1);
     strncat(keys, names[theme.keys[i]], sizeof(keys) - strlen(keys) - 1);
   }
-  if (!RomInfo::IsMenuDisabled()) {
+  if (!RomInfo::HasName() && !RomInfo::IsMenuDisabled()) {
     core::Utils::Format(line, u"Press %s to open the menu", keys);
-    DrawCentered(RomInfo::HasName() ? 214 : 208, 0.6f, line, text);
+    DrawCentered(208, 0.6f, line, text);
   }
   if (RomInfo::HasName()) {
     core::Utils::Format(line, u"Made with Gen6 Studio");

@@ -205,6 +205,8 @@ static constexpr u32 kStudioBackgroundToken = 0x22000000;
 // The packs of the weather of the world that Gen6 Studio replaces (the archive
 // 60, eight files), compressed as in the archive.
 static constexpr u32 kStudioWeatherToken = 0x19000000;
+// Below 0x40000000: a token from 0x50000000 is read as one of the zones.
+static constexpr u32 kStudioSkyToken = 0x12000000;
 // The camera animations of the battles that Gen6 Studio changes (the archive
 // 3), not compressed.
 static constexpr u32 kStudioCameraToken = 0x20000000;
@@ -359,6 +361,7 @@ static OverrideEntry studio_amie_cake_entries[4];
 static OverrideEntry studio_amie_puff_entries[32];
 static OverrideEntry studio_amie_background_entries[256];
 static OverrideEntry studio_weather_entries[16];
+static OverrideEntry studio_sky_entries[4];
 #ifdef GAME_XY
 #include "core/data/layout_pool_xy.inc"
 #else
@@ -628,6 +631,12 @@ static OverrideSet override_sets[] = {
     {ArchiveId::kWeather, GEN6_STUDIO_FOLDER u"/weather/world/index.bin",
      GEN6_STUDIO_FOLDER u"/weather/world/%d.bin", kStudioWeatherToken, true,
      studio_weather_entries, 16, 0, false},
+    // The sky of the world and of the battles: the models, then the pictures of
+    // the clouds and of the stars, with the bytes of the files of the archive
+    // (compressed).
+    {ArchiveId::kSkybox, GEN6_STUDIO_FOLDER u"/sky/index.bin",
+     GEN6_STUDIO_FOLDER u"/sky/%d.bin", kStudioSkyToken, true,
+     studio_sky_entries, 4, 0, false},
     // The camera animations of the battles: the files have the bytes of the
     // files of the archive (not compressed).
     {ArchiveId::kBattle3d, GEN6_STUDIO_FOLDER u"/battle/camera/index.bin",

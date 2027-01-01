@@ -89,6 +89,7 @@
 #include "overworld/patch/map/tile_grid.h"
 #include "overworld/patch/wild/trade.h"
 #include "overworld/patch/weather/weather_override.h"
+#include "overworld/patch/weather/sky_colors.h"
 #include "overworld/patch/weather/weather_states.h"
 #include "core/patch/time_override.h"
 #include "studio/features.h"
@@ -200,6 +201,7 @@ void InitializeEngine() {
   overworld::RunAnimation::Initialize();
 #endif
   overworld::WeatherOverride::Initialize();
+  overworld::SkyColors::Initialize();
   core::TimeOverride::Initialize();
   ui::NewGame::Initialize();
   pokemon::ModelReplacement::Initialize();

@@ -70,7 +70,8 @@ void Setup::SetupTrainerHook(Config* config, void* game_manager,
 #ifdef GAME_ORAS
   overworld::TallGrass::RemoveModelsBeforeBattle();
 #endif
-  pokemon::ModelLoader::FreeRetiredModels(true);
+  // The models that just left the scene are not freed here: the graphics
+  // processor still draws them. The next frames of the map free them.
   StudioStatus::StartBattle();
   const TrainerId forced = GetInstance().trainer_id;
   if (forced != TrainerId::kNone) trainer_id = forced;
@@ -107,7 +108,8 @@ void Setup::SetupWildHook(Config* config,
 #ifdef GAME_ORAS
   overworld::TallGrass::RemoveModelsBeforeBattle();
 #endif
-  pokemon::ModelLoader::FreeRetiredModels(true);
+  // The models that just left the scene are not freed here: the graphics
+  // processor still draws them. The next frames of the map free them.
   StudioStatus::StartBattle();
   setup_wild_hook(config, game_manager, opponent_team, p1, format, effect_id,
                   p2);

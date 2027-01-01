@@ -35,15 +35,14 @@ struct Theme {
   bool is_dark = false;
 
   // The sounds of the menu when the settings file gives none. The numbers are
-  // places in the sound effects of the game. X and Y use the basic sounds of
-  // the menus of the game (Open 1, Close 1, Decide 1, Select 1 and Beep): the
-  // system sounds of Omega Ruby and Alpha Sapphire (System 1, System 2,
-  // Decide 4, System 68 and System 4) do not sound right there.
-  static constexpr u16 kOpenSound = GAME_CONSTANT(7, 18);
-  static constexpr u16 kCloseSound = GAME_CONSTANT(8, 19);
-  static constexpr u16 kConfirmSound = GAME_CONSTANT(1, 102);
-  static constexpr u16 kNextSound = GAME_CONSTANT(4, 98);
-  static constexpr u16 kErrorSound = GAME_CONSTANT(12, 21);
+  // places in the sound effects of the game. All the games use the basic
+  // sounds of their menus, at the same places: Open 1, Close 1, Decide 1,
+  // Select 1 and Beep.
+  static constexpr u16 kOpenSound = 7;
+  static constexpr u16 kCloseSound = 8;
+  static constexpr u16 kConfirmSound = 1;
+  static constexpr u16 kNextSound = 4;
+  static constexpr u16 kErrorSound = 12;
 
   u16 open_sound = kOpenSound;
   u16 close_sound = kCloseSound;
