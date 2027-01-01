@@ -128,7 +128,7 @@ void TypeChart::PatchLoad() {
   MakeGameCopy();
   for (u32 row = 0; row < kTypeCount; row++) {
     for (u32 col = 0; col < kTypeCount; col++) {
-      GetTable()[row][col] = game_cells[row][col];
+      core::Store(GetTable()[row][col], game_cells[row][col]);
     }
   }
 }
@@ -150,7 +150,7 @@ void TypeChart::Set(TypeId attacking_type, TypeId defending_type,
   MakeGameCopy();
   game_cells[row][col] = value;
   has_game_cells = true;
-  if (IsBattleLoaded()) GetTable()[row][col] = value;
+  if (IsBattleLoaded()) core::Store(GetTable()[row][col], value);
 }
 
 TypeMultiplier TypeChart::Get(TypeId attacking_type,

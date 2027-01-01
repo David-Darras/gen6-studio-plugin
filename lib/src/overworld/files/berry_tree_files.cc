@@ -46,9 +46,6 @@ bool is_read = false;
 void ReadTrees() {
   core::Table rows;
   if (!rows.Open(GEN6_STUDIO_FOLDER u"/tables.bin", "berry_tree/trees")) return;
-  // The Berries of a new game are in the data of the code that the game does not write.
-  MEMORY_SCOPE(address::kBerryDefaultTable,
-               BerryTreeFiles::kCount * sizeof(DefaultBerry));
   auto* defaults = reinterpret_cast<DefaultBerry*>(address::kBerryDefaultTable);
   default_copy.Keep(defaults, BerryTreeFiles::kCount * sizeof(DefaultBerry));
   for (u32 row = 0; row < rows.GetRows(); row++) {
@@ -62,8 +59,10 @@ void ReadTrees() {
       continue;
     }
     const u32 index = static_cast<u32>(n[0] - 1);
-    defaults[index].item_id = static_cast<u16>(n[1]);
-    defaults[index].count = static_cast<u8>(n[2]);
+    auto berry = defaults[index];
+    berry.item_id = static_cast<u16>(n[1]);
+    berry.count = static_cast<u8>(n[2]);
+    core::Store(defaults[index], berry);
     BerryTreeLocation& place = places[index];
     place.map_id = static_cast<MapId>(n[3]);
     place.tile_x = static_cast<u16>(n[4]);
@@ -86,10 +85,7 @@ void BerryTreeFiles::Reload() {
 #ifdef GAME_ORAS
   // The first read did not run yet: it reads the new file.
   if (!is_read) return;
-  {
-    MEMORY_SCOPE(address::kBerryDefaultTable, kCount * sizeof(DefaultBerry));
-    default_copy.PutBack(reinterpret_cast<void*>(address::kBerryDefaultTable));
-  }
+  default_copy.PutBack(reinterpret_cast<void*>(address::kBerryDefaultTable));
   for (bool& has : has_place) has = false;
   ReadTrees();
   // A tree that has its place of the game again moves at the next load of the
@@ -101,10 +97,8 @@ void BerryTreeFiles::Reload() {
 void BerryTreeFiles::PatchLoad() {
 #ifdef GAME_ORAS
   // The places are in the data of the overworld, which exists only when the overworld is loaded.
-  MEMORY_SCOPE(core::Module::Field().Real(address::kBerryTreeLocationTable),
-               kCount * sizeof(BerryTreeLocation));
   for (u32 i = 0; i < kCount; i++) {
-    if (has_place[i]) BerryTreeLocation::GetInstance(i) = places[i];
+    if (has_place[i]) core::Store(BerryTreeLocation::GetInstance(i), places[i]);
   }
 #endif
 }

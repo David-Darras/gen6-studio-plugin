@@ -46,7 +46,6 @@ void Overworld::Initialize() {
 }
 
 void Overworld::PatchLoad() {
-  MEMORY_SCOPE(core::Module::Field().Real(sys::address::kMemoryRegionCro), 0xF1000);
   auto& feat = GetInstance();
   feat.on_overworld_load.Emit();
   battle::Battle::ApplyPermadeath();

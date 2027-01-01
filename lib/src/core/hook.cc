@@ -60,9 +60,6 @@ void HookBase::Enable(bool force) {
   if (address_ == 0) return; // The address is not known for this game yet.
   if (!force && is_enabled_) return;
 
-  // The code of a CRO is read-only.
-  const MemoryRange writable(address_, 8);
-
   if (!is_initialized_) {
     original_code_[0] = READ32(address_);
     original_code_[1] = READ32(address_ + 4);
@@ -87,8 +84,6 @@ void HookBase::Enable(bool force) {
 
 void HookBase::Disable() {
   if (!is_enabled_) return;
-
-  const MemoryRange writable(address_, 8);
 
   WRITE32(address_, original_code_[0]);
   WRITE32(address_ + 4, original_code_[1]);

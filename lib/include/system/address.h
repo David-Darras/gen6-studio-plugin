@@ -259,7 +259,7 @@ constexpr uptr kProcessMemoryEnd =
     GAME_ADDRESS(0x00800000, 0x00800000, 0x00900000, 0x00900000);
 
 /// The memory of the CRO of the current process (the overworld or a battle).
-/// The CRO code is read-only: use MEMORY_SCOPE() to change it.
+/// The CRO code is read-only: write it with the macros of core/memory.h.
 constexpr uptr kMemoryRegionCro = core::kFirstModuleAddress;
 constexpr uptr kMemoryRegionAppStatus =
     GAME_ADDRESS(0x006C1000, 0x006C1000, 0x0070B000, 0x0070B000);

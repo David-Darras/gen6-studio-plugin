@@ -55,7 +55,8 @@ void ReadEncounters() {
                      row + 1);
       continue;
     }
-    auto& entry = StaticEncounter::GetInstance(static_cast<StaticEncounterId>(v[0]));
+    auto& stored = StaticEncounter::GetInstance(static_cast<StaticEncounterId>(v[0]));
+    auto entry = stored;
     entry.species = static_cast<SpeciesId>(v[1]);
     entry.form = static_cast<FormId>(v[2]);
     entry.level = static_cast<u8>(v[3]);
@@ -67,6 +68,7 @@ void ReadEncounters() {
     entry.background = static_cast<BackgroundId>(v[9]);
     entry.ground = static_cast<GroundId>(v[10]);
     entry.animation = static_cast<EncounterAnimationId>(v[11]);
+    core::Store(stored, entry);
   }
 }
 
@@ -87,7 +89,8 @@ void ReadGifts() {
       ui::Log::Print(u"gift Pokémon: row %u is not valid", row + 1);
       continue;
     }
-    auto& entry = pokemon::GiftPokemonData::GetInstance(static_cast<u32>(v[0]));
+    auto& stored = pokemon::GiftPokemonData::GetInstance(static_cast<u32>(v[0]));
+    auto entry = stored;
     entry.species = static_cast<SpeciesId>(v[1]);
     entry.form = static_cast<FormId>(v[2]);
     entry.level = static_cast<u8>(v[3]);
@@ -106,6 +109,7 @@ void ReadGifts() {
       entry.contest[k] = static_cast<u8>(v[17 + k]);
 #endif
     }
+    core::Store(stored, entry);
     // The first three gifts are the starters: the screen of the choice shows
     // them.
     if (v[0] < static_cast<s32>(ui::StarterChoice::kCount)) {
@@ -122,15 +126,6 @@ void ReadGifts() {
 } // namespace
 
 void FixedPokemon::Update() {
-  // The tables are in the read-only data of the overworld: they exist, and they
-  // start again with the values of the game, each time that the overworld loads.
-  // They stay writable until the overworld unloads, because other parts of the
-  // plugin write in them later (randomizer, wild spawns, scripts, menu).
-  core::MemoryZone unused;
-  core::MemoryManager::Unprotect(
-      core::Module::Field().Real(pokemon::address::kStaticEncounterTable), &unused);
-  core::MemoryManager::Unprotect(
-      core::Module::Field().Real(pokemon::address::kGiftPokemonTable), &unused);
   ReadEncounters();
   ReadGifts();
 }

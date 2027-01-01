@@ -52,7 +52,6 @@ void NewGame::OnProcessLoad(uptr vtable) {
   if (!feat.skip_intro || vtable != core::address::kIntroductionVtable) return;
   const uptr slot = vtable + kUpdateSlot * sizeof(uptr);
   if (READ32(slot) == (u32)&FinishIntro) return;
-  MEMORY_SCOPE(slot, sizeof(uptr));
   WRITE32(slot, (u32)&FinishIntro);
 }
 

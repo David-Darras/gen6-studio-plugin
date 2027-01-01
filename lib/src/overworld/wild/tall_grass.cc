@@ -71,10 +71,10 @@ void* FindResidentModels() {
   const uptr manager = core::GetGameManagerAddress();
   if (manager == 0) return nullptr;
   u32 resident = 0;
-  SAFE_READ32(manager + kResidentResourcesOffset, resident);
+  resident = READ32(manager + kResidentResourcesOffset);
   if (resident == 0) return nullptr;
   u32 models = 0;
-  SAFE_READ32(resident + kEffectModelsOffset, models);
+  models = READ32(resident + kEffectModelsOffset);
   return reinterpret_cast<void*>(models);
 }
 #endif
@@ -797,20 +797,24 @@ bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
     std::memcpy(ctx.saved_encounter_, &row, sizeof(StaticEncounter));
     ctx.has_saved_encounter_ = true;
   }
-  row.species = static_cast<decltype(row.species)>(species);
-  row.form = static_cast<decltype(row.form)>(form);
-  row.level = static_cast<u8>(level);
-  row.item = static_cast<decltype(row.item)>(0);
-  row.is_shiny = shiny;
-  row.gender = GenderRoll::kRandom;
-  row.ability = AbilitySlot::kRandom;
-  row.kind = StaticEncounterKind::kNormal;
-  row.background = background > 0
-                       ? static_cast<battle::BackgroundId>(background)
-                       : battle::BackgroundId::kGrass;
-  row.ground = ground > 0 ? static_cast<battle::GroundId>(ground)
-                          : battle::GroundId::kGrass;
-  row.animation = static_cast<battle::EncounterAnimationId>(0);
+  {
+    auto entry = row;
+    entry.species = static_cast<decltype(entry.species)>(species);
+    entry.form = static_cast<decltype(entry.form)>(form);
+    entry.level = static_cast<u8>(level);
+    entry.item = static_cast<decltype(entry.item)>(0);
+    entry.is_shiny = shiny;
+    entry.gender = GenderRoll::kRandom;
+    entry.ability = AbilitySlot::kRandom;
+    entry.kind = StaticEncounterKind::kNormal;
+    entry.background = background > 0
+                         ? static_cast<battle::BackgroundId>(background)
+                         : battle::BackgroundId::kGrass;
+    entry.ground = ground > 0 ? static_cast<battle::GroundId>(ground)
+                            : battle::GroundId::kGrass;
+    entry.animation = static_cast<battle::EncounterAnimationId>(0);
+    core::Store(row, entry);
+  }
 
   // The species is already a Pokémon of the grass: the randomizer of the
   // static encounters must not change it.
@@ -900,8 +904,9 @@ void TallGrass::Update() {
       ctx.is_battle_seen_ = false;
       // The battle gives the row of the static encounters back.
       if (ctx.has_saved_encounter_) {
-        std::memcpy(&StaticEncounter::GetInstance(StaticEncounter::kLentRow),
-                    ctx.saved_encounter_, sizeof(StaticEncounter));
+        auto& lent = StaticEncounter::GetInstance(StaticEncounter::kLentRow);
+        core::CopyToGame(reinterpret_cast<uptr>(&lent), ctx.saved_encounter_,
+                         sizeof(StaticEncounter));
         ctx.has_saved_encounter_ = false;
       }
     }

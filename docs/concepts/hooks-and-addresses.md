@@ -165,19 +165,26 @@ A **patch** writes new values in the memory of the game. The macros are in
 | `ARM_NOP(address)` | Replaces one instruction with "do nothing". |
 | `ARM_RET(address)` | Replaces one instruction with "return". |
 | `ARM_RETURN_TRUE(address)` | Replaces two instructions with "return true". |
-| `MEMORY_SCOPE(address, size)` | Makes a memory zone writable until the end of the current block. |
+| `core::Store(destination, value)` | Changes a value that you have a reference to. |
+| `core::CopyToGame(address, data, size)` | Copies bytes. |
 
-The code of a CRO is read-only. Use `MEMORY_SCOPE` before you write to it. At the
-end of the block, the zone gets back the permission that it had before. You can
-put one `MEMORY_SCOPE` in the block of another one.
+The code and the read-only data of a CRO are read-only. Do not write them with a
+pointer: a console stops the game. Use a macro, `core::Store()` or
+`core::CopyToGame()`. These write through a second view of the memory, and the
+permissions of the module do not change. A console also stops the game when it
+unloads a module whose permissions changed.
 
-The program of the game is writable already: `MEMORY_SCOPE` does not change it.
-The emulator does not check these permissions: only a console shows a fault.
+The program of the game is writable already. The emulator does not check these
+permissions: only a console shows a fault.
 
 ```cpp
 void PatchLoad() {
-  MEMORY_SCOPE(sys::address::kMemoryRegionCro, 0xF1000);
-  ARM_NOP(address::kSomeInstruction);
+  ARM_NOP(core::Module::Battle().Real(address::kSomeInstruction));
+
+  auto& row = Table::GetInstance(3);
+  auto changed = row; // Change a copy, then write it.
+  changed.level = 5;
+  core::Store(row, changed);
 }
 ```
 

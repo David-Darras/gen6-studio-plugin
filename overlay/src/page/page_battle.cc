@@ -236,6 +236,14 @@ void LoadBattleSettingsPage(MainApplication& app, void* args) {
 
 static u32 static_encounter_id = 0;
 
+/// The row of the table that the page shows, and the copy that the menu changes.
+static overworld::StaticEncounter* shown_encounter = nullptr;
+static overworld::StaticEncounter encounter_copy;
+
+static void StoreStaticEncounter(void*) {
+  if (shown_encounter != nullptr) core::Store(*shown_encounter, encounter_copy);
+}
+
 static void StartStaticEncounter(void*) {
   if (!core::ProcessManager::IsOverworldActive()) return;
 #ifdef GAME_ORAS
@@ -255,12 +263,17 @@ void LoadStaticEncounterPage(MainApplication& app, void* args) {
                               "Legendary",       "Legendary (Again)",
                               "Rescue",          "Legendary (No Loss)"};
 
-  auto& encounter = overworld::StaticEncounter::GetInstance(
+  // The table is in the read-only data of the overworld: the menu changes a copy,
+  // and each change writes the copy in the table.
+  shown_encounter = &overworld::StaticEncounter::GetInstance(
       static_cast<overworld::StaticEncounterId>(static_encounter_id));
+  encounter_copy = *shown_encounter;
+  auto& encounter = encounter_copy;
   // The 16 bits after the held item: shiny, gender, ability and kind.
   void* bits = (void*)((uptr)&encounter + 4);
 
-  app.AddSection("Encounter")
+  app.OnChange(StoreStaticEncounter)
+     .AddSection("Encounter")
      .Add("Encounter", static_encounter_id)
      .WithArray(STATIC_ENCOUNTER_NAMES, SIZE(STATIC_ENCOUNTER_NAMES))
      .WithRefresh()

@@ -490,21 +490,25 @@ public:
     }
     auto& row = overworld::StaticEncounter::GetInstance(kLentEncounter);
     const overworld::StaticEncounter backup = row;
-    row.species = species;
-    row.form = form;
-    row.level = level;
-    row.is_shiny = ShinyRoll::kRandom;
-    row.gender = GenderRoll::kRandom;
-    row.ability = AbilitySlot::kRandom;
-    row.kind = StaticEncounterKind::kNormal;
-    row.animation = static_cast<EncounterAnimationId>(0);
+    {
+      auto lent = row;
+      lent.species = species;
+      lent.form = form;
+      lent.level = level;
+      lent.is_shiny = ShinyRoll::kRandom;
+      lent.gender = GenderRoll::kRandom;
+      lent.ability = AbilitySlot::kRandom;
+      lent.kind = StaticEncounterKind::kNormal;
+      lent.animation = static_cast<EncounterAnimationId>(0);
+      core::Store(row, lent);
+    }
 
     Call(natives_.CallWildBattle, (u32)kLentEncounter);
     Yield();
     Yield();
     // Give the row back before a loss: the game then ends the script.
     const auto result = (BattleResult)Call(natives_.WildBattleResultGet);
-    row = backup;
+    core::Store(row, backup);
     return EndBattle(result, natives_._CallWildLose, true);
   }
   /// @}

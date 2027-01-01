@@ -78,13 +78,12 @@ void GiftPokemon::UpdateStarters(bool is_enabled) {
   const uptr table = core::Module::Field().Real(pokemon::address::kGiftPokemonTable);
   const u32 size = sizeof(pokemon::GiftPokemonData) * kStarterCount;
   if (!core::Module::CanRead(table, size)) return;
-  MEMORY_SCOPE(table, size);
   auto* entries = reinterpret_cast<pokemon::GiftPokemonData*>(table);
   for (u32 i = 0; i < kStarterCount; i++) {
     // The loading takes some frames: the table can have the result of the draw already.
     if (!is_prepared[i] || !IsSame(entries[i], prepared[i])) saved[i] = entries[i];
     if (!is_enabled) is_prepared[i] = false;
-    if (is_prepared[i]) entries[i] = prepared[i];
+    if (is_prepared[i]) core::Store(entries[i], prepared[i]);
   }
   is_saved = true;
 }
@@ -118,8 +117,7 @@ bool GiftPokemon::PrepareStarter(u32 idx) {
   if (core::Module::CanRead(address, sizeof(entry))) {
     auto& in_table = *reinterpret_cast<pokemon::GiftPokemonData*>(address);
     if (IsSame(in_table, saved[idx]) || (is_prepared[idx] && IsSame(in_table, prepared[idx]))) {
-      MEMORY_SCOPE(address, sizeof(entry));
-      in_table = entry;
+      core::Store(in_table, entry);
     }
   }
   prepared[idx] = entry;

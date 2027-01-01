@@ -264,7 +264,6 @@ void Battle::PatchUpdate() {
 }
 
 void Battle::PatchLoad() {
-  MEMORY_SCOPE(core::Module::Battle().Real(sys::address::kMemoryRegionCro), 0xD8000);
   TypeChart::PatchLoad();
   ItemExtension::PatchBattleLoad();
   IdleEffects::OnBattleStart();

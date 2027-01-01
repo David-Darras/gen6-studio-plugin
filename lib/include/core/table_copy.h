@@ -41,9 +41,8 @@ public:
   }
 
   /// Writes the copy in the table. Without a copy, the table did not change.
-  /// The caller makes the memory of the table writable.
   void PutBack(void* table) const {
-    if (bytes_ != nullptr) std::memcpy(table, bytes_, size_);
+    if (bytes_ != nullptr) core::CopyToGame(reinterpret_cast<uptr>(table), bytes_, size_);
   }
 
 private:

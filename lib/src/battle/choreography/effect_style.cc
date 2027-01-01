@@ -360,7 +360,7 @@ bool EffectStyles::FindFileOf(uptr resource_buffer, u32* effect_file) {
   auto& ctx = GetInstance();
   for (u32 i = 0; i < ctx.read_count_; i++) {
     u32 loaded = 0;
-    SAFE_READ32(ctx.reads_[i].destination, loaded);
+    loaded = READ32(ctx.reads_[i].destination);
     if (loaded == resource_buffer) {
       *effect_file = ctx.reads_[i].effect_file;
       return true;

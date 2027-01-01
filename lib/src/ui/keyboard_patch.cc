@@ -110,7 +110,6 @@ void KeyboardPatch::PatchLoad() {
   svcFlushProcessDataCache(CUR_PROCESS_HANDLE,
                            address::kKeyboardWordFilterReturn, 4);
 
-  MEMORY_SCOPE(Real(sys::address::kMemoryRegionKeyboard), 0x7000);
   // L refreshes the keyboard.
   ARM_NOP(Real(address::kKeyboardRefreshOnL));
   // R does the same thing as L.

@@ -811,7 +811,6 @@ void AppStatus::PatchUpdate() {
 }
 
 void AppStatus::PatchLoad() {
-  MEMORY_SCOPE(sys::address::kMemoryRegionAppStatus, 0x10000);
   GetInstance().Reset();
   // The legal editor locks these values. The switch can change between two
   // openings of the screen, thus each opening sets them again.

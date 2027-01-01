@@ -99,7 +99,6 @@ void StudioMap::PatchMapCount() {
   if (TableSize() != kLargeTableSize) return;
   // The code of the game is read-only: it is writable until the end of the
   // block.
-  MEMORY_SCOPE(address::kZoneTableSize, 4);
   WRITE32(address::kZoneTableSize, kLargeTableSize);
   ARM_CMP(address::kZoneNumberCheck1, 5, kMaxMaps);
   ARM_CMP(address::kZoneNumberCheck2, 6, kMaxMaps);
@@ -117,7 +116,6 @@ void StudioMap::PatchMapScripts() {
   }
   for (const uptr use : uses) {
     if (READ32(use) != address::kZoneScriptTable) continue;
-    MEMORY_SCOPE(use, 4);
     WRITE32(use, reinterpret_cast<u32>(scripts));
   }
 }
@@ -201,7 +199,6 @@ void StudioMap::PatchBlockCheck() {
   // with its check, so the test runs at each frame.
   const uptr check = address::kMapBlockFileCountCheck;
   if (READ32(check - 20) != kBlockFileCompare || (READ32(check) >> 24) != 0xEB) return;
-  MEMORY_SCOPE(check, 4);
   ARM_NOP(check);
 }
 

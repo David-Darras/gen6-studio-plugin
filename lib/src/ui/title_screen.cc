@@ -69,7 +69,6 @@ void TitleScreen::ApplySkipScreen() {
   const uptr address = core::address::kTitleEventBackFlag;
   if (address == 0 || !GetInstance().skip_screen) return;
   if (READ32(address) != kStoreBackFlag) return; // Not the code that we know.
-  MEMORY_SCOPE(address, sizeof(u32));
   WRITE32(address, kStoreZeroBackFlag);
 }
 
@@ -95,7 +94,6 @@ void TitleScreen::PatchLoad() {
   auto& title = GetInstance();
   if (!IsChanged() || core::address::kTitleScreenTopVideoId == 0) return;
 
-  MEMORY_SCOPE(sys::address::kMemoryRegionTitleScreen, 0x1E000);
   title.skipped_ = false;
   ARM_MOV(core::address::kTitleScreenTopVideoId, 2,
           static_cast<u8>(title.top_video));

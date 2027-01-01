@@ -35,9 +35,11 @@ void StaticRandomizer::Initialize() {
 }
 
 void StaticRandomizer::RandomizeSpecies(StaticEncounterId id) {
-  auto& entry = StaticEncounter::GetInstance(id);
+  auto& row = StaticEncounter::GetInstance(id);
+  auto entry = row;
   entry.species = core::Utils::GetRandomEnum<SpeciesId>();
   entry.form = FormId::kNormal;
+  core::Store(row, entry);
 }
 
 s32 StaticRandomizer::CallStaticEncounterHook(core::GameManager* man,

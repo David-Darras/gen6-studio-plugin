@@ -17,7 +17,7 @@
 
 /**
  * @file csvc.h
- * @brief The system calls of Luma3DS that the boot uses (see csvc.s).
+ * @brief The system calls of Luma3DS that the library uses (see csvc.s).
  */
 
 #pragma once
@@ -39,5 +39,12 @@ extern "C" {
 /// Does an operation on a process (Luma3DS).
 Result svcControlProcess(Handle process, u32 operation, u32 argument_2,
                          u32 argument_3);
+
+/// Maps memory of a process at another address, writable (Luma3DS).
+Result svcMapProcessMemoryEx(Handle destination, u32 address, Handle source,
+                             u32 source_address, u32 size, u32 flags);
+
+/// Removes a view that svcMapProcessMemoryEx() made (Luma3DS).
+Result svcUnmapProcessMemoryEx(Handle process, u32 address, u32 size);
 
 } // extern "C"

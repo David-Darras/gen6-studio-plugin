@@ -1233,6 +1233,15 @@ static void UpdateBerryId(void*) {
   berry_item_id = savedata::BerryIdToItemId(tree.berry_id);
 }
 
+/// The place of the tree that the page shows, and the copy that the menu changes.
+static overworld::BerryTreeLocation* shown_place = nullptr;
+static overworld::BerryTreeLocation place_copy;
+
+static void OnBerryTreeChange(void* args) {
+  if (shown_place != nullptr) core::Store(*shown_place, place_copy);
+  UpdateBerryId(args);
+}
+
 void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
   app.Folded();
   if (app.CheckProcess(core::Module::Field().process_vtable())) return;
@@ -1244,10 +1253,14 @@ void LoadSaveDataBerryTreePage(MainApplication& app, void* args) {
 
   auto& data = savedata::BerryTreeManager::GetInstance();
   auto& tree = data.berry_trees[tree_idx];
-  auto& loc = overworld::BerryTreeLocation::GetInstance(tree_idx);
+  // The places are in the data of the overworld: the menu changes a copy, and
+  // each change writes the copy in the table.
+  shown_place = &overworld::BerryTreeLocation::GetInstance(tree_idx);
+  place_copy = *shown_place;
+  auto& loc = place_copy;
   UpdateBerryId(nullptr);
 
-  app.OnChange(UpdateBerryId)
+  app.OnChange(OnBerryTreeChange)
      .Add("Tree", tree_idx)
      .WithBounds(0, savedata::BerryTreeManager::kMaxBerryTrees - 1)
      .WithRefresh()

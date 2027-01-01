@@ -42,3 +42,19 @@ SVC_BEGIN svcControlProcess
     svc 0xB3
     bx lr
 SVC_END
+
+SVC_BEGIN svcMapProcessMemoryEx
+    push {r4, r5, r6}
+    ldr r4, [sp, #12]
+    ldr r5, [sp, #16]
+    mov r6, r0 @ The destination: r0 takes the value of the extended form.
+    mov r0, #0xFFFFFFF2
+    svc 0xA0
+    pop {r4, r5, r6}
+    bx lr
+SVC_END
+
+SVC_BEGIN svcUnmapProcessMemoryEx
+    svc 0xA1
+    bx lr
+SVC_END

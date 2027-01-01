@@ -64,8 +64,7 @@ void FindPlaces() {
 
 void WriteColors(const u8* colors) {
   for (u32 i = 0; i < place_count; i++) {
-    MEMORY_SCOPE(places[i], kSize);
-    std::memcpy(reinterpret_cast<void*>(places[i]), colors, kSize);
+    core::CopyToGame(places[i], colors, kSize);
   }
 }
 

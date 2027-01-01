@@ -351,14 +351,18 @@ void PlacedDecorations::StartTallGrassBattle() {
     ctx.saved_encounter_ = encounter;
     ctx.has_saved_encounter_ = true;
   }
-  encounter.species = static_cast<SpeciesId>(929);
-  encounter.form = FormId::kMega;
-  encounter.level = kTallGrassPokemonLevel;
-  encounter.is_shiny = ShinyRoll::kNotShiny;
-  encounter.kind = StaticEncounterKind::kNormal;
-  encounter.background = kTallGrassBackground;
-  encounter.ground = kTallGrassGround;
-  encounter.animation = kTallGrassAnimation;
+  {
+    auto entry = encounter;
+    entry.species = static_cast<SpeciesId>(929);
+    entry.form = FormId::kMega;
+    entry.level = kTallGrassPokemonLevel;
+    entry.is_shiny = ShinyRoll::kNotShiny;
+    entry.kind = StaticEncounterKind::kNormal;
+    entry.background = kTallGrassBackground;
+    entry.ground = kTallGrassGround;
+    entry.animation = kTallGrassAnimation;
+    core::Store(encounter, entry);
+  }
 
   auto& randomizer = StaticRandomizer::GetInstance();
   const bool was_randomizing = randomizer.randomize_species;
@@ -375,7 +379,8 @@ void PlacedDecorations::StartTallGrassBattle() {
 void PlacedDecorations::RestoreBorrowedEncounter() {
   auto& ctx = GetInstance();
   if (ctx.has_saved_encounter_) {
-    StaticEncounter::GetInstance(kBorrowedEncounter) = ctx.saved_encounter_;
+    auto& row = StaticEncounter::GetInstance(kBorrowedEncounter);
+    core::Store(row, ctx.saved_encounter_);
     ctx.has_saved_encounter_ = false;
   }
   ctx.is_tall_grass_battle_pending_ = false;

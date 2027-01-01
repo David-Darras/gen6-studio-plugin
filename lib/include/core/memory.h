@@ -21,7 +21,11 @@
  *
  * - READ32(), WRITE32()... read and write a value at an address.
  * - ARM_NOP(), ARM_RET()... replace an instruction of the game code.
- * - MEMORY_SCOPE() makes a read-only zone (the code of a CRO) writable.
+ * - core::Store() and core::CopyToGame() change a table of a module.
+ *
+ * The code and the read-only data of a module (CRO) are written through a
+ * second view of their memory. The permissions of the module never change: a
+ * console stops the game when it unloads a module whose permissions changed.
  *
  * @see docs/concepts/hooks-and-addresses.md
  */
@@ -43,99 +47,22 @@ namespace core {
 constexpr uptr kFirstModuleAddress =
     GAME_ADDRESS(0x006A9000, 0x006A9000, 0x006F3000, 0x006F3000);
 
-/// A zone of memory with one permission, as the system gives it.
-struct MemoryZone {
-  u32 base;
-  u32 size;
-  u32 permission;
-};
-
-class MemoryManager {
-  MAKE_SINGLETON(MemoryManager);
-
-public:
-  /**
-   * @brief Makes the zone of an address writable.
-   *
-   * The program of the game, below the first module, is writable already: the
-   * plugin loader does this when the game starts. But the system continues to
-   * show it as read-only. If the plugin changes its permission and restores
-   * what the system shows, the program becomes read-only for real. Thus this
-   * function never changes it.
-   *
-   * @param address An address in the zone.
-   * @param before Receives the zone as it was before the change.
-   * @return true when the zone changed. false when it was writable already, or
-   *         when the system refuses the change.
-   */
-  static bool Unprotect(u32 address, MemoryZone* before) {
-    if (address < kFirstModuleAddress) return false;
-    MemInfo info;
-    PageInfo page;
-    if (R_FAILED(svcQueryMemory(&info, &page, address))) return false;
-    if ((info.perm & MEMPERM_WRITE) != 0) return false;
-    *before = {info.base_addr, info.size, info.perm};
-    return SetPermission(*before,
-                         MEMPERM_READ | MEMPERM_EXECUTE | MEMPERM_WRITE);
-  }
-
-  /**
-   * @brief Gives a zone the permission that it had before Unprotect().
-   *
-   * The zone stays executable, also when the system did not show this
-   * permission. The code of a module must run after the change. A console
-   * stops the game if it cannot, but the emulator does not examine this.
-   */
-  static void Restore(const MemoryZone& before) {
-    SetPermission(before, before.permission | MEMPERM_EXECUTE);
-  }
-
-private:
-  static bool SetPermission(const MemoryZone& zone, u32 permission) {
-    u32 process_id;
-    if (R_FAILED(svcGetProcessId(&process_id, CUR_PROCESS_HANDLE))) {
-      return false;
-    }
-
-    Handle process;
-    if (R_FAILED(svcOpenProcess(&process, process_id))) return false;
-
-    const Result result =
-        svcControlProcessMemory(process, zone.base, 0, zone.size,
-                                MemOp(MEMOP_PROT), MemPerm(permission));
-
-    svcCloseHandle(process);
-    return R_SUCCEEDED(result);
-  }
-};
+/// The end of the area of the modules.
+constexpr uptr kModuleAreaEnd = 0x01000000;
 
 /**
- * @brief Makes a memory zone writable until the object is destroyed.
+ * @brief Copies bytes in the memory of the game.
  *
- * The object restores only what it changed: the same pages, with the same
- * permission. Thus one object can be in the block of another one. The system
- * joins the zones that are side by side and have the same permission. For this
- * reason, do not read the size of the zone again to restore it.
- *
- * Use the macro MEMORY_SCOPE() instead of this class.
+ * Use it for all the memory that can be in a module: a page that is not
+ * writable is written through a second view of it.
  */
-class MemoryRange {
-public:
-  /// `size` is not used: the system changes the full zone of `address`.
-  MemoryRange(u32 address, u32 size)
-      : before_(), is_changed_(MemoryManager::Unprotect(address, &before_)) {}
+void CopyToGame(uptr address, const void* data, u32 size);
 
-  ~MemoryRange() {
-    if (is_changed_) MemoryManager::Restore(before_);
-  }
-
-  MemoryRange(const MemoryRange&) = delete;
-  MemoryRange& operator=(const MemoryRange&) = delete;
-
-private:
-  MemoryZone before_;
-  bool is_changed_;
-};
+/// Changes a value of the game, also in the read-only data of a module.
+template <typename T>
+INLINE void Store(T& destination, const T& value) {
+  CopyToGame(reinterpret_cast<uptr>(&destination), &value, sizeof(T));
+}
 
 template <typename T>
 INLINE T Read(u32 address) {
@@ -144,21 +71,11 @@ INLINE T Read(u32 address) {
 
 template <typename T>
 INLINE void Write(u32 address, T value) {
-  *reinterpret_cast<volatile T*>(address) = value;
-}
-
-/// Writes a value in a zone that can be read-only.
-template <typename T>
-INLINE void SafeWrite(u32 address, T value) {
-  const MemoryRange writable(address, sizeof(T));
-  *reinterpret_cast<volatile T*>(address) = value;
-}
-
-/// Reads a value in a protected zone.
-template <typename T>
-INLINE T SafeRead(u32 address) {
-  const MemoryRange readable(address, sizeof(T));
-  return *reinterpret_cast<volatile T*>(address);
+  if (address >= kFirstModuleAddress && address < kModuleAreaEnd) {
+    CopyToGame(address, &value, sizeof(T));
+  } else {
+    *reinterpret_cast<volatile T*>(address) = value;
+  }
 }
 
 INLINE void ArmNop(u32 address) {
@@ -184,31 +101,14 @@ INLINE void ArmNoCond(u32 address) {
 
 } // namespace core
 
-using MemoryManager = core::MemoryManager;
-using MemoryRange = core::MemoryRange;
-
-#define CONCAT_IMPL(x, y) x##y
-#define CONCAT(x, y) CONCAT_IMPL(x, y)
-/**
- * @brief Makes a memory zone writable until the end of the current block.
- *
- * @code
- * void PatchLoad() {
- *   MEMORY_SCOPE(sys::address::kMemoryRegionCro, 0xF1000);
- *   ARM_NOP(address::kSomeInstruction);
- * } // The zone is read-only again here.
- * @endcode
- */
-#define MEMORY_SCOPE(addr, size) ::core::MemoryRange CONCAT(mem_scope_, __COUNTER__)(addr, size)
-
 /// @name Write a value at an address
 /// @{
-#define WRITE64(address, value) *(vu64*)(address) = (value)
-#define WRITE32(address, value) *(vu32*)(address) = (value)
-#define WRITE16(address, value) *(vu16*)(address) = (value)
-#define WRITE8(address, value)  *(vu8*)(address)  = (value)
-#define WRITEF(address, value)  *(vf32*)(address) = (value)
-#define WRITEB(address, value)  *(volatile bool*)(address) = (value)
+#define WRITE64(address, value) ::core::Write<u64>((u32)(address), value)
+#define WRITE32(address, value) ::core::Write<u32>((u32)(address), value)
+#define WRITE16(address, value) ::core::Write<u16>((u32)(address), value)
+#define WRITE8(address, value)  ::core::Write<u8>((u32)(address), value)
+#define WRITEF(address, value)  ::core::Write<f32>((u32)(address), value)
+#define WRITEB(address, value)  ::core::Write<bool>((u32)(address), value)
 /// @}
 
 /// @name Read a value at an address
@@ -222,31 +122,10 @@ using MemoryRange = core::MemoryRange;
 #define READB(address)          *(volatile bool*)(address)
 /// @}
 
-/// @name Write a value in a read-only zone
-/// @{
-#define SAFE_WRITE64(address, value) ::core::SafeWrite<u64>(address, value)
-#define SAFE_WRITE32(address, value) ::core::SafeWrite<u32>(address, value)
-#define SAFE_WRITE16(address, value) ::core::SafeWrite<u16>(address, value)
-#define SAFE_WRITE8(address, value)  ::core::SafeWrite<u8>(address, value)
-#define SAFE_WRITEF(address, value)  ::core::SafeWrite<f32>(address, value)
-#define SAFE_WRITEB(address, value)  ::core::SafeWrite<bool>(address, value)
-/// @}
-
-/// @name Read a value in a protected zone
-/// @{
-#define SAFE_READ64(address, result) do { (result) = ::core::SafeRead<u64>(address); } while(0)
-#define SAFE_READ32(address, result) do { (result) = ::core::SafeRead<u32>(address); } while(0)
-#define SAFE_READ16(address, result) do { (result) = ::core::SafeRead<u16>(address); } while(0)
-#define SAFE_READ8(address, result)  do { (result) = ::core::SafeRead<u8>(address); } while(0)
-#define SAFE_READF(address, result)  do { (result) = ::core::SafeRead<f32>(address); } while(0)
-#define SAFE_READB(address, result)  do { (result) = ::core::SafeRead<bool>(address); } while(0)
-/// @}
-
 /// @name Replace instructions of the game code
 /// @{
 #define ARM_NOP(address)         ::core::ArmNop(address)
 #define ARM_RETURN_TRUE(address) ::core::ArmReturnTrue(address)
-#define SAFE_ARM_NOP(address)    ::core::SafeWrite<u32>(address, ::core::arm::kNop)
 #define ARM_RET(address)         ::core::ArmReturn(address)
 #define ARM_NO_COND(address)     ::core::ArmNoCond(address)
 #define ARM_MOV(address, rd, value) \
