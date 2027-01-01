@@ -93,11 +93,12 @@ public:
   /// Starts the test battle when the L button is pressed on the map.
   static void UpdateBattleKey();
 #endif
-  /// Starts a wild battle against a given Pokémon, on the grass battle ground.
+  /// Starts a wild battle against a given Pokémon.
   /// The battle borrows a row of the table of the static encounters: the
   /// library gives the row back after the battle. ORAS only. Returns false when
   /// the battle cannot start.
-  /// `background` and `ground` are the battle place (0 or less: the grass).
+  /// `background` and `ground` are the battle place. With 0 or less, the game
+  /// takes the background of the map and the ground of the tile of the player.
   static bool StartWildBattle(SpeciesId species, u32 form, u32 level,
                               ShinyRoll shiny = ShinyRoll::kRandom,
                               s32 background = 0, s32 ground = 0);

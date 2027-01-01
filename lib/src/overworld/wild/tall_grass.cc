@@ -809,9 +809,9 @@ bool TallGrass::StartWildBattle(SpeciesId species, u32 form, u32 level,
     entry.kind = StaticEncounterKind::kNormal;
     entry.background = background > 0
                          ? static_cast<battle::BackgroundId>(background)
-                         : battle::BackgroundId::kGrass;
+                         : battle::BackgroundId::kNone;
     entry.ground = ground > 0 ? static_cast<battle::GroundId>(ground)
-                            : battle::GroundId::kGrass;
+                            : battle::GroundId::kNone;
     entry.animation = static_cast<battle::EncounterAnimationId>(0);
     core::Store(row, entry);
   }

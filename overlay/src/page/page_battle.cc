@@ -156,11 +156,12 @@ static void LoadBattleAnimationsPage(MainApplication& app, void* args) {
 static void LoadBattleTrainerModelsPage(MainApplication& app, void* args) {
   MainApplication::SetPageClosedCallback(OnBattlePageClosed);
   app.OnChange(ApplyBattleChange)
-     .Add("XY Trainer Models",
+     .Add("Custom Trainer Models",
           battle::TrainerModelExtension::GetInstance().is_enabled)
-     .WithDescription("On: the trainers that have a model of Pokémon X and Y "
-                      "(see trainers.txt) show it in the battle. Applies at "
-                      "the next battle.")
+     .WithDescription("On: a trainer with another 3D model (see "
+                      "trainers.txt) shows it in the battle, when it throws "
+                      "the Poke Ball or Mega Evolves. Applies at the next "
+                      "battle.")
      .Add("Player 3D Model In Battle",
           battle::TrainerModelExtension::GetInstance().player_model)
      .WithArray(kPlayerModelNames, SIZE(kPlayerModelNames))

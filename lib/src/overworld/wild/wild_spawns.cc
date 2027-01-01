@@ -187,12 +187,12 @@ bool WildSpawns::TrySpawn(Slot& slot) {
     slot.nature = static_cast<Nature>(
         core::Utils::GetRandomValue(static_cast<u32>(Nature::kCount)));
     slot.behavior = GetBehavior(slot.nature);
-    // The battle place: the grass, or the water. The numbers of the tile are
-    // not the numbers of the battle places (a wrong number froze the game).
-    slot.background = static_cast<s32>(is_water ? battle::BackgroundId::kWater
-                                                : battle::BackgroundId::kGrass);
-    slot.ground = static_cast<s32>(is_water ? battle::GroundId::kWater
-                                            : battle::GroundId::kGrass);
+    // The battle place: 0 lets the game take the one of the map and of the
+    // tile of the player. A Pokémon of the water keeps the water under it. The
+    // numbers of the tile are not the numbers of the battle places (a wrong
+    // number froze the game).
+    slot.background = 0;
+    slot.ground = is_water ? static_cast<s32>(battle::GroundId::kWater) : 0;
 
     slot.level = low + core::Utils::GetRandomValue(high - low + 1);
     slot.tile_x = tile_x;

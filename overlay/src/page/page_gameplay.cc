@@ -216,7 +216,7 @@ static void LoadSpeedPage(MainApplication& app, void* args) {
 
 void LoadGameplayPage(MainApplication& app, void* args) {
   app.AsPie()
-     .Add("Speed And Skips", LoadSpeedPage)
+     .Add("Speed", LoadSpeedPage)
      .Add("Title Screen", LoadTitleScreenPage)
      .Add("New Game", LoadNewGamePage)
      .Add("Randomizer", LoadRandomizerPage);

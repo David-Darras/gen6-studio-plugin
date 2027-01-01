@@ -30,13 +30,10 @@ core::Hook<void(void*, f32, f32, f32, f32)> change_outline_color_hook;
 /// The last color of the outlines that the game asked for.
 f32 game_outline_color[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
-/// Where the outline object of the game keeps its kind of outline.
-constexpr u32 kOutlineKindOffset = 0x1D0;
-/// The two kinds that use the depth of the picture. The overworld and its
-/// event scenes use them. Another width than 1 erases these outlines.
+/// The two kinds that use the depth of the picture. The overworld and the
+/// battles use them.
 constexpr u8 kInsideOutline = 4;
 constexpr u8 kDoubleOutline = 5;
-constexpr f32 kGameOutlineWidth = 1.0f;
 
 /// True when the user chose a color for the outlines.
 bool HasOutlineColor() {
@@ -283,18 +280,9 @@ void Lighting::ChangeOutlineScaleHook(void* outline_manager, f32 screen_width,
   }
   had_color = has_color;
 
-  f32 width = ctx.outline_scale;
-  const u8 kind = static_cast<const u8*>(outline_manager)[kOutlineKindOffset];
-  bool keeps_game_width = kind == kInsideOutline || kind == kDoubleOutline;
-#ifdef GAME_XY
-  // The overworld and the battles of X and Y use these outlines: the width of
-  // the user goes to them too.
-  keeps_game_width = false;
-#endif
   // Not `scale`: the game can give back a width that this hook changed.
-  if (keeps_game_width && width > 0.0f) width = kGameOutlineWidth;
   change_outline_scale_hook(outline_manager, screen_width, screen_height,
-                            width);
+                            ctx.outline_scale);
 }
 
 void Lighting::ChangeAmbientLightColorHook(void* light_manager, Color* color) {
